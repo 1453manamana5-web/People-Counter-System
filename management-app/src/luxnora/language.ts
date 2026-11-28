@@ -120,7 +120,7 @@ export function interpret(raw:string,previous?:Plan):Interpretation {
     if(/受付|開場|運用/.test(clause)&&/準備|始められ|開始でき|始めていい/.test(clause)) intent="readiness";
     else if(/入口|出口|端末|カメラ|受付|同期|通信|認識|計測機器/.test(clause)&&/見守|監視|しばらく.*確認/.test(clause)) intent="routine";
     else if(/入退場|入場.*退場|退場.*入場/.test(clause)&&/人数|回数|何人|合計|集計|それぞれ|状況/.test(clause)&&!/記録|履歴|グラフ|推移/.test(clause)) {
-      const common={period:allDay?undefined:period,focus:false,readOnly:true};
+      const common:Pick<Plan,"period"|"focus"|"readOnly">={period:allDay?undefined:period,focus:false,readOnly:true};
       plans.push({intent:"entries",...common},{intent:"exits",...common});continue;
     }
     else if(/端末|入口|出口|カメラ|受付|同期|通信|認識/.test(clause)&&/正常|大丈夫|問題|異常|稼働|動作|動いて|繋が|つなが|接続|状態|診断|調子|同期|未送信|未同期|確認|チェック|見て|調べ|オンライン|オフライン|止ま|反応/.test(clause)&&!/入場|退場|来場|滞在人数|通過記録/.test(clause)) intent="stations";

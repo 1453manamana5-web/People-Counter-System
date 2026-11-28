@@ -24,7 +24,7 @@ const normalize = (raw:string) => raw.normalize("NFKC").toLowerCase().replace(/[
   .replace(/何名|何にん|何ニン/g,"何人").replace(/足を運んだ|お越しになった|来はった|来よった/g,"来た")
   .replace(/帰っちゃった|帰らはった|出ていった/g,"帰った").replace(/この先|このあと/g,"この後")
   .replace(/受付の機械|受付の端末/g,"受付端末")
-  .replace(/いてはる|居てる|居る/g,"いる").replace(/入ってきた|入って来た/g,"入った")
+  .replace(/いてはる|居てる|居る/g,"いる").replace(/入ってきた|入って来た|入りました|入ったんです/g,"入った")
   .replace(/来てくれた|来られた|訪れた|訪問した/g,"来た")
   .replace(/出てった|出て行った|退出した|帰っていった/g,"退場した")
   .replace(/ただ今|現時点|現時刻/g,"今").replace(/さっきから|最近の/g,"直近")

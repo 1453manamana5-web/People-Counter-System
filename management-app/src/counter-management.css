@@ -504,118 +504,171 @@ summary{cursor:pointer;padding:9px 0;min-height:38px;font-weight:640;font-size:1
   @media(prefers-reduced-motion:reduce){.lux-dock[data-mounted="true"] .lux-panel,.lux-dock[data-mounted="true"] .lux-panel[data-closing="true"]{animation:none!important}}
 }
 
-/* Luxnora: dark, bottom-right workspace and ambient viewport light. */
+/* Luxnora: a quiet, corner-anchored glass surface. Keep the workspace theme
+   and existing brand asset. Only visual properties belong in this layer. */
 @media screen {
   .cm-shell{--lx-right:max(16px,env(safe-area-inset-right));--lx-bottom:max(14px,env(safe-area-inset-bottom))}
+  .lux-dock{
+    --lux-ink:#263345;--lux-muted:#58677b;--lux-glass:#f9fbfff5;
+    --lux-field:#f5f7fbe8;--lux-stroke:#cbd5e3;--lux-question:#e9eef7;
+    --lux-accent:#6787d0;--lux-violet:#a995dd;
+    --lux-ease:cubic-bezier(.2,.78,.2,1);
+  }
   .lux-dock[data-mounted="true"]{z-index:20}
-  .lux-dock[data-mounted="true"] .lux-trigger{z-index:3}
+  .lux-dock .lux-trigger{
+    width:54px;height:54px;min-width:54px;min-height:54px;
+    border:1px solid #d8e0ec;border-radius:18px;
+    background:#f8faff;box-shadow:0 3px 12px #2c426016,inset 0 1px 0 #fff;
+    transition:opacity .18s ease,transform .12s ease,background .18s ease
+  }
+  .lux-dock .lux-trigger:hover:not(:disabled){background:#edf2fa;border:1px solid #b9c9e1}
+  .lux-dock .lux-trigger:active{transform:scale(.93)}
+  .lux-dock .lux-trigger:focus-visible{outline:2px solid var(--lux-accent);outline-offset:3px}
+  .lux-dock[data-mounted="true"] .lux-trigger{z-index:3;position:fixed;right:var(--lx-right);bottom:var(--lx-bottom)}
+  .lux-dock[data-open="true"] .lux-trigger{opacity:0;pointer-events:none}
   .lux-dock[data-mounted="true"] .lux-panel{
-    --lux-ink:#f0f2f8;--lux-muted:#a6afc2;--ink:var(--lux-ink);--muted:var(--lux-muted);--line:#303747;
-    position:fixed;inset:auto var(--lx-right) calc(var(--lx-bottom) + 62px) auto;
+    --ink:var(--lux-ink);--muted:var(--lux-muted);--line:var(--lux-stroke);
+    position:fixed;inset:auto var(--lx-right) var(--lx-bottom) auto;
     transform:none;transform-origin:right bottom;
-    width:min(370px,calc(100vw - 32px));height:auto;
-    max-height:min(72vh,calc(100dvh - 120px));overflow:hidden;box-sizing:border-box;
-    color:var(--lux-ink);color-scheme:dark;background:#12151d;
-    border:1px solid #394256;border-radius:24px;
-    box-shadow:0 18px 56px #11172947,0 0 18px #8394e522;
-    padding:16px;gap:12px;z-index:2;
-    animation:lux-corner-open .64s cubic-bezier(.2,.75,.25,1) both;
+    width:min(350px,calc(100vw - var(--lx-right) - max(12px,env(safe-area-inset-left))));
+    height:auto;max-height:min(70vh,calc(100dvh - var(--lx-bottom) - 48px));
+    overflow:auto;box-sizing:border-box;color:var(--lux-ink);color-scheme:light;
+    background:#f9fbff;border:1px solid var(--lux-stroke);border-radius:20px;
+    box-shadow:0 8px 32px #253b6024,inset 0 1px 0 #ffffffd0;
+    padding:14px;gap:9px;z-index:2;
+    animation:lux-glass-open .58s var(--lux-ease) both;
+    transition:width .4s var(--lux-ease),max-height .35s var(--lux-ease);
   }
-  .lux-dock[data-mounted="true"][data-stage="2"] .lux-panel{width:min(410px,calc(100vw - 32px))}
-  .lux-dock[data-mounted="true"][data-stage="3"] .lux-panel{width:min(470px,calc(100vw - 32px))}
-  .lux-dock[data-mounted="true"] .lux-panel[data-closing="true"]{animation:lux-corner-close .52s cubic-bezier(.55,.05,.7,.35) both}
+  @supports ((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))){
+    .lux-dock[data-mounted="true"] .lux-panel{
+      background:var(--lux-glass);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)
+    }
+  }
+  .lux-dock[data-mounted="true"][data-stage="2"] .lux-panel{width:min(410px,calc(100vw - var(--lx-right) - max(12px,env(safe-area-inset-left))))}
+  .lux-dock[data-mounted="true"][data-stage="3"] .lux-panel{width:min(490px,calc(100vw - var(--lx-right) - max(12px,env(safe-area-inset-left))))}
+  .lux-dock[data-mounted="true"] .lux-panel[data-closing="true"]{pointer-events:none;animation:lux-glass-close .34s ease-in both}
   .lux-dock[data-mounted="true"] .lux-panel::before{
-    inset:0;width:auto;height:auto;border:1px solid #a9a4ee;border-radius:inherit;
-    background:none;box-shadow:inset 0 0 16px #898ae630;
-    animation:lux-frame-edge .85s ease-out both;z-index:0
+    inset:0;width:auto;height:auto;border:1px solid #aabbe54a;border-radius:inherit;
+    background:none;box-shadow:inset 0 1px 1px #fff9;animation:none;opacity:1;z-index:0
   }
-  .lux-panel-brand{gap:9px;font-size:17px;letter-spacing:.015em;color:#eef0f7}
+  .lux-panel-brand{gap:8px;font-size:16px;letter-spacing:0;color:var(--lux-ink)}
   .lux-header-mark{display:grid;place-items:center;flex:none}
   .lux-header-mark img{display:block;width:42px;height:36px}
   .lux-panel header,.lux-panel form,.lux-support,.lux-panel>small,.lux-panel>button{flex:none;position:relative;z-index:1}
-  .lux-panel header .lux-close{color:#aab3c6;border-radius:50%;width:44px;height:44px}
-  .lux-panel header .lux-close:hover{color:white;background:#292f3e}
-  .lux-dock[data-mounted="true"] .lux-answers{flex:1 1 auto;min-height:0;max-height:46dvh;scrollbar-color:#454e64 transparent}
-  .lux-answers>.lux-turn+.lux-turn{border-top:1px solid #2b3140}
-  .lux-answers .lux-question{margin:0 0 12px auto;padding:9px 13px;border:0;border-radius:16px 16px 5px 16px;background:#292f40;color:#eef0f6;max-width:88%;width:fit-content;font-size:13px}
-  .lux-answers .lux-response{line-height:1.8;font-size:14px;color:#e2e5ee}
-  .lux-panel .cm-text-action{color:#b6c7ff}
-  .lux-support summary{color:#a6afc2;font-size:12px;min-height:32px}
-  .lux-support select,.lux-panel>button{color:#e8ebf5;background:#242a37;border:1px solid #41495d;border-radius:10px}
-  .lux-panel>small,.lux-progress{color:#b7c1d7}
-  .lux-activity{background:#212635;color:#dde2ee;border-radius:10px}
+  .lux-panel header .lux-close{color:var(--lux-muted);border-radius:50%;width:44px;height:44px}
+  .lux-panel header .lux-close:hover{color:var(--lux-ink);background:var(--lux-question)}
+  .lux-dock[data-mounted="true"] .lux-answers{flex:1 1 auto;min-height:0;max-height:42dvh;scrollbar-color:#a9b5c8 transparent}
+  .lux-answers>.lux-turn+.lux-turn{border-top:1px solid var(--lux-stroke)}
+  .lux-answers .lux-question{margin:0 0 12px auto;padding:9px 12px;border:0;border-radius:14px 14px 5px 14px;background:var(--lux-question);color:var(--lux-ink);max-width:88%;width:fit-content;font-size:14px;overflow-wrap:anywhere}
+  .lux-answers .lux-response{line-height:1.75;font-size:15px;color:var(--lux-ink);overflow-wrap:anywhere}
+  .lux-panel .cm-text-action{color:#365d9e}
+  .lux-support summary{color:var(--lux-muted);font-size:13px;min-height:44px}
+  .lux-support select,.lux-panel>button{color:var(--lux-ink);background:var(--lux-field);border:1px solid var(--lux-stroke);border-radius:10px}
+  .lux-panel>small,.lux-progress{color:var(--lux-muted)}
+  .lux-activity{background:var(--lux-question);color:var(--lux-ink);border-radius:10px}
   .lux-panel form.lux-composer{
     display:flex;align-items:center;gap:8px;margin-top:auto;
-    padding:6px 7px 6px 15px;border:1px solid #40485b;border-radius:28px;background:#1c202b;
-    box-shadow:inset 0 1px 0 #ffffff06;min-height:54px;
+    padding:4px 6px 4px 13px;border:1px solid var(--lux-stroke);border-radius:16px;background:var(--lux-field);
+    box-shadow:inset 0 1px 0 #ffffff80;min-height:54px;
     transition:border-color .2s,box-shadow .2s
   }
-  .lux-panel form.lux-composer:focus-within{border-color:#a3b5f2;box-shadow:0 0 0 2px #a2a4ff1c,0 0 15px #8d9be422}
+  .lux-panel form.lux-composer:focus-within{border-color:var(--lux-accent);box-shadow:0 0 0 2px #7794d61c}
   .lux-panel form.lux-composer input{
-    flex:1;min-width:0;color:#f0f2f8;caret-color:#b4bfff;background:transparent;border:0;
+    flex:1;min-width:0;color:var(--lux-ink);caret-color:#466ab7;background:transparent;border:0;
     font-size:16px;padding:8px 0;min-height:44px;box-shadow:none;outline:0!important
   }
-  .lux-panel form.lux-composer input::placeholder{color:#9da7ba;opacity:1}
+  .lux-panel form.lux-composer input::placeholder{color:var(--lux-muted);opacity:1}
   .lux-panel form.lux-composer .lux-send{
     display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
-    background:#e7eaff;color:#20283e;border:0;border-radius:50%;box-shadow:none;transition:background .2s,color .2s
+    background:#314769;color:#fff;border:0;border-radius:50%;box-shadow:none;transition:background .2s,color .2s
   }
-  .lux-panel form.lux-composer .lux-send:disabled{background:#303647;color:#a0a9bc;opacity:1}
-  .lux-panel form.lux-composer .lux-send:not(:disabled):hover{background:#fff}
-  .lux-panel button:focus-visible,.lux-support summary:focus-visible,.lux-support select:focus-visible{outline:2px solid #b4c1ff;outline-offset:3px}
-  .lux-send-progress{width:17px;height:17px;border:2px solid #68738d;border-top-color:#e5eaff;border-radius:50%;animation:lux-send-spin 1s linear infinite}
+  .lux-panel form.lux-composer .lux-send:disabled{background:#e1e7f0;color:#66758b;opacity:1}
+  .lux-panel form.lux-composer .lux-send:not(:disabled):hover{background:#263b5a}
+  .lux-panel button:focus-visible,.lux-support summary:focus-visible,.lux-support select:focus-visible{outline:2px solid var(--lux-accent);outline-offset:3px}
+  .lux-send-progress{width:17px;height:17px;border:2px solid #adb9cf;border-top-color:#4769a7;border-radius:50%;animation:lux-send-spin 1s linear infinite}
   @keyframes lux-send-spin{to{transform:rotate(360deg)}}
-  .lux-highlight{outline:1.5px solid #9ca9e8;outline-offset:4px;animation:lux-target-light 3.5s ease-out both;scroll-margin:24px}
-  .lux-focus-ray{z-index:21;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#85d9ed 35%,#a79ae8 85%,#d4c8ff);box-shadow:0 0 9px #9aa3f2;animation:lux-trace .85s ease-out both}
-  /* Keep the dashboard's layout stationary. */
+  .lux-highlight{outline:1.5px solid #879cda;outline-offset:4px;animation:lux-target-light 2.8s ease-out both;scroll-margin:24px}
+  .lux-focus-ray{z-index:21;height:1.5px;border-radius:2px;background:linear-gradient(90deg,transparent,#8ebcd9 45%,#a99bdf);box-shadow:0 0 4px #9aa3f250;animation:lux-trace .6s ease-out both}
   .cm-shell:has(.lux-dock[data-open="true"]) .cm-main,
   .cm-shell:has(.lux-dock[data-open="true"][data-stage="1"]) .cm-main,
   .cm-shell:has(.lux-dock[data-open="true"][data-stage="2"]) .cm-main{margin-right:0;transition:none}
-  .cm-shell:has(.lux-dock[data-open="true"]) #cm-content{padding-bottom:90px}
+  .cm-shell:has(.lux-dock[data-open="true"]) #cm-content{padding-bottom:100px}
   .lux-dock[data-mounted="true"] .lux-panel[data-focus-position]{
-    inset:auto var(--lx-right) calc(var(--lx-bottom) + 62px) auto;
-    max-height:38dvh;width:min(340px,calc(100vw - 32px));animation:lux-focus-tuck .25s ease-out both;
+    inset:auto var(--lx-right) var(--lx-bottom) auto;
+    max-height:36dvh;width:min(320px,calc(100vw - var(--lx-right) - max(12px,env(safe-area-inset-left))));animation:none;
   }
-  .lux-dock[data-mounted="true"] .lux-panel[data-focus-position] .lux-answers{max-height:19dvh}
-  .lux-dock[data-mounted="true"] .lux-panel[data-focus-return="true"]:not([data-closing="true"]):not([data-focus-position]){animation:lux-focus-tuck .22s ease-out both}
-  .lux-dock[data-mounted="true"] .lux-panel[data-focus-position][data-closing="true"]{animation:lux-corner-close .52s ease-out both}
+  .lux-dock[data-mounted="true"] .lux-panel[data-focus-position] .lux-answers{max-height:18dvh}
+  .lux-dock[data-mounted="true"] .lux-panel[data-focus-return="true"]:not([data-closing="true"]):not([data-focus-position]){animation:none}
+  .lux-dock[data-mounted="true"] .lux-panel[data-focus-position][data-closing="true"]{animation:lux-glass-close .34s ease-in both}
   @media(max-width:700px){
     .lux-dock[data-mounted="true"] .lux-panel,.lux-dock[data-mounted="true"][data-stage="2"] .lux-panel,.lux-dock[data-mounted="true"][data-stage="3"] .lux-panel{
-      width:min(420px,calc(100vw - var(--lx-right) - max(12px,env(safe-area-inset-left))));max-height:min(58dvh,calc(100dvh - 100px));padding:12px
+      width:min(440px,calc(100vw - var(--lx-right) - max(12px,env(safe-area-inset-left))));max-height:min(62dvh,calc(100dvh - var(--lx-bottom) - 36px));padding:12px
     }
     .lux-dock[data-mounted="true"] .lux-panel[data-focus-position]{max-height:34dvh}
     .lux-dock[data-mounted="true"] .lux-panel[data-focus-position] .lux-support{display:none}
     .lux-dock[data-mounted="true"] .lux-answers{max-height:30dvh}
   }
-  /* Full-viewport peripheral light. Two static gradient layers cross-fade;
-     no blur filters, layout work, or input interception. */
-  .lux-screen-aura{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;animation:lux-aura-in .7s ease-out both}
-  .lux-aura-blue,.lux-aura-violet{position:absolute;inset:0;pointer-events:none;border-radius:clamp(0px,1vw,15px)}
+  /* The peripheral glow arrives once and settles. Idle does not run a loop. */
+  .lux-screen-aura{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;animation:lux-aura-in .58s ease-out both}
+  .lux-aura-blue,.lux-aura-violet{position:absolute;inset:0;pointer-events:none;border-radius:clamp(0px,1vw,15px);animation:none}
   .lux-aura-blue{
-    background:linear-gradient(90deg,#45a8fb80,transparent 23px),linear-gradient(270deg,#9170f775,transparent 23px),linear-gradient(180deg,#75c8ff70,transparent 23px),linear-gradient(0deg,#8273ef80,transparent 23px);
-    box-shadow:inset 0 0 0 1.5px #91b6ffb0,inset 0 0 24px #7b9bf02b;
-    animation:lux-aura-drift 6s ease-in-out infinite alternate
+    background:linear-gradient(90deg,#73a5ed22,transparent 20px),linear-gradient(180deg,#83b9f42b,transparent 18px);
+    box-shadow:inset 0 0 0 1px #8baae74a;opacity:.8
   }
   .lux-aura-violet{
-    background:linear-gradient(90deg,#a37afb70,transparent 23px),linear-gradient(270deg,#4ba9ff80,transparent 23px),linear-gradient(180deg,#9983f57a,transparent 23px),linear-gradient(0deg,#6dbbff70,transparent 23px);
-    box-shadow:inset 0 0 0 1.5px #b39afcb0,inset 0 0 24px #a08af32b;
-    animation:lux-aura-drift 6s ease-in-out infinite alternate-reverse
+    background:linear-gradient(270deg,#a68de32b,transparent 20px),linear-gradient(0deg,#998be833,transparent 18px);
+    box-shadow:none;opacity:.8
   }
-  .lux-screen-aura[data-closing="true"]{animation:lux-aura-out .52s ease-in both}
-  .lux-dock[data-motion="checking"] .lux-screen-aura,.lux-dock[data-motion="forecast"] .lux-screen-aura{filter:saturate(1.18)}
-  @keyframes lux-aura-drift{from{opacity:.26}to{opacity:.82}}
-  @keyframes lux-aura-in{from{opacity:0}to{opacity:1}}
-  @keyframes lux-aura-out{from{opacity:1}to{opacity:0}}
-  @keyframes lux-corner-open{0%{opacity:0;transform:translateY(40px) scale(.08)}35%{opacity:1}100%{opacity:1;transform:none}}
-  @keyframes lux-corner-close{from{opacity:1;transform:none}to{opacity:0;transform:translateY(40px) scale(.08)}}
-  @keyframes lux-focus-tuck{from{opacity:.7}to{opacity:1}}
-  @keyframes lux-frame-edge{0%{opacity:0}35%{opacity:.85;box-shadow:inset 0 0 24px #a9a0f255}100%{opacity:.16}}
-  @keyframes lux-target-light{0%{outline-color:transparent;box-shadow:none}18%,44%{outline-color:#9ca9e8;box-shadow:0 0 18px #8d9eeb60,inset 0 0 10px #a4a8ed22}100%{outline-color:transparent;box-shadow:none}}
+  .lux-screen-aura[data-closing="true"]{animation:lux-aura-out .34s ease-in both}
+  .lux-dock[data-motion="checking"] .lux-screen-aura,.lux-dock[data-motion="forecast"] .lux-screen-aura{filter:none}
+  @keyframes lux-aura-in{0%{opacity:0}42%{opacity:1}100%{opacity:.68}}
+  @keyframes lux-aura-out{from{opacity:.68}to{opacity:0}}
+  @keyframes lux-glass-open{
+    0%{opacity:0;clip-path:inset(calc(100% - 54px) 0 0 calc(100% - 54px) round 18px)}
+    20%{opacity:1}
+    100%{opacity:1;clip-path:inset(0 round 20px)}
+  }
+  @keyframes lux-glass-close{
+    from{opacity:1;clip-path:inset(0 round 20px)}
+    to{opacity:0;clip-path:inset(calc(100% - 54px) 0 0 calc(100% - 54px) round 18px)}
+  }
+  @keyframes lux-target-light{0%{outline-color:transparent;box-shadow:none}18%,44%{outline-color:#879cda;box-shadow:0 0 9px #8d9eeb32}100%{outline-color:transparent;box-shadow:none}}
   @media(prefers-reduced-motion:reduce){
     .lux-dock[data-mounted="true"] .lux-panel,.lux-dock[data-mounted="true"] .lux-panel[data-closing="true"],.lux-panel::before,.lux-focus-ray,.lux-highlight,.lux-screen-aura,.lux-aura-blue,.lux-aura-violet,.lux-send-progress{animation:none!important}
-    .lux-aura-blue,.lux-aura-violet{opacity:.5}
-    .cm-main,.lux-panel form.lux-composer{transition:none!important}
+    .lux-screen-aura{opacity:.68}
+    .lux-dock .lux-trigger,.lux-dock[data-mounted="true"] .lux-panel,.cm-main,.lux-panel form.lux-composer{transition:none!important}
   }
 }
 
 .cm-pair-guide{display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:center;gap:18px;margin:12px 0 24px}.cm-pair-guide h3{margin-top:0}.cm-pair-qr{width:100%;height:auto;background:white;border:1px solid #d9e2eb;border-radius:8px}.cm-pair-roles{display:flex;gap:8px;margin:12px 0}.cm-pair-roles button{flex:1}.cm-pair-roles button[aria-pressed=true]{background:#e5efff;border-color:#2469d2;color:#205dbe;font-weight:700}.cm-pair-guide code{overflow-wrap:anywhere}@media(max-width:620px){.cm-pair-guide{grid-template-columns:minmax(0,1fr)}.cm-pair-qr{width:180px;justify-self:center}}
+
+/* Inline Luxnora results use the same surface, without a separate renderer. */
+@media screen {
+  .lux-dock .lux-alert-dot{position:absolute;right:0;top:0;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#996018;color:#fff;font-size:12px;font-weight:700}
+  .lux-dock[data-alert="critical"] .lux-alert-dot{background:#a83b42}
+  .lux-dock[data-alert="critical"][data-open="true"] .lux-screen-aura{box-shadow:inset 0 0 0 2px #b74b527a,inset 0 0 14px #b74b521f}
+  .lux-dock[data-alert="critical"] .lux-aura-blue,.lux-dock[data-alert="critical"] .lux-aura-violet{opacity:0}
+  .lux-alert{padding:10px 12px;background:#fff4e3;color:#754b15;border:1px solid #dfc399;border-radius:12px;font-size:13px;max-height:20dvh;overflow:auto;flex:none}
+  .lux-dock[data-alert="critical"] .lux-alert{background:#fff0f1;color:#902e35;border-color:#e5b6ba}
+  .lux-alert p{margin:4px 0 0}
+  .lux-recovery{font-size:13px;color:var(--lux-muted);max-height:23dvh;overflow:auto;flex:none}
+  .lux-recovery summary,.lux-preview summary{min-height:44px;display:list-item;align-content:center;cursor:pointer}
+  .lux-recovery p{margin:4px 0;padding:8px;background:var(--lux-field);border-radius:8px}
+  .lux-recovery small,.lux-preview>small{display:block;font-size:12px;line-height:1.5;color:var(--lux-muted)}
+  .lux-preview{border:1px solid var(--lux-stroke);background:var(--lux-field);border-radius:12px;padding:12px;margin:10px 0;font-size:13px}
+  .lux-preview>strong{display:block;font-size:15px;margin-bottom:3px}
+  .lux-preview dl{margin:8px 0;display:grid;gap:4px}
+  .lux-preview dl>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--lux-stroke);padding:4px 0}
+  .lux-preview dd{margin:0;font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+  .lux-chart-legend{display:flex;gap:12px;font-size:12px;margin-top:10px;color:#325f99}
+  .lux-chart-legend span+span{color:#76579e}
+  .lux-chart{display:flex;gap:6px;overflow-x:auto;align-items:flex-end;margin-top:6px;padding-bottom:4px}
+  .lux-chart-column{min-width:38px;flex:1;text-align:center}
+  .lux-chart-bars{display:flex;justify-content:center;align-items:flex-end;gap:3px;height:88px;border-bottom:1px solid var(--lux-stroke)}
+  .lux-chart-bars i{width:36%;max-width:16px;background:#628ac9;border-radius:3px 3px 0 0}
+  .lux-chart-bars i+i{background:#9b80ca}
+  .lux-chart-column small{display:block;font-size:10px;white-space:nowrap}
+  .lux-preview table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+  .lux-preview :is(th,td){padding:4px;text-align:right;border-bottom:1px solid var(--lux-stroke)}
+  .lux-preview :is(th,td):first-child{text-align:left}
+}

@@ -86,7 +86,7 @@ export function interpret(raw:string,previous?:Plan):Interpretation {
     const clock=/((?:午前|午後)?\d{1,2}(?:時|:)(?:半|[0-5]?\d)?(?:分)?)(?:から|〜|~|－|–|—|-)((?:午前|午後)?\d{1,2}(?:時|:)(?:半|[0-5]?\d)?(?:分)?)/.exec(clause);
     const from=clock?timeOfDay(clock[1]):null, to=clock?timeOfDay(clock[2]):null;
     if(clock&&(from===null||to===null||from>=to)) return {plans:[],message:"時刻は同じ開催日で、終了を開始より後に指定してください。"};
-    const period=from!==null&&to!==null?{from,to}:clause.includes("午前")?"am":clause.includes("午後")?"pm":relative?Math.min(1440,Number(relative[1])*(relative[2]==="時間"?60:1)):undefined;
+    const period:Plan["period"]=from!==null&&to!==null?{from,to}:clause.includes("午前")?"am":clause.includes("午後")?"pm":relative?Math.min(1440,Number(relative[1])*(relative[2]==="時間"?60:1)):undefined;
     const operational=/開場して|閉場して|停止して|再起動|再開して|変えて|変更して|切り替えて|変更しよ|変えといて/.test(clause);
     const timed=/(?:午前|午後)?\d{1,2}(?:時|:)(?:半|[0-5]?\d)?(?:分)?/.exec(clause);
     const time=timed?timeOfDay(timed[0]):null;
@@ -133,7 +133,7 @@ export function interpret(raw:string,previous?:Plan):Interpretation {
     else if(/通過|入退場|入場|退場|計測/.test(clause)&&/履歴|記録一覧|記録を|記録画面|ログ/.test(clause)) intent="records";
     else if(/状況|実績|結果|運営|全体/.test(clause)&&/まとめ|報告|要約|概況|教えて|どう/.test(clause)) intent="briefing";
     else if((question&&/帰った|退場|退出|出た/.test(clause)&&!/入退場/.test(clause))||/^(?:じゃあ|では)?(?:退場|退出)(?:は|の方|だけ|を教えて|も)?$/.test(clause)) intent="exits";
-    else if((question&&/来た|来場|入った|入場|累計/.test(clause)&&!/入退場/.test(clause))||/^(?:じゃあ|では)?(?:入場|来場|累計)(?:は|の方|だけ|を教えて|も)?$/.test(clause)) intent="entries";
+    else if((question&&/来た|来場|入った|入りまし|入場|累計/.test(clause)&&!/入退場/.test(clause))||/^(?:じゃあ|では)?(?:入場|来場|累計)(?:は|の方|だけ|を教えて|も)?$/.test(clause)) intent="entries";
     else if(/滞在人数|現在人数|同時滞在|残ってる人|残っている人/.test(clause)||question&&/今|館内|室内|会場内|展示室内|いる|残っ/.test(clause)||/^(?:じゃあ|では)?(?:滞在|現在|今いる人)(?:は|の方|だけ|を教えて|も)?$/.test(clause)) intent="occupancy";
     else if(/混雑|混ん/.test(clause)&&/今日|状況|ピーク|一番/.test(clause)) intent="crowd";
     if(!intent&&prior?.intent==="stations"&&(both||role)&&/^(?:じゃあ|それなら|次は|あと|ついでに|あ、)?(?:入口|出口|両方|両端末|全端末)(?:の方|のほう)?(?:は|も|もお願い|も確認|も見て|も調べて|だけ|もどう|はどう|も頼む)?$/.test(clause)) intent="stations";

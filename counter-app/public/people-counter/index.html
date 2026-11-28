@@ -69,13 +69,13 @@
           <label hidden>開場日時 <input id="ledgerOpen" type="datetime-local"></label>
           <label hidden>閉場日時 <input id="ledgerClose" type="datetime-local"></label>
           <label hidden><input id="ledgerVerified" type="checkbox"> 開閉場時は0人で、入口・出口とも同期完了・記録確認済み</label>
-          <label id="pairNameField">端末名 <input id="counterStationName" maxlength="40" placeholder="例：受付用iPad" autocomplete="off"></label><button id="pairSubmit" class="button primary">申請</button>
+          <label id="pairNameField">端末名 <input id="counterStationName" maxlength="40" placeholder="例：受付用iPad" autocomplete="off"></label><button id="pairSubmit" class="button primary" disabled>申請</button>
         </form></section>
 <section id="pairWaitCard" class="card config-card" hidden><h2 id="pairWaitTitle">管理アプリで接続を承認</h2><fieldset class="area-controls">
           <legend>接続状況</legend>
           <button id="counterStationApply" class="button secondary" type="button" disabled>再申請</button>
           <p id="pairCodeGuide" class="hint">管理者が端末管理で許可すると、自動で計測画面が開きます。</p><p id="counterPairCode" class="hint" hidden></p><p id="pairExpiry" class="hint" hidden></p>
-          <p id="counterStationState" class="hint" role="status"></p><button id="pairRefresh" type="button" class="button secondary">承認状況を確認</button><button id="pairEdit" type="button" class="button secondary">接続先を変更</button>
+          <p id="counterStationState" class="hint" role="status"></p><button id="pairRefresh" type="button" class="button secondary">承認状況を確認</button><button id="pairEdit" type="button" class="button secondary">開催日を選び直す</button>
           <p id="counterRemoteControl" hidden class="hint" role="status"></p>
           <a href="../counter-management/" target="_blank" rel="noopener noreferrer">管理アプリを開く</a>
         </fieldset><button hidden id="syncLedger" type="button" class="button secondary">今すぐ同期</button><p hidden id="clockState" class="hint"></p></section>
@@ -243,9 +243,9 @@
 <footer>人数計測 · 映像は保存しません</footer>
 </main>
 </div>
-<script type="module" src="./ledger-ui.mjs?v=26"></script>
+<script type="module" src="./ledger-ui.mjs?v=27"></script>
 <script type="module" src="./adaptive-ui.mjs?v=17"></script>
 <script type="module" src="./app.js?v=18"></script>
-<script type="module" src="./station-ui.mjs?v=8"></script>
+<script type="module" src="./station-ui.mjs?v=9"></script>
 </body>
 </html>

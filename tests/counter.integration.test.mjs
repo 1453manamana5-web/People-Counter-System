@@ -59,7 +59,10 @@ test("real modules: event → two stations → trial → live → offline retry 
   assert.equal((await state()).stage,"prepare");
   await admin.events.publishCounterEnrollment(day);
   assert.deepEqual(await entry.listCounterEnrollmentDays(),[{id:day,name:"Integration",date:"2027-11-13"}]);
+  await assert.rejects(firestore.setDoc(firestore.doc(entryDb,"counterEnrollmentDays",day),{name:"fake",date:"2027-11-13"}),{code:"permission-denied"});
   await entry.requestCounterStation(day,{name:"入口",device:inDevice,role:"in"});
+  await entry.requestCounterStation(day,{name:"入口",device:inDevice,role:"in"}); // repeat application is idempotent
+  await assert.rejects(firestore.getDocs(firestore.collection(entryDb,"events",day,"counterDevices")),{code:"permission-denied"});
   await exit.requestCounterStation(day,{name:"出口",device:outDevice,role:"out"});
   assert.equal((await entry.readCounterStation(day)).status,"pending");
   await assert.rejects(entry.readCounterConfig(day,"live"),{code:"permission-denied"});

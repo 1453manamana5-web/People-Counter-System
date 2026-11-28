@@ -7,8 +7,6 @@ let editingPair=false;
 const query=new URLSearchParams(window.location.search);
 const incomingDay=query.get('day')||'';
 const validIncoming=/^[a-f0-9-]{36}_[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(incomingDay);
-const incomingName=(query.get('name')||'').slice(0,100);
-let linkApplied=false;
 let directory=[];
 let directoryLoading=false;
 let directoryLoaded=false;
@@ -34,10 +32,9 @@ function refreshStatus(){
  const state=window.counterLedger?.pairingStatus?.();
  const pending=state==='pending'&&!ended;
  const savedDayPlaceholder=()=>state==="unchecked"&&!!window.counterLedger?.day?.()&&!ended;
- if(!approved&&!pending&&(!savedDayPlaceholder())&&!directoryLoaded&&!directoryLoading)void loadDirectory();
- const savedDay=window.counterLedger?.day?.();
- if(!linkApplied&&validIncoming&&!approved&&(!savedDay||(ended&&savedDay!==incomingDay))){linkApplied=true;}
- const wait=!approved&&!ended&&state==="pending";
+ if(!approved&&(!pending||editingPair)&&(!savedDayPlaceholder())&&!directoryLoaded&&!directoryLoading)void loadDirectory();
+
+ const wait=!approved&&!ended&&state==="pending"&&!editingPair;
  $("pairFormCard").hidden=wait;
  $("pairWaitCard").hidden=!approved&&!wait;
  $("pairWaitTitle").textContent=approved?"接続状態":"管理アプリで接続を承認";
@@ -47,19 +44,17 @@ function refreshStatus(){
  $("pairRoleField").hidden=!approved;
  $("roleDirectionNotice").hidden=window.counterLedger?.directionCheck?.()!==true;
  $("pairCodeGuide").hidden=approved;
- $("pairEdit").hidden=true;
+ $("pairEdit").hidden=approved||!wait;
  $("pairRefresh").hidden=approved;
- const linked=false;
- $("pairDayField").hidden=approved||directory.length===1||linked;
+ $("pairDayField").hidden=approved||directory.length===1;
  $("pairReload").hidden=approved||wait;
  $("pairDirectoryState").hidden=approved||wait;
- $("pairSubmit").disabled=!approved&&(directoryLoading||!$("ledgerEvent").value);
- $("pairEdit").hidden=true;
+ $("pairSubmit").disabled=window.counterLedger?.setupBusy?.()===true||(!approved&&(directoryLoading||!directory.some(row=>row.id===$("ledgerEvent").value)));
  $("counterStationApply").hidden=true;
  const selected=directory.find(row=>row.id===$("ledgerEvent").value);
  $("pairLinkSummary").hidden=approved||!selected;
  $("pairLinkSummary").textContent=selected?selected.name+" · "+selected.date:"";
- if(wait)$("pairingHint").textContent="申請済みです。管理者が端末管理で許可するまでお待ちください。";
+ if(wait){$("pairingHint").textContent="申請済みです。管理者が端末管理で許可するまでお待ちください。";$("pairCodeGuide").textContent="端末名："+$("counterStationName").value+"。管理者にこの名前を伝えてください。";}
  if(approved!==wasPaired){wasPaired=approved;show(approved?"capture":"setup");return;}
  if(!approved&&workspace.dataset.page!=="setup"){show("setup");return;}
 
@@ -95,16 +90,16 @@ async function loadDirectory(){
   const preferred=directory.find(row=>row.id===current)||directory.find(row=>row.id===incomingDay)||(directory.length===1?directory[0]:null);
   if(!preferred){const option=document.createElement("option");option.value="";option.textContent="開催日を選択";select.prepend(option);}
   select.value=preferred?.id||"";$("ledgerEvent").value=select.value;
-  if(!$("counterStationName").value)$("counterStationName").value="受付端末";
+  if(!$("counterStationName").value)$("counterStationName").value=window.counterLedger?.defaultName?.()||"受付端末";
   $("pairDirectoryState").textContent=directory.length?"":"申請受付中の開催日がありません。管理者に端末管理を開いてもらい、再確認してください。";
  }catch(e){directory=[];$("ledgerEvent").value="";$("pairDirectoryState").textContent="開催日を確認できません。通信状況を確認して再試行してください。";}
  finally{directoryLoaded=true;directoryLoading=false;refreshStatus();}
 }
 $("pairDaySelect").addEventListener("change",()=>{$("ledgerEvent").value=$("pairDaySelect").value;refreshStatus();});
 $("pairReload").addEventListener("click",()=>void loadDirectory());
-$("pairEdit").addEventListener("click",()=>{editingPair=true;refreshStatus();});
+$("pairEdit").addEventListener("click",()=>{editingPair=true;void loadDirectory();refreshStatus();});
 $("ledgerSetup").addEventListener("submit",()=>{editingPair=false;});
 $("confirmRoleDirection").addEventListener("click",()=>{window.counterLedger?.confirmDirection?.();});
 $("pairRefresh").addEventListener("click",()=>window.counterLedger?.refreshPairing?.());
-window.addEventListener("online",refreshStatus);window.addEventListener("offline",refreshStatus);
+window.addEventListener("online",()=>{if(!paired()&&!directory.length)void loadDirectory();refreshStatus();});window.addEventListener("offline",refreshStatus);
 show("setup");

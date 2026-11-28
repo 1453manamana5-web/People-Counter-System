@@ -20,12 +20,25 @@ export function LuxnoraPanel({evidence,focus,cancel}:{evidence:Evidence;focus:(t
     clearTimeout(closeTimer.current);
     isOpen.current=next;
     setOpen(next);
-    changeMotion(next?"ignition":"convergence",next?"living":"idle",next?840:540);
-    if(next) {setMounted(true);if(!window.matchMedia("(pointer: coarse)").matches) requestAnimationFrame(()=>prompt.current?.focus({preventScroll:true}));}
-    else {
-      trigger.current?.focus();
-      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) setMounted(false);
-      else closeTimer.current=window.setTimeout(()=>setMounted(false),540);
+    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    clearTimeout(motionTimer.current);
+    if(next) {
+      setMounted(true);
+      if(inFlight.current) setMotion("checking");
+      else if(reduced) setMotion("idle");
+      else changeMotion("ignition","idle",580);
+      requestAnimationFrame(()=>{
+        if(!active.current||!isOpen.current)return;
+        if(window.matchMedia("(pointer: coarse)").matches||inFlight.current) closeButton.current?.focus({preventScroll:true});
+        else prompt.current?.focus({preventScroll:true});
+      });
+    } else {
+      if(reduced){setMotion("idle");setMounted(false);}
+      else {
+        changeMotion("convergence","idle",360);
+        closeTimer.current=window.setTimeout(()=>setMounted(false),360);
+      }
+      requestAnimationFrame(()=>{if(active.current&&!isOpen.current)trigger.current?.focus({preventScroll:true});});
     }
   }
   const [notes,setNotes]=useState<{prompt:string;response:Answer[]}[]>([]);
@@ -54,6 +67,7 @@ export function LuxnoraPanel({evidence,focus,cancel}:{evidence:Evidence;focus:(t
   useEffect(()=>{latestEvidence.current=evidence;},[evidence]);
   const prompt=useRef<HTMLInputElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
+  const closeButton=useRef<HTMLButtonElement>(null);
   async function submit(event:FormEvent) {
     event.preventDefault();
     const text=input.trim();
@@ -69,7 +83,7 @@ export function LuxnoraPanel({evidence,focus,cancel}:{evidence:Evidence;focus:(t
       if(intent) plan={plans:[{intent,focus:/見せ|表示|確認|開い|調べ|移動/.test(text),readOnly:true,role:text.includes("入口")&&text.includes("出口")?undefined:text.includes("入口")?"in":text.includes("出口")?"out":undefined}]};
       inFlight.current=false;
       setWorking(false);
-      if(isOpen.current) setMotion("living");
+      if(isOpen.current) setMotion("idle");
     }
     const response=plan.plans.map(item=>answer(item,latestEvidence.current));
     if(plan.reset) {previous.current=undefined;cancel();setOffered(null);setMonitor(null);}
@@ -80,7 +94,7 @@ export function LuxnoraPanel({evidence,focus,cancel}:{evidence:Evidence;focus:(t
     setInput("");
     const item=response.find(result=>result.target);
     if(isOpen.current&&item?.target) focus(item.target,item.plan);
-    if(isOpen.current&&response.some(item=>item.target==="graph")&&latestEvidence.current.prediction.length>0) changeMotion("forecast","living",1800);
+    if(isOpen.current&&response.some(item=>item.target==="graph")&&latestEvidence.current.prediction.length>0) changeMotion("forecast","idle",800);
   }
   const last=notes.at(-1);
   const detailed=last?.response.some(row=>row.target==="compare"||row.target==="graph"||row.text.length>150);
@@ -90,7 +104,7 @@ export function LuxnoraPanel({evidence,focus,cancel}:{evidence:Evidence;focus:(t
     {mounted&&<section id="lux-panel" className="lux-panel" data-closing={!open} inert={!open} aria-label="Luxnoraとの会話" onKeyDown={e=>{
       if(e.key==="Escape"){e.stopPropagation();changeOpen(false);}
     }}>
-      <header><span className="lux-panel-brand"><picture className="lux-header-mark"><source media="(prefers-reduced-motion: reduce)" srcSet={motionAsset+"#idle"}/><img key={motion} alt="" width="42" height="36" src={motionAsset+"#"+motion}/></picture><strong>Luxnora</strong></span><button className="lux-close" onClick={()=>changeOpen(false)} aria-label="会話を閉じる"><span aria-hidden="true">×</span></button></header>
+      <header><span className="lux-panel-brand"><picture className="lux-header-mark"><source media="(prefers-reduced-motion: reduce)" srcSet={motionAsset+"#idle"}/><img key={motion} alt="" width="42" height="36" src={motionAsset+"#"+motion}/></picture><strong>Luxnora</strong></span><button ref={closeButton} className="lux-close" onClick={()=>changeOpen(false)} aria-label="会話を閉じる"><span aria-hidden="true">×</span></button></header>
       <div ref={replies} className="lux-answers" role="log" aria-label="会話">
         {working&&<p className="lux-progress" role="status">依頼を確認しています…</p>}
         {notes.map((note,i)=><div className="lux-turn" key={i}><p className="lux-question">{note.prompt}</p>{note.response.map((item,index)=><p className="lux-response" key={index}>{item.text}{item.target&&note.response.length>1&&<button type="button" className="cm-text-action" onClick={()=>focus(item.target!,item.plan)}>該当箇所を表示</button>}</p>)}</div>)}
@@ -109,7 +123,7 @@ export function LuxnoraPanel({evidence,focus,cancel}:{evidence:Evidence;focus:(t
         </button>
       </form>
     </section>}
-    <button ref={trigger} className="lux-trigger" aria-label="Luxnora" aria-expanded={open} aria-controls="lux-panel" onClick={()=>changeOpen(!open)}>
+    <button ref={trigger} className="lux-trigger" aria-label="Luxnora" aria-expanded={open} aria-controls={mounted?"lux-panel":undefined} tabIndex={open?-1:0} aria-hidden={open||undefined} onClick={()=>changeOpen(!open)}>
       <picture>
         <source media="(prefers-reduced-motion: reduce)" srcSet={motionAsset+"#idle"}/>
         <img className="lux-mark" alt="" width="43" height="37" src={motionAsset+"#"+(open?"idle":motion)}/>

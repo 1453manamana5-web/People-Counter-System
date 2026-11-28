@@ -1,9 +1,9 @@
-import QRCode from "qrcode";
 import {useEffect,useState} from "react";
 import {collection,doc,getDocsFromServer,limit,onSnapshot,orderBy,query,runTransaction,serverTimestamp,Timestamp} from "firebase/firestore";
 import {getFirebaseDb,getFirebaseUid} from "../../counter-app/src/managerFirebaseClient";
 import {stationActions,stationResults} from "../../counter-app/public/people-counter/station-command.mjs";
-import {findCounterPair,saveCounterStation,type CounterStation} from "./counterManagementData";
+import type {CounterStation} from "./counterManagementData";
+import {publishCounterEnrollment} from "./counterEvents";
 
 type Action=keyof typeof stationActions;
 type Command={
@@ -48,55 +48,23 @@ async function issue(day:string,stationUid:string,action:Action) {
 }
 
 export function CounterPairPanel({day,enabled,eventName}:{day:string;enabled:boolean;eventName?:string}) {
-  const link=new URL("../people-counter/",window.location.href);
-  link.searchParams.set("day",day);
-  if(eventName)link.searchParams.set("name",eventName.slice(0,100));
-  const qr=QRCode.create(link.href,{errorCorrectionLevel:"M"}).modules;
-  const qrPath=Array.from({length:qr.size},(_,y)=>Array.from({length:qr.size},(_,x)=>qr.get(y,x)?`M${x+4} ${y+4}h1v1h-1z`:"").join("")).join("");
-  async function copyLink(){try{await navigator.clipboard.writeText(link.href);setNote("接続リンクをコピーしました。受付端末で開いてください。");}catch{setNote("リンクを長押ししてコピーしてください。");}}
-  const [code,setCode]=useState("");
-  const [preview,setPreview]=useState<{code:string;station:CounterStation}|null>(null);
-  const [busy,setBusy]=useState(false);
-  const [note,setNote]=useState("");
-  async function search() {
-    setBusy(true);setPreview(null);setNote("");
-    try {setPreview({code,station:await findCounterPair(day,code)});}
-    catch(e){setNote(e instanceof Error&&!("code" in e)?e.message:"コードを確認できませんでした。数秒後に再試行してください。");}
-    finally{setBusy(false);}
-  }
-  async function approve(form:HTMLFormElement) {
-    if (!preview) return;
-    const fields=new FormData(form),role=fields.get("role")==="out"?"out":"in",name=String(fields.get("name")??"");
-    setBusy(true);setNote("");
-    try {
-      await saveCounterStation(day,preview.station.uid,{name,role,status:"approved"},preview.code);
-      setPreview(null);setCode("");setNote("接続しました。受付端末は自動で計測画面に切り替わります。");
-    }catch(e){setNote(e instanceof Error&&!("code" in e)?e.message:"接続を承認できませんでした。コードの期限と端末の割り当てを確認してください。");}
-    finally{setBusy(false);}
-  }
+  const [state,setState]=useState<"idle"|"loading"|"ready"|"error">("idle");
+  const [retry,setRetry]=useState(0);
+  useEffect(()=>{
+    if(!enabled)return;
+    let active=true;setState("loading");
+    void publishCounterEnrollment(day).then(()=>{if(active)setState("ready");},()=>{if(active)setState("error");});
+    return()=>{active=false;};
+  },[day,enabled,eventName,retry]);
+  const url=new URL("../people-counter/",window.location.href).href;
   return <section className="cm-section">
-    <h2>受付端末を接続</h2>
-    {!enabled?<p className="cm-caption">現在は接続できません。開催日と管理画面の接続状態を確認してください。</p>:<div className="cm-pair-guide">
-      <div><h3>1. 受付端末でQRを読み取る</h3><p className="cm-caption">{eventName||"選択中のイベント"} · {day.slice(-10)}</p>
-      <p className="cm-caption">受付用iPadのカメラでQRを読み取り、Safariで開きます。</p>
-      <div className="cm-form"><button type="button" onClick={()=>void copyLink()}>接続リンクをコピー</button><a href={link.href} target="_blank" rel="noopener noreferrer">この端末で開く</a></div>
-      <details><summary>開催日IDを直接入力する場合</summary><p><code>{day}</code></p></details></div>
-      <svg className="cm-pair-qr" viewBox={`0 0 ${qr.size+8} ${qr.size+8}`} role="img" aria-label="受付端末の共通接続QR" shapeRendering="crispEdges"><rect width={qr.size+8} height={qr.size+8} fill="white"/><path d={qrPath} fill="#111"/></svg>
-    </div>}
-    <h3>2. 受付端末に表示された6桁のコードを入力</h3>
-    <p className="cm-caption">コードは5分間有効です。端末名と役割を確認して承認してください。</p>
-    <form className="cm-form" onSubmit={e=>{e.preventDefault();void search();}}>
-      <label>接続コード<input value={code} inputMode="numeric" autoComplete="off" required maxLength={6} pattern="[0-9]{6}"
-        onChange={e=>{setCode(e.target.value.replace(/[^0-9]/g,""));setPreview(null);}} disabled={!enabled||busy}/></label>
-      <button disabled={!enabled||busy}>端末を確認</button>
-    </form>
-    {preview&&<form className="cm-form" onSubmit={e=>{e.preventDefault();void approve(e.currentTarget);}}>
-      <p>確認した端末　<b>{preview.station.name}</b></p>
-      <label>端末名<input name="name" required maxLength={60} defaultValue={preview.station.name}/></label>
-      <label>役割<select name="role" defaultValue={preview.station.role}><option value="in">入口</option><option value="out">出口</option></select></label>
-      <button className="cm-primary" disabled={!enabled||busy}>接続を承認</button>
-    </form>}
-    {note&&<p role="status">{note}</p>}
+    <h2>受付端末の申請</h2>
+    <p className="cm-caption">{eventName||"選択中のイベント"} · {day.slice(-10)}</p>
+    {!enabled?<p>現在は新規申請を受け付けていません。</p>:<>
+      <p role="status">{state==="ready"?"申請受付中":state==="error"?"申請受付を開始できませんでした。": "申請受付を確認中…"}</p>
+      <p>受付用iPadで受付アプリを開き、「申請」を押してください。このページに申請が届いたら、端末名を確認して許可します。</p>
+      <div className="cm-form"><a href={url} target="_blank" rel="noopener noreferrer">受付アプリを開く</a>{state==="error"&&<button type="button" onClick={()=>setRetry(v=>v+1)}>再試行</button>}</div>
+    </>}
   </section>;
 }
 

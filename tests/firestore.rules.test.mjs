@@ -32,14 +32,14 @@ test("all QR ticket paths remain closed, even for managers",async()=>{
   await assertFails(getDoc(doc(manager(),...path)));await assertFails(setDoc(doc(manager(),...path),{test:true}));
  }
 });
-test("pending station cannot approve itself or receive approval without pairing",async()=>{
+test("pending station cannot approve itself; a manager can grant a listed request",async()=>{
  const db=anon(),ref=doc(db,"events",day,"counterDevices","station");
  await assertSucceeds(getDoc(ref));
  await assertFails(updateDoc(ref,{status:"approved"}));
  const admin=manager(),batch=writeBatch(admin),audit={updatedAt:serverTimestamp(),updatedByUid:"admin"};
  batch.update(doc(admin,"events",day,"counterDevices","station"),{status:"approved",...audit});
  batch.set(doc(admin,"events",day,"counterAssignments","in"),{uid:"station",...audit});
- await assertFails(batch.commit());
+ await assertSucceeds(batch.commit());
 });
 test("native event and both mode configs can be created together",async()=>{
  const db=manager("deputy"),id="87654321-1234-4234-8234-123456789012",d=id+"_2027-11-15",audit={updatedAt:serverTimestamp(),updatedByUid:"deputy"},batch=writeBatch(db);

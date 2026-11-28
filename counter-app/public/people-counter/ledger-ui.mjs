@@ -104,17 +104,13 @@ function renderStation() {
     ended:'開催日終了・受付解除', unchecked:'端末登録の状態を未確認', missing:'未申請', pending:'承認待ち', approved:'承認済み',
     rejected:'申請が却下されました', revoked:'端末承認が解除されました', mismatch:'このSafariの登録と端末IDが一致しません',
   };
-  $('counterStationState').textContent = !settings ? '運用設定を保存すると端末登録を申請できます。'
+  $('counterStationState').textContent = !settings ? '開催日を選択して申請してください。'
     : (dayEnded ? statuses.ended : (statuses[stationState] ?? statuses.unchecked)) + (assignedRole ? ' · 管理側の指定 ' + (assignedRole === 'out' ? '出口' : '入口') : '') +
       (stationNote ? ' · ' + stationNote : '');
-  const paired = dedicatedDay(settings);
-  const invitation = paired ? load(pairingKey(settings)) : null;
-  const remaining = invitation && device === invitation.device ? Math.max(0,300000 - (Date.now() - invitation.displayedAt)) : 0;
-  $('counterStationApply').textContent = '接続コードを再発行';
-  $('counterStationApply').disabled = pairingBusy || !settings || !device || dayEnded || !['unchecked','missing',...(paired ? ['pending','rejected','revoked'] : [])].includes(stationState) || remaining > 270000;
-  $('counterPairCode').textContent = stationState === 'pending' && remaining > 0 ?
-    invitation.code : '';
-  $('pairExpiry').textContent = remaining > 0 && stationState === 'pending' ? '有効期限：残り約 '+Math.ceil(remaining/60000)+'分' : stationState==='pending' ? 'コードの有効期限が切れました。再発行してください。' : '';
+  $('counterStationApply').textContent = '再申請';
+  $('counterStationApply').disabled = pairingBusy || !settings || !device || dayEnded || !['rejected','revoked','missing'].includes(stationState);
+  $('counterPairCode').textContent = '';
+  $('pairExpiry').textContent = '';
   $('counterRemoteControl').textContent = captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
@@ -507,7 +503,7 @@ $('ledgerSetup').addEventListener('submit', async event => {
   event.preventDefault();
   if(pairingBusy||roleChangeBusy)return;
   const wasPaired=pairingReady();
-  if(!wasPaired && !$('counterStationName').value.trim())return error('端末名を入力してください。');
+  if(!wasPaired && !$('counterStationName').value.trim())$('counterStationName').value='受付端末';
   if (window.counterAdaptive?.isolated()) return error('認識設定の試験を終了してから運用設定を変更してください。');
   if (! $('stopButton').disabled) return error('カメラを停止してから設定してください。');
   const eventId = $('ledgerEvent').value.trim();
@@ -641,10 +637,8 @@ async function requestPairing() {
     if(settings!==config)return;
     localStorage.setItem(pairingNameKey(config),JSON.stringify(name));
     if(existing?.status==='approved'){await checkStation(config,remote);return;}
-    const saved=load(pairingKey(config));
-    if(existing?.status==='pending'&&saved?.device===device&&Date.now()-saved.displayedAt<30000){await checkStation(config,remote);return;}
-    const code = await deadline(remote.enrollCounterStation(config.eventId,{name,device,role:config.role},dedicatedDay(config)));
-    if (code && settings === config) localStorage.setItem(pairingKey(config),JSON.stringify({code,displayedAt:Date.now(),device}));
+    if(existing?.status==='pending'){await checkStation(config,remote);return;}
+    await deadline(remote.requestCounterStation(config.eventId,{name,device,role:config.role}));
     if (settings === config) {
       error('');
       await checkStation(config,remote);
@@ -680,7 +674,7 @@ function attach(value) {
   schedule(500);
   scheduleControl(500);
 }
-window.counterLedger = {capture, role: () => settings?.role, configured: () => !!settings, pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode} : null, attach, changed, captureBlockReason};
+window.counterLedger = {capture, role: () => settings?.role, configured: () => !!settings, enrollmentDays: async () => deadline((await deadline(remoteApi())).listCounterEnrollmentDays()), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode} : null, attach, changed, captureBlockReason};
 if (window.counterRecordStore) attach(window.counterRecordStore);
 fillRecord();
 renderState();
@@ -693,7 +687,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v26') &&
+      ready = (await caches.keys()).includes('pcs-counter-v27') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

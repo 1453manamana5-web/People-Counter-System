@@ -9,6 +9,9 @@ const incomingDay=query.get('day')||'';
 const validIncoming=/^[a-f0-9-]{36}_[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(incomingDay);
 const incomingName=(query.get('name')||'').slice(0,100);
 let linkApplied=false;
+let directory=[];
+let directoryLoading=false;
+let directoryLoaded=false;
 const paired=()=>window.counterLedger?.paired?.()===true;
 function show(page){
  if(!paired())page="setup";
@@ -27,33 +30,36 @@ function refreshStatus(){
  $("pairingIntro").hidden=approved;
  const ended=window.counterLedger?.ended?.()===true;
  $("pairingTitle").textContent=ended?"開催日が終了しました":"受付端末を接続";
- $("pairingHint").textContent=ended?"受付は解除されました。未同期記録は保持します。次の開催日へ接続してください。":"管理アプリで表示した接続QRから開くと開催日IDの入力は不要です。";
+ $("pairingHint").textContent=ended?"受付は解除されました。未同期記録は保持します。次の開催日へ接続してください。":"申請を押し、管理者の許可を待ってください。";
  const state=window.counterLedger?.pairingStatus?.();
+ const pending=state==='pending'&&!ended;
+ const savedDayPlaceholder=()=>state==="unchecked"&&!!window.counterLedger?.day?.()&&!ended;
+ if(!approved&&!pending&&(!savedDayPlaceholder())&&!directoryLoaded&&!directoryLoading)void loadDirectory();
  const savedDay=window.counterLedger?.day?.();
- if(!linkApplied&&validIncoming&&!approved&&(!savedDay||(ended&&savedDay!==incomingDay))){
-  $("ledgerEvent").value=incomingDay;
-  $("counterStationName").value="受付端末";
-  linkApplied=true;
- }
- const wait=!approved&&!ended&&state==="pending"&&!editingPair;
+ if(!linkApplied&&validIncoming&&!approved&&(!savedDay||(ended&&savedDay!==incomingDay))){linkApplied=true;}
+ const wait=!approved&&!ended&&state==="pending";
  $("pairFormCard").hidden=wait;
  $("pairWaitCard").hidden=!approved&&!wait;
  $("pairWaitTitle").textContent=approved?"接続状態":"管理アプリで接続を承認";
  $("pairFormTitle").textContent=approved?"開催日・運用設定":"接続先を設定";
- $("pairSubmit").textContent=approved?"設定を保存":"接続コードを発行";
+ $("pairSubmit").textContent=approved?"設定を保存":"申請";
  $("pairNameField").hidden=approved;
  $("pairRoleField").hidden=!approved;
  $("roleDirectionNotice").hidden=window.counterLedger?.directionCheck?.()!==true;
  $("pairCodeGuide").hidden=approved;
- $("pairEdit").hidden=approved;
+ $("pairEdit").hidden=true;
  $("pairRefresh").hidden=approved;
- const linked=!approved&&validIncoming&&$("ledgerEvent").value===incomingDay&&!editingPair;
- $("pairDayField").hidden=linked;
- $("pairEdit").hidden=approved;
- $("counterStationApply").hidden=approved;
- $("pairLinkSummary").hidden=!linked;
- $("pairLinkSummary").textContent=(incomingName||"選択された開催日")+" · "+incomingDay.slice(-10);
- if(wait)$("pairingHint").textContent="受付端末に表示されたコードを管理アプリで入力し、承認してください。";
+ const linked=false;
+ $("pairDayField").hidden=approved||directory.length===1||linked;
+ $("pairReload").hidden=approved||wait;
+ $("pairDirectoryState").hidden=approved||wait;
+ $("pairSubmit").disabled=!approved&&(directoryLoading||!$("ledgerEvent").value);
+ $("pairEdit").hidden=true;
+ $("counterStationApply").hidden=true;
+ const selected=directory.find(row=>row.id===$("ledgerEvent").value);
+ $("pairLinkSummary").hidden=approved||!selected;
+ $("pairLinkSummary").textContent=selected?selected.name+" · "+selected.date:"";
+ if(wait)$("pairingHint").textContent="申請済みです。管理者が端末管理で許可するまでお待ちください。";
  if(approved!==wasPaired){wasPaired=approved;show(approved?"capture":"setup");return;}
  if(!approved&&workspace.dataset.page!=="setup"){show("setup");return;}
 
@@ -77,6 +83,25 @@ const observer=new MutationObserver(refreshStatus);
 for(const id of ["counterStationState","counterRemoteControl","ledgerSummary","ledgerState","status","total"])observer.observe($(id),{childList:true,characterData:true,subtree:true});
 window.addEventListener("pcs-counter-role-changed",refreshStatus);
 window.addEventListener("pcs-counter-control-changed",refreshStatus);
+async function loadDirectory(){
+ if(directoryLoading||paired())return;
+ directoryLoading=true;
+ $("pairDirectoryState").textContent="開催日を確認しています…";
+ try{
+  directory=await window.counterLedger.enrollmentDays();
+  const select=$("pairDaySelect"),current=$("ledgerEvent").value;
+  select.replaceChildren();
+  for(const row of directory){const option=document.createElement("option");option.value=row.id;option.textContent=row.name+" · "+row.date;select.append(option);}
+  const preferred=directory.find(row=>row.id===current)||directory.find(row=>row.id===incomingDay)||(directory.length===1?directory[0]:null);
+  if(!preferred){const option=document.createElement("option");option.value="";option.textContent="開催日を選択";select.prepend(option);}
+  select.value=preferred?.id||"";$("ledgerEvent").value=select.value;
+  if(!$("counterStationName").value)$("counterStationName").value="受付端末";
+  $("pairDirectoryState").textContent=directory.length?"":"申請受付中の開催日がありません。管理者に端末管理を開いてもらい、再確認してください。";
+ }catch(e){directory=[];$("ledgerEvent").value="";$("pairDirectoryState").textContent="開催日を確認できません。通信状況を確認して再試行してください。";}
+ finally{directoryLoaded=true;directoryLoading=false;refreshStatus();}
+}
+$("pairDaySelect").addEventListener("change",()=>{$("ledgerEvent").value=$("pairDaySelect").value;refreshStatus();});
+$("pairReload").addEventListener("click",()=>void loadDirectory());
 $("pairEdit").addEventListener("click",()=>{editingPair=true;refreshStatus();});
 $("ledgerSetup").addEventListener("submit",()=>{editingPair=false;});
 $("confirmRoleDirection").addEventListener("click",()=>{window.counterLedger?.confirmDirection?.();});

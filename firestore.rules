@@ -162,6 +162,19 @@ service cloud.firestore {
         && validCounterAudit(request.resource.data);
     }
 
+    // The enrollment directory exposes labels/dates only, not private event data.
+    match /counterEnrollmentDays/{id} {
+      function validEnrollment(data) {
+        let day = get(counterDayPath(id)).data;
+        return day.stage != "finished" && data.keys().hasOnly(["name","date"])
+          && data.date == day.date && data.name is string && data.name.size() <= 100
+          && data.name == get(/databases/$(database)/documents/counterEvents/$(day.eventId)).data.name;
+      }
+      allow get: if anonymousManagerSession();
+      allow list: if anonymousManagerSession() && request.query.limit <= 50;
+      allow create, update: if counterOperator() && validEnrollment(request.resource.data);
+      allow delete: if counterOperator();
+    }
     match /counterDays/{id} {
       function validDay(data) {
         return data.keys().hasOnly(["eventId","date","start","end","stage","opened","trialOpened",
@@ -434,7 +447,7 @@ service cloud.firestore {
             && validCounterDeviceDecision(request.resource.data)
             && assignmentMatches(request.resource.data)
             && (request.resource.data.status != "approved" || (counterDayAcceptsPairing(eventId) && (resource.data.status == "approved"
-              || (resource.data.status == "pending" && matchesPairing(request.resource.data)))))
+              || resource.data.status == "pending")))
             && (counterAdministrator() || (resource.data.status == "approved" && request.resource.data.status == "revoked"
                && get(counterDayPath(eventId)).data.get("finalized",null) == null && getAfter(counterDayPath(eventId)).data.finalized != null)
                || (resource.data.status in ["pending","approved"]

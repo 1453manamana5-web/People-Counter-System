@@ -53,6 +53,20 @@ export async function createCounterSeries(details:{name:string;venue:string;days
   return scopeId(id,[...schedules].sort((a,b)=>a.date.localeCompare(b.date))[0].date);
 }
 
+// Publish only the event label/date needed by unregistered reception installations.
+export async function publishCounterEnrollment(id:string) {
+  const db=getFirebaseDb();
+  await runTransaction(db,async tx=>{
+    const ref=doc(db,"counterEnrollmentDays",id);
+    const day=readDay(id,(await tx.get(doc(db,"counterDays",id))).data());
+    if(!day||day.stage==="finished")throw Error("終了した開催日は申請を受け付けられません。");
+    const series=(await tx.get(doc(db,"counterEvents",day.eventId))).data();
+    if(typeof series?.name!=="string")throw Error("イベント名を確認できません。");
+    const current=await tx.get(ref);
+    if(current.get("name")!==series.name||current.get("date")!==day.date)tx.set(ref,{name:series.name,date:day.date});
+  });
+}
+
 export async function operateCounterDay(id:string, expected:number, command:Command, review:{empty:boolean;synced:boolean}) {
   const uid=await getFirebaseUid(),db=getFirebaseDb(),op=crypto.randomUUID();
   const ref=doc(db,"counterDays",id);
@@ -73,6 +87,7 @@ export async function operateCounterDay(id:string, expected:number, command:Comm
       transaction.update(station.ref,{status:'revoked',...audit(uid)});
       transaction.set(active[i].ref,{uid:null,...audit(uid)});
     }
+    if(command==="finish")transaction.delete(doc(db,"counterEnrollmentDays",id));
     transaction.set(ref,{eventId:fields.eventId,date:fields.date,start:fields.start,end:fields.end,
       stage,opened,trialOpened,closing,ended,emptyConfirmed,finalized,version,operation:op,...audit(uid)});
     transaction.set(doc(db,"counterDays",id,"actions",op),{from:current.stage,to:stage,command,version,...audit(uid)});

@@ -441,8 +441,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             report={analysis} rows={operations} from={config.opened} to={config.closed??now} mode={mode} scope={eventId}
             name={eventName} venue={series?.venue} current={ready&&!invalidRows&&stationsCurrent&&pending===0}/>}
           {page==="analysis"&&catalog&&<div data-lux-focus="compare"><CounterComparison key={day?.eventId??"catalog"} catalog={catalog} initialSeriesId={day?.eventId} initialView={focusRequest?.target==="compare"?"year":undefined}/></div>}
-          {page==="stations"&&nativeDay&&<CounterPairPanel key={eventId} day={eventId} eventName={eventName} enabled={ready&&!working&&day?.stage!=="finished"}/>}
-          {page === "stations" && <StationList stations={stations} mode={mode} now={now} admin={admin} dedicated={nativeDay} enabled={ready&&!working}
+          {page==="stations"&&nativeDay&&<CounterPairPanel key={eventId} day={eventId} eventName={eventName} enabled={ready&&day?.stage!=="finished"}/>}
+          {page === "stations" && <StationList stations={stations} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
             loading={data?.stations.source === "pending" || !data} perform={perform} eventId={eventId} version={day?.version} />}
           {page === "records" && <div data-lux-focus="records"><Records key={scope+":"+(direction??"all")} initialDirection={direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
             loading={data?.operations.source==="pending" || !data} perform={perform} now={now} /></div>}
@@ -597,13 +597,13 @@ function DeviceSignal({station,now}:{station:CounterStation;now:number}) {
   const live = station.lastSeen !== undefined && now-station.lastSeen<=freshMs;
   return <span className={live ? "cm-health is-ready":"cm-health"}>{live ? "通信確認済み" : "現在は未確認"}</span>;
 }
-function StationList({stations,mode,now,admin,dedicated,enabled,loading,perform,eventId,version}: {
-  stations:CounterStation[];mode:CounterMode;now:number;admin:boolean;dedicated:boolean;enabled:boolean;loading:boolean;perform:Mutation;eventId:string;version?:number;
+function StationList({stations,mode,now,admin,dedicated,finished,enabled,loading,perform,eventId,version}: {
+  stations:CounterStation[];mode:CounterMode;now:number;admin:boolean;dedicated:boolean;finished:boolean;enabled:boolean;loading:boolean;perform:Mutation;eventId:string;version?:number;
 }) {
-  return <section className="cm-section" data-lux-focus="stations"><h2>登録端末</h2><p className="cm-caption">計測画面からこのイベントIDで申請してください。 <code>{eventId}</code></p>
+  return <section className="cm-section" data-lux-focus="stations"><h2>端末管理{stations.some(row=>row.status==="pending")?` · 承認待ち ${stations.filter(row=>row.status==="pending").length}件`:""}</h2><p className="cm-caption">現地の受付端末から届いた申請だけを許可してください。</p>
     {loading ? <p className="cm-empty">端末を読み込んでいます。</p> : stations.length === 0 ? <p className="cm-empty">申請された端末がありません。</p> :
       <ul className="cm-stations">{[...stations].sort((a,b) => Number(b.status==="pending")-Number(a.status==="pending") || a.name.localeCompare(b.name,"ja")).map(station =>
-        <li key={station.uid} data-lux-focus={station.status==="approved"?station.role:undefined}><div className="cm-device-title"><StationBadge role={station.role}/><h3>{station.name}</h3><span>{statusTitle[station.status]}</span></div>
+        <li key={station.uid} data-lux-focus={station.status==="approved"?station.role:undefined}><div className="cm-device-title">{station.status==="approved"&&<StationBadge role={station.role}/>}<h3>{station.name}</h3><span>{statusTitle[station.status]}</span></div>
           <div className="cm-device-meta"><DeviceSignal station={station} now={now}/><span>最終通信 {stamp(station.lastSeen)}</span>
             <span>{station.mode ? modeTitle[station.mode]+"運用" : "運用未確認"}</span>{station.mode && station.mode !== mode && <span>表示中の運用と異なります</span>}</div>
           <dl className="cm-definition cm-telemetry"><dt>カメラ</dt><dd>{station.camera === undefined ? "—" : station.camera ? "稼働" : "停止"}</dd>
@@ -620,8 +620,8 @@ function StationList({stations,mode,now,admin,dedicated,enabled,loading,perform,
               {({recovering:"復旧開始",verified:"復旧確認",failed:"現地確認待ち"})[station.lux.activity.state as "recovering"|"verified"|"failed"]??"結果未確認"}</p>}
           </details>}
           {dedicated&&station.status==="approved"&&<CounterRemotePanel day={eventId} station={station} enabled={enabled} now={now}/>}
-          {dedicated&&station.status!=="approved"&&<p className="cm-caption">計測端末で接続コードを表示し、上のペアリング欄で承認してください。</p>}
-          {((!dedicated&&admin)||(dedicated&&station.status==="approved")) && <form className="cm-inline-form" key={station.uid+":"+station.name+":"+station.role+":"+station.status} onSubmit={event => {
+          {dedicated&&station.status==="pending"&&<p className="cm-caption">申請元の端末名を確認し、入口または出口を割り当ててください。</p>}
+          {((!dedicated&&admin)||(dedicated&&(station.status==="approved"||station.status==="pending"&&!finished))) && <form className="cm-inline-form" key={station.uid+":"+station.name+":"+station.role+":"+station.status} onSubmit={event => {
             event.preventDefault();
             const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
             const fields = new FormData(event.currentTarget);
@@ -638,8 +638,8 @@ function StationList({stations,mode,now,admin,dedicated,enabled,loading,perform,
                 !window.confirm("役割変更の前に端末を停止し、以前の役割の未同期記録がないことを確認してください。続行しますか？")) return;
             void perform(() => saveCounterStation(eventId,station.uid,{name,role,...(status ? {status}:{})}),"端末情報を更新しました。");
           }}><label>端末名<input name="name" defaultValue={station.name} maxLength={60} required disabled={!enabled}/></label>
-            <label>役割<select name="role" defaultValue={station.role} disabled={!enabled}><option value="in">入口</option><option value="out">出口</option></select></label>
-            {station.status === "pending" ? <><button className="cm-primary" disabled={!enabled} value="approved">承認</button><button disabled={!enabled} value="rejected">拒否</button></>
+            <label>役割<select name="role" defaultValue={station.status==="pending"&&stations.some(row=>row.status==="approved"&&row.role==="in")?"out":station.role} disabled={!enabled||finished}><option value="in">入口</option><option value="out">出口</option></select></label>
+            {station.status === "pending" ? <><button className="cm-primary" disabled={!enabled||finished||dedicated&&stations.filter(row=>row.status==="approved").length>=2} value="approved">許可</button><button disabled={!enabled} value="rejected">拒否</button></>
               : station.status === "approved" ? <><button disabled={!enabled}>変更を保存</button>{admin&&<button disabled={!enabled} value="revoked">承認を解除</button>}</>
               : <button disabled={!enabled} value="approved">再承認</button>}
           </form>}

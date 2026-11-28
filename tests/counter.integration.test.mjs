@@ -57,20 +57,19 @@ test("real modules: event → two stations → trial → live → offline retry 
   const day=await admin.events.createCounterSeries({name:"Integration",venue:"Test room",days:[{date:"2027-11-13",start:"09:00",end:"15:00"}]});
   const state=async()=> (await admin.events.listCounterSeries()).days.find(row=>row.id===day);
   assert.equal((await state()).stage,"prepare");
-  assert.equal(await entry.enrollCounterStation(day,{name:"入口",device:inDevice,role:"in"},true),"481206");
-  assert.equal(await exit.enrollCounterStation(day,{name:"出口",device:outDevice,role:"out"},true),"907314");
+  await admin.events.publishCounterEnrollment(day);
+  assert.deepEqual(await entry.listCounterEnrollmentDays(),[{id:day,name:"Integration",date:"2027-11-13"}]);
+  await entry.requestCounterStation(day,{name:"入口",device:inDevice,role:"in"});
+  await exit.requestCounterStation(day,{name:"出口",device:outDevice,role:"out"});
   assert.equal((await entry.readCounterStation(day)).status,"pending");
   await assert.rejects(entry.readCounterConfig(day,"live"),{code:"permission-denied"});
-  const a=await admin.data.findCounterPair(day,"481206");
-  const b=await second.data.findCounterPair(day,"907314");
-  assert.equal(a.uid,"entrance");assert.equal(b.uid,"exit");
-  await admin.data.saveCounterStation(day,a.uid,{status:"approved",role:"in"}, "481206");
+  await admin.data.saveCounterStation(day,"entrance",{status:"approved",role:"in"});
   await entry.heartbeatCounterStation(day,{version:"17",camera:false,ai:false,profile:"unknown",pending:0,alert:"setup",mode:"test",configVersion:0});
   await entry.changeCounterStationRole(day,"out",inDevice);
   assert.equal((await entry.readCounterStation(day)).role,"out");
   await entry.changeCounterStationRole(day,"in",inDevice);
   assert.equal((await entry.readCounterStation(day)).role,"in");
-  await second.data.saveCounterStation(day,b.uid,{status:"approved",role:"out"}, "907314");
+  await second.data.saveCounterStation(day,"exit",{status:"approved",role:"out"});
   assert.equal((await entry.readCounterStation(day)).status,"approved");
   await assert.rejects(entry.changeCounterStationRole(day,"out",inDevice),/別の端末/);
   assert.equal((await exit.readCounterStation(day)).role,"out");
@@ -117,6 +116,8 @@ test("real modules: event → two stations → trial → live → offline retry 
   await move("close");
   assert.equal((await entry.readCounterConfig(day,"live")).paused,false);
   await move("finish",{empty:true,synced:false});
+  assert.deepEqual(await entry.listCounterEnrollmentDays(),[]);
+  await assert.rejects(admin.events.publishCounterEnrollment(day),/終了した開催日/);
   assert.equal((await exit.readCounterConfig(day,"live")).paused,true);
   assert.equal((await exit.readCounterStation(day)).status,"approved"); // recovery only until verification
   await assert.rejects(stationModule(dbFor(env,"late"),"late","552211").enrollCounterStation(day,{name:"late",device:crypto.randomUUID(),role:"out"},true),{code:"permission-denied"});

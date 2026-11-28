@@ -49,6 +49,27 @@ export async function enrollCounterStation(eventId: string, station: Pick<Statio
   return code;
 }
 
+export async function listCounterEnrollmentDays() {
+  await ensureFirebaseAuth();
+  const rows=await getDocsFromServer(query(collection(getFirebaseDb(),"counterEnrollmentDays"),limit(50)));
+  return rows.docs.flatMap(row=>{
+    const {name,date}=row.data();
+    return typeof name==="string"&&typeof date==="string"&&/^[a-f0-9-]{36}_[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(row.id)?[{id:row.id,name,date}]:[];
+  }).sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,"ja"));
+}
+
+export async function requestCounterStation(eventId:string,station:Pick<Station,"name"|"device"|"role">) {
+  const uid=await getFirebaseUid(),db=getFirebaseDb();
+  const ref=doc(db,"events",eventId,"counterDevices",uid);
+  await runTransaction(db,async tx=>{
+    const current=await tx.get(ref);
+    if(current.exists()&&current.get("device")!==station.device)throw Error("このSafariには別の端末登録が紐づいています。");
+    if(current.get("status")==="approved"||current.get("status")==="pending")return;
+    if(current.exists())tx.update(ref,{status:"pending",pairingIssuedAt:serverTimestamp(),pairingConfirmed:deleteField()});
+    else tx.set(ref,{...station,status:"pending",requestedAt:serverTimestamp(),pairingIssuedAt:serverTimestamp()});
+  },{maxAttempts:1});
+}
+
 // Approved installations can move only their own assignment into an unoccupied role.
 export async function changeCounterStationRole(eventId:string,role:Role,device:string) {
   if(role!=="in"&&role!=="out")throw new Error("入口・出口を確認してください。");

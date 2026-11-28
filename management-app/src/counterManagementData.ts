@@ -315,8 +315,7 @@ export async function saveCounterStation(eventId: string, stationUid: string, pa
     if(day.get("stage")==="finished"&&update.status==="approved")throw new Error("終了した開催日は再承認できません。");
     if (!station) throw new Error("端末の登録情報が見つかりません。");
     const pairing=code && /^[0-9]{6}$/.test(code) ? doc(db,"events",eventId,"counterPairCodes",code) : null;
-    if (dedicated && station.status==="pending" && update.status==="approved" && !pairing)
-      throw new Error("計測端末に表示された接続コードを確認してください。");
+    // The authenticated operator explicitly approves a pending request from the device list.
     const audit={updatedAt:serverTimestamp(),updatedByUid:uid};
     if (dedicated) {
       const role=update.role ?? station.role, status=update.status ?? station.status;

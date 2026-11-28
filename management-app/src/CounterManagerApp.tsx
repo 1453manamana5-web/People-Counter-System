@@ -385,8 +385,9 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     <a className="cm-skip" href="#cm-content">内容へ移動</a>
     <div className="cm-main">
       <main ref={content} id="cm-content" tabIndex={-1}>
+        <div className="cm-workspace-heading"><span className="cm-workspace-brand"><span className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></span><span>人数カウント管理<small>交通研究部</small></span></span><span className="cm-workspace-account">{admin?"管理者":"副管理者"}</span></div>
         <div className="cm-title"><div>
-          <details className="cm-picker" ref={eventMenu}><summary>{eventName}</summary>
+          <span className="cm-context-label">選択中のイベント</span><details className="cm-picker" ref={eventMenu}><summary>{eventName}</summary>
             <div className="cm-picker-menu">
               <label>イベントを検索<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
               <button className="cm-primary" disabled={!authReady} onClick={()=>{setCreate(true);if(eventMenu.current)eventMenu.current.open=false;}}>新規作成</button>
@@ -418,7 +419,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             </details>
           </div>
         </div>
-        {page==="home"&&!create?<h1 className="cm-sr">ホーム</h1>:!create&&<div className="cm-location"><button onClick={()=>navigate("home")}>‹ 概要</button><h1>{pages[page]}</h1></div>}
+        {page==="home"&&!create?<div className="cm-home-heading"><h1>開催状況</h1><button type="button" className="cm-quiet-action" onClick={()=>navigate("event")}>イベント管理 <Arrow/></button></div>:!create&&<div className="cm-location"><button onClick={()=>navigate("home")}>‹ 概要</button><h1>{pages[page]}</h1></div>}
         {catalogError&&<p role="alert" className="cm-warning">{catalogError} <button onClick={fetchEvents}>再試行</button></p>}
         {eventsError && <p role="alert" className="cm-warning">{eventsError} <button onClick={fetchEvents}>再試行</button></p>}
         {notice && <p role="status" className="cm-notice">{notice}</p>}
@@ -426,7 +427,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         <div ref={detailSurface} className={"cm-detail-surface"+(page==="home"&&!create?" cm-home-surface":"")}>{create ? <NewCounterEvent owner={manager.uid} busy={createBusy} onSave={saveNew} onClose={()=>setCreate(false)} provider={suggest??eventSuggestions}/>
         : page === "settings" ? <section className="cm-section"><h2>この管理端末</h2><dl className="cm-definition"><dt>名称</dt><dd>{manager.name}</dd><dt>権限</dt><dd>{admin ? "管理者" : "副管理者"}</dd><dt>承認先</dt><dd>人数カウント専用認証</dd></dl>
           <p>管理者・副管理者はFirebaseで端末UIDを承認して登録します。</p><p>端末UID：<code>{manager.uid}</code></p></section>
-        : !eventId ? <p className="cm-empty">{events?.length === 0 && catalog?.days.length === 0 ? "イベント名のメニューから新規作成できます。" : "イベントを読み込んでいます。"}</p>
+        : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>新規イベントを作成</button></>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
         : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();fetchEvents();}}>再確認</button></p>
         : <>
           {mode === "test" && <p className="cm-test">試験運用　ここで表示・修正した内容は本番集計に含まれません。</p>}
@@ -501,7 +502,7 @@ function Home({analysis,config,stations,mode,now,lastUpdate,current,waiting,day,
     {at:chartFrom,occupancy:analysis.timeline.filter(row=>row.at<=chartFrom).at(-1)?.occupancy??0},
     ...analysis.timeline.filter(row=>row.at>chartFrom&&row.at<=end)
   ]:[];
-  const devices=<section className="cm-devices-home" aria-label="受付端末"><ul className="cm-device-rows">
+  const devices=<section className="cm-devices-home" aria-label="受付端末"><div className="cm-group-heading"><h2>受付端末</h2><button className="cm-quiet-action" onClick={()=>navigate("stations")}>端末管理 <Arrow/></button></div><ul className="cm-device-rows">
     {(["in","out"] as const).map(role=>{
       const matching=activeStations.filter(row=>row.role===role);
       const pending=matching.reduce((sum,row)=>sum+(row.pending??0),0);
@@ -548,7 +549,7 @@ function Home({analysis,config,stations,mode,now,lastUpdate,current,waiting,day,
       <li><button className="cm-row-link" onClick={()=>navigate("stations")}><strong>計測端末の設置・調整</strong><span>{activeStations.length}台登録</span><Arrow/></button></li>
       <li><button className="cm-row-link" onClick={()=>navigate("event")}><strong>試験運用・開場前確認</strong><span>{stage==="trial"?"試験実施中":"方向と通過を確認"}</span><Arrow/></button></li>
     </ul></section>}
-    {!detailed&&<div className="cm-home-links"><button className="cm-home-link" onClick={()=>navigate("event")}>イベント設定 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("stations")}>端末管理 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("analysis")}>来場者分析・出力 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("records")}>通過記録 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("settings")}>設定 <Arrow/></button></div>}
+    {!detailed&&<section className="cm-shortcuts" aria-label="管理機能"><div className="cm-group-heading"><h2>管理機能</h2></div><div className="cm-home-links"><button className="cm-home-link" onClick={()=>navigate("event")}>イベント設定 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("stations")}>端末管理 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("analysis")}>来場者分析・出力 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("records")}>通過記録 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("settings")}>設定 <Arrow/></button></div></section>}
     {analysis?.issues.length?<details className="cm-section"><summary>記録の確認事項 {analysis.issues.length}件</summary><ul>{[...new Set(analysis.issues.map(row=>row.code))].map(item=><li key={item}>{item}</li>)}</ul></details>:null}
   </>;
 }

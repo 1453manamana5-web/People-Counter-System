@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { blockEmbeddedApp } from "../../shared/src/browserSecurity";
 import { CounterManagerApp } from "./CounterManagerApp";
 import "./counter-management.css";
+import "./counter-workspace.css";
 
 class ScreenBoundary extends Component<{children: ReactNode}, {failed: boolean}> {
   state = {failed:false};

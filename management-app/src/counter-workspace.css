@@ -1,0 +1,120 @@
+/* Management workspace — visual counterpart to Luxnora.
+   Screen-only, scoped to manager surfaces. AI panel motion and behavior remain independent. */
+@media screen {
+  :root {
+    --ink:#202938; --muted:#5a6679; --quiet:#69778a; --line:#dce2ec;
+    --paper:#fff; --ground:#f5f7fb; --blue:#3064aa; --yellow:#c29435; --green:#267254;
+    --radius:14px; --pad:clamp(16px,3vw,36px); --motion:cubic-bezier(.2,.75,.25,1);
+    --cm-lux-blue:#a0c9f2; --cm-lux-violet:#b6a7e9;
+  }
+  .cm-shell,.cm-gate-layout {background:var(--ground);color:var(--ink)}
+  #cm-content {max-width:1360px;padding-top:18px;padding-bottom:100px}
+  .cm-workspace-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
+  .cm-workspace-brand {display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;letter-spacing:.015em}
+  .cm-workspace-brand small {display:block;color:var(--muted);font-size:11px;font-weight:500;letter-spacing:0}
+  .cm-workspace-brand .cm-brand-mark,.cm-gate .cm-brand-mark {background:#e8effa;color:#365f9c;border-radius:9px}
+  .cm-workspace-account {font-size:12px;color:var(--muted)}
+  .cm-title {padding:12px 16px;margin:0 0 18px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);align-items:center}
+  .cm-context-label {display:block;font-size:11px;color:var(--muted);line-height:1.3}
+  .cm-title .cm-picker summary {font-size:clamp(17px,2.2vw,24px);min-height:44px}
+  .cm-title .cm-venue {margin:0!important;font-size:12px}
+  .cm-shell .cm-main button,.cm-shell .cm-main input:not([type=checkbox]),.cm-shell .cm-main select,.cm-gate button,.cm-gate input {border-radius:9px}
+  .cm-shell .cm-main button:not(.cm-metric-action):not(.cm-text-action):not(.cm-row-link):not(.cm-chart-link):not(.cm-quiet-action):not(.cm-home-link):not(.cm-primary) {border-color:#d3dce8}
+  .cm-shell .cm-main button,.cm-gate button {transition:background-color .16s var(--motion),border-color .16s var(--motion),color .16s var(--motion)}
+  .cm-shell .cm-main button:hover:not(:disabled),.cm-gate button:hover:not(:disabled) {background-color:#edf2fa}
+  .cm-shell .cm-main .cm-primary,.cm-gate .cm-primary {background:#2b4e83;border-color:#2b4e83;color:#fff}
+  .cm-shell .cm-main .cm-primary:hover:not(:disabled),.cm-gate .cm-primary:hover:not(:disabled) {background:#213f70}
+  .cm-shell .cm-main button:disabled,.cm-gate button:disabled {opacity:.55;cursor:default}
+  .cm-shell .cm-main :focus-visible,.cm-gate :focus-visible {outline:2px solid #6687c7;outline-offset:3px}
+  .cm-shell .cm-main input:not([type=checkbox]):not([type=range]),.cm-shell .cm-main select,.cm-gate input {border-color:#cbd5e2;background:#fff}
+  .cm-picker-menu,.cm-work-menu nav {border-radius:13px;border-color:#d8e0ed;box-shadow:0 10px 32px #293b5c18}
+  .cm-home-heading,.cm-group-heading {display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .cm-home-heading {margin:0 0 3px}
+  .cm-home-heading h1 {font-size:clamp(22px,2.8vw,30px);font-weight:680;letter-spacing:-.035em;margin:0;line-height:1.3}
+  .cm-group-heading {margin:3px 0 8px}
+  .cm-group-heading h2 {font-size:15px;margin:0;font-weight:650}
+  .cm-quiet-action {background:transparent;border:0;color:#3f6091;padding:4px 6px;min-height:44px;font-size:12px;white-space:nowrap}
+  .cm-location {margin:2px 0 15px}
+  .cm-location h1 {font-size:clamp(21px,2.5vw,27px);font-weight:650}
+  .cm-event-strip {border:0;padding:5px 0 13px;margin:0;gap:8px 14px}
+  .cm-shell .cm-main .cm-status-action {background:#e9edf6;color:#3f526e;border:0;font-weight:650;padding:7px 12px}
+  .cm-shell .cm-main .cm-status-action.stage-open,.cm-shell .cm-main .cm-status-action.stage-closing {background:#e6f2ec;color:#275b45}
+  .cm-shell .cm-main .cm-status-action.stage-trial,.cm-shell .cm-main .cm-status-action.stage-restricted {background:#fbefd7;color:#725015}
+  .cm-section {padding:clamp(14px,1.9vw,22px);border-radius:var(--radius);margin-bottom:14px;background:white;box-shadow:none}
+  .cm-section h2 {font-size:16px;font-weight:650;letter-spacing:-.012em;margin:0 0 8px}
+  .cm-section h3 {font-size:14px;font-weight:650}
+  .cm-start-card {padding:26px;max-width:650px}
+  .cm-home-surface .cm-metrics {grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+  .cm-home-surface .cm-metric {border:1px solid var(--line);border-radius:var(--radius);padding:15px 23px 15px 17px;min-height:112px;background:white}
+  .cm-home-surface .cm-metric.cm-feature {background:linear-gradient(125deg,#edf4ff,#f2effa);border-color:#d8e2f2}
+  .cm-home-surface .cm-metric dt {font-size:13px;font-weight:600;color:#4c5b70}
+  .cm-home-surface .cm-metric dd {font-size:clamp(27px,3.4vw,40px);font-weight:620;letter-spacing:-.045em;line-height:1.15;margin:9px 0 3px}
+  .cm-home-surface .cm-metric.cm-feature dd {font-size:clamp(34px,4.3vw,50px);color:#293d5d}
+  .cm-home-surface .cm-metric:nth-child(2) dd {color:#3064aa}
+  .cm-home-surface .cm-metric:nth-child(3) dd {color:#805e20}
+  .cm-home-surface .cm-metric dd small {font-size:12px;font-weight:500}
+  .cm-home-surface .cm-home-overview {grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 16px}
+  .cm-home-overview .cm-occupancy-chart {padding:16px 20px 12px}
+  .cm-home-overview .cm-plot svg {height:clamp(180px,25vw,280px);max-height:280px}
+  .cm-axis {stroke:#e2e7ef}
+  .cm-line {stroke:#426eae;stroke-width:2.3}
+  .cm-chart-area {fill:#718fc7;fill-opacity:.11}
+  .cm-chart-last {fill:#426eae}
+  .cm-plot text {fill:#62718a}
+  .cm-chart-range {background:#eef1f7;border-radius:10px}
+  .cm-chart-range button[aria-pressed=true] {color:#304d83;background:#fff}
+  .cm-home-surface .cm-secondary-metrics {gap:12px}
+  .cm-home-surface .cm-secondary-metrics .cm-metric {background:white;border:1px solid var(--line);border-radius:12px;padding:12px 25px 12px 14px;min-height:74px}
+  .cm-home-surface .cm-secondary-metrics .cm-metric dd {font-size:23px;color:var(--ink);margin:0}
+  .cm-devices-home {margin:0 0 15px}
+  .cm-devices-home .cm-device-rows {gap:12px;margin:0}
+  .cm-devices-home .cm-device-rows li {border-radius:var(--radius)}
+  .cm-devices-home .cm-row-link {min-height:80px;border-radius:var(--radius);padding:13px}
+  .cm-role.in {background:#e4eefb;color:#285b99}
+  .cm-role.out {background:#faefd2;color:#745218}
+  .cm-home-links {gap:8px;margin:0 0 14px}
+  .cm-home-link {border:1px solid var(--line);border-radius:11px;background:#fff;color:#344660;padding:11px 12px;min-height:48px;font-weight:600}
+  .cm-home-link:hover:not(:disabled) {background:#edf2fa;color:#294f85}
+  .cm-warning,.cm-notice,.cm-test {border-radius:8px;padding:11px 13px}
+  .cm-confirm,.cm-day-row {border-radius:11px;background:#f9faff}
+  .cm-table-wrap {border:1px solid var(--line);border-radius:10px}
+  .cm-shell .cm-main th {background:#f1f4f9}
+  .cm-shell .cm-main td,.cm-shell .cm-main th {padding:10px 9px}
+  .cm-gate {border-radius:18px;border-color:#dce3ee;box-shadow:0 8px 34px #2436530c}
+  .cm-gate-layout {background:linear-gradient(140deg,#edf3fb,#f5f3fa 70%,#f5f7fb)}
+  .cm-gate h1 {font-weight:680}
+  .cm-gate-state button {margin-top:8px}
+  /* The assistant is an overlay, not a layout column. Preserve its latest motion CSS. */
+  .cm-shell:has(.lux-dock[data-open="true"]) .cm-main {margin-right:0;transition:none}
+  .cm-shell:has(.lux-dock[data-open="true"]) #cm-content {padding-bottom:100px}
+  @media(min-width:1000px) {
+    .cm-home-surface .cm-home-overview {grid-template-columns:minmax(0,1fr) minmax(220px,.32fr);align-items:stretch}
+    .cm-home-surface .cm-secondary-metrics {grid-template-columns:minmax(0,1fr);grid-template-rows:1fr 1fr}
+    .cm-home-surface .cm-secondary-metrics .cm-metric {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:16px 25px 16px 17px}
+    .cm-home-surface .cm-secondary-metrics .cm-metric dd {font-size:30px}
+  }
+  @media(max-width:640px) {
+    #cm-content {padding-top:12px}
+    .cm-workspace-heading {margin-bottom:10px}
+    .cm-title {flex-wrap:wrap;gap:8px;padding:11px 12px;margin-bottom:13px}
+    .cm-title>div:first-child {flex:1 1 100%}
+    .cm-selectors {width:100%;justify-content:space-between}
+    .cm-title .cm-health {margin-right:auto}
+    .cm-home-surface .cm-metrics {gap:7px;grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cm-home-surface .cm-metric.cm-feature {grid-column:1/-1;min-height:108px}
+    .cm-home-surface .cm-metric {padding:11px 22px 11px 12px;min-height:88px}
+    .cm-home-surface .cm-metric dd {font-size:28px}
+    .cm-home-surface .cm-metric.cm-feature dd {font-size:42px}
+    .cm-home-overview .cm-occupancy-chart {padding:13px}
+    .cm-home-overview .cm-plot svg {height:auto;min-height:0}
+    .cm-home-surface .cm-secondary-metrics {gap:7px}
+    .cm-home-surface .cm-secondary-metrics .cm-metric {display:block;padding:10px 20px 10px 11px}
+    .cm-home-surface .cm-secondary-metrics .cm-metric dd {margin:5px 0;font-size:22px}
+    .cm-devices-home .cm-device-rows {grid-template-columns:minmax(0,1fr);gap:8px}
+    .cm-home-links {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cm-home-link {white-space:normal}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .cm-shell .cm-main button,.cm-gate button {transition:none}
+  }
+}

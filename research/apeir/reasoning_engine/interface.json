@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "task": {
+    "goal": ["diagnose", "recover", "explain", "audit"],
+    "side": ["in", "out", null],
+    "requested_depth": {"min": 0, "max": 4, "optional": true}
+  },
+  "trusted_simulator_context": {
+    "permit_operations": "boolean; default false, supplied by the harness",
+    "history": {"shape": [8,23], "missing": -1, "range": [-1,1]},
+    "approval_mask": "Independently derived from the actual current observation"
+  },
+  "result": {
+    "depth": "reasoning mode",
+    "facts": "per-side proposition to proof path with named rule IDs",
+    "hypotheses": {
+      "status": ["observed", "possible", "contested", "contradicted", "unknown", "unverified"],
+      "score": "model probability by cause, no calibrated certainty claim",
+      "support": "observation identifiers",
+      "opposing": "observation identifiers",
+      "missing": "needed observations"
+    },
+    "sequence": "proposed simulator actions; next action always rechecked",
+    "knowledge": "read-only references with source and revision",
+    "learned_findings": "associations from synthetic training with sample counts"
+  },
+  "conversation_envelope": {
+    "scope": ["event", "station-role", "mode"],
+    "current_task": "structured task",
+    "previous_proposals": "reference IDs with observation epoch and source",
+    "boundary": "A future language parser supplies goals and targets. Permissions are injected by a trusted caller; previous approvals are never inferred from conversation."
+  }
+}

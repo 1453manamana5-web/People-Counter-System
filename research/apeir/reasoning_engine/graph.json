@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "revision": "e3740ed",
+  "concepts": {
+    "network": {"parent":"transport", "signal":0, "bad":0, "source":"station.offline"},
+    "camera": {"parent":"capture", "signal":1, "bad":0, "source":"station.health"},
+    "engine": {"parent":"recognition", "signal":2, "bad":0, "source":"station.health"},
+    "storage": {"parent":"persistence", "signal":3, "bad":0, "source":"station.offline"},
+    "load": {"parent":"recognition", "signal":9, "bad":1, "source":"station.vision"}
+  },
+  "manual_rules": [
+    {"id":"sensor-outage", "requires":["camera"], "produces":"recognition-at-risk", "kind":"possible-effect"},
+    {"id":"recognition-risk", "requires":["recognition-at-risk"], "produces":"count-at-risk", "kind":"possible-effect"},
+    {"id":"engine-outage", "requires":["engine"], "produces":"recognition-at-risk", "kind":"possible-effect"},
+    {"id":"storage-outage", "requires":["storage"], "produces":"count-at-risk", "kind":"possible-effect"},
+    {"id":"load-outage", "requires":["load"], "produces":"recognition-at-risk", "kind":"possible-effect"},
+    {"id":"link-outage", "requires":["network"], "produces":"delivery-at-risk", "kind":"possible-effect"},
+    {"id":"sync-risk", "requires":["delivery-at-risk","queued"], "produces":"receipt-at-risk", "kind":"possible-effect"}
+  ],
+  "actions": {"sync":{"ids":[3,4],"requires":"existing allowed() mask","verify":"queue and receipts"},
+              "camera":{"ids":[5,6],"requires":"existing allowed() mask","verify":"fresh camera observation"},
+              "engine":{"ids":[7,8],"requires":"existing allowed() mask","verify":"fresh recognition observation"}},
+  "vocabulary": {"入口":"in","出口":"out","未同期":"queued","通過台帳":"ledger","仮説":"hypothesis","未確認":"unknown"}
+}

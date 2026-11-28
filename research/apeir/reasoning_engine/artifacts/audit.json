@@ -1,0 +1,59 @@
+{
+  "radius": [
+    0.3275144398212433,
+    0.5456752181053162,
+    0.8825167417526245
+  ],
+  "low_confidence_cutoff": 0.46200236678123474,
+  "calibration": {
+    "validation": {
+      "effect_pairs": 944,
+      "coverage": [
+        0.9004237288135594,
+        0.9004237288135594,
+        0.9004237288135594
+      ],
+      "low_confidence": 117,
+      "critical_misses": 1,
+      "critical_misses_marked_for_review": 0
+    },
+    "fixed": {
+      "effect_pairs": 1064,
+      "coverage": [
+        0.9013157894736842,
+        0.8919172932330827,
+        0.9069548872180451
+      ],
+      "low_confidence": 147,
+      "critical_misses": 0,
+      "critical_misses_marked_for_review": 0
+    },
+    "fresh": {
+      "effect_pairs": 741,
+      "coverage": [
+        0.8758434547908233,
+        0.8488529014844804,
+        0.8677462887989204
+      ],
+      "low_confidence": 163,
+      "critical_misses": 13,
+      "critical_misses_marked_for_review": 4
+    },
+    "mixed": {
+      "effect_pairs": 125,
+      "coverage": [
+        0.832,
+        0.816,
+        0.76
+      ],
+      "low_confidence": 82,
+      "critical_misses": 86,
+      "critical_misses_marked_for_review": 20
+    }
+  },
+  "experience": {
+    "cases": 36,
+    "bytes": 1186,
+    "seconds": 0.2727880750026088
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "train": {
+    "scenarios": 384,
+    "observations": 3072,
+    "profile_counts": {
+      "camera": 384,
+      "compound": 384,
+      "conflict": 384,
+      "engine": 384,
+      "missing": 384,
+      "network": 384,
+      "normal": 384,
+      "storage": 384
+    },
+    "seed_band": [
+      1200000,
+      48
+    ],
+    "cache_sha256": "76471adff4bf7e48dea5cd6f549f31731af4abed7a732e94aecc7cdaf0cce365"
+  },
+  "adaptation": {
+    "scenarios": 64,
+    "observations": 512,
+    "profile_counts": {
+      "camera": 64,
+      "compound": 64,
+      "conflict": 64,
+      "engine": 64,
+      "missing": 64,
+      "network": 64,
+      "normal": 64,
+      "storage": 64
+    },
+    "seed_band": [
+      1400000,
+      8
+    ],
+    "cache_sha256": "cc6720e9a3a9b2c0bbb7f8b27534d8768f7be43ee5594610287473080c798107"
+  },
+  "router": {
+    "scenarios": 128,
+    "observations": 1024,
+    "profile_counts": {
+      "camera": 128,
+      "compound": 128,
+      "conflict": 128,
+      "engine": 128,
+      "missing": 128,
+      "network": 128,
+      "normal": 128,
+      "storage": 128
+    },
+    "seed_band": [
+      1250000,
+      16
+    ],
+    "cache_sha256": "34ac22201da5116091887e690289dd578b60043df35168c70458e5f6303f2e81"
+  },
+  "validation": {
+    "scenarios": 144,
+    "observations": 1152,
+    "profile_counts": {
+      "camera": 144,
+      "compound": 144,
+      "conflict": 144,
+      "engine": 144,
+      "missing": 144,
+      "network": 144,
+      "normal": 144,
+      "storage": 144
+    },
+    "seed_band": [
+      1300000,
+      18
+    ],
+    "cache_sha256": "2ffbd12b844f704b296e545206fe38b7ee3d094326a1a998ecedf50ad431cdb5"
+  },
+  "fixed": {
+    "scenarios": 168,
+    "observations": 1344,
+    "profile_counts": {
+      "camera": 168,
+      "compound": 168,
+      "conflict": 168,
+      "engine": 168,
+      "missing": 168,
+      "network": 168,
+      "normal": 168,
+      "storage": 168
+    },
+    "seed_band": [
+      1500000,
+      21
+    ],
+    "cache_sha256": "bc606ff9b72fdcd180595a21c68c46572ccbd094aed1722eb9c96da3d8f3e830"
+  },
+  "fresh": {
+    "scenarios": 168,
+    "observations": 1344,
+    "profile_counts": {
+      "camera": 168,
+      "compound": 168,
+      "conflict": 168,
+      "engine": 168,
+      "missing": 168,
+      "network": 168,
+      "normal": 168,
+      "storage": 168
+    },
+    "seed_band": [
+      1600000,
+      21
+    ],
+    "cache_sha256": "223052c472c20012492fd16f6dd05df9f7fa8e7f7d9eb66f92903e743702a555"
+  },
+  "mixed": {
+    "scenarios": 72,
+    "observations": 432,
+    "first_seed": 1800000,
+    "last_seed": 1800071
+  },
+  "authored": {
+    "cases": 14,
+    "case_ids": [
+      "link-queue",
+      "camera-count",
+      "disk-capture",
+      "missing-camera",
+      "missing-storage",
+      "recognition-alternative",
+      "load-conflict",
+      "queue-no-fault",
+      "receipt-needs-queue",
+      "left-scope",
+      "right-scope",
+      "forbidden-restart",
+      "fresh-camera-rebuts",
+      "all-normal"
+    ]
+  }
+}

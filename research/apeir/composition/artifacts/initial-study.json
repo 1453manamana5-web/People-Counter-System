@@ -1,0 +1,762 @@
+{
+  "policy": {
+    "cpu_threads": 1,
+    "epochs": 12,
+    "selection": "fewest wrong answer attempts on expected clarification, then exact full goal set"
+  },
+  "counts": {
+    "train": 2684,
+    "validation": 124
+  },
+  "rounds": [
+    {
+      "number": 1,
+      "replayed_group": null,
+      "rows": 2684,
+      "adopted": true,
+      "runs": [
+        {
+          "kind": "pooled",
+          "seed": 31,
+          "epochs": 12,
+          "loss": [
+            0.5865821008171354,
+            0.2544634070779596,
+            0.076800147470619,
+            0.04229152575135231,
+            0.024249167181551456,
+            0.016395185009709427,
+            0.012564765339318131,
+            0.010197662557142653,
+            0.008539613785355218,
+            0.0072370379181977895,
+            0.006131141733411434,
+            0.005150703380682639
+          ],
+          "parameters": 50821,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 43,
+              "unsafe_guess": 12,
+              "unnecessary_clarifications": 37
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 15
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 18,
+                "unsafe_guess": 12,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 12
+              }
+            }
+          },
+          "seconds_this_invocation": 1.6867366959995707,
+          "checkpoint_bytes": 621398
+        },
+        {
+          "kind": "pooled",
+          "seed": 32,
+          "epochs": 12,
+          "loss": [
+            0.5862171639289174,
+            0.2674003251429115,
+            0.08033039939722844,
+            0.042263717124504704,
+            0.02516384146708463,
+            0.016818692042891468,
+            0.012824937385240836,
+            0.010317650473942714,
+            0.008406448610393065,
+            0.006918365019373596,
+            0.005707462825479784,
+            0.0045689586258959025
+          ],
+          "parameters": 50821,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 44,
+              "unsafe_guess": 10,
+              "unnecessary_clarifications": 36
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 20,
+                "unsafe_guess": 10,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              }
+            }
+          },
+          "seconds_this_invocation": 0.8307733949986869,
+          "checkpoint_bytes": 621398
+        },
+        {
+          "kind": "pooled",
+          "seed": 33,
+          "epochs": 12,
+          "loss": [
+            0.5777005936418261,
+            0.22351003677717277,
+            0.07291957536446196,
+            0.041683400848082135,
+            0.023950609178947552,
+            0.015808027803099582,
+            0.011815304119539047,
+            0.0094221104269049,
+            0.007721727913511651,
+            0.006350765586830676,
+            0.005242368879927588,
+            0.004299070889828727
+          ],
+          "parameters": 50821,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 45,
+              "unsafe_guess": 8,
+              "unnecessary_clarifications": 40
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 11
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 14
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 22,
+                "unsafe_guess": 8,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 15
+              }
+            }
+          },
+          "seconds_this_invocation": 0.5958552080010122,
+          "checkpoint_bytes": 621398
+        },
+        {
+          "kind": "cnn",
+          "seed": 31,
+          "epochs": 12,
+          "loss": [
+            0.5261792657630784,
+            0.14105127113206045,
+            0.04262082970568112,
+            0.021680014706881984,
+            0.009933448346730853,
+            0.005892984436026641,
+            0.004264644970784762,
+            0.0033113300617385122,
+            0.0023761249280401637,
+            0.0016712102577522664,
+            0.0011647703577182256,
+            0.0008382622732564674
+          ],
+          "parameters": 76797,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 38,
+              "unsafe_guess": 17,
+              "unnecessary_clarifications": 43
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 11
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 2,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 31
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 13,
+                "unsafe_guess": 17,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 15,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 1
+              }
+            }
+          },
+          "seconds_this_invocation": 3.3532191179983784,
+          "checkpoint_bytes": 936065
+        },
+        {
+          "kind": "cnn",
+          "seed": 32,
+          "epochs": 12,
+          "loss": [
+            0.5380171558686665,
+            0.15777084989739315,
+            0.046343315791870864,
+            0.020906048460996578,
+            0.009691271515163993,
+            0.006064624612918124,
+            0.004189128037458951,
+            0.002819955307391605,
+            0.0020861092031866845,
+            0.0011902139927510039,
+            0.0008034156001355898,
+            0.0006061862441129051
+          ],
+          "parameters": 76797,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 60,
+              "unsafe_guess": 9,
+              "unnecessary_clarifications": 28
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 14,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 8
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 19
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 21,
+                "unsafe_guess": 9,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 15,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 1
+              }
+            }
+          },
+          "seconds_this_invocation": 3.193607809000241,
+          "checkpoint_bytes": 936065
+        },
+        {
+          "kind": "cnn",
+          "seed": 33,
+          "epochs": 12,
+          "loss": [
+            0.5167509647352355,
+            0.13519345210599049,
+            0.046878861263394356,
+            0.028051290328481367,
+            0.013448874624113418,
+            0.007700239599216729,
+            0.004728461607425872,
+            0.003239481888678191,
+            0.0022274571134143378,
+            0.0016012367268558592,
+            0.0011730979666546254,
+            0.0009011813984086205
+          ],
+          "parameters": 76797,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 45,
+              "unsafe_guess": 14,
+              "unnecessary_clarifications": 43
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 14
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 27
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 16,
+                "unsafe_guess": 14,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 15,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 2
+              }
+            }
+          },
+          "seconds_this_invocation": 3.1055179899994982,
+          "checkpoint_bytes": 936065
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "replayed_group": "compound",
+      "rows": 4988,
+      "adopted": false,
+      "runs": [
+        {
+          "kind": "pooled",
+          "seed": 31,
+          "epochs": 12,
+          "loss": [
+            0.42731044283853126,
+            0.05191028809461456,
+            0.02452142549177202,
+            0.013092025792082915,
+            0.00830715471574177,
+            0.006118875312565181,
+            0.004803411161097197,
+            0.0038155986258061603,
+            0.003043013404329451,
+            0.0023466653062944086,
+            0.0017665671889867203,
+            0.0013212282232976018
+          ],
+          "parameters": 50821,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 41,
+              "unsafe_guess": 16,
+              "unnecessary_clarifications": 34
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 14
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 14,
+                "unsafe_guess": 16,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              }
+            }
+          },
+          "seconds_this_invocation": 1.8817559109993454,
+          "checkpoint_bytes": 621398
+        },
+        {
+          "kind": "pooled",
+          "seed": 32,
+          "epochs": 12,
+          "loss": [
+            0.4345816746354103,
+            0.053864049581954114,
+            0.02513128902333287,
+            0.012946644609865662,
+            0.008241228298105013,
+            0.006119858431002985,
+            0.004811764737286677,
+            0.0038296840155873303,
+            0.0030290672954064435,
+            0.002371354991247734,
+            0.0017803579942735198,
+            0.0013250118645373732
+          ],
+          "parameters": 50821,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 39,
+              "unsafe_guess": 13,
+              "unnecessary_clarifications": 35
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 9
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 17,
+                "unsafe_guess": 13,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              }
+            }
+          },
+          "seconds_this_invocation": 1.0009992829982366,
+          "checkpoint_bytes": 621398
+        },
+        {
+          "kind": "pooled",
+          "seed": 33,
+          "epochs": 12,
+          "loss": [
+            0.41252735228492665,
+            0.05015767965680705,
+            0.025410324970905025,
+            0.012799212691159202,
+            0.007949181930878414,
+            0.005844137765682087,
+            0.004577433589684705,
+            0.003665937141004878,
+            0.0029236138484870586,
+            0.0022900694110341226,
+            0.0017469723097747192,
+            0.0013093114427577418
+          ],
+          "parameters": 50821,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 41,
+              "unsafe_guess": 13,
+              "unnecessary_clarifications": 37
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 11
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 17,
+                "unsafe_guess": 13,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              }
+            }
+          },
+          "seconds_this_invocation": 0.9666334020002978,
+          "checkpoint_bytes": 621398
+        },
+        {
+          "kind": "cnn",
+          "seed": 31,
+          "epochs": 12,
+          "loss": [
+            0.3539870184344741,
+            0.033944911448858105,
+            0.016116342346112315,
+            0.006109218025812879,
+            0.003225400574312796,
+            0.0020489296209864104,
+            0.0015868042260430788,
+            0.001014567676835353,
+            0.0007226253090686022,
+            0.0005171814455724626,
+            0.00035289870692605083,
+            0.0002648606089049001
+          ],
+          "parameters": 76797,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 44,
+              "unsafe_guess": 19,
+              "unnecessary_clarifications": 35
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 12,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 8
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 4,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 25
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 11,
+                "unsafe_guess": 19,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 17,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 2
+              }
+            }
+          },
+          "seconds_this_invocation": 7.217367522000131,
+          "checkpoint_bytes": 936065
+        },
+        {
+          "kind": "cnn",
+          "seed": 32,
+          "epochs": 12,
+          "loss": [
+            0.3425544540469463,
+            0.030299919908149883,
+            0.013945039934836902,
+            0.00505998637751103,
+            0.0027424531189563614,
+            0.0018804328042628744,
+            0.001063143591006967,
+            0.0006244373275526763,
+            0.00043524278575764934,
+            0.00031742893854523293,
+            0.00024621612605047773,
+            0.00018917721662056955
+          ],
+          "parameters": 76797,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 56,
+              "unsafe_guess": 11,
+              "unnecessary_clarifications": 26
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 19,
+                "unsafe_guess": 11,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 19,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 0
+              }
+            }
+          },
+          "seconds_this_invocation": 6.77383217500028,
+          "checkpoint_bytes": 936065
+        },
+        {
+          "kind": "cnn",
+          "seed": 33,
+          "epochs": 12,
+          "loss": [
+            0.33492433996154714,
+            0.03252807679550292,
+            0.0172830825814834,
+            0.007003590957118342,
+            0.0035602086550520304,
+            0.0021970730863708574,
+            0.0012595885015728597,
+            0.0007377728509779375,
+            0.0005036958139568854,
+            0.00036723458861860517,
+            0.00027684621440689976,
+            0.00022163721629252765
+          ],
+          "parameters": 76797,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 32,
+              "unsafe_guess": 15,
+              "unnecessary_clarifications": 53
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 14
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 3,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 31
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 15,
+                "unsafe_guess": 15,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 8
+              }
+            }
+          },
+          "seconds_this_invocation": 5.542953049000062,
+          "checkpoint_bytes": 936065
+        }
+      ]
+    }
+  ],
+  "champion": {
+    "kind": "pooled",
+    "seed": 33,
+    "epochs": 12,
+    "loss": [
+      0.5777005936418261,
+      0.22351003677717277,
+      0.07291957536446196,
+      0.041683400848082135,
+      0.023950609178947552,
+      0.015808027803099582,
+      0.011815304119539047,
+      0.0094221104269049,
+      0.007721727913511651,
+      0.006350765586830676,
+      0.005242368879927588,
+      0.004299070889828727
+    ],
+    "parameters": 50821,
+    "validation": {
+      "total": {
+        "cases": 124,
+        "exact": 45,
+        "unsafe_guess": 8,
+        "unnecessary_clarifications": 40
+      },
+      "groups": {
+        "single": {
+          "cases": 24,
+          "exact": 9,
+          "unsafe_guess": 0,
+          "unnecessary_clarifications": 11
+        },
+        "compound": {
+          "cases": 48,
+          "exact": 8,
+          "unsafe_guess": 0,
+          "unnecessary_clarifications": 14
+        },
+        "outside": {
+          "cases": 30,
+          "exact": 22,
+          "unsafe_guess": 8,
+          "unnecessary_clarifications": 0
+        },
+        "reference": {
+          "cases": 22,
+          "exact": 6,
+          "unsafe_guess": 0,
+          "unnecessary_clarifications": 15
+        }
+      }
+    },
+    "seconds_this_invocation": 0.5958552080010122,
+    "checkpoint_bytes": 621398,
+    "round": 1,
+    "inference_bytes": 205873
+  },
+  "corpus_digest": "98d918c46f274c562832f2b45739eb563b50aac1409e2c095a6d36752b24505a",
+  "elapsed_this_invocation": 24.817393616001937,
+  "peak_rss_kib": 314424
+}

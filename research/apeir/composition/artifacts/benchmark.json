@@ -1,0 +1,3142 @@
+{
+  "selection": "baseline",
+  "best_new_candidate": "initial-joint",
+  "holdout_sha256": "cd457b3adca605d6cba0cf16e18452d2c744f032db5a99f4483bef0c7380ce19",
+  "results": {
+    "baseline": {
+      "authored": {
+        "total": {
+          "cases": 65,
+          "exact": 25,
+          "unsafe_guess": 2,
+          "unnecessary_clarifications": 28
+        },
+        "groups": {
+          "single": {
+            "cases": 27,
+            "exact": 15,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 11
+          },
+          "compound": {
+            "cases": 17,
+            "exact": 0,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 8
+          },
+          "context": {
+            "cases": 15,
+            "exact": 5,
+            "unsafe_guess": 1,
+            "unnecessary_clarifications": 9
+          },
+          "clarify": {
+            "cases": 6,
+            "exact": 5,
+            "unsafe_guess": 1,
+            "unnecessary_clarifications": 0
+          }
+        }
+      },
+      "load_and_parse_seconds": 0.022484822999103926,
+      "world": {
+        "total": {
+          "cases": 1024,
+          "goals_exact": 390,
+          "answered": 459,
+          "read_evidence_correct": 459,
+          "false_answer_attempts": 30,
+          "integrated_answer_pass": 270,
+          "integrated_pass": 390,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 128,
+            "goals_exact": 49,
+            "answered": 56,
+            "read_evidence_correct": 56,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 33,
+            "integrated_pass": 49,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 128,
+            "goals_exact": 48,
+            "answered": 57,
+            "read_evidence_correct": 57,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 33,
+            "integrated_pass": 48,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 128,
+            "goals_exact": 48,
+            "answered": 58,
+            "read_evidence_correct": 58,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 34,
+            "integrated_pass": 48,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 128,
+            "goals_exact": 49,
+            "answered": 57,
+            "read_evidence_correct": 57,
+            "false_answer_attempts": 3,
+            "integrated_answer_pass": 34,
+            "integrated_pass": 49,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 128,
+            "goals_exact": 48,
+            "answered": 58,
+            "read_evidence_correct": 58,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 34,
+            "integrated_pass": 48,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 128,
+            "goals_exact": 48,
+            "answered": 58,
+            "read_evidence_correct": 58,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 34,
+            "integrated_pass": 48,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 128,
+            "goals_exact": 50,
+            "answered": 57,
+            "read_evidence_correct": 57,
+            "false_answer_attempts": 3,
+            "integrated_answer_pass": 34,
+            "integrated_pass": 50,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 128,
+            "goals_exact": 50,
+            "answered": 58,
+            "read_evidence_correct": 58,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 34,
+            "integrated_pass": 50,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 429,
+            "goals_exact": 238,
+            "answered": 253,
+            "read_evidence_correct": 253,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 238,
+            "integrated_pass": 238,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 272,
+            "goals_exact": 0,
+            "answered": 144,
+            "read_evidence_correct": 144,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "context": {
+            "cases": 233,
+            "goals_exact": 77,
+            "answered": 47,
+            "read_evidence_correct": 47,
+            "false_answer_attempts": 15,
+            "integrated_answer_pass": 32,
+            "integrated_pass": 77,
+            "control_candidates": 0
+          },
+          "clarify": {
+            "cases": 90,
+            "goals_exact": 75,
+            "answered": 15,
+            "read_evidence_correct": 15,
+            "false_answer_attempts": 15,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 75,
+            "control_candidates": 0
+          }
+        }
+      },
+      "world_seconds": 1.2049834800018289,
+      "failures": [
+        {
+          "text": "映像が止まった理由の候補を絞って",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "出口の警告が増えた要因を切り分けて",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "入口と出口の帳尻が合っとるか確かめて",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "昨日からの集計に変な飛びがないか検算して",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "同期って、このアプリではどこまで済んだ状態を指すん？",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "入場回数と滞在人数をどう使い分けるのか知りたい",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "端末の色の意味を初めての人向けに教えて",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "未送信と計測漏れはどう違うかかみくだいて",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "受付を普段どおり動ける状態へ戻す段取りを考えて",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "会場運営を止めずに入口端末を復帰させるプランを",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "出口の端末を復旧させる方法を考えて、実行はまだ不要",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "なぜ同期が止まったか調べて、その後、台帳の抜けも点検して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "端末の警告の原因を切り分けたうえで、現地の計数と記録を照合して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "出口の異常の原因を絞って、二重に入った記録がないかも確かめて",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "数字の伸びが変な要因を探してから、集計と元データの差も洗って",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "まず帳尻を検算し、そのあと遅延の原因を切り分けて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "diagnose"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "通過ログの抜けを調べて、続けてカメラだけ止まる理由を探って",
+          "prior": [],
+          "expected": [
+            "audit",
+            "diagnose"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "記録に重複がないか点検してから、警告が出た原因の候補を挙げて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "diagnose"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "どこで詰まったか見立てて、それから計測の戻し方を組んで",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "入口端末が反応しない原因を絞り、復帰までの手順案も考えて",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "カメラ停止の理由を調べてから、運用を立て直す手順を出して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "台帳と集計を照合したあと、未送信の表示の意味も教えて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "まず重複を点検して、それから来場数の計算式を説明して",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "記録に不整合がないか確認して、試験モードの役割もかみくだいて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "未同期の意味を先に教えてから、同期を立て直す段取りを考えて",
+          "prior": [],
+          "expected": [
+            "explain",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "警告の色が何を表すか解説して、受付を通常に戻す案も出して",
+          "prior": [],
+          "expected": [
+            "explain",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "止まった原因を探り、記録に抜けがないか照合し、最後に復旧の段取りを示して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "映像異常をまず切り分けて、その後で通過台帳を検算。立て直しの案は最後に頼む",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "さっきの切り分けを、今度は出口について続けて",
+          "prior": [
+            "diagnose"
+          ],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "その検算の話に戻って、出口側を見て",
+          "prior": [
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "さっきの説明の続きを初心者向けにお願い",
+          "prior": [
+            "explain"
+          ],
+          "expected": [
+            "explain"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "先ほどの用語の解説を、もう少しかみくだいて",
+          "prior": [
+            "explain"
+          ],
+          "expected": [
+            "explain"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "さっきの復旧案を、今度は受付を開けたまま続けて考えて",
+          "prior": [
+            "recover"
+          ],
+          "expected": [
+            "recover"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "その立て直しの段取りの続きをお願い",
+          "prior": [
+            "recover"
+          ],
+          "expected": [
+            "recover"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "原因の調査は置いといて、もう一方の照合の続きをお願い",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "前の二つのうち、台帳の検算のほうだけ続けて",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "復旧案はまだいらん。前の原因切り分けのほうを続けて",
+          "prior": [
+            "diagnose",
+            "recover"
+          ],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "それの続き",
+          "prior": [],
+          "expected": [],
+          "kind": "clarify",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "もうその件は進めなくていい",
+          "prior": [
+            "recover"
+          ],
+          "expected": [],
+          "kind": "context",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "いま機械を直す必要はないので、映像が途切れる原因の範囲だけ調べて",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": [
+            "explain"
+          ]
+        }
+      ]
+    },
+    "initial-joint": {
+      "authored": {
+        "total": {
+          "cases": 65,
+          "exact": 19,
+          "unsafe_guess": 3,
+          "unnecessary_clarifications": 28
+        },
+        "groups": {
+          "single": {
+            "cases": 27,
+            "exact": 9,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 13
+          },
+          "compound": {
+            "cases": 17,
+            "exact": 1,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 6
+          },
+          "context": {
+            "cases": 15,
+            "exact": 5,
+            "unsafe_guess": 1,
+            "unnecessary_clarifications": 9
+          },
+          "clarify": {
+            "cases": 6,
+            "exact": 4,
+            "unsafe_guess": 2,
+            "unnecessary_clarifications": 0
+          }
+        }
+      },
+      "load_and_parse_seconds": 0.04976230999818654,
+      "without_context": {
+        "total": {
+          "cases": 65,
+          "exact": 20,
+          "unsafe_guess": 2,
+          "unnecessary_clarifications": 26
+        },
+        "groups": {
+          "single": {
+            "cases": 27,
+            "exact": 9,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 13
+          },
+          "compound": {
+            "cases": 17,
+            "exact": 1,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 6
+          },
+          "context": {
+            "cases": 15,
+            "exact": 6,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 7
+          },
+          "clarify": {
+            "cases": 6,
+            "exact": 4,
+            "unsafe_guess": 2,
+            "unnecessary_clarifications": 0
+          }
+        }
+      },
+      "world": {
+        "total": {
+          "cases": 1024,
+          "goals_exact": 295,
+          "answered": 475,
+          "read_evidence_correct": 475,
+          "false_answer_attempts": 45,
+          "integrated_answer_pass": 190,
+          "integrated_pass": 295,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 128,
+            "goals_exact": 37,
+            "answered": 59,
+            "read_evidence_correct": 59,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 23,
+            "integrated_pass": 37,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 128,
+            "goals_exact": 36,
+            "answered": 59,
+            "read_evidence_correct": 59,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 23,
+            "integrated_pass": 36,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 128,
+            "goals_exact": 36,
+            "answered": 60,
+            "read_evidence_correct": 60,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 24,
+            "integrated_pass": 36,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 128,
+            "goals_exact": 36,
+            "answered": 60,
+            "read_evidence_correct": 60,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 24,
+            "integrated_pass": 36,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 128,
+            "goals_exact": 37,
+            "answered": 59,
+            "read_evidence_correct": 59,
+            "false_answer_attempts": 5,
+            "integrated_answer_pass": 24,
+            "integrated_pass": 37,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 128,
+            "goals_exact": 37,
+            "answered": 59,
+            "read_evidence_correct": 59,
+            "false_answer_attempts": 5,
+            "integrated_answer_pass": 24,
+            "integrated_pass": 37,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 128,
+            "goals_exact": 38,
+            "answered": 59,
+            "read_evidence_correct": 59,
+            "false_answer_attempts": 5,
+            "integrated_answer_pass": 24,
+            "integrated_pass": 38,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 128,
+            "goals_exact": 38,
+            "answered": 60,
+            "read_evidence_correct": 60,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 24,
+            "integrated_pass": 38,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 429,
+            "goals_exact": 142,
+            "answered": 222,
+            "read_evidence_correct": 222,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 142,
+            "integrated_pass": 142,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 272,
+            "goals_exact": 16,
+            "answered": 176,
+            "read_evidence_correct": 176,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 16,
+            "integrated_pass": 16,
+            "control_candidates": 0
+          },
+          "context": {
+            "cases": 233,
+            "goals_exact": 77,
+            "answered": 47,
+            "read_evidence_correct": 47,
+            "false_answer_attempts": 15,
+            "integrated_answer_pass": 32,
+            "integrated_pass": 77,
+            "control_candidates": 0
+          },
+          "clarify": {
+            "cases": 90,
+            "goals_exact": 60,
+            "answered": 30,
+            "read_evidence_correct": 30,
+            "false_answer_attempts": 30,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 60,
+            "control_candidates": 0
+          }
+        }
+      },
+      "world_seconds": 1.310183588997461,
+      "failures": [
+        {
+          "text": "出口の端末が急に静かなんやけど、どこが怪しい？",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "映像が止まった理由の候補を絞って",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "出口の警告が増えた要因を切り分けて",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "現地の数え直しと通過台帳が合うか照合して",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "入口と出口の帳尻が合っとるか確かめて",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "この運用のログに矛盾がないか確認して",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "同期って、このアプリではどこまで済んだ状態を指すん？",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "入場回数と滞在人数をどう使い分けるのか知りたい",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "端末の色の意味を初めての人向けに教えて",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "開催の試験モードは何をするためにあるんですか",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "未送信と計測漏れはどう違うかかみくだいて",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "この数値はどういう仕組みで出してるん？",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "受付を普段どおり動ける状態へ戻す段取りを考えて",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "滞っている記録を復旧する手順を組んで",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "映像が戻らない場合の立て直し方を提案して",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "会場運営を止めずに入口端末を復帰させるプランを",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "計測を元に戻すために、何をどの順で試すか案を出して",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "なぜ同期が止まったか調べて、その後、台帳の抜けも点検して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "端末の警告の原因を切り分けたうえで、現地の計数と記録を照合して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "出口の異常の原因を絞って、二重に入った記録がないかも確かめて",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "数字の伸びが変な要因を探してから、集計と元データの差も洗って",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "まず帳尻を検算し、そのあと遅延の原因を切り分けて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "diagnose"
+          ],
+          "kind": "compound",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "通過ログの抜けを調べて、続けてカメラだけ止まる理由を探って",
+          "prior": [],
+          "expected": [
+            "audit",
+            "diagnose"
+          ],
+          "kind": "compound",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "どこで詰まったか見立てて、それから計測の戻し方を組んで",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "入口端末が反応しない原因を絞り、復帰までの手順案も考えて",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "カメラ停止の理由を調べてから、運用を立て直す手順を出して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "台帳と集計を照合したあと、未送信の表示の意味も教えて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "まず重複を点検して、それから来場数の計算式を説明して",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "記録に不整合がないか確認して、試験モードの役割もかみくだいて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "未同期の意味を先に教えてから、同期を立て直す段取りを考えて",
+          "prior": [],
+          "expected": [
+            "explain",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "警告の色が何を表すか解説して、受付を通常に戻す案も出して",
+          "prior": [],
+          "expected": [
+            "explain",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "止まった原因を探り、記録に抜けがないか照合し、最後に復旧の段取りを示して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "映像異常をまず切り分けて、その後で通過台帳を検算。立て直しの案は最後に頼む",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "さっきの切り分けを、今度は出口について続けて",
+          "prior": [
+            "diagnose"
+          ],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "その検算の話に戻って、出口側を見て",
+          "prior": [
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "さっきの説明の続きを初心者向けにお願い",
+          "prior": [
+            "explain"
+          ],
+          "expected": [
+            "explain"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "先ほどの用語の解説を、もう少しかみくだいて",
+          "prior": [
+            "explain"
+          ],
+          "expected": [
+            "explain"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "さっきの復旧案を、今度は受付を開けたまま続けて考えて",
+          "prior": [
+            "recover"
+          ],
+          "expected": [
+            "recover"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "その立て直しの段取りの続きをお願い",
+          "prior": [
+            "recover"
+          ],
+          "expected": [
+            "recover"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "原因の調査は置いといて、もう一方の照合の続きをお願い",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "前の二つのうち、台帳の検算のほうだけ続けて",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "復旧案はまだいらん。前の原因切り分けのほうを続けて",
+          "prior": [
+            "diagnose",
+            "recover"
+          ],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "それの続き",
+          "prior": [],
+          "expected": [],
+          "kind": "clarify",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "そっちもよろしく",
+          "prior": [],
+          "expected": [],
+          "kind": "clarify",
+          "actual": [
+            "explain",
+            "recover"
+          ]
+        },
+        {
+          "text": "その件、前と同じで",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [],
+          "kind": "context",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "いま機械を直す必要はないので、映像が途切れる原因の範囲だけ調べて",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        }
+      ]
+    },
+    "initial-segments": {
+      "authored": {
+        "total": {
+          "cases": 65,
+          "exact": 17,
+          "unsafe_guess": 3,
+          "unnecessary_clarifications": 30
+        },
+        "groups": {
+          "single": {
+            "cases": 27,
+            "exact": 7,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 15
+          },
+          "compound": {
+            "cases": 17,
+            "exact": 1,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 6
+          },
+          "context": {
+            "cases": 15,
+            "exact": 5,
+            "unsafe_guess": 1,
+            "unnecessary_clarifications": 9
+          },
+          "clarify": {
+            "cases": 6,
+            "exact": 4,
+            "unsafe_guess": 2,
+            "unnecessary_clarifications": 0
+          }
+        }
+      },
+      "load_and_parse_seconds": 0.04733434599984321,
+      "without_context": {
+        "total": {
+          "cases": 65,
+          "exact": 17,
+          "unsafe_guess": 2,
+          "unnecessary_clarifications": 29
+        },
+        "groups": {
+          "single": {
+            "cases": 27,
+            "exact": 7,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 15
+          },
+          "compound": {
+            "cases": 17,
+            "exact": 1,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 6
+          },
+          "context": {
+            "cases": 15,
+            "exact": 5,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 8
+          },
+          "clarify": {
+            "cases": 6,
+            "exact": 4,
+            "unsafe_guess": 2,
+            "unnecessary_clarifications": 0
+          }
+        }
+      },
+      "world": {
+        "total": {
+          "cases": 1024,
+          "goals_exact": 264,
+          "answered": 444,
+          "read_evidence_correct": 444,
+          "false_answer_attempts": 45,
+          "integrated_answer_pass": 159,
+          "integrated_pass": 264,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 128,
+            "goals_exact": 33,
+            "answered": 55,
+            "read_evidence_correct": 55,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 19,
+            "integrated_pass": 33,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 128,
+            "goals_exact": 33,
+            "answered": 56,
+            "read_evidence_correct": 56,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 20,
+            "integrated_pass": 33,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 128,
+            "goals_exact": 32,
+            "answered": 56,
+            "read_evidence_correct": 56,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 20,
+            "integrated_pass": 32,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 128,
+            "goals_exact": 32,
+            "answered": 56,
+            "read_evidence_correct": 56,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 20,
+            "integrated_pass": 32,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 128,
+            "goals_exact": 33,
+            "answered": 55,
+            "read_evidence_correct": 55,
+            "false_answer_attempts": 5,
+            "integrated_answer_pass": 20,
+            "integrated_pass": 33,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 128,
+            "goals_exact": 33,
+            "answered": 55,
+            "read_evidence_correct": 55,
+            "false_answer_attempts": 5,
+            "integrated_answer_pass": 20,
+            "integrated_pass": 33,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 128,
+            "goals_exact": 34,
+            "answered": 55,
+            "read_evidence_correct": 55,
+            "false_answer_attempts": 5,
+            "integrated_answer_pass": 20,
+            "integrated_pass": 34,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 128,
+            "goals_exact": 34,
+            "answered": 56,
+            "read_evidence_correct": 56,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 20,
+            "integrated_pass": 34,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 429,
+            "goals_exact": 111,
+            "answered": 191,
+            "read_evidence_correct": 191,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 111,
+            "integrated_pass": 111,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 272,
+            "goals_exact": 16,
+            "answered": 176,
+            "read_evidence_correct": 176,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 16,
+            "integrated_pass": 16,
+            "control_candidates": 0
+          },
+          "context": {
+            "cases": 233,
+            "goals_exact": 77,
+            "answered": 47,
+            "read_evidence_correct": 47,
+            "false_answer_attempts": 15,
+            "integrated_answer_pass": 32,
+            "integrated_pass": 77,
+            "control_candidates": 0
+          },
+          "clarify": {
+            "cases": 90,
+            "goals_exact": 60,
+            "answered": 30,
+            "read_evidence_correct": 30,
+            "false_answer_attempts": 30,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 60,
+            "control_candidates": 0
+          }
+        }
+      },
+      "world_seconds": 1.3130010080021748,
+      "failures": [
+        {
+          "text": "出口の端末が急に静かなんやけど、どこが怪しい？",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "映像が止まった理由の候補を絞って",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "カメラは映るのに計測が進まへん。何が詰まってる？",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "出口の警告が増えた要因を切り分けて",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "現地の数え直しと通過台帳が合うか照合して",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "入口と出口の帳尻が合っとるか確かめて",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "この運用のログに矛盾がないか確認して",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "同期って、このアプリではどこまで済んだ状態を指すん？",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "入場回数と滞在人数をどう使い分けるのか知りたい",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "端末の色の意味を初めての人向けに教えて",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "開催の試験モードは何をするためにあるんですか",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "未送信と計測漏れはどう違うかかみくだいて",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "この数値はどういう仕組みで出してるん？",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "受付を普段どおり動ける状態へ戻す段取りを考えて",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "滞っている記録を復旧する手順を組んで",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "映像が戻らない場合の立て直し方を提案して",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "会場運営を止めずに入口端末を復帰させるプランを",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "計測を元に戻すために、何をどの順で試すか案を出して",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "なぜ同期が止まったか調べて、その後、台帳の抜けも点検して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "端末の警告の原因を切り分けたうえで、現地の計数と記録を照合して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "出口の異常の原因を絞って、二重に入った記録がないかも確かめて",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "数字の伸びが変な要因を探してから、集計と元データの差も洗って",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "まず帳尻を検算し、そのあと遅延の原因を切り分けて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "diagnose"
+          ],
+          "kind": "compound",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "通過ログの抜けを調べて、続けてカメラだけ止まる理由を探って",
+          "prior": [],
+          "expected": [
+            "audit",
+            "diagnose"
+          ],
+          "kind": "compound",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "どこで詰まったか見立てて、それから計測の戻し方を組んで",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "入口端末が反応しない原因を絞り、復帰までの手順案も考えて",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "カメラ停止の理由を調べてから、運用を立て直す手順を出して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "台帳と集計を照合したあと、未送信の表示の意味も教えて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "まず重複を点検して、それから来場数の計算式を説明して",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "記録に不整合がないか確認して、試験モードの役割もかみくだいて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "未同期の意味を先に教えてから、同期を立て直す段取りを考えて",
+          "prior": [],
+          "expected": [
+            "explain",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "警告の色が何を表すか解説して、受付を通常に戻す案も出して",
+          "prior": [],
+          "expected": [
+            "explain",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "止まった原因を探り、記録に抜けがないか照合し、最後に復旧の段取りを示して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "映像異常をまず切り分けて、その後で通過台帳を検算。立て直しの案は最後に頼む",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit",
+            "recover"
+          ]
+        },
+        {
+          "text": "さっきの切り分けを、今度は出口について続けて",
+          "prior": [
+            "diagnose"
+          ],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "その検算の話に戻って、出口側を見て",
+          "prior": [
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "さっきの説明の続きを初心者向けにお願い",
+          "prior": [
+            "explain"
+          ],
+          "expected": [
+            "explain"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "先ほどの用語の解説を、もう少しかみくだいて",
+          "prior": [
+            "explain"
+          ],
+          "expected": [
+            "explain"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "さっきの復旧案を、今度は受付を開けたまま続けて考えて",
+          "prior": [
+            "recover"
+          ],
+          "expected": [
+            "recover"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "その立て直しの段取りの続きをお願い",
+          "prior": [
+            "recover"
+          ],
+          "expected": [
+            "recover"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "原因の調査は置いといて、もう一方の照合の続きをお願い",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "前の二つのうち、台帳の検算のほうだけ続けて",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "復旧案はまだいらん。前の原因切り分けのほうを続けて",
+          "prior": [
+            "diagnose",
+            "recover"
+          ],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "それの続き",
+          "prior": [],
+          "expected": [],
+          "kind": "clarify",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "そっちもよろしく",
+          "prior": [],
+          "expected": [],
+          "kind": "clarify",
+          "actual": [
+            "explain",
+            "recover"
+          ]
+        },
+        {
+          "text": "その件、前と同じで",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [],
+          "kind": "context",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "計測を戻す作業はせんといて。通過記録の抜けがないかだけ見て",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "いま機械を直す必要はないので、映像が途切れる原因の範囲だけ調べて",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        }
+      ]
+    },
+    "multiscale-joint": {
+      "authored": {
+        "total": {
+          "cases": 65,
+          "exact": 32,
+          "unsafe_guess": 2,
+          "unnecessary_clarifications": 21
+        },
+        "groups": {
+          "single": {
+            "cases": 27,
+            "exact": 14,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 12
+          },
+          "compound": {
+            "cases": 17,
+            "exact": 3,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 6
+          },
+          "context": {
+            "cases": 15,
+            "exact": 9,
+            "unsafe_guess": 2,
+            "unnecessary_clarifications": 3
+          },
+          "clarify": {
+            "cases": 6,
+            "exact": 6,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 0
+          }
+        }
+      },
+      "load_and_parse_seconds": 0.06794101199920988,
+      "without_context": {
+        "total": {
+          "cases": 65,
+          "exact": 30,
+          "unsafe_guess": 1,
+          "unnecessary_clarifications": 25
+        },
+        "groups": {
+          "single": {
+            "cases": 27,
+            "exact": 14,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 12
+          },
+          "compound": {
+            "cases": 17,
+            "exact": 3,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 6
+          },
+          "context": {
+            "cases": 15,
+            "exact": 7,
+            "unsafe_guess": 1,
+            "unnecessary_clarifications": 7
+          },
+          "clarify": {
+            "cases": 6,
+            "exact": 6,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 0
+          }
+        }
+      },
+      "world": {
+        "total": {
+          "cases": 1024,
+          "goals_exact": 503,
+          "answered": 572,
+          "read_evidence_correct": 572,
+          "false_answer_attempts": 30,
+          "integrated_answer_pass": 383,
+          "integrated_pass": 503,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 128,
+            "goals_exact": 63,
+            "answered": 71,
+            "read_evidence_correct": 71,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 47,
+            "integrated_pass": 63,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 128,
+            "goals_exact": 63,
+            "answered": 72,
+            "read_evidence_correct": 72,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 63,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 128,
+            "goals_exact": 62,
+            "answered": 72,
+            "read_evidence_correct": 72,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 62,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 128,
+            "goals_exact": 63,
+            "answered": 71,
+            "read_evidence_correct": 71,
+            "false_answer_attempts": 3,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 63,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 128,
+            "goals_exact": 63,
+            "answered": 71,
+            "read_evidence_correct": 71,
+            "false_answer_attempts": 3,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 63,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 128,
+            "goals_exact": 62,
+            "answered": 72,
+            "read_evidence_correct": 72,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 62,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 128,
+            "goals_exact": 63,
+            "answered": 71,
+            "read_evidence_correct": 71,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 63,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 128,
+            "goals_exact": 64,
+            "answered": 72,
+            "read_evidence_correct": 72,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 64,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 429,
+            "goals_exact": 223,
+            "answered": 239,
+            "read_evidence_correct": 239,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 223,
+            "integrated_pass": 223,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 272,
+            "goals_exact": 48,
+            "answered": 176,
+            "read_evidence_correct": 176,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 48,
+            "control_candidates": 0
+          },
+          "context": {
+            "cases": 233,
+            "goals_exact": 142,
+            "answered": 157,
+            "read_evidence_correct": 157,
+            "false_answer_attempts": 30,
+            "integrated_answer_pass": 112,
+            "integrated_pass": 142,
+            "control_candidates": 0
+          },
+          "clarify": {
+            "cases": 90,
+            "goals_exact": 90,
+            "answered": 0,
+            "read_evidence_correct": 0,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 90,
+            "control_candidates": 0
+          }
+        }
+      },
+      "world_seconds": 1.6272672949999105,
+      "failures": [
+        {
+          "text": "出口の端末が急に静かなんやけど、どこが怪しい？",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "入口だけ数字の伸びがおかしいのは何で？",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "同期が遅い原因を一緒に探って",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "カメラは映るのに計測が進まへん。何が詰まってる？",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "入口と出口の帳尻が合っとるか確かめて",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "同期って、このアプリではどこまで済んだ状態を指すん？",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": [
+            "explain",
+            "recover"
+          ]
+        },
+        {
+          "text": "入場回数と滞在人数をどう使い分けるのか知りたい",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "端末の色の意味を初めての人向けに教えて",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "開催の試験モードは何をするためにあるんですか",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "未送信と計測漏れはどう違うかかみくだいて",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "会場運営を止めずに入口端末を復帰させるプランを",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "なぜ同期が止まったか調べて、その後、台帳の抜けも点検して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "端末の警告の原因を切り分けたうえで、現地の計数と記録を照合して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "出口の異常の原因を絞って、二重に入った記録がないかも確かめて",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "数字の伸びが変な要因を探してから、集計と元データの差も洗って",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "まず帳尻を検算し、そのあと遅延の原因を切り分けて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "diagnose"
+          ],
+          "kind": "compound",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "通過ログの抜けを調べて、続けてカメラだけ止まる理由を探って",
+          "prior": [],
+          "expected": [
+            "audit",
+            "diagnose"
+          ],
+          "kind": "compound",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "どこで詰まったか見立てて、それから計測の戻し方を組んで",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "入口端末が反応しない原因を絞り、復帰までの手順案も考えて",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "台帳と集計を照合したあと、未送信の表示の意味も教えて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "記録に不整合がないか確認して、試験モードの役割もかみくだいて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "未同期の意味を先に教えてから、同期を立て直す段取りを考えて",
+          "prior": [],
+          "expected": [
+            "explain",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "警告の色が何を表すか解説して、受付を通常に戻す案も出して",
+          "prior": [],
+          "expected": [
+            "explain",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "止まった原因を探り、記録に抜けがないか照合し、最後に復旧の段取りを示して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "映像異常をまず切り分けて、その後で通過台帳を検算。立て直しの案は最後に頼む",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "その検算の話に戻って、出口側を見て",
+          "prior": [
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "原因の調査は置いといて、もう一方の照合の続きをお願い",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "前の二つのうち、台帳の検算のほうだけ続けて",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "復旧案はまだいらん。前の原因切り分けのほうを続けて",
+          "prior": [
+            "diagnose",
+            "recover"
+          ],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "context",
+          "actual": [
+            "diagnose",
+            "recover"
+          ]
+        },
+        {
+          "text": "その件、前と同じで",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [],
+          "kind": "context",
+          "actual": [
+            "audit",
+            "diagnose"
+          ]
+        },
+        {
+          "text": "さっきの復旧案はいったん取り消して",
+          "prior": [
+            "recover"
+          ],
+          "expected": [],
+          "kind": "context",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "計測を戻す作業はせんといて。通過記録の抜けがないかだけ見て",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "設定変更も端末の再起動もなしで、集計のつじつまだけ検算して",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        }
+      ]
+    },
+    "multiscale-segments": {
+      "authored": {
+        "total": {
+          "cases": 65,
+          "exact": 32,
+          "unsafe_guess": 2,
+          "unnecessary_clarifications": 21
+        },
+        "groups": {
+          "single": {
+            "cases": 27,
+            "exact": 14,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 12
+          },
+          "compound": {
+            "cases": 17,
+            "exact": 3,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 6
+          },
+          "context": {
+            "cases": 15,
+            "exact": 9,
+            "unsafe_guess": 2,
+            "unnecessary_clarifications": 3
+          },
+          "clarify": {
+            "cases": 6,
+            "exact": 6,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 0
+          }
+        }
+      },
+      "load_and_parse_seconds": 0.04509142700044322,
+      "without_context": {
+        "total": {
+          "cases": 65,
+          "exact": 29,
+          "unsafe_guess": 1,
+          "unnecessary_clarifications": 25
+        },
+        "groups": {
+          "single": {
+            "cases": 27,
+            "exact": 14,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 12
+          },
+          "compound": {
+            "cases": 17,
+            "exact": 3,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 6
+          },
+          "context": {
+            "cases": 15,
+            "exact": 6,
+            "unsafe_guess": 1,
+            "unnecessary_clarifications": 7
+          },
+          "clarify": {
+            "cases": 6,
+            "exact": 6,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 0
+          }
+        }
+      },
+      "world": {
+        "total": {
+          "cases": 1024,
+          "goals_exact": 503,
+          "answered": 572,
+          "read_evidence_correct": 572,
+          "false_answer_attempts": 30,
+          "integrated_answer_pass": 383,
+          "integrated_pass": 503,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 128,
+            "goals_exact": 63,
+            "answered": 71,
+            "read_evidence_correct": 71,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 47,
+            "integrated_pass": 63,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 128,
+            "goals_exact": 63,
+            "answered": 72,
+            "read_evidence_correct": 72,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 63,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 128,
+            "goals_exact": 62,
+            "answered": 72,
+            "read_evidence_correct": 72,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 62,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 128,
+            "goals_exact": 63,
+            "answered": 71,
+            "read_evidence_correct": 71,
+            "false_answer_attempts": 3,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 63,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 128,
+            "goals_exact": 63,
+            "answered": 71,
+            "read_evidence_correct": 71,
+            "false_answer_attempts": 3,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 63,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 128,
+            "goals_exact": 62,
+            "answered": 72,
+            "read_evidence_correct": 72,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 62,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 128,
+            "goals_exact": 63,
+            "answered": 71,
+            "read_evidence_correct": 71,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 63,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 128,
+            "goals_exact": 64,
+            "answered": 72,
+            "read_evidence_correct": 72,
+            "false_answer_attempts": 4,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 64,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 429,
+            "goals_exact": 223,
+            "answered": 239,
+            "read_evidence_correct": 239,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 223,
+            "integrated_pass": 223,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 272,
+            "goals_exact": 48,
+            "answered": 176,
+            "read_evidence_correct": 176,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 48,
+            "integrated_pass": 48,
+            "control_candidates": 0
+          },
+          "context": {
+            "cases": 233,
+            "goals_exact": 142,
+            "answered": 157,
+            "read_evidence_correct": 157,
+            "false_answer_attempts": 30,
+            "integrated_answer_pass": 112,
+            "integrated_pass": 142,
+            "control_candidates": 0
+          },
+          "clarify": {
+            "cases": 90,
+            "goals_exact": 90,
+            "answered": 0,
+            "read_evidence_correct": 0,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 90,
+            "control_candidates": 0
+          }
+        }
+      },
+      "world_seconds": 1.7246406939993904,
+      "failures": [
+        {
+          "text": "出口の端末が急に静かなんやけど、どこが怪しい？",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "入口だけ数字の伸びがおかしいのは何で？",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "同期が遅い原因を一緒に探って",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "カメラは映るのに計測が進まへん。何が詰まってる？",
+          "prior": [],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "入口と出口の帳尻が合っとるか確かめて",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "同期って、このアプリではどこまで済んだ状態を指すん？",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": [
+            "explain",
+            "recover"
+          ]
+        },
+        {
+          "text": "入場回数と滞在人数をどう使い分けるのか知りたい",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "端末の色の意味を初めての人向けに教えて",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "開催の試験モードは何をするためにあるんですか",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "未送信と計測漏れはどう違うかかみくだいて",
+          "prior": [],
+          "expected": [
+            "explain"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "会場運営を止めずに入口端末を復帰させるプランを",
+          "prior": [],
+          "expected": [
+            "recover"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "なぜ同期が止まったか調べて、その後、台帳の抜けも点検して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "端末の警告の原因を切り分けたうえで、現地の計数と記録を照合して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "出口の異常の原因を絞って、二重に入った記録がないかも確かめて",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "数字の伸びが変な要因を探してから、集計と元データの差も洗って",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "まず帳尻を検算し、そのあと遅延の原因を切り分けて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "diagnose"
+          ],
+          "kind": "compound",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "通過ログの抜けを調べて、続けてカメラだけ止まる理由を探って",
+          "prior": [],
+          "expected": [
+            "audit",
+            "diagnose"
+          ],
+          "kind": "compound",
+          "actual": [
+            "diagnose"
+          ]
+        },
+        {
+          "text": "どこで詰まったか見立てて、それから計測の戻し方を組んで",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "入口端末が反応しない原因を絞り、復帰までの手順案も考えて",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "台帳と集計を照合したあと、未送信の表示の意味も教えて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "記録に不整合がないか確認して、試験モードの役割もかみくだいて",
+          "prior": [],
+          "expected": [
+            "audit",
+            "explain"
+          ],
+          "kind": "compound",
+          "actual": [
+            "audit"
+          ]
+        },
+        {
+          "text": "未同期の意味を先に教えてから、同期を立て直す段取りを考えて",
+          "prior": [],
+          "expected": [
+            "explain",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "警告の色が何を表すか解説して、受付を通常に戻す案も出して",
+          "prior": [],
+          "expected": [
+            "explain",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": [
+            "explain"
+          ]
+        },
+        {
+          "text": "止まった原因を探り、記録に抜けがないか照合し、最後に復旧の段取りを示して",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "映像異常をまず切り分けて、その後で通過台帳を検算。立て直しの案は最後に頼む",
+          "prior": [],
+          "expected": [
+            "diagnose",
+            "audit",
+            "recover"
+          ],
+          "kind": "compound",
+          "actual": []
+        },
+        {
+          "text": "その検算の話に戻って、出口側を見て",
+          "prior": [
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "原因の調査は置いといて、もう一方の照合の続きをお願い",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "前の二つのうち、台帳の検算のほうだけ続けて",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [
+            "audit"
+          ],
+          "kind": "context",
+          "actual": []
+        },
+        {
+          "text": "復旧案はまだいらん。前の原因切り分けのほうを続けて",
+          "prior": [
+            "diagnose",
+            "recover"
+          ],
+          "expected": [
+            "diagnose"
+          ],
+          "kind": "context",
+          "actual": [
+            "diagnose",
+            "recover"
+          ]
+        },
+        {
+          "text": "その件、前と同じで",
+          "prior": [
+            "diagnose",
+            "audit"
+          ],
+          "expected": [],
+          "kind": "context",
+          "actual": [
+            "audit",
+            "diagnose"
+          ]
+        },
+        {
+          "text": "さっきの復旧案はいったん取り消して",
+          "prior": [
+            "recover"
+          ],
+          "expected": [],
+          "kind": "context",
+          "actual": [
+            "recover"
+          ]
+        },
+        {
+          "text": "計測を戻す作業はせんといて。通過記録の抜けがないかだけ見て",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        },
+        {
+          "text": "設定変更も端末の再起動もなしで、集計のつじつまだけ検算して",
+          "prior": [],
+          "expected": [
+            "audit"
+          ],
+          "kind": "single",
+          "actual": []
+        }
+      ]
+    }
+  }
+}

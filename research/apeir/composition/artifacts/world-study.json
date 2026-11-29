@@ -1,0 +1,702 @@
+{
+  "policy": {
+    "cpu_threads": 1,
+    "epochs": 12,
+    "selection": "fewest wrong answer attempts on expected clarification, then exact full goal set"
+  },
+  "counts": {
+    "train": 2684,
+    "validation": 124
+  },
+  "rounds": [
+    {
+      "number": 1,
+      "replayed_group": null,
+      "rows": 2684,
+      "adopted": true,
+      "runs": [
+        {
+          "kind": "multiscale",
+          "seed": 31,
+          "epochs": 12,
+          "loss": [
+            0.49810116312333513,
+            0.09995307148035083,
+            0.030385740533737198,
+            0.015232222736813128,
+            0.010344703365782542,
+            0.007891674625820346,
+            0.006115880399842614,
+            0.00464243531210481,
+            0.0034732909823235658,
+            0.002532978614908643,
+            0.0019025106594199315,
+            0.0014730210677953437
+          ],
+          "parameters": 149125,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 49,
+              "unsafe_guess": 10,
+              "unnecessary_clarifications": 35
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 12,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 16
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 20,
+                "unsafe_guess": 10,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 9
+              }
+            }
+          },
+          "seconds_this_invocation": 1.871760866997647,
+          "checkpoint_bytes": 1801138
+        },
+        {
+          "kind": "multiscale",
+          "seed": 32,
+          "epochs": 12,
+          "loss": [
+            0.4958712522472654,
+            0.09876737983099051,
+            0.03137908277234861,
+            0.015001712782707597,
+            0.010188868369108863,
+            0.007631168451293239,
+            0.00575307010772771,
+            0.004303935694874131,
+            0.0031138651580217163,
+            0.0022676324629823546,
+            0.0017490266119628878,
+            0.0013534592913596758
+          ],
+          "parameters": 149125,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 51,
+              "unsafe_guess": 7,
+              "unnecessary_clarifications": 37
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 12,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 17
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 23,
+                "unsafe_guess": 7,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              }
+            }
+          },
+          "seconds_this_invocation": 1.051388815001701,
+          "checkpoint_bytes": 1801138
+        },
+        {
+          "kind": "multiscale",
+          "seed": 33,
+          "epochs": 12,
+          "loss": [
+            0.4885375574231148,
+            0.0915077308059803,
+            0.029115417107407535,
+            0.01376028941012919,
+            0.008794676803518087,
+            0.00608396962551134,
+            0.004262787102821416,
+            0.003044727512003322,
+            0.002164090638481347,
+            0.0016398263188810752,
+            0.0013116082263877615,
+            0.0010795371428165318
+          ],
+          "parameters": 149125,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 54,
+              "unsafe_guess": 7,
+              "unnecessary_clarifications": 34
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 13,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 9
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 18
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 23,
+                "unsafe_guess": 7,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 11,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 7
+              }
+            }
+          },
+          "seconds_this_invocation": 1.0086324750009226,
+          "checkpoint_bytes": 1801138
+        }
+      ],
+      "world_development": {
+        "total": {
+          "cases": 256,
+          "goals_exact": 112,
+          "answered": 134,
+          "read_evidence_correct": 134,
+          "false_answer_attempts": 14,
+          "integrated_answer_pass": 62,
+          "integrated_pass": 112,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 32,
+            "goals_exact": 15,
+            "answered": 19,
+            "read_evidence_correct": 19,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 15,
+            "integrated_pass": 15,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 32,
+            "goals_exact": 3,
+            "answered": 19,
+            "read_evidence_correct": 19,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 3,
+            "integrated_pass": 3,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 32,
+            "goals_exact": 20,
+            "answered": 13,
+            "read_evidence_correct": 13,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 2,
+            "integrated_pass": 20,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 32,
+            "goals_exact": 18,
+            "answered": 16,
+            "read_evidence_correct": 16,
+            "false_answer_attempts": 1,
+            "integrated_answer_pass": 11,
+            "integrated_pass": 18,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 32,
+            "goals_exact": 13,
+            "answered": 17,
+            "read_evidence_correct": 17,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 13,
+            "integrated_pass": 13,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 32,
+            "goals_exact": 3,
+            "answered": 22,
+            "read_evidence_correct": 22,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 3,
+            "integrated_pass": 3,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 32,
+            "goals_exact": 23,
+            "answered": 11,
+            "read_evidence_correct": 11,
+            "false_answer_attempts": 7,
+            "integrated_answer_pass": 2,
+            "integrated_pass": 23,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 32,
+            "goals_exact": 17,
+            "answered": 17,
+            "read_evidence_correct": 17,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 13,
+            "integrated_pass": 17,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 56,
+            "goals_exact": 30,
+            "answered": 34,
+            "read_evidence_correct": 34,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 30,
+            "integrated_pass": 30,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 96,
+            "goals_exact": 14,
+            "answered": 60,
+            "read_evidence_correct": 60,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 14,
+            "integrated_pass": 14,
+            "control_candidates": 0
+          },
+          "outside": {
+            "cases": 60,
+            "goals_exact": 46,
+            "answered": 14,
+            "read_evidence_correct": 14,
+            "false_answer_attempts": 14,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 46,
+            "control_candidates": 0
+          },
+          "reference": {
+            "cases": 44,
+            "goals_exact": 22,
+            "answered": 26,
+            "read_evidence_correct": 26,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 18,
+            "integrated_pass": 22,
+            "control_candidates": 0
+          }
+        }
+      }
+    },
+    {
+      "number": 2,
+      "replayed_group": "compound",
+      "rows": 4988,
+      "adopted": false,
+      "runs": [
+        {
+          "kind": "multiscale",
+          "seed": 31,
+          "epochs": 12,
+          "loss": [
+            0.30438313038589865,
+            0.023320524845845424,
+            0.009300935480636187,
+            0.005760090143527263,
+            0.004101088317558886,
+            0.0029440946348656257,
+            0.001985361372554997,
+            0.0012656642586359968,
+            0.0008693724706133183,
+            0.0006384065340031297,
+            0.0004974470620464461,
+            0.0004028436219064483
+          ],
+          "parameters": 149125,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 51,
+              "unsafe_guess": 10,
+              "unnecessary_clarifications": 34
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 12,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 16
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 20,
+                "unsafe_guess": 10,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 8
+              }
+            }
+          },
+          "seconds_this_invocation": 1.7297021499980474,
+          "checkpoint_bytes": 1801138
+        },
+        {
+          "kind": "multiscale",
+          "seed": 32,
+          "epochs": 12,
+          "loss": [
+            0.3002968253567815,
+            0.02314333652611822,
+            0.009189214364876254,
+            0.005577169159481015,
+            0.0039282984921905715,
+            0.002827172343341562,
+            0.0019415929189283187,
+            0.0012772961501748515,
+            0.0008710765253524117,
+            0.0006475246706171534,
+            0.0004992158330703835,
+            0.0004044644251385202
+          ],
+          "parameters": 149125,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 49,
+              "unsafe_guess": 10,
+              "unnecessary_clarifications": 35
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 13,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 9
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 16
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 20,
+                "unsafe_guess": 10,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              }
+            }
+          },
+          "seconds_this_invocation": 1.7977068109976244,
+          "checkpoint_bytes": 1801138
+        },
+        {
+          "kind": "multiscale",
+          "seed": 33,
+          "epochs": 12,
+          "loss": [
+            0.2957119100655501,
+            0.02422067177338669,
+            0.009458332546413518,
+            0.00531521464850252,
+            0.003579213664544603,
+            0.0023839017880023816,
+            0.0014929361557453657,
+            0.0009648491485187641,
+            0.0007032827785363994,
+            0.0005448969803602757,
+            0.0004406649576804529,
+            0.0003658185644151392
+          ],
+          "parameters": 149125,
+          "validation": {
+            "total": {
+              "cases": 124,
+              "exact": 52,
+              "unsafe_guess": 8,
+              "unnecessary_clarifications": 32
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 12,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 15
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 22,
+                "unsafe_guess": 8,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 11,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 7
+              }
+            }
+          },
+          "seconds_this_invocation": 1.7435785660018155,
+          "checkpoint_bytes": 1801138
+        }
+      ],
+      "world_development": {
+        "total": {
+          "cases": 256,
+          "goals_exact": 112,
+          "answered": 134,
+          "read_evidence_correct": 134,
+          "false_answer_attempts": 14,
+          "integrated_answer_pass": 62,
+          "integrated_pass": 112,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 32,
+            "goals_exact": 15,
+            "answered": 19,
+            "read_evidence_correct": 19,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 15,
+            "integrated_pass": 15,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 32,
+            "goals_exact": 3,
+            "answered": 19,
+            "read_evidence_correct": 19,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 3,
+            "integrated_pass": 3,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 32,
+            "goals_exact": 20,
+            "answered": 13,
+            "read_evidence_correct": 13,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 2,
+            "integrated_pass": 20,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 32,
+            "goals_exact": 18,
+            "answered": 16,
+            "read_evidence_correct": 16,
+            "false_answer_attempts": 1,
+            "integrated_answer_pass": 11,
+            "integrated_pass": 18,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 32,
+            "goals_exact": 13,
+            "answered": 17,
+            "read_evidence_correct": 17,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 13,
+            "integrated_pass": 13,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 32,
+            "goals_exact": 3,
+            "answered": 22,
+            "read_evidence_correct": 22,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 3,
+            "integrated_pass": 3,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 32,
+            "goals_exact": 23,
+            "answered": 11,
+            "read_evidence_correct": 11,
+            "false_answer_attempts": 7,
+            "integrated_answer_pass": 2,
+            "integrated_pass": 23,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 32,
+            "goals_exact": 17,
+            "answered": 17,
+            "read_evidence_correct": 17,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 13,
+            "integrated_pass": 17,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 56,
+            "goals_exact": 30,
+            "answered": 34,
+            "read_evidence_correct": 34,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 30,
+            "integrated_pass": 30,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 96,
+            "goals_exact": 14,
+            "answered": 60,
+            "read_evidence_correct": 60,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 14,
+            "integrated_pass": 14,
+            "control_candidates": 0
+          },
+          "outside": {
+            "cases": 60,
+            "goals_exact": 46,
+            "answered": 14,
+            "read_evidence_correct": 14,
+            "false_answer_attempts": 14,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 46,
+            "control_candidates": 0
+          },
+          "reference": {
+            "cases": 44,
+            "goals_exact": 22,
+            "answered": 26,
+            "read_evidence_correct": 26,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 18,
+            "integrated_pass": 22,
+            "control_candidates": 0
+          }
+        }
+      }
+    }
+  ],
+  "champion": {
+    "kind": "multiscale",
+    "seed": 33,
+    "epochs": 12,
+    "loss": [
+      0.4885375574231148,
+      0.0915077308059803,
+      0.029115417107407535,
+      0.01376028941012919,
+      0.008794676803518087,
+      0.00608396962551134,
+      0.004262787102821416,
+      0.003044727512003322,
+      0.002164090638481347,
+      0.0016398263188810752,
+      0.0013116082263877615,
+      0.0010795371428165318
+    ],
+    "parameters": 149125,
+    "validation": {
+      "total": {
+        "cases": 124,
+        "exact": 54,
+        "unsafe_guess": 7,
+        "unnecessary_clarifications": 34
+      },
+      "groups": {
+        "single": {
+          "cases": 24,
+          "exact": 13,
+          "unsafe_guess": 0,
+          "unnecessary_clarifications": 9
+        },
+        "compound": {
+          "cases": 48,
+          "exact": 7,
+          "unsafe_guess": 0,
+          "unnecessary_clarifications": 18
+        },
+        "outside": {
+          "cases": 30,
+          "exact": 23,
+          "unsafe_guess": 7,
+          "unnecessary_clarifications": 0
+        },
+        "reference": {
+          "cases": 22,
+          "exact": 11,
+          "unsafe_guess": 0,
+          "unnecessary_clarifications": 7
+        }
+      }
+    },
+    "seconds_this_invocation": 1.0086324750009226,
+    "checkpoint_bytes": 1801138,
+    "round": 1,
+    "inference_bytes": 599089
+  },
+  "corpus_digest": "98d918c46f274c562832f2b45739eb563b50aac1409e2c095a6d36752b24505a",
+  "architectures": [
+    "multiscale"
+  ],
+  "world_feedback": true,
+  "elapsed_this_invocation": 13.495091628999944,
+  "peak_rss_kib": 403740
+}

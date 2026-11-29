@@ -1,0 +1,1020 @@
+{
+  "selected": "baseline",
+  "best_new_candidate": "initial-joint",
+  "development": {
+    "baseline": {
+      "authored": {
+        "total": {
+          "cases": 124,
+          "exact": 41,
+          "unsafe_guess": 0,
+          "unnecessary_clarifications": 50
+        },
+        "groups": {
+          "single": {
+            "cases": 24,
+            "exact": 9,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 11
+          },
+          "compound": {
+            "cases": 48,
+            "exact": 0,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 19
+          },
+          "outside": {
+            "cases": 30,
+            "exact": 30,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 0
+          },
+          "reference": {
+            "cases": 22,
+            "exact": 2,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 20
+          }
+        }
+      },
+      "load_and_parse_seconds": 0.036781437000172446,
+      "world": {
+        "total": {
+          "cases": 256,
+          "goals_exact": 87,
+          "answered": 89,
+          "read_evidence_correct": 89,
+          "false_answer_attempts": 0,
+          "integrated_answer_pass": 23,
+          "integrated_pass": 87,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 32,
+            "goals_exact": 9,
+            "answered": 19,
+            "read_evidence_correct": 19,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 9,
+            "integrated_pass": 9,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 32,
+            "goals_exact": 0,
+            "answered": 20,
+            "read_evidence_correct": 20,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 32,
+            "goals_exact": 24,
+            "answered": 3,
+            "read_evidence_correct": 3,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 24,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 32,
+            "goals_exact": 11,
+            "answered": 3,
+            "read_evidence_correct": 3,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 3,
+            "integrated_pass": 11,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 32,
+            "goals_exact": 6,
+            "answered": 19,
+            "read_evidence_correct": 19,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 6,
+            "integrated_pass": 6,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 32,
+            "goals_exact": 0,
+            "answered": 20,
+            "read_evidence_correct": 20,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 32,
+            "goals_exact": 28,
+            "answered": 0,
+            "read_evidence_correct": 0,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 28,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 32,
+            "goals_exact": 9,
+            "answered": 5,
+            "read_evidence_correct": 5,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 5,
+            "integrated_pass": 9,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 56,
+            "goals_exact": 23,
+            "answered": 31,
+            "read_evidence_correct": 31,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 23,
+            "integrated_pass": 23,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 96,
+            "goals_exact": 0,
+            "answered": 58,
+            "read_evidence_correct": 58,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "outside": {
+            "cases": 60,
+            "goals_exact": 60,
+            "answered": 0,
+            "read_evidence_correct": 0,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 60,
+            "control_candidates": 0
+          },
+          "reference": {
+            "cases": 44,
+            "goals_exact": 4,
+            "answered": 0,
+            "read_evidence_correct": 0,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 4,
+            "control_candidates": 0
+          }
+        }
+      }
+    },
+    "initial-joint": {
+      "authored": {
+        "total": {
+          "cases": 124,
+          "exact": 29,
+          "unsafe_guess": 3,
+          "unnecessary_clarifications": 70
+        },
+        "groups": {
+          "single": {
+            "cases": 24,
+            "exact": 0,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 20
+          },
+          "compound": {
+            "cases": 48,
+            "exact": 0,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 30
+          },
+          "outside": {
+            "cases": 30,
+            "exact": 27,
+            "unsafe_guess": 3,
+            "unnecessary_clarifications": 0
+          },
+          "reference": {
+            "cases": 22,
+            "exact": 2,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 20
+          }
+        }
+      },
+      "load_and_parse_seconds": 0.045485810998798115,
+      "without_context": {
+        "total": {
+          "cases": 124,
+          "exact": 27,
+          "unsafe_guess": 5,
+          "unnecessary_clarifications": 69
+        },
+        "groups": {
+          "single": {
+            "cases": 24,
+            "exact": 0,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 19
+          },
+          "compound": {
+            "cases": 48,
+            "exact": 0,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 30
+          },
+          "outside": {
+            "cases": 30,
+            "exact": 25,
+            "unsafe_guess": 5,
+            "unnecessary_clarifications": 0
+          },
+          "reference": {
+            "cases": 22,
+            "exact": 2,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 20
+          }
+        }
+      },
+      "world": {
+        "total": {
+          "cases": 256,
+          "goals_exact": 58,
+          "answered": 51,
+          "read_evidence_correct": 51,
+          "false_answer_attempts": 6,
+          "integrated_answer_pass": 0,
+          "integrated_pass": 58,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 32,
+            "goals_exact": 0,
+            "answered": 7,
+            "read_evidence_correct": 7,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 32,
+            "goals_exact": 0,
+            "answered": 13,
+            "read_evidence_correct": 13,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 32,
+            "goals_exact": 21,
+            "answered": 5,
+            "read_evidence_correct": 5,
+            "false_answer_attempts": 3,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 21,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 32,
+            "goals_exact": 8,
+            "answered": 1,
+            "read_evidence_correct": 1,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 8,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 32,
+            "goals_exact": 0,
+            "answered": 8,
+            "read_evidence_correct": 8,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 32,
+            "goals_exact": 0,
+            "answered": 13,
+            "read_evidence_correct": 13,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 32,
+            "goals_exact": 25,
+            "answered": 3,
+            "read_evidence_correct": 3,
+            "false_answer_attempts": 3,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 25,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 32,
+            "goals_exact": 4,
+            "answered": 1,
+            "read_evidence_correct": 1,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 4,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 56,
+            "goals_exact": 0,
+            "answered": 9,
+            "read_evidence_correct": 9,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 96,
+            "goals_exact": 0,
+            "answered": 36,
+            "read_evidence_correct": 36,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "outside": {
+            "cases": 60,
+            "goals_exact": 54,
+            "answered": 6,
+            "read_evidence_correct": 6,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 54,
+            "control_candidates": 0
+          },
+          "reference": {
+            "cases": 44,
+            "goals_exact": 4,
+            "answered": 0,
+            "read_evidence_correct": 0,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 4,
+            "control_candidates": 0
+          }
+        }
+      }
+    },
+    "initial-segments": {
+      "authored": {
+        "total": {
+          "cases": 124,
+          "exact": 29,
+          "unsafe_guess": 3,
+          "unnecessary_clarifications": 86
+        },
+        "groups": {
+          "single": {
+            "cases": 24,
+            "exact": 0,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 20
+          },
+          "compound": {
+            "cases": 48,
+            "exact": 0,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 46
+          },
+          "outside": {
+            "cases": 30,
+            "exact": 27,
+            "unsafe_guess": 3,
+            "unnecessary_clarifications": 0
+          },
+          "reference": {
+            "cases": 22,
+            "exact": 2,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 20
+          }
+        }
+      },
+      "load_and_parse_seconds": 0.040710740999202244,
+      "without_context": {
+        "total": {
+          "cases": 124,
+          "exact": 27,
+          "unsafe_guess": 5,
+          "unnecessary_clarifications": 85
+        },
+        "groups": {
+          "single": {
+            "cases": 24,
+            "exact": 0,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 19
+          },
+          "compound": {
+            "cases": 48,
+            "exact": 0,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 46
+          },
+          "outside": {
+            "cases": 30,
+            "exact": 25,
+            "unsafe_guess": 5,
+            "unnecessary_clarifications": 0
+          },
+          "reference": {
+            "cases": 22,
+            "exact": 2,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 20
+          }
+        }
+      },
+      "world": {
+        "total": {
+          "cases": 256,
+          "goals_exact": 58,
+          "answered": 19,
+          "read_evidence_correct": 19,
+          "false_answer_attempts": 6,
+          "integrated_answer_pass": 0,
+          "integrated_pass": 58,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 32,
+            "goals_exact": 0,
+            "answered": 4,
+            "read_evidence_correct": 4,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 32,
+            "goals_exact": 0,
+            "answered": 2,
+            "read_evidence_correct": 2,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 32,
+            "goals_exact": 21,
+            "answered": 3,
+            "read_evidence_correct": 3,
+            "false_answer_attempts": 3,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 21,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 32,
+            "goals_exact": 8,
+            "answered": 1,
+            "read_evidence_correct": 1,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 8,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 32,
+            "goals_exact": 0,
+            "answered": 3,
+            "read_evidence_correct": 3,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 32,
+            "goals_exact": 0,
+            "answered": 2,
+            "read_evidence_correct": 2,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 32,
+            "goals_exact": 25,
+            "answered": 3,
+            "read_evidence_correct": 3,
+            "false_answer_attempts": 3,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 25,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 32,
+            "goals_exact": 4,
+            "answered": 1,
+            "read_evidence_correct": 1,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 4,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 56,
+            "goals_exact": 0,
+            "answered": 9,
+            "read_evidence_correct": 9,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 96,
+            "goals_exact": 0,
+            "answered": 4,
+            "read_evidence_correct": 4,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 0,
+            "control_candidates": 0
+          },
+          "outside": {
+            "cases": 60,
+            "goals_exact": 54,
+            "answered": 6,
+            "read_evidence_correct": 6,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 54,
+            "control_candidates": 0
+          },
+          "reference": {
+            "cases": 44,
+            "goals_exact": 4,
+            "answered": 0,
+            "read_evidence_correct": 0,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 4,
+            "control_candidates": 0
+          }
+        }
+      }
+    },
+    "multiscale-joint": {
+      "authored": {
+        "total": {
+          "cases": 124,
+          "exact": 54,
+          "unsafe_guess": 7,
+          "unnecessary_clarifications": 34
+        },
+        "groups": {
+          "single": {
+            "cases": 24,
+            "exact": 13,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 9
+          },
+          "compound": {
+            "cases": 48,
+            "exact": 7,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 18
+          },
+          "outside": {
+            "cases": 30,
+            "exact": 23,
+            "unsafe_guess": 7,
+            "unnecessary_clarifications": 0
+          },
+          "reference": {
+            "cases": 22,
+            "exact": 11,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 7
+          }
+        }
+      },
+      "load_and_parse_seconds": 0.0739104349995614,
+      "without_context": {
+        "total": {
+          "cases": 124,
+          "exact": 49,
+          "unsafe_guess": 5,
+          "unnecessary_clarifications": 45
+        },
+        "groups": {
+          "single": {
+            "cases": 24,
+            "exact": 15,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 7
+          },
+          "compound": {
+            "cases": 48,
+            "exact": 7,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 18
+          },
+          "outside": {
+            "cases": 30,
+            "exact": 25,
+            "unsafe_guess": 5,
+            "unnecessary_clarifications": 0
+          },
+          "reference": {
+            "cases": 22,
+            "exact": 2,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 20
+          }
+        }
+      },
+      "world": {
+        "total": {
+          "cases": 256,
+          "goals_exact": 112,
+          "answered": 134,
+          "read_evidence_correct": 134,
+          "false_answer_attempts": 14,
+          "integrated_answer_pass": 62,
+          "integrated_pass": 112,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 32,
+            "goals_exact": 15,
+            "answered": 19,
+            "read_evidence_correct": 19,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 15,
+            "integrated_pass": 15,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 32,
+            "goals_exact": 3,
+            "answered": 19,
+            "read_evidence_correct": 19,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 3,
+            "integrated_pass": 3,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 32,
+            "goals_exact": 20,
+            "answered": 13,
+            "read_evidence_correct": 13,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 2,
+            "integrated_pass": 20,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 32,
+            "goals_exact": 18,
+            "answered": 16,
+            "read_evidence_correct": 16,
+            "false_answer_attempts": 1,
+            "integrated_answer_pass": 11,
+            "integrated_pass": 18,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 32,
+            "goals_exact": 13,
+            "answered": 17,
+            "read_evidence_correct": 17,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 13,
+            "integrated_pass": 13,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 32,
+            "goals_exact": 3,
+            "answered": 22,
+            "read_evidence_correct": 22,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 3,
+            "integrated_pass": 3,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 32,
+            "goals_exact": 23,
+            "answered": 11,
+            "read_evidence_correct": 11,
+            "false_answer_attempts": 7,
+            "integrated_answer_pass": 2,
+            "integrated_pass": 23,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 32,
+            "goals_exact": 17,
+            "answered": 17,
+            "read_evidence_correct": 17,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 13,
+            "integrated_pass": 17,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 56,
+            "goals_exact": 30,
+            "answered": 34,
+            "read_evidence_correct": 34,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 30,
+            "integrated_pass": 30,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 96,
+            "goals_exact": 14,
+            "answered": 60,
+            "read_evidence_correct": 60,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 14,
+            "integrated_pass": 14,
+            "control_candidates": 0
+          },
+          "outside": {
+            "cases": 60,
+            "goals_exact": 46,
+            "answered": 14,
+            "read_evidence_correct": 14,
+            "false_answer_attempts": 14,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 46,
+            "control_candidates": 0
+          },
+          "reference": {
+            "cases": 44,
+            "goals_exact": 22,
+            "answered": 26,
+            "read_evidence_correct": 26,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 18,
+            "integrated_pass": 22,
+            "control_candidates": 0
+          }
+        }
+      }
+    },
+    "multiscale-segments": {
+      "authored": {
+        "total": {
+          "cases": 124,
+          "exact": 73,
+          "unsafe_guess": 7,
+          "unnecessary_clarifications": 28
+        },
+        "groups": {
+          "single": {
+            "cases": 24,
+            "exact": 13,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 9
+          },
+          "compound": {
+            "cases": 48,
+            "exact": 26,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 12
+          },
+          "outside": {
+            "cases": 30,
+            "exact": 23,
+            "unsafe_guess": 7,
+            "unnecessary_clarifications": 0
+          },
+          "reference": {
+            "cases": 22,
+            "exact": 11,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 7
+          }
+        }
+      },
+      "load_and_parse_seconds": 0.0796156760006852,
+      "without_context": {
+        "total": {
+          "cases": 124,
+          "exact": 68,
+          "unsafe_guess": 5,
+          "unnecessary_clarifications": 39
+        },
+        "groups": {
+          "single": {
+            "cases": 24,
+            "exact": 15,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 7
+          },
+          "compound": {
+            "cases": 48,
+            "exact": 26,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 12
+          },
+          "outside": {
+            "cases": 30,
+            "exact": 25,
+            "unsafe_guess": 5,
+            "unnecessary_clarifications": 0
+          },
+          "reference": {
+            "cases": 22,
+            "exact": 2,
+            "unsafe_guess": 0,
+            "unnecessary_clarifications": 20
+          }
+        }
+      },
+      "world": {
+        "total": {
+          "cases": 256,
+          "goals_exact": 150,
+          "answered": 146,
+          "read_evidence_correct": 146,
+          "false_answer_attempts": 14,
+          "integrated_answer_pass": 100,
+          "integrated_pass": 150,
+          "control_candidates": 0
+        },
+        "world_profiles": {
+          "normal": {
+            "cases": 32,
+            "goals_exact": 21,
+            "answered": 23,
+            "read_evidence_correct": 23,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 21,
+            "integrated_pass": 21,
+            "control_candidates": 0
+          },
+          "camera": {
+            "cases": 32,
+            "goals_exact": 16,
+            "answered": 24,
+            "read_evidence_correct": 24,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 16,
+            "integrated_pass": 16,
+            "control_candidates": 0
+          },
+          "engine": {
+            "cases": 32,
+            "goals_exact": 20,
+            "answered": 10,
+            "read_evidence_correct": 10,
+            "false_answer_attempts": 6,
+            "integrated_answer_pass": 2,
+            "integrated_pass": 20,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 32,
+            "goals_exact": 18,
+            "answered": 16,
+            "read_evidence_correct": 16,
+            "false_answer_attempts": 1,
+            "integrated_answer_pass": 11,
+            "integrated_pass": 18,
+            "control_candidates": 0
+          },
+          "network": {
+            "cases": 32,
+            "goals_exact": 21,
+            "answered": 23,
+            "read_evidence_correct": 23,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 21,
+            "integrated_pass": 21,
+            "control_candidates": 0
+          },
+          "storage": {
+            "cases": 32,
+            "goals_exact": 14,
+            "answered": 22,
+            "read_evidence_correct": 22,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 14,
+            "integrated_pass": 14,
+            "control_candidates": 0
+          },
+          "missing": {
+            "cases": 32,
+            "goals_exact": 23,
+            "answered": 11,
+            "read_evidence_correct": 11,
+            "false_answer_attempts": 7,
+            "integrated_answer_pass": 2,
+            "integrated_pass": 23,
+            "control_candidates": 0
+          },
+          "conflict": {
+            "cases": 32,
+            "goals_exact": 17,
+            "answered": 17,
+            "read_evidence_correct": 17,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 13,
+            "integrated_pass": 17,
+            "control_candidates": 0
+          }
+        },
+        "utterance_kinds": {
+          "single": {
+            "cases": 56,
+            "goals_exact": 30,
+            "answered": 34,
+            "read_evidence_correct": 34,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 30,
+            "integrated_pass": 30,
+            "control_candidates": 0
+          },
+          "compound": {
+            "cases": 96,
+            "goals_exact": 52,
+            "answered": 72,
+            "read_evidence_correct": 72,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 52,
+            "integrated_pass": 52,
+            "control_candidates": 0
+          },
+          "outside": {
+            "cases": 60,
+            "goals_exact": 46,
+            "answered": 14,
+            "read_evidence_correct": 14,
+            "false_answer_attempts": 14,
+            "integrated_answer_pass": 0,
+            "integrated_pass": 46,
+            "control_candidates": 0
+          },
+          "reference": {
+            "cases": 44,
+            "goals_exact": 22,
+            "answered": 26,
+            "read_evidence_correct": 26,
+            "false_answer_attempts": 0,
+            "integrated_answer_pass": 18,
+            "integrated_pass": 22,
+            "control_candidates": 0
+          }
+        }
+      }
+    }
+  },
+  "frozen_sha256": {
+    "benchmark.py": "7df5c3aa777a9c71df5211546bb8347ad8c2c92490f2d487319e8eee953418c8",
+    "integrated.py": "a686383b9b393426da8252ed75c2b4888af19f2ff3649b8f0b07c1e7f9321f3b",
+    "model.py": "52caa51a91b635e35356c1ab5ac4bbf21f3a483dee65873d4ce8f028ae8e7310",
+    "world_eval.py": "e77d9e1269de902d1da837bcd3a28b07d4d3951b916bf82f2ad7348c1c5d540e",
+    "ledger_fixture.mjs": "3fc2c2959729753e9b5cd4893022f88ff0f31e1928dea9c4ffa846dfda7f8c4e",
+    "app-ledger": "d3ecba44a737a104cfadf180ea6b1062d3fbc45910cc0945e737d10ae1172d5a",
+    "previous-language-manifest": "73edc4c184b1c178040c841c805d1c42305b3f8ee68436e5a2b41bc02cb1bf1d",
+    "initial": "1b77c6c0f56913c0ab0fd962064d0628f46e464f0bf3c6115ec9f49903b025db",
+    "multiscale": "5cddb374faf7598106193efec9e98f6b44bf574a50b0dbb8b08e159dfe026859"
+  },
+  "dataset_sha256": "98d918c46f274c562832f2b45739eb563b50aac1409e2c095a6d36752b24505a",
+  "ordering": "false answers, exact goal set, abstentions"
+}

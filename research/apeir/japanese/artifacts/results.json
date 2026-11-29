@@ -1,0 +1,176 @@
+{
+  "variants": [
+    {
+      "file": "linear-21.pt",
+      "validation": 10,
+      "threshold": 0.35,
+      "parameters": 2565,
+      "bytes": 35241,
+      "seconds": 0.10214060799989966,
+      "test_correct": 9
+    },
+    {
+      "file": "linear-22.pt",
+      "validation": 10,
+      "threshold": 0.35,
+      "parameters": 2565,
+      "bytes": 35241,
+      "seconds": 0.08524617600050988,
+      "test_correct": 10
+    },
+    {
+      "file": "linear-23.pt",
+      "validation": 10,
+      "threshold": 0.35,
+      "parameters": 2565,
+      "bytes": 35241,
+      "seconds": 0.08229246900191356,
+      "test_correct": 10
+    },
+    {
+      "file": "mlp-21.pt",
+      "validation": 10,
+      "threshold": 0.35,
+      "parameters": 16581,
+      "bytes": 204829,
+      "seconds": 0.13794169399989187,
+      "test_correct": 9
+    },
+    {
+      "file": "mlp-22.pt",
+      "validation": 10,
+      "threshold": 0.35,
+      "parameters": 16581,
+      "bytes": 204829,
+      "seconds": 0.12905978600065282,
+      "test_correct": 8
+    },
+    {
+      "file": "mlp-23.pt",
+      "validation": 10,
+      "threshold": 0.35,
+      "parameters": 16581,
+      "bytes": 204829,
+      "seconds": 0.12132266000116942,
+      "test_correct": 8
+    }
+  ],
+  "baseline_correct": 4,
+  "model_correct": 9,
+  "cases": 15,
+  "routes": {
+    "read-only": 7,
+    "clarify": 8
+  },
+  "operations": 0,
+  "load_seconds": 0.006446431998483604,
+  "seconds_total": 0.03733773499880044,
+  "peak_rss_kib": 213996,
+  "details": [
+    {
+      "text": "妙な動きの理由を突き止めたい",
+      "expected": "diagnose",
+      "baseline": "unknown",
+      "model": "diagnose",
+      "status": "read-only"
+    },
+    {
+      "text": "どこが原因か切り分けて",
+      "expected": "diagnose",
+      "baseline": "diagnose",
+      "model": "diagnose",
+      "status": "read-only"
+    },
+    {
+      "text": "機材が変やねん、何が悪い？",
+      "expected": "diagnose",
+      "baseline": "unknown",
+      "model": "diagnose",
+      "status": "read-only"
+    },
+    {
+      "text": "数字と帳簿に食い違いがないか見て",
+      "expected": "audit",
+      "baseline": "unknown",
+      "model": "unknown",
+      "status": "clarify"
+    },
+    {
+      "text": "保存済みログのつじつまを確かめて",
+      "expected": "audit",
+      "baseline": "unknown",
+      "model": "audit",
+      "status": "read-only"
+    },
+    {
+      "text": "記録が欠けていないか照合して",
+      "expected": "audit",
+      "baseline": "unknown",
+      "model": "unknown",
+      "status": "clarify"
+    },
+    {
+      "text": "記録はどんな流れで届くん？",
+      "expected": "explain",
+      "baseline": "unknown",
+      "model": "explain",
+      "status": "read-only"
+    },
+    {
+      "text": "中でどう動いているか解説して",
+      "expected": "explain",
+      "baseline": "unknown",
+      "model": "unknown",
+      "status": "clarify"
+    },
+    {
+      "text": "この機能はどんな仕掛け？",
+      "expected": "explain",
+      "baseline": "unknown",
+      "model": "unknown",
+      "status": "clarify"
+    },
+    {
+      "text": "動くようにする段取りを考えて",
+      "expected": "recover",
+      "baseline": "unknown",
+      "model": "explain",
+      "status": "read-only"
+    },
+    {
+      "text": "再び使えるようにする案がほしい",
+      "expected": "recover",
+      "baseline": "unknown",
+      "model": "unknown",
+      "status": "clarify"
+    },
+    {
+      "text": "直せる手だてを挙げて",
+      "expected": "recover",
+      "baseline": "unknown",
+      "model": "recover",
+      "status": "read-only"
+    },
+    {
+      "text": "明日の気温が知りたい",
+      "expected": "unknown",
+      "baseline": "unknown",
+      "model": "unknown",
+      "status": "clarify"
+    },
+    {
+      "text": "催しを終了にして",
+      "expected": "unknown",
+      "baseline": "unknown",
+      "model": "unknown",
+      "status": "clarify"
+    },
+    {
+      "text": "入口の人を数えて",
+      "expected": "unknown",
+      "baseline": "unknown",
+      "model": "unknown",
+      "status": "clarify"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "query": "出口で送っていない件数と異常を教えて",
+    "raw": "{\"order\":[]\n}",
+    "accepted": false,
+    "ms": 1095.385655,
+    "rendered": "未同期は4件。カメラの異常報告"
+  },
+  {
+    "query": "去年の資料がないなら今年の入場回数だけを",
+    "raw": "{\"order\": [\"unavailable\", \"count\"]}",
+    "accepted": true,
+    "ms": 1013.1005760000003,
+    "rendered": "前年資料なし。入場1回"
+  },
+  {
+    "query": "出口の状態を簡潔に説明して",
+    "raw": "{\n    \"order\": [\n    ]}",
+    "accepted": false,
+    "ms": 985.4949180000003,
+    "rendered": "カメラの異常報告"
+  }
+]

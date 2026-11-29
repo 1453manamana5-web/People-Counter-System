@@ -70,6 +70,9 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
   const [input,setInput]=useState("");
   const scope=evidence.scope??"";
   const [memoryVisible,setMemoryVisible]=useState(false);
+  const [modelsOpen,setModelsOpen]=useState(false);
+  const modelMenu=useRef<HTMLDivElement>(null);
+  const modelButton=useRef<HTMLButtonElement>(null);
   const [profile,setProfile]=useState<Profile>(()=>{
     if(preview)return "swift";try {return loadMemory(localStorage,operator,scope,Date.now()).profile??"auto";}catch{return "auto";}
   });
@@ -93,10 +96,12 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
   const working=queueState.active;
   const last=notes.at(-1);
   const detailed=last?.previews.some(Boolean)||last?.insights.some(Boolean)||last?.response.some(row=>row.target==="compare"||row.target==="graph"||row.text.length>150);
-  const experience=useExperience(evidence,working?"analysis":notes.length?"complete":"idle",detailed?3:(notes.length>1||monitor||offered)?2:1,target,preview);
+  const experience=useExperience(evidence,working?"analysis":"idle",detailed?3:(notes.length>1||monitor||offered)?2:1,target,preview);
   const {dock,open,setOpen,stage,setSize,support:setting,alert,recovery,profile:visualProfile,rendering,channels}=experience;
   const isOpen=useRef(open);
-  useEffect(()=>{isOpen.current=open;},[open]);
+  useEffect(()=>{isOpen.current=open;if(!open)setModelsOpen(false);},[open]);
+  useEffect(()=>{if(!modelsOpen)return;const outside=(event:PointerEvent)=>{if(event.target instanceof Node&&!modelMenu.current?.contains(event.target))setModelsOpen(false);};document.addEventListener("pointerdown",outside);return()=>document.removeEventListener("pointerdown",outside);},[modelsOpen]);
+  function chooseProfile(next:Profile){setProfile(next);setModelsOpen(false);if(!preview)try{saveProfile(localStorage,operator,scope,next,Date.now());}catch{}modelButton.current?.focus({preventScroll:true});}
   function changeOpen(next:boolean){isOpen.current=next;setOpen(next);requestAnimationFrame(()=>{if(isOpen.current!==next)return;if(next)(window.matchMedia("(pointer: coarse)").matches?closeButton:prompt).current?.focus({preventScroll:true});else trigger.current?.focus({preventScroll:true});});}
   useEffect(()=>{if(replies.current) replies.current.scrollTop=replies.current.scrollHeight;},[notes,open,queueState.active]);
   const [queueNotice,setQueueNotice]=useState("");
@@ -194,17 +199,26 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
     setInput("");
   }
   return <aside ref={dock} className="lux-dock lux-motion"
-    data-open={open} data-stage={open?stage:0} data-phase={experience.phase} data-alert={channels.alert}
+    data-open={open} data-stage={open?stage:0} data-layout-stage={stage} data-phase={experience.phase} data-alert={channels.alert}
     data-model={experience.model} data-material={visualProfile.material} data-theme={rendering.dark?"dark":"light"}
     data-quality={rendering.quality} data-reduced={rendering.reduced} data-hidden={rendering.hidden}
     data-core={channels.core} data-interface={channels.interface} data-ambient={channels.ambient}
     data-context={channels.context} data-transition={channels.transition} aria-label={visualProfile.name}>
     <div className="lux-screen-aura" aria-hidden="true"/>
     <section id="lux-panel" className="lux-panel" inert={!open} aria-hidden={!open} aria-label={visualProfile.name+"との会話"} onKeyDown={e=>{
-      if(e.key==="Escape"){e.stopPropagation();changeOpen(false);}
+      if(e.key==="Escape"){e.stopPropagation();if(modelsOpen){setModelsOpen(false);modelButton.current?.focus({preventScroll:true});}else changeOpen(false);}
     }}>
       <header>
-        <span className="lux-panel-brand"><span className="lux-header-mark"><img alt="" width="42" height="36" src={visualProfile.logo}/></span><strong>{visualProfile.name}</strong></span>
+        <div className="lux-model-menu" ref={modelMenu}>
+          <button ref={modelButton} className="lux-model-name" type="button" aria-label="Luxnora モデル選択" aria-expanded={modelsOpen} aria-controls="lux-model-options" onClick={()=>setModelsOpen(value=>!value)}>
+            <span className="lux-header-mark"><img alt="" width="32" height="28" src={channels.core&&(rendering.quality==="ultra"||rendering.quality==="standard")?visualProfile.analysisLogo:visualProfile.logo}/></span>
+            <span><strong>{visualProfile.name}</strong><small>{profile==="swift"?"Swift":"Auto"}</small></span>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="m3 4 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
+          </button>
+          {modelsOpen&&<div id="lux-model-options" className="lux-model-options" role="group" aria-label="モデル選択">
+            {(["auto","swift"] as const).map(value=><button key={value} type="button" aria-pressed={profile===value} onClick={()=>chooseProfile(value)}><span><strong>Luxnora {value==="auto"?"Auto":"Swift"}</strong><small>{value==="auto"?"必要時に言語理解モデルを使用":"端末内ルールによる高速処理"}</small></span><span aria-hidden="true">{profile===value?"✓":""}</span></button>)}
+          </div>}
+        </div>
         <div className="lux-panel-controls">
           <button type="button" disabled={stage===1} onClick={()=>setSize(stage-1)} aria-label="パネルを縮小">−</button>
           <button type="button" disabled={stage===3} onClick={()=>setSize(stage+1)} aria-label="パネルを拡大">＋</button>
@@ -230,11 +244,7 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
 
       {!!recovery.length&&<div className="lux-activity" role="status">{recovery.map(item=><p key={item.id}>{item.text}</p>)}</div>}
       {focusMessage&&<small role="status">{focusMessage}</small>}
-      <details className="lux-support"><summary>支援設定</summary><p>Luxnora 6.1 · ビルド {import.meta.env.VITE_LUXNORA_BUILD ?? "local"}<br/>処理方式 {profile === "swift" ? "Swift・端末内ルール" : "Auto・端末内ルールとRuri（利用可能時）"}<br/>Ruriは必要時に準備します。取得済みデータの分析はオフラインでも使用できます。</p><label className="lux-setting">支援 <select value={setting} onChange={e=>experience.changeSupport(e.target.value as typeof setting)}><option value="onRequest">指示したときのみ</option><option value="smart">スマートサポート</option><option value="active">積極的なサポート</option></select></label><label className="lux-setting">描画品質 <select value={experience.quality} onChange={e=>experience.changeQuality(e.target.value as QualitySetting)}>{qualitySettings.map(value=><option key={value} value={value}>{value==="auto"?"自動":value}</option>)}</select></label><label className="lux-setting">処理モード <select value={profile} onChange={e=>{
-        const next=e.target.value==="swift"?"swift":"auto";
-        setProfile(next);
-        try {saveProfile(localStorage,operator,scope,next,Date.now());}catch{}
-      }}><option value="auto">Luxnora Auto</option><option value="swift">Luxnora Swift</option></select></label><button type="button" onClick={()=>setMemoryVisible(!memoryVisible)}>この開催区分の記憶</button>
+      <details className="lux-support"><summary>支援設定</summary><button type="button" onClick={()=>setSize(null)}>パネルサイズを自動に戻す</button><p>Luxnora 6.1 · ビルド {import.meta.env.VITE_LUXNORA_BUILD ?? "local"}<br/>処理方式 {profile === "swift" ? "Swift・端末内ルール" : "Auto・端末内ルールとRuri（利用可能時）"}<br/>Ruriは必要時に準備します。取得済みデータの分析はオフラインでも使用できます。</p><label className="lux-setting">支援 <select value={setting} onChange={e=>experience.changeSupport(e.target.value as typeof setting)}><option value="onRequest">指示したときのみ</option><option value="smart">スマートサポート</option><option value="active">積極的なサポート</option></select></label><label className="lux-setting">描画品質 <select value={experience.quality} onChange={e=>experience.changeQuality(e.target.value as QualitySetting)}>{qualitySettings.map(value=><option key={value} value={value}>{value==="auto"?"自動":value}</option>)}</select></label><button type="button" onClick={()=>setMemoryVisible(!memoryVisible)}>この開催区分の記憶</button>
         {memoryVisible&&<div>
           <p>処理モード {profile==="swift"?"Swift":"Auto"}</p>
           {(() => {
@@ -254,16 +264,18 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
       {offered&&<button onClick={()=>{monitorSnapshot.current="";setActivity([]);setMonitor({role:offered.role,until:Date.now()+15*60000});setOffered(null);}}>15分間の見守りを開始</button>}
       {monitor&&<button onClick={()=>{setMonitor(null);setActivity(rows=>[...rows.slice(-5),"見守りを終了しました。"]);}}>見守りを終了</button>}
       {!!activity.length&&<div className="lux-activity" aria-live="polite">{activity.map((text,i)=><p key={i}>{text}</p>)}</div>}
+      {preview&&rendering.metrics&&<small>描画間隔 {rendering.metrics.meanMs.toFixed(1)} ms · 遅延フレーム {rendering.metrics.slow}/{rendering.metrics.frames}</small>}
       <form className="lux-composer" onSubmit={event=>void submit(event)}>
-        <input ref={prompt} aria-label="Luxnoraへの依頼" placeholder="何をしましょうか？" value={input} onChange={e=>setInput(e.target.value)} maxLength={320} autoComplete="off"/>
+        <img className="lux-composer-mark" alt="" src={visualProfile.logo} width="30" height="26"/>
+        <input ref={prompt} aria-label="Luxnoraへの依頼" placeholder="Luxnoraに聞く" value={input} onChange={e=>setInput(e.target.value)} maxLength={320} autoComplete="off"/>
         <button type="submit" className="lux-send" aria-label="送信" disabled={!input.trim()}>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
         </button>
       </form>
     </section>
-    <button ref={trigger} className="lux-trigger" aria-label={alert?visualProfile.name+"・"+severityLabel[alert.severity]:visualProfile.name} aria-expanded={open} tabIndex={open?-1:0} aria-hidden={open||undefined} aria-controls="lux-panel" onClick={()=>changeOpen(!open)}>
+    <button ref={trigger} className="lux-trigger" aria-label={alert?visualProfile.name+"・"+severityLabel[alert.severity]:visualProfile.name} aria-expanded={open} aria-controls="lux-panel" onClick={()=>changeOpen(!open)}>
       {alert&&<span className="lux-trigger-alert" aria-hidden="true">!</span>}
-      <img className="lux-mark" alt="" width="43" height="37" src={visualProfile.logo}/>
+      <img className="lux-mark" alt="" width="30" height="26" src={visualProfile.logo}/><span className="lux-launch-name">Luxnora</span><svg className="lux-launch-chevron" aria-hidden="true" width="13" height="13" viewBox="0 0 12 12"><path d="m3 4 3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
     </button>
   </aside>;
 }

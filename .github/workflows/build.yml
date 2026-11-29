@@ -21,3 +21,15 @@ jobs:
       - run: npm run evaluate:luxnora:v5
       - run: npm run evaluate:luxnora:v51
       - run: npm run evaluate:luxnora:v51 -- --independent
+      - name: LXF browser interaction regression
+        run: |
+          set -e
+          browser="$(command -v google-chrome || command -v chromium)"
+          npm exec vite -- --config counter-app/vite.config.ts --host 127.0.0.1 --port 3000 --strictPort > /tmp/lxf-vite.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/lxf-vite.log' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:3000/People-Counter-System/lxf-preview/ >/dev/null; then break; fi
+            sleep 1
+          done
+          LXF_CHROMIUM="$browser" LXF_PREVIEW_URL=http://127.0.0.1:3000/People-Counter-System/lxf-preview/ node scripts/test-lxf-browser.mjs

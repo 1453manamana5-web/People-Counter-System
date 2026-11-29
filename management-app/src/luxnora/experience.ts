@@ -31,10 +31,10 @@ export function useExperience(evidence:Evidence,processing:Processing,autoStage:
     lastAlert.current=alert;
     if(!alert||alert.severity==="minor") return;
     const newAlert=alert.severity!==previous?.severity||alert.messages.some(message=>!previous?.messages.includes(message));
-    if(newAlert){setOpen(true);setSize(size=>Math.max(2,size??autoStage));}
+    if(newAlert)setOpen(true);
   },[alertIdentity,autoStage]); // Report identity excludes repeated snapshots.
 
-  const stage=size??autoStage;
+  const stage=Math.max(size??autoStage,alert&&alert.severity!=="minor"?2:1);
   const rendering=useRenderer(dock,open,preview?.quality??quality,[model,phase,stage,alert?.severity,target].join(":"));
   const [settledModel,setSettledModel]=useState<Model>("luxnora");
   const [reconstructed,setReconstructed]=useState(()=>!!preview&&

@@ -5,6 +5,17 @@ import { CounterManagerApp } from "./CounterManagerApp";
 import "./counter-management.css";
 import "./luxnora/visual.css";
 
+function ManagementRoot() {
+  const [online,setOnline]=React.useState(navigator.onLine);
+  React.useEffect(()=>{
+    const update=()=>setOnline(navigator.onLine);
+    window.addEventListener("online",update);
+    window.addEventListener("offline",update);
+    return ()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update);};
+  },[]);
+  return <>{!online&&<p className="cm-warning" role="status">オフラインです。最新の同期・権限は確認できません。保存済みの表示がある場合は暫定情報です。Luxnoraは表示済みの記録に対する集計のみ利用できます。</p>}<CounterManagerApp/></>;
+}
+
 class ScreenBoundary extends Component<{children: ReactNode}, {failed: boolean}> {
   state = {failed:false};
   static getDerivedStateFromError() {return {failed:true};}
@@ -16,6 +27,9 @@ class ScreenBoundary extends Component<{children: ReactNode}, {failed: boolean}>
 }
 const host = document.getElementById("counter-root");
 if (host && !blockEmbeddedApp(host,window)) {
-  try { createRoot(host).render(<ScreenBoundary><CounterManagerApp /></ScreenBoundary>); }
+  if(import.meta.env.PROD&&"serviceWorker" in navigator) {
+    navigator.serviceWorker.register(new URL("./offline.js",window.location.href)).catch(()=>{});
+  }
+  try { createRoot(host).render(<ScreenBoundary><ManagementRoot /></ScreenBoundary>); }
   catch {host.textContent = "管理画面を起動できませんでした。ブラウザを再読み込みしてください。";}
 }

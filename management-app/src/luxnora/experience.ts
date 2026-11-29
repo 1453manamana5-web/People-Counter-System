@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from "react";
 import type {Evidence,Target} from "./assistant";
-import {motionChannels,type Processing} from "./motion";
+import {modelTransition,motionChannels,type Processing} from "./motion";
 import {availableModel,productionAvailability,visualProfiles,type Model} from "./profiles";
 import {qualitySettings,useRenderer,type QualitySetting} from "./rendering";
 import {recoveryReports,visualAlert} from "./visual";
@@ -21,7 +21,6 @@ export function useExperience(evidence:Evidence,processing:Processing,autoStage:
   const phase=preview?.phase??processing;
   const availability=preview?{luxnora:true,apeir:preview.apeirReady}:productionAvailability;
   const model=availableModel(preview?.requested??"luxnora",availability);
-  const profile=visualProfiles[model];
   const rawAlert=visualAlert(evidence);
   const alert=support==="onRequest"&&rawAlert?.severity!=="critical"?null:rawAlert;
   const recovery=support==="onRequest"?[]:recoveryReports(evidence);
@@ -37,15 +36,31 @@ export function useExperience(evidence:Evidence,processing:Processing,autoStage:
 
   const stage=size??autoStage;
   const rendering=useRenderer(dock,open,preview?.quality??quality,[model,phase,stage,alert?.severity,target].join(":"));
-  const [settledModel,setSettledModel]=useState<Model>(model);
-  const transitionPending=model!==settledModel&&model==="apeir";
-  const channels=motionChannels(open,phase,alert?.severity,rendering.quality,rendering.reduced,rendering.hidden,transitionPending);
+  const [settledModel,setSettledModel]=useState<Model>("luxnora");
+  const [reconstructed,setReconstructed]=useState(()=>!!preview&&
+    preference("pcs-lxf-preview-reconstruction",["seen","new"],"new")==="seen");
+  const transition=modelTransition(settledModel,model,reconstructed);
+  const channels=motionChannels(open,phase,alert?.severity,rendering.quality,rendering.reduced,rendering.hidden,!!transition);
+  const activeTransition=channels.transition?transition:null;
+  const profile=visualProfiles[activeTransition==="reconstruction"?"luxnora":model];
+
+  function finishTransition() {
+    setSettledModel(model);
+    if(preview&&model==="apeir"&&!reconstructed) {
+      setReconstructed(true);
+      try {localStorage.setItem("pcs-lxf-preview-reconstruction","seen");}catch{}
+    }
+  }
+
   useEffect(()=>{
-    if(!channels.transition) setSettledModel(model);
-  },[model,channels.transition]);
+    if(!transition||activeTransition) return;
+    if(!open&&transition==="reconstruction"&&!rendering.reduced&&!rendering.hidden&&
+      rendering.quality!=="static"&&alert?.severity!=="critical") return;
+    finishTransition();
+  },[model,transition,activeTransition,open,rendering.reduced,rendering.hidden,rendering.quality,alert?.severity]);
 
   return {dock,open,setOpen,stage,setSize,support,quality,phase,model,profile,availability,alert,recovery,rendering,channels,
-    finishTransition:()=>setSettledModel(model),
+    transition:activeTransition,finishTransition,
     changeSupport(value:typeof support) {
       setSupport(value);
       if(!preview) try {localStorage.setItem("pcs-counter-lux-support",value);}catch{}

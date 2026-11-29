@@ -31,6 +31,7 @@ export function recoveryReports(evidence:Evidence) {
     if(station.status!=="approved"||station.mode!==evidence.mode||!activity||
       evidence.now-activity.at>180000||station.lastSeen==null||evidence.now-station.lastSeen>180000) return [];
     if(activity.state==="verified"&&(station.camera!==true||station.ai!==true||station.alert!=="none")) return [];
-    return labels[activity.state]?[{id:station.uid,text:station.name+"："+labels[activity.state]}]:[];
+    const phase=activity.state==="recovering"&&station.camera===true&&station.ai===true?"動作を検証中":labels[activity.state];
+    return phase?[{id:station.uid,at:activity.at,text:station.name+"："+phase}]:[];
   });
 }

@@ -1,3 +1,4 @@
+import type {Model} from "./profiles";
 import type {Quality} from "./rendering";
 
 export type Processing="idle"|"analysis"|"complete"|"failed";
@@ -13,4 +14,11 @@ export function motionChannels(open:boolean,phase:Processing,severity:Severity|u
     alert:severity,
     transition:animated&&open&&transitioning&&severity!=="critical",
   };
+}
+
+export type ModelTransition="reconstruction"|"switch";
+
+export function modelTransition(settled:Model,model:Model,reconstructed:boolean):ModelTransition|null {
+  if(settled===model) return null;
+  return model==="apeir"&&!reconstructed?"reconstruction":"switch";
 }

@@ -20,7 +20,13 @@ function Preview() {
   const [focusMessage,setFocusMessage]=useState("");
   const evidence:Evidence={
     name:"プレビュー",mode:"test",now,current:fault==="none",
-    config:{opened:now-60000,closed:null,paused:false,verified:false},analysis:null,prediction:[],
+    config:{opened:now-60000,closed:null,paused:false,verified:false},analysis:{
+      entries:2,exits:1,occupancy:1,issues:[],sumAverage:null,estimate:null,
+      effective:[{at:now-48000,direction:"in",person:"visitor",invalid:false},
+        {at:now-30000,direction:"in",person:"visitor",invalid:false},
+        {at:now-15000,direction:"out",person:"visitor",invalid:false}],
+      timeline:[{at:now-48000,occupancy:1},{at:now-30000,occupancy:2},{at:now-15000,occupancy:1}],
+    } as Evidence["analysis"],prediction:[],
     stations:[
       {...station,alert:fault==="multiple"?"storage":fault==="recovery"?"camera":fault,
         lux:fault==="recovery"?{fps:null,inferenceMs:null,activity:{state:"recovering",reason:"camera",at:now}}:undefined},

@@ -1,6 +1,9 @@
+import {InsightView} from "./InsightView";
+import {insights,type Insight} from "./insights";
 import {Component,useEffect,useRef,useState,type FormEvent,type ReactNode} from "react";
 import {answer,watchAlerts,type Answer,type Evidence,type Target} from "./assistant";
 import {interpret,type Plan} from "./language";
+import {ModelTransitionView} from "./ModelTransition";
 import {useExperience,type PreviewState} from "./experience";
 import {severityLabel} from "./visual";
 import {qualitySettings,type QualitySetting} from "./rendering";
@@ -21,13 +24,13 @@ export function LuxnoraPanel({evidence,focus,focusMessage,cancel,target,preview}
 }) {
   const [input,setInput]=useState("");
   const [phase,setPhase]=useState<Processing>("idle");
-  const [notes,setNotes]=useState<{prompt:string;response:Answer[]}[]>([]);
+  const [notes,setNotes]=useState<{prompt:string;response:(Answer&{insight?:Insight|null})[]}[]>([]);
   const working=phase==="analysis";
   const [monitor,setMonitor]=useState<{role?:Plan["role"];until:number}|null>(null);
   const [offered,setOffered]=useState<Plan|null>(null);
   const [activity,setActivity]=useState<string[]>([]);
   const last=notes.at(-1);
-  const detailed=last?.response.some(row=>row.target==="compare"||row.target==="graph"||row.text.length>150);
+  const detailed=last?.response.some(row=>row.insight||row.target==="compare"||row.target==="graph"||row.text.length>150);
   const experience=useExperience(evidence,phase,detailed?3:(notes.length>1||monitor||offered)?2:1,target,preview);
   const {dock,open,setOpen,stage,setSize,support:setting,alert,recovery,profile,rendering,channels}=experience;
   const isOpen=useRef(open);
@@ -61,10 +64,10 @@ export function LuxnoraPanel({evidence,focus,focusMessage,cancel,target,preview}
   async function submit(event:FormEvent) {
     event.preventDefault();
     const text=input.trim();
-    if(preview||!text||inFlight.current) return;
+    if(!text||inFlight.current) return;
     let failed=false;
     let plan=interpret(text,previous.current);
-    if(!plan.plans.length&&!plan.reset&&plan.message?.startsWith("依頼の対象")) {
+    if(!preview&&navigator.onLine&&!plan.plans.length&&!plan.reset&&plan.message?.startsWith("依頼の対象")) {
       inFlight.current=true;
       setPhase("analysis");
       const intent=await import("./semantic").then(module=>module.semanticRead(text)).catch(()=>{failed=true;return null;});
@@ -73,7 +76,12 @@ export function LuxnoraPanel({evidence,focus,focusMessage,cancel,target,preview}
       inFlight.current=false;
       if(failed) plan={plans:[],message:"依頼の解析に失敗しました。対象を指定してもう一度お試しください。"};
     }
-    const response=plan.plans.map(item=>answer(item,latestEvidence.current));
+    if(preview) plan={...plan,plans:plan.plans.filter(item=>item.chart)};
+    const response:(Answer&{insight?:Insight|null})[]=plan.plans.map(item=>{
+      const data=latestEvidence.current;
+      const insight=insights(item,data);
+      return insight?{text:insight.title+"を表示します。",insight}:{...answer(item,data),insight:null};
+    });
     if(plan.reset) {previous.current=undefined;cancel();setOffered(null);setMonitor(null);}
     const routine=plan.plans.find(item=>item.intent==="routine");
     if(routine&&!routine.readOnly) setOffered(routine);
@@ -91,7 +99,6 @@ export function LuxnoraPanel({evidence,focus,focusMessage,cancel,target,preview}
     data-core={channels.core} data-interface={channels.interface} data-ambient={channels.ambient}
     data-context={channels.context} data-transition={channels.transition} aria-label={profile.name}>
     <div className="lux-screen-aura" aria-hidden="true"/>
-    {channels.transition&&<span className="lux-model-transition" aria-hidden="true" onAnimationEnd={experience.finishTransition}/>}
     <section id="lux-panel" className="lux-panel" inert={!open} aria-hidden={!open} aria-label={profile.name+"との会話"} onKeyDown={e=>{
       if(e.key==="Escape"){e.stopPropagation();changeOpen(false);}
     }}>
@@ -103,6 +110,8 @@ export function LuxnoraPanel({evidence,focus,focusMessage,cancel,target,preview}
           <button type="button" onClick={()=>changeOpen(false)} aria-label="会話を閉じる">×</button>
         </div>
       </header>
+      {experience.transition&&<ModelTransitionView key={experience.model} kind={experience.transition} onFinish={experience.finishTransition} />}
+
       {alert&&<div className="lux-alert" role={alert.severity==="critical"?"alert":"status"}>
         <strong>{severityLabel[alert.severity]}</strong>
         {alert.messages.map(message=><p key={message}>{message}</p>)}
@@ -110,7 +119,7 @@ export function LuxnoraPanel({evidence,focus,focusMessage,cancel,target,preview}
       </div>}
       <div ref={replies} className="lux-answers" role="log" aria-label="会話">
         {experience.phase==="analysis"&&<p className="lux-progress" role="status">依頼を確認しています…</p>}
-        {notes.map((note,i)=><div className="lux-turn" key={i}><p className="lux-question">{note.prompt}</p>{note.response.map((item,index)=><p className="lux-response" key={index}>{item.text}{item.target&&note.response.length>1&&<button type="button" className="cm-text-action" onClick={()=>focus(item.target!,item.plan)}>該当箇所を表示</button>}</p>)}</div>)}
+        {notes.map((note,i)=><div className="lux-turn" key={i}><p className="lux-question">{note.prompt}</p>{note.response.map((item,index)=><div key={index}><p className="lux-response">{item.text}{item.target&&note.response.length>1&&<button type="button" className="cm-text-action" onClick={()=>focus(item.target!,item.plan)}>該当箇所を表示</button>}</p>{item.insight&&<InsightView insight={item.insight}/>}</div>)}</div>)}
       </div>
 
       {!!recovery.length&&<div className="lux-activity" role="status">{recovery.map(item=><p key={item.id}>{item.text}</p>)}</div>}
@@ -124,12 +133,12 @@ export function LuxnoraPanel({evidence,focus,focusMessage,cancel,target,preview}
       {monitor&&<button onClick={()=>{setMonitor(null);setActivity(rows=>[...rows.slice(-5),"見守りを終了しました。"]);}}>見守りを終了</button>}
       {!!activity.length&&<div className="lux-activity" aria-live="polite">{activity.map((text,i)=><p key={i}>{text}</p>)}</div>}
       {preview&&rendering.metrics&&<small>描画間隔 {rendering.metrics.meanMs.toFixed(1)} ms · 遅延フレーム {rendering.metrics.slow}/{rendering.metrics.frames}</small>}
-      {!preview&&<form className="lux-composer" onSubmit={event=>void submit(event)}>
+      <form className="lux-composer" onSubmit={event=>void submit(event)}>
         <input ref={prompt} aria-label="Luxnoraへの依頼" placeholder="何をしましょうか？" value={input} onChange={e=>setInput(e.target.value)} maxLength={320} autoComplete="off" disabled={working}/>
         <button type="submit" className="lux-send" aria-label={working?"解析中":"送信"} disabled={working||!input.trim()}>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
         </button>
-      </form>}
+      </form>
     </section>
     <button ref={trigger} className="lux-trigger" aria-label={alert?profile.name+"・"+severityLabel[alert.severity]:profile.name} aria-expanded={open} aria-controls="lux-panel" onClick={()=>changeOpen(!open)}>
       {alert&&<span className="lux-trigger-alert" aria-hidden="true">!</span>}

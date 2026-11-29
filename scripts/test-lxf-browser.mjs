@@ -68,6 +68,14 @@ try {
   assert.equal((await state()).stage,"0");
   await click(".lux-trigger");
   assert.equal((await state()).stage,"1");
+  phase="primary model selection";
+  assert.equal(await run("!!document.querySelector('.lux-model-selector select') && !document.querySelector('.lux-model-selector select').closest('details')"),true);
+  assert.equal(await run("document.querySelector('.lux-model-selector select').value"),"swift");
+  await run(`{const el=document.querySelector('.lux-model-selector select');el.value="auto";el.dispatchEvent(new Event('change',{bubbles:true}));}`);
+  assert.equal(await run("document.querySelector('.lux-model-selector select').value"),"auto");
+  assert.equal(await run("document.querySelector('.lux-support').open"),false);
+  phase="panel transitions";
+
   await click('[aria-label="パネルを拡大"]');
   await click('[aria-label="パネルを拡大"]');
   assert.equal((await state()).stage,"3");

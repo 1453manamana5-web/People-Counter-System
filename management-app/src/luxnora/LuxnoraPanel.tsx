@@ -211,6 +211,17 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
           <button ref={closeButton} type="button" onClick={()=>changeOpen(false)} aria-label="会話を閉じる">×</button>
         </div>
       </header>
+      <label className="lux-model-selector">
+        <span>モデル選択{preview?"（模擬）":""}</span>
+        <select aria-label="モデル選択" value={profile} onChange={event=>{
+          const next=event.target.value==="swift"?"swift":"auto";
+          setProfile(next);
+          if(!preview) try {saveProfile(localStorage,operator,scope,next,Date.now());}catch{}
+        }}>
+          <option value="auto">Luxnora Auto</option>
+          <option value="swift">Luxnora Swift</option>
+        </select>
+      </label>
       {experience.transition&&<ModelTransitionView key={experience.model} kind={experience.transition} onFinish={experience.finishTransition} />}
 
       {alert&&<div className="lux-alert" role={alert.severity==="critical"?"alert":"status"}>
@@ -230,11 +241,7 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
 
       {!!recovery.length&&<div className="lux-activity" role="status">{recovery.map(item=><p key={item.id}>{item.text}</p>)}</div>}
       {focusMessage&&<small role="status">{focusMessage}</small>}
-      <details className="lux-support"><summary>支援設定</summary><button type="button" onClick={()=>setSize(null)}>パネルサイズを自動に戻す</button><p>Luxnora 6.1 · ビルド {import.meta.env.VITE_LUXNORA_BUILD ?? "local"}<br/>処理方式 {profile === "swift" ? "Swift・端末内ルール" : "Auto・端末内ルールとRuri（利用可能時）"}<br/>Ruriは必要時に準備します。取得済みデータの分析はオフラインでも使用できます。</p><label className="lux-setting">支援 <select value={setting} onChange={e=>experience.changeSupport(e.target.value as typeof setting)}><option value="onRequest">指示したときのみ</option><option value="smart">スマートサポート</option><option value="active">積極的なサポート</option></select></label><label className="lux-setting">描画品質 <select value={experience.quality} onChange={e=>experience.changeQuality(e.target.value as QualitySetting)}>{qualitySettings.map(value=><option key={value} value={value}>{value==="auto"?"自動":value}</option>)}</select></label><label className="lux-setting">処理モード <select value={profile} onChange={e=>{
-        const next=e.target.value==="swift"?"swift":"auto";
-        setProfile(next);
-        try {saveProfile(localStorage,operator,scope,next,Date.now());}catch{}
-      }}><option value="auto">Luxnora Auto</option><option value="swift">Luxnora Swift</option></select></label><button type="button" onClick={()=>setMemoryVisible(!memoryVisible)}>この開催区分の記憶</button>
+      <details className="lux-support"><summary>支援設定</summary><button type="button" onClick={()=>setSize(null)}>パネルサイズを自動に戻す</button><p>Luxnora 6.1 · ビルド {import.meta.env.VITE_LUXNORA_BUILD ?? "local"}<br/>処理方式 {profile === "swift" ? "Swift・端末内ルール" : "Auto・端末内ルールとRuri（利用可能時）"}<br/>Ruriは必要時に準備します。取得済みデータの分析はオフラインでも使用できます。</p><label className="lux-setting">支援 <select value={setting} onChange={e=>experience.changeSupport(e.target.value as typeof setting)}><option value="onRequest">指示したときのみ</option><option value="smart">スマートサポート</option><option value="active">積極的なサポート</option></select></label><label className="lux-setting">描画品質 <select value={experience.quality} onChange={e=>experience.changeQuality(e.target.value as QualitySetting)}>{qualitySettings.map(value=><option key={value} value={value}>{value==="auto"?"自動":value}</option>)}</select></label><button type="button" onClick={()=>setMemoryVisible(!memoryVisible)}>この開催区分の記憶</button>
         {memoryVisible&&<div>
           <p>処理モード {profile==="swift"?"Swift":"Auto"}</p>
           {(() => {

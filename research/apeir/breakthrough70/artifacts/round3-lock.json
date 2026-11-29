@@ -1,0 +1,11 @@
+{
+  "path": "validation-round3.tsv",
+  "sha256": "e6b2882bddf1e87b97c0eee946d034688c5d50b30e28aef6c3e18a75a65e4338",
+  "protocol_sha256": "37a41d5ef7827a6b3afdf77fe014715d964cf7e89d5410e34f5a33c92c00ce99",
+  "prior_rounds": {
+    "evaluation.json": "16f0cf6712aa3c43f97aa1c7ddfb7745d675dcf7dda00ff04d28a685305dedb8",
+    "followup-results.json": "0aaeb5dd2dc48048c1ed9b8cca45381c1d3f5c0bd6cda8b662cbc2a15c59fe11"
+  },
+  "author": "same development author, locked before candidate design",
+  "cases": 84
+}

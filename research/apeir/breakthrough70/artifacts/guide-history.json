@@ -1,0 +1,269 @@
+{
+  "mean_pool_documents": 19,
+  "data": {
+    "train": 732,
+    "validation": 106
+  },
+  "retrieval_without_update_top1": 30,
+  "epochs": [
+    {
+      "epoch": 1,
+      "loss": 1.7278266350428264,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 48
+      }
+    },
+    {
+      "epoch": 2,
+      "loss": 0.6627563387155533,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 33
+      },
+      "checkpoint_sha256": "0823311a6034c517c2c3ea807c9758b6b158dd061dd956d304fac67d79bdd309"
+    },
+    {
+      "epoch": 3,
+      "loss": 0.4432351291179657,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 31
+      },
+      "checkpoint_sha256": "f0dc43bcc586658b436c55962f37253582571c7a05ce4c02e798dd8c6b4335b3"
+    },
+    {
+      "epoch": 4,
+      "loss": 0.3780716558297475,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 25
+      },
+      "checkpoint_sha256": "115db980838915a65028ca6ffcd1ab0a1772538104f55b6cc2799dfdf2a30d0a"
+    },
+    {
+      "epoch": 5,
+      "loss": 0.34008507678906125,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 17
+      },
+      "checkpoint_sha256": "d7a8b7cdfe189125d277a6096e5dc7db41e1235f79a14c31851a6260d5e6f85e"
+    },
+    {
+      "epoch": 6,
+      "loss": 0.3167770802974701,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 18
+      }
+    },
+    {
+      "epoch": 7,
+      "loss": 0.28009916593631107,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 15
+      },
+      "checkpoint_sha256": "d47d6123e7cd8794fe8decafd3434b673bbff27b8f0647900c5846efcbd206bb"
+    },
+    {
+      "epoch": 8,
+      "loss": 0.2752469430367152,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 22
+      }
+    },
+    {
+      "epoch": 9,
+      "loss": 0.2558946870267391,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 15
+      }
+    },
+    {
+      "epoch": 10,
+      "loss": 0.23822086676955223,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 17
+      }
+    },
+    {
+      "epoch": 11,
+      "loss": 0.24705403794844946,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 15
+      }
+    },
+    {
+      "epoch": 12,
+      "loss": 0.24887456372380257,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 17
+      }
+    },
+    {
+      "epoch": 13,
+      "loss": 0.20061528558532396,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 19
+      }
+    },
+    {
+      "epoch": 14,
+      "loss": 0.20305053889751434,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 21
+      }
+    },
+    {
+      "epoch": 15,
+      "loss": 0.2204217091202736,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 16
+      }
+    },
+    {
+      "epoch": 16,
+      "loss": 0.19972025230526924,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 16
+      }
+    },
+    {
+      "epoch": 17,
+      "loss": 0.1951985793809096,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 17
+      }
+    },
+    {
+      "epoch": 18,
+      "loss": 0.197708444048961,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 16
+      }
+    },
+    {
+      "epoch": 19,
+      "loss": 0.19844532633821169,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 15
+      }
+    },
+    {
+      "epoch": 20,
+      "loss": 0.17730296403169632,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 17
+      }
+    },
+    {
+      "epoch": 21,
+      "loss": 0.18615791574120522,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 38,
+        "nonknowledge_n": 68,
+        "false_knowledge": 16
+      }
+    },
+    {
+      "epoch": 22,
+      "loss": 0.19615275164445242,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 37,
+        "nonknowledge_n": 68,
+        "false_knowledge": 14
+      }
+    },
+    {
+      "epoch": 23,
+      "loss": 0.1667673314611117,
+      "validation": {
+        "knowledge_n": 38,
+        "direct_retrieval_top1": 38,
+        "gated_top1": 37,
+        "nonknowledge_n": 68,
+        "false_knowledge": 15
+      }
+    }
+  ],
+  "seconds": 4.986099839996314
+}

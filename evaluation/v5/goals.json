@@ -5,7 +5,7 @@
   {"text":"学校の通信が切れたらどうなる？","expect":["端末内に記録","新規ペアリングには通信"]},
   {"text":"iPadはどの位置に置けばいい？","expect":["A・B","横並び"]},
   {"text":"グラフをPNGで保存する方法","expect":["グラフPNG","期間別集計"]},
-  {"text":"ペアリングのやり方は？","expect":["ペアリング用QR","割り当て"]},
+  {"text":"ペアリングのやり方は？","expect":["端末名","割り当て"]},
   {"text":"これは何？","view":{"page":"settings","ready":true},"expect":["管理端末","権限"]},
   {"text":"これ大丈夫？","view":{"page":"stations","ready":true,"stationRole":"out"},"expect":["出口","カメラ","異常"]},
   {"text":"退場の通過記録だけを表示して","expect":["通過記録"],"target":"records","role":"out"},

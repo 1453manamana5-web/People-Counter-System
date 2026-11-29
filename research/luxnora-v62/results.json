@@ -1,0 +1,188 @@
+[
+  {
+    "id": "local-queue",
+    "kind": "single",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "出口側で、送信待ちの通過記録がいくつ残っとるか教えて",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "current-not-total",
+    "kind": "single",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "最初からの合計やなしに、この時点で展示室にまだいてはるのは何人？",
+        "text": "模擬文化祭（本番）。現在の滞在 0人。 ",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "entrance-total",
+    "kind": "single",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "出ていった人の分を差し引かず、きょう入口を通った数を知りたい",
+        "text": "模擬文化祭（本番）。退場 1回。 ",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "unresolved-reference",
+    "kind": "single",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "例の数字を見やすく出してもらえる？",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "paired-metrics",
+    "kind": "compound",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "会場の中に残ってる人数と、今日入った延べ回数を分けて教えてください",
+        "text": "模擬文化祭（本番）。入場 1回（再入場を含む）。 ",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "no-stop",
+    "kind": "compound",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "計測は止めんといてください。出口側で未送信の記録がいくつあるかだけ分かれば十分です",
+        "text": "複数の依頼のうち意味を特定できないものがあります。内容を分けて指定してください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "separate-sides",
+    "kind": "compound",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "入場口と退場口でそれぞれ、まだ同期してへん件数はどれだけ？",
+        "text": "模擬文化祭（本番）。入場 1回（再入場を含む）。 \n模擬文化祭（本番）。退場 1回。 ",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "unavailable-and-current",
+    "kind": "compound",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "昨年度の数と見比べられるなら見たいけど、過去分がなかったら今の滞在だけ示して",
+        "text": "年度比較を表示します。比較する年度とイベントを選ぶと、本番の通過記録と開場1時間あたりの入場回数を確認できます。差の原因を通過記録だけから特定することはできません。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "swap-side",
+    "kind": "conversation",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "入口端末で未同期の通過記録が何件あるか確認して",
+        "text": "入口の未同期は 0件です（端末の最新報告）。",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "そっちじゃなくて、反対側をお願い",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "swap-metric",
+    "kind": "conversation",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "ここに入った延べ人数は今日何人？",
+        "text": "模擬文化祭（本番）。入場 1回（再入場を含む）。 ",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "聞き方が悪かったわ。まだ中におる人だけのことやで",
+        "text": "複数の依頼のうち意味を特定できないものがあります。内容を分けて指定してください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "restore-topic",
+    "kind": "conversation",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "出口端末の未同期件数を教えて",
+        "text": "出口の未同期は 4件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "いまの滞在人数も確認したい",
+        "text": "模擬文化祭（本番）。現在の滞在 0人。 ",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "さっきの未同期のほう、もう一度出してくれる？",
+        "text": "入口「入口端末」 カメラ稼働、AI稼働、未同期0件です。\n出口「出口端末」 カメラ・映像の異常が報告されました。設置とカメラの許可を確認してください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "correct-no-mutation",
+    "kind": "conversation",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "出口のカメラに異常の報告は出てる？",
+        "text": "出口「出口端末」 カメラ・映像の異常が報告されました。設置とカメラの許可を確認してください。",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "直す操作はせんでええので、そこの送信待ち件数だけに変えて",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  }
+]

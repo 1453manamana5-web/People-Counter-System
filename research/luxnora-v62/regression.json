@@ -1,0 +1,144 @@
+[
+  {
+    "id": "arrival",
+    "kind": "single",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "今日ここに入ってきたの、延べ何人やった？",
+        "text": "模擬文化祭（本番）。入場 1回（再入場を含む）。 ",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "occupancy",
+    "kind": "single",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "いま会場の中に残ってる人っておる？",
+        "text": "模擬文化祭（本番）。現在の滞在 0人。 ",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "pending",
+    "kind": "single",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "出口からまだ届いてない記録、何件たまってるん？",
+        "text": "出口の未同期は 4件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "two-stations",
+    "kind": "compound",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "未送信が何件あるか、入ってくる方と帰る方の端末を分けて教えて",
+        "text": "入口の未同期は 0件です（端末の最新報告）。\n出口の未同期は 4件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "mixed",
+    "kind": "compound",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "出口のカメラ、いま何かおかしい？ あと場内に残ってる人数も頼む",
+        "text": "出口「出口端末」 カメラ・映像の異常が報告されました。設置とカメラの許可を確認してください。\n模擬文化祭（本番）。現在の滞在 0人。 ",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "historic-gap",
+    "kind": "compound",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "去年の同じ開催日との差が分かれば見たい。分からんかったら、今日入った回数だけでええ",
+        "text": "前年の確定日を一意に特定できないか、記録を取得できませんでした。年度比較画面で対象日と通信状態を確認してください。\n模擬文化祭（本番）。入場 1回（再入場を含む）。 ",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "negated-close",
+    "kind": "compound",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "まだ閉めんといて。知りたいのは出口の未同期が何件かだけ",
+        "text": "出口の未同期は 4件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "ambiguous",
+    "kind": "single",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "さっきのやつ、もう一回見せて",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "correct-side",
+    "kind": "conversation",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "出口端末で待ってる未送信の数を知りたい",
+        "text": "出口の未同期は 4件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "ごめん、出口やのうて入口の方やった",
+        "text": "入口の未同期は 0件です（端末の最新報告）。",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "clarify-metric",
+    "kind": "conversation",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "人数の数字を見るにはどうしたらええ？",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "のべやなくて、いま中におる方を教えて",
+        "text": "模擬文化祭（本番）。現在の滞在 0人。 ",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  }
+]

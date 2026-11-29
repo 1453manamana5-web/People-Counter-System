@@ -98,7 +98,7 @@ function structured(text:string, previous?:Plan):Interpretation|undefined {
 export async function resolveLanguage(raw:string, memory:ContextMemory, now:number, profile:Profile,
   semantic:Parameters<typeof resolveRequest>[4]):Promise<Interpretation> {
   if(raw.length>320) return resolveRequest(raw,memory.focus,now,"swift",semantic);
-  const text=normalize(raw);
+  const text=normalize(raw).replace(/^(?:まだ)?(?:開場|閉場|閉め|開け)(?:せんといて|しないで|んといて)[。、]\s*(?=.+)/,"閲覧だけで。");
   const bare=text.replace(/[。!?]+$/,"");
   const previous=memory.focus&&memory.focus.expiresAt>now?memory.focus.plan:undefined;
   const cancellation=recognizeCancellation(raw);

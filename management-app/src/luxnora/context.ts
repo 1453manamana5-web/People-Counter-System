@@ -83,6 +83,20 @@ export function contextualRevision(raw:string, memory:ContextMemory, now:number,
 export function recallCorrection(raw: string, memory: ContextMemory, now: number): Interpretation | undefined {
   const text = raw.normalize("NFKC").replace(/\s|[。?!]/g, "");
   const focus=memory.focus&&memory.focus.expiresAt>now?memory.focus.plan:undefined;
+  const replacement=/(?:ではなくて?|じゃなくて?|やなくて|やのうて|でなくて?)[、:]?(.*)$/.exec(text)?.[1];
+  if(replacement && !/開場|閉場|設定|変更|再起動|解除|削除|権限|取り消|キャンセル|[；;\n]/.test(raw)) {
+    const entry=replacement.includes("入口"),exit=replacement.includes("出口");
+    const topic=memory.topics.station;
+    if(entry!==exit&&topic&&now<topic.expiresAt&&topic.plans.length===1) {
+      return {plans:[{...topic.plans[0],role:entry?"in":"out",focus:false,readOnly:true}],constraints:{readOnly:true}};
+    }
+    if(/(?:今|いま|現在).*(?:中|場内|会場|室内|滞在)|滞在人数/.test(replacement)) {
+      return {plans:[{intent:"occupancy",focus:false,readOnly:true}],constraints:{readOnly:true}};
+    }
+    if(/延べ|のべ|累計/.test(replacement)&&/入場|来場|入った|人数|回数/.test(replacement)) {
+      return {plans:[{intent:"entries",period:focus?.period,focus:false,readOnly:true}],constraints:{readOnly:true}};
+    }
+  }
   const update=/^(?:じゃあ|では)?(午前(?:中)?|午後|全体)(?:に|へ)(?:変えて|変更して|戻して|して)(?:ください)?$/.exec(text);
   const metric=/^(入場|来場|退場|退出)(?:の方|のほう)?(?:も|だけ|は)(?:確認して|お願い)?$/.exec(text);
   if (update||metric&&focus?.intent==="compare") {

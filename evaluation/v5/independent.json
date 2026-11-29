@@ -1,7 +1,7 @@
 [
   {"text":"CSVの書き出しはどこでやる？","expect":["期間CSV","通過記録"],"noTarget":true},
   {"text":"試しに数えた結果は試験と本番で何が違う？","expect":["本番集計に入りません"],"noTarget":true},
-  {"text":"端末をペアリングする手順はどこで見られる？","expect":["ペアリング用QR","申請"],"noTarget":true},
+  {"text":"端末をペアリングする手順はどこで見られる？","expect":["端末名","申請"],"noTarget":true},
   {"text":"ネットが途切れたら何が使える？","expect":["端末内に記録","再同期"],"noTarget":true},
   {"text":"この機能は何のため？","view":{"page":"analysis","ready":true},"expect":["期間別の集計","滞在人数"],"noTarget":true},
   {"text":"この端末は大丈夫そう？","view":{"page":"stations","ready":true,"stationRole":"out"},"expect":["出口","カメラ"],"noTarget":true},

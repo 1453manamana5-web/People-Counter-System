@@ -124,7 +124,7 @@ export function interpret(raw:string,previous?:Plan):Interpretation {
     if (/設定は変えない|設定を変えない|設定はそのまま|操作しない/.test(clause) && !role&&!period) continue;
     const restored=/(?:通信|接続|同期).*(?:復旧|回復|戻っ).*(?:人数|来場|入場|退場).*(?:どう|増|減|変)/.test(clause);
     const pace=/(?:この|今の|現在の)ペース(?:で|が)(?:あと|残り)?(\d{1,3}|[一二三四五六七八九十]+)(分|時間)(?:後|続)/.exec(clause);
-    const pending=/未同期|未送信/.test(clause)&&/件数|何件|いくつ|どのくらい|どれくらい/.test(clause)&&
+    const pending=/未同期|未送信|(?:届いて|送って)(?:い)?ない記録|同期前の記録/.test(clause)&&/件数|何件|いくつ|どのくらい|どれくらい|記録の数|未送信の数/.test(clause)&&
       !/台帳|全体の合計|人数への影響|何件減る/.test(clause)&&period===undefined&&!operational;
     if(/報告書|レポート/.test(clause)&&/作|出力|印刷|PDF|pdf|プレビュー|見せ|表示/.test(clause)){
       plans.push({intent:"briefing",chart:"report",focus:false,readOnly:true});

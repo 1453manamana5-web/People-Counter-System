@@ -1,4 +1,4 @@
-import {appendActivity,recoveryBudget,recoveryDecision,signals} from "./luxnora-core.mjs?v=17";
+import {recoveryLabels,appendActivity,recoveryBudget,recoveryDecision,signals} from "./luxnora-core.mjs?v=18";
 import { LineTracker } from "./tracker.mjs?v=17";
 import { PROFILES, peopleFromResult } from "./detection.mjs?v=17";
 
@@ -54,22 +54,22 @@ let stationActivity=[];
 try {
   const saved=JSON.parse(localGet(activityKey)??"[]");
   if (Array.isArray(saved)) stationActivity=saved.slice(-40).reduce((rows,item)=>
-    item&&["camera","storage","inference"].includes(item.reason)&&["verified","recovering","failed"].includes(item.state)?appendActivity(rows,item):rows,[]);
+    item&&["camera","storage","inference"].includes(item.reason)&&Object.hasOwnProperty.call(recoveryLabels,item.state)?appendActivity(rows,item):rows,[]);
 } catch {}
 let luxMotionTimer, luxMotionVersion=0;
 function luxState(state,reason) {
-  if (state!=="checking") {
+  {
     stationActivity=appendActivity(stationActivity,{state,reason,at:Date.now()});
     localSet(activityKey,JSON.stringify(stationActivity));
   }
   const badge=$("luxStationState");
   if (!badge) return;
-  const message={checking:"自己診断中",recovering:"自動復旧中",verified:"復旧を確認しました",failed:"現地で端末を確認してください"}[state];
+  const message=recoveryLabels[state];
   const mark=$("luxStationMark");
   const motion=++luxMotionVersion;
   clearTimeout(luxMotionTimer);
   badge.dataset.state=state;
-  if(mark) mark.src="./luxnora-mark.svg?v=17#"+(state==="failed"||suppressLuxMotion?"idle":state);
+  if(mark) mark.src="./luxnora-mark.svg?v=17#"+(!["checking","recovering","verified"].includes(state)||suppressLuxMotion?"idle":state);
   badge.textContent="Luxnora · "+signals[reason]+" · "+message;
   badge.hidden=false;
   if(state==="verified") luxMotionTimer=setTimeout(()=>{
@@ -83,7 +83,7 @@ function luxState(state,reason) {
 function renderLuxHistory() {
   const history=$("luxStationHistory");
   if(history&&stationActivity.length) history.textContent=stationActivity.slice(-6).reverse().map(item=>
-    new Date(item.at).toLocaleTimeString("ja-JP")+" "+signals[item.reason]+" "+({recovering:"復旧を開始",verified:"復旧を確認",failed:"現地確認待ち"})[item.state]).join("\n");
+    new Date(item.at).toLocaleTimeString("ja-JP")+" "+signals[item.reason]+" "+recoveryLabels[item.state]).join("\n");
 }
 
 function uuid() {
@@ -434,7 +434,7 @@ function stopCamera() {
 function scheduleRecovery(reason) {
   recoveryAttempts.push(performance.now());
   recoveryReason = reason;
-  luxState("recovering",reason);
+  luxState("retry",reason);
   const attempt = startAttempt;
   stopButton.disabled = false;
   recoveryTimer = setTimeout(async () => {
@@ -447,6 +447,7 @@ function scheduleRecovery(reason) {
       return;
     }
     recoveryTimer=null;
+    luxState("recovering",reason);
     await startCamera({automaticRetry:true,verifyRecovery:true});
     if (!running&&startAttempt>=attempt) {
       luxState("failed",reason);
@@ -460,12 +461,13 @@ function cameraFailure(text, discard = false, retry = true, reason = "camera") {
   const recover = retry && recoveryDecision({verified:adaptive?.mayRecover()===true,visible:!document.hidden,
     tracking:tracker.tracks.length,attempts:Number(!ready),enabled:!trial&&!adaptive?.isolated()&&!remoteRecoveryResult});
   suppressLuxMotion=suppressLuxMotion||stationInference>850||discard;
+  luxState("detection",reason);
   luxState("checking",reason);
   if (discard) discardDetector();
   stopCamera(); status("計測停止", "bad"); message(text, true);
   adaptive?.observeFault(text);
   if (recover) scheduleRecovery(reason);
-  else {luxState("failed",reason);recoveryReason=null;}
+  else {luxState("attention",reason);recoveryReason=null;}
 }
 function checkCameraHealth() {
   if (!running || !health) return;
@@ -632,7 +634,10 @@ window.counterStationCamera = () => ({
   ai: running && Boolean(detector),
   profile: adaptive?.stationStatus?.().profile,
   fps:stationFps, inferenceMs:stationInference,
-  activity:stationActivity.at(-1)??null,
+  activity:(()=>{
+    const signal=stationActivity.findLast(item=>["recovering","verified","failed","attention","verification"].includes(item.state));
+    return signal?{...signal,state:signal.state==="verification"?"recovering":signal.state==="attention"?"failed":signal.state}:null;
+  })(),
   alert: $("status").textContent.includes("保存") && !initialized ? "storage" :
     adaptive?.stationStatus?.().alert,
 });
@@ -761,7 +766,10 @@ async function startCamera({automaticRetry = false,verifyRecovery=false} = {}) {
     await withDeadline(loadDetector(), 45000, "モデル読込が応答しません。ネット接続を確認して画面を再読み込みしてください。");
     if (attempt !== startAttempt || checkRemoteCapture()) return;
     adaptive?.observeFault(verifyRecovery?"カメラと認識処理が継続して動くか確認しています。":"");
-    if(verifyRecovery) recoveryProbe={reason:recoveryReason??"camera",frames:0,started:performance.now()};
+    if(verifyRecovery) {
+      recoveryProbe={reason:recoveryReason??"camera",frames:0,started:performance.now()};
+      luxState("verification",recoveryProbe.reason);
+    }
     resetTracking(); running = true;
     renderTrials(); lastSample = 0; lastVideoTime = -1; recentTimes = [];
     health = new CameraHealth(performance.now(), video.currentTime);

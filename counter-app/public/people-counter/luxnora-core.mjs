@@ -1,3 +1,8 @@
+export const recoveryLabels=Object.freeze({
+  detection:"異常を検知", checking:"原因を調査中", retry:"再試行待ち", recovering:"復旧処理中",
+  verification:"映像・認識の動作を検証中", verified:"正常な動作への復帰を確認", failed:"復旧失敗",
+  attention:"管理者対応待ち", continued:"計測継続",
+});
 export const signals = Object.freeze({
   camera:"カメラ・映像", inference:"認識処理", storage:"端末内保存",
   network:"通信・同期", configuration:"運用設定",
@@ -13,7 +18,7 @@ export function recoveryBudget(attempts,now,verifiedAt) {
 }
 export function appendActivity(history,item) {
   if (!Object.hasOwnProperty.call(signals,item.reason) ||
-      !["checking","recovering","verified","failed","continued"].includes(item.state) ||
+      !Object.hasOwnProperty.call(recoveryLabels,item.state) ||
       !Number.isFinite(item.at)) return history;
   const last=history.at(-1);
   if (last && last.reason===item.reason && last.state===item.state && item.at-last.at<60000) return history;

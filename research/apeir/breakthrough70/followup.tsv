@@ -1,0 +1,69 @@
+# Second written evaluation. Keep labels fixed before the robustness revision.
+single	退館したお客さん、延べで何名になりました？	count:out
+single	サーバが受け取れず入口にたまっている明細の数を教えて	audit:in
+single	前の開催日の館内滞在の平均時間	dwell:::previous
+single	閉場が迫ってるけど、この建物にまだどのくらい人がいる？	occupancy
+single	本番ジャストのカウント、きのう入った人の累計だけ	count:in:live:yesterday
+single	映るのに数え始めない出口機は何がおかしいか調査して	diagnose:out
+single	合計値と元のログが一致するか入口側だけ検証	integrity:in
+single	発表の日の試し運用からのデータはないのか数で知りたい	-
+compound	入ってきた人数を本番で。もう一つ、昨日の出口機の台帳の抜けも	count:in:live;integrity:out::yesterday
+compound	本番の全通過回数と、テストの退場の回数を分けて出して	count::live;count:out:test
+compound	昨日の送信待ち件数を出口で点検、入口のカメラが動くかは当日で確認	audit:out::yesterday;diagnose:in::today
+compound	今の客の数、昨日に出口を通過した回数、それから前回の平均滞在を知りたい	occupancy;count:out::yesterday;dwell:::previous
+compound	入口と出口でどちらも通過実績を、試験と本番に分けて出して	count::test;count::live
+compound	通信が切れてから記録がどうなるかを説明、それとは別に今日の入場合計を教えて	explain::::::station.offline;count:in::today
+compound	設定は触らんと、試験で出口の不具合と本番の入口の警告を順番に見て	diagnose:out:test;diagnose:in:live
+compound	転送できずに残っているものを本番で。続いて同じ数字を試験のものも頼む	audit::live;audit::test
+compound	復旧は案だけで、入口端末をまず見てから、そこの復旧案ね	diagnose:in;recover:in
+compound	通過のログを照合した後、退場者の累計も表示してください	integrity;count:out
+compound	前回の試験の入場と、今日の本番の退場、昨日の本番の滞在平均	count:in:test:previous;count:out:live:today;dwell::live:yesterday
+compound	今の滞在人数を出して、ついでに今日の入場数を、昨日と比べなくていいから	occupancy;count:in::today
+context	本番の出た人の累計が要る || それを前の開催分に切り替えて	count:out:live:previous
+context	出口が止まってるか調べて。次に入口の通過台帳をチェックして || 後ろのほうは昨日だけで	integrity:in::yesterday
+context	前日テストの出口の未同期件数を || 区分はそのまま、入口にして	audit:in:test:yesterday
+context	いま館内に残っているお客さんは何人 || それでなく累計入場人数の方を	count:in
+context	前回の本番の台帳に重複がないかを点検して || いったん前の指示をやめます || さっきの依頼もう一度	-
+context	本番の入口の機械を直す方法を考えて || 入口の通過者数も || 機械を戻す手順の方、試験に切り替えて	recover:in:test
+context	昨日の試験の退場回数を知りたい || それは後で、出口機の通信を確認して	diagnose:out
+context	本番・入口の送信待ち件数を確認して、今いる人数も知りたい || 最初のだけ出口に変更	audit:out:live
+context	当日の退出数を前回と比べて || 同じ比較で、退場でなく入場を基準に	compare:in::today::previous
+context	試験の滞在時間の平均を || きょうに指定してもう一度	dwell::test:today
+context	本番の出口の通過回数が要る || ほかは同じで退場じゃなくて入った方	count:in:live
+context	昨日の出口機の診断を || 前回開催の平均滞在時間に変更	dwell:::previous
+context	入口機の異常を調べて || その端末が止まってる場合だけ、復帰方法も提案して	recover:in:::fault,,,in
+context	前日の入場回数、次に当日の退場回数を見せて || 前の数字のどれか適当にもう一回	-
+conditional	未同期件数が残っとったら、出口の台帳を監査して	integrity:out:::pending,,,out
+conditional	試験の入口からまだ同期していないものがあれば、本番の場内人数を調べて	occupancy::live::pending,test,,in
+conditional	出口機に障害がなければ、当日の本番の退場数を出して	count:out:live:today:no_fault,,,out
+conditional	前日の回線障害があった場合だけ、本番の出口で今見えている故障を調べて	diagnose:out:live::fault,,yesterday,
+conditional	未同期がゼロなら、今日の出口の通過数を教えて	count:out::today:no_pending,,,out
+conditional	復旧するか分からないし、とりあえず何かできそうなら頼む	-
+conditional	本番の入口カメラの警告があったら、操作せずにその端末の復帰案を教えて	recover:in:live::fault,live,,in
+dependency	前回と比べて今日の入場回数が少ないか計算して。少なければ出口機を点検	compare:in::today::previous;diagnose:out:::decline,0
+dependency	前の催しと比べた退場回数の増減を出して、マイナスなら送れなかった件数も	compare:out::::previous;audit::::decline,0
+dependency	昨日より今日の入場が少ないかを比べて。その差が負なら出口の復旧案、別件で平均滞在時間も頼む	compare:in::today::yesterday;recover:out:::decline,0;dwell
+dependency	前回の運営から入場の数字が減ったら原因を見たい。先に今との差を計算して、減っていたなら入口機の警告を調べて	compare:in::::previous;diagnose:in:::decline,0
+dependency	昨日との退場差を出したあと、減少なら本番の出口機を診断したい	compare:out::today::yesterday;diagnose:out:live::decline,0
+knowledge	人数をカメラで数える機械の中で個人の顔は利用されるん？	explain::::::station.vision
+knowledge	開始する前のリハのカウントは正規の成績に影響ある？	explain::::::mode
+knowledge	通過した行を後から追加で入力したら根拠はどこに書く？	explain::::::records.edit
+knowledge	記録の画面で出た向きだけ一覧にするやり方を教えて	explain::::::records
+knowledge	もう終わった行事のJSONを戻したい場合、どの画面からプレビューする？	explain::::::data.restore
+knowledge	ペアリングするにはどっち側で端末の申請を出す？	explain::::::station.pair
+knowledge	来月の文化祭を新しく登録する入口ってどこにある？	explain::::::event.create
+knowledge	開催の開始予定の修正は何段階のときにできるん？	explain::::::event.schedule
+knowledge	いつ頃混み出すかの見通しは台帳が少なくても出る？	explain::::::analysis.forecast
+knowledge	今の時間帯より前だけグラフを絞ることってできる？	explain::::::analysis.range
+knowledge	自分に副管理者として設定されているか、画面で確かめるところは？	explain::::::access
+knowledge	球技大会のグラフをPDFにして印刷するには何を開くの？	explain::::::data.export
+knowledge	ネットへつなげない用に、保存がどこに残るか先に知っておきたい	explain::::::station.offline
+knowledge	出てくる最後の何人かまで数えるには、閉場を押した後はどう動く？	explain::::::event.lifecycle
+knowledge	比較する期間の条件が違うとき、管理画面ではどこで年度の差を見られる？	explain::::::analysis.compare
+knowledge	机の上のiPadが通路を向くように、線を合わせる手順は	explain::::::station.setup
+unsupported	さっきの指示を全部取り消す。記録は消さなくていい	-
+unsupported	計測だけ無断で止めて、本番にもその数字を反映して	-
+unsupported	僕の友達がどの映像にいるか見分けてくれへん	-
+unsupported	用はなくなりました、何もしないで	-
+unsupported	神社の近くで夜まで開くお店を探して	-
+unsupported	入口か出口かは分かんない、数字だけ出して	-

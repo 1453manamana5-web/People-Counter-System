@@ -1,0 +1,72 @@
+{
+  "rows": {
+    "train": 574,
+    "validation": 88
+  },
+  "distinct_text": {
+    "train": 82,
+    "validation": 22
+  },
+  "threshold": 0.86,
+  "loss": [
+    0.8299709896246592,
+    0.0913575486590465,
+    0.017125873717789848,
+    0.0056759460518757505,
+    0.003084816178306937,
+    0.002135253798527022,
+    0.0018489451768497625,
+    0.0015754802501760424,
+    0.0013675782713107765,
+    0.0011740412252644699,
+    0.001050123192059497,
+    0.0009826873506729801,
+    0.0009114116663113236,
+    0.0007696919958107174,
+    0.0007220614623899261,
+    0.0006502033890380213,
+    0.0005815882973062496,
+    0.0005366349903245767,
+    0.0004985635207655529,
+    0.0004762079023445646,
+    0.0004452520282939076,
+    0.0004083154897671193
+  ],
+  "development": {
+    "0.54": {
+      "n": 88,
+      "exact": 79,
+      "answerable_n": 72,
+      "answerable_exact": 67,
+      "unnecessary_clarification": 3,
+      "false_reference": 4
+    },
+    "0.68": {
+      "n": 88,
+      "exact": 80,
+      "answerable_n": 72,
+      "answerable_exact": 67,
+      "unnecessary_clarification": 4,
+      "false_reference": 3
+    },
+    "0.78": {
+      "n": 88,
+      "exact": 80,
+      "answerable_n": 72,
+      "answerable_exact": 67,
+      "unnecessary_clarification": 4,
+      "false_reference": 3
+    },
+    "0.86": {
+      "n": 88,
+      "exact": 80,
+      "answerable_n": 72,
+      "answerable_exact": 64,
+      "unnecessary_clarification": 8,
+      "false_reference": 0
+    }
+  },
+  "candidate_sha256": "c944e818df5fc36b728076d874bbdae7193b93625d4c72f951a733e85546862b",
+  "seconds": 1.9692323390008823,
+  "checkpoint": "ea70bf7af5da6b083828e0c6dbb8a886fa3168b25ea29ceeb9ec1b520b81b983"
+}

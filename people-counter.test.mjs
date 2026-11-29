@@ -440,3 +440,20 @@ test('connected torso evidence goes through verification and counts two complete
   });
   assert.equal(counts.length,2);
 });
+
+
+test('duplicate and out-of-order frames cannot confirm a crossing', () => {
+  const counts = [];
+  const tracker = new LineTracker(event => counts.push(event));
+  const at = x => [{x,y:.45,w:.13,score:.9}];
+  tracker.update(at(.29),100);
+  tracker.update(at(.49),200);
+  tracker.update(at(.65),200);
+  tracker.update(at(.65),199);
+  assert.equal(counts.length,0);
+  assert.equal(tracker.tracks[0].hits,2);
+  tracker.update(at(.65),300);
+  assert.equal(counts.length,1);
+  tracker.update(at(.71),300);
+  assert.equal(counts.length,1);
+});

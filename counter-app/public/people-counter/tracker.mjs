@@ -26,6 +26,9 @@ export class LineTracker {
 
   update(points, timeMs) {
     const now = Number.isFinite(timeMs) ? timeMs : Date.now();
+    // Repeated or out-of-order timestamps are not independent observations.
+    // Never allow them to advance a crossing or update its velocity.
+    if (this.lastUpdate !== null && now <= this.lastUpdate) return this.tracks;
     points = points.filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
     // After a long interruption, do not join a new visitor to an old track.
     const maxGap = this.frameInterval === null ? 1250 : Math.min(3000, Math.max(1000, this.frameInterval * 2.1));

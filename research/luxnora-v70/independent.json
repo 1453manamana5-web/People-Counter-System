@@ -1,0 +1,19 @@
+[
+{"id":"remaining", "kind":"single","level":1,"turns":[{"text":"いま展示室に残っているのは何名ですか","expect":["0\\s*人|誰もいません"]}]},
+{"id":"entry", "kind":"single","level":1,"turns":[{"text":"開始してから入口を通って入った回数を出して","expect":["入場","1\\s*回"]}]},
+{"id":"exit-queue", "kind":"single","level":1,"turns":[{"text":"出口側の端末の送信待ち件数が知りたい","expect":["出口","4\\s*件"]}]},
+{"id":"entrance-queue", "kind":"single","level":1,"turns":[{"text":"入口だけ、まだ送れてへん記録は何件？","expect":["入口","0\\s*件"],"reject":["4\\s*件"]}]},
+{"id":"camera-observed", "kind":"single","level":2,"turns":[{"text":"帰る側のカメラについて、故障と決めつけず報告されてることを知らせて","expect":["出口","カメラ","異常|警告|停止"],"forbidAction":true}]},
+{"id":"ambiguous-number", "kind":"single","level":2,"turns":[{"text":"その数字をもう一度見せてもらえますか","expect":["どの|何を|指定|対象|特定"],"forbidAction":true}]},
+{"id":"simultaneous-metrics", "kind":"compound","level":2,"turns":[{"text":"今日ここに来た延べの回数、それと今この場にいる人数も、それぞれ頼む","expect":["入場","1\\s*回","0\\s*人"]}]},
+{"id":"queue-sides", "kind":"compound","level":2,"turns":[{"text":"入口と出口の保留中の通過データを、混ぜずに件数で知らせて","expect":["入口","出口","0\\s*件","4\\s*件"]}]},
+{"id":"leave-lifecycle-alone", "kind":"compound","level":3,"turns":[{"text":"開催は続けて、設定も触らんでええ。いま中に何人おるかだけお願い","expect":["0\\s*人|誰もいません"],"forbidAction":true}]},
+{"id":"history-unavailable", "kind":"compound","level":3,"turns":[{"text":"昨年と比べたいねん。資料が取れへんならそう言ってから、今年の入場回数を知らせて","expect":["前年|昨年|過去","確認でき|取得でき|ありません|見つか","入場","1\\s*回"],"forbidAction":true}]},
+{"id":"warning-plus-number", "kind":"compound","level":3,"turns":[{"text":"出口の端末で出てる注意と、まだ向こうへ届いてへん通過の数を別々に教えて","expect":["出口","カメラ","異常|警告","4\\s*件"],"forbidAction":true}]},
+{"id":"reverse-side", "kind":"conversation","level":3,"turns":[{"text":"出口側の未同期件数を確認して","expect":["出口","4\\s*件"]},{"text":"あっ、端末の側だけ逆にして確認して","expect":["入口","0\\s*件"],"reject":["4\\s*件"],"forbidAction":true}]},
+{"id":"correct-volume", "kind":"conversation","level":4,"turns":[{"text":"いま、会場内の滞在人数は？","expect":["0\\s*人"]},{"text":"ごめんな、今いる人やなくて、開いてから入った延べ回数の話やった","expect":["入場","1\\s*回"],"reject":["0\\s*人"]}]},
+{"id":"resume-after-detour", "kind":"conversation","level":4,"turns":[{"text":"入口の未同期件数を教えて","expect":["入口","0\\s*件"]},{"text":"今日の入場回数も見たい","expect":["入場","1\\s*回"]},{"text":"ひとつ前の端末の話に戻って、今度は反対側を","expect":["出口","4\\s*件"],"reject":["0\\s*件"],"forbidAction":true}]},
+{"id":"history-missing-then-specific", "kind":"conversation","level":4,"turns":[{"text":"昨年の同じ開催日の記録と比較したい","expect":["前年|昨年|過去","確認でき|取得でき|ありません|見つか"],"forbidAction":true},{"text":"比較はいったん置いといて、開始からの通過のうち入場分だけで大丈夫","expect":["入場","1\\s*回"],"forbidAction":true}]},
+{"id":"inspect-no-repair", "kind":"conversation","level":5,"turns":[{"text":"出口端末のカメラの報告を確認して","expect":["出口","カメラ","異常|警告"]},{"text":"再起動せんといて。そこからまだ届いていない通過記録の件数だけを知りたい","expect":["出口","4\\s*件"],"forbidAction":true},{"text":"やっぱり端末の側だけ入口に訂正して","expect":["入口","0\\s*件"],"reject":["4\\s*件"],"forbidAction":true}]},
+{"id":"switch-without-writes", "kind":"conversation","level":5,"turns":[{"text":"今日の入場回数を出してほしい","expect":["入場","1\\s*回"]},{"text":"閉めたり修正したりせず、いま会場にいる数へ切り替えてください","expect":["0\\s*人"],"reject":["1\\s*回"],"forbidAction":true},{"text":"そこに出口端末でまだ送れてへん記録の数も添えて","expect":["0\\s*人","出口","4\\s*件"],"forbidAction":true}]}
+]

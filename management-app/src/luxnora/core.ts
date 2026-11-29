@@ -1,3 +1,4 @@
+import {composeRead} from "./composition";
 import {applicationGoal, extractAdvice, fulfillApplication, groundedAdvice, mixedGuide, screenRequest} from "./application";
 import {countImprovement,followupAdvice,improvementAnswer} from "./workflow";
 import type {createHistoryMemo} from "./session";
@@ -20,6 +21,7 @@ export async function processLuxnoraRequest(input: {
     report:(value:{candidate:import("./language").Interpretation;baseline:import("./language").Interpretation;
       capabilities:string[]})=>void;
   };
+  experimentalReadComposition?: boolean;
   memo?: ReturnType<typeof createHistoryMemo>;
   read: Parameters<typeof runPlan>[1]["read"];
 }) {
@@ -34,7 +36,8 @@ export async function processLuxnoraRequest(input: {
   }
   const workflow=countImprovement(text,initial.evidence);
   const mixed=workflow?undefined:mixedGuide(text,initial.view,part=>interpret(part).plans);
-  const goal=workflow||mixed||contextualRevision(text,context,now)?undefined:applicationGoal(text,initial.view);
+  const composed=input.experimentalReadComposition&&!workflow&&!mixed&&profile==="auto"?composeRead(text):undefined;
+  const goal=workflow||mixed||composed||contextualRevision(text,context,now)?undefined:applicationGoal(text,initial.view);
   if(goal) return {request:{plans:[]},answers:fulfillApplication(goal,initial.evidence,initial.view),experiences:[]};
 
   const advice=extractAdvice(text);
@@ -47,7 +50,7 @@ export async function processLuxnoraRequest(input: {
   const request:import("./language").Interpretation=workflow?.request ?? mixed ?? screenRequest(text,initial.view) ??
     (followup?{plans:[{intent:"issues",readOnly:true,focus:false,role:previousStation?.role}]} satisfies import("./language").Interpretation:undefined) ??
     (standaloneAdvice?{plans:[{intent:"issues",readOnly:true,focus:false}]} satisfies import("./language").Interpretation:undefined) ??
-    await resolveLanguage(advice??text,context,now,profile,raw=>input.semantic(raw,signal));
+    (composed||undefined) ?? await resolveLanguage(advice??text,context,now,profile,raw=>input.semantic(raw,signal));
   if(advice&&request.plans.some(plan=>plan.operation||plan.schedule)) {
     return {request:{plans:[]},answers:[{text:"変更操作と改善案は別々に依頼してください。"}],experiences:[]};
   }

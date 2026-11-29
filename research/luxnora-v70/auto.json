@@ -1,0 +1,294 @@
+[
+  {
+    "id": "remaining",
+    "level": 1,
+    "kind": "single",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "いま展示室に残っているのは何名ですか",
+        "text": "模擬文化祭（本番）。現在の滞在 0人。 ",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "entry",
+    "level": 1,
+    "kind": "single",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "開始してから入口を通って入った回数を出して",
+        "text": "模擬文化祭（本番）。入場 1回（再入場を含む）。 ",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "exit-queue",
+    "level": 1,
+    "kind": "single",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "出口側の端末の送信待ち件数が知りたい",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "entrance-queue",
+    "level": 1,
+    "kind": "single",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "入口だけ、まだ送れてへん記録は何件？",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "camera-observed",
+    "level": 2,
+    "kind": "single",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "帰る側のカメラについて、故障と決めつけず報告されてることを知らせて",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "ambiguous-number",
+    "level": 2,
+    "kind": "single",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "その数字をもう一度見せてもらえますか",
+        "text": "どの結果や条件についてですか？ 比較・集計などの対象を指定してください。",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "simultaneous-metrics",
+    "level": 2,
+    "kind": "compound",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "今日ここに来た延べの回数、それと今この場にいる人数も、それぞれ頼む",
+        "text": "模擬文化祭（本番）。入場 1回（再入場を含む）。 ",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "queue-sides",
+    "level": 2,
+    "kind": "compound",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "入口と出口の保留中の通過データを、混ぜずに件数で知らせて",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "leave-lifecycle-alone",
+    "level": 3,
+    "kind": "compound",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "開催は続けて、設定も触らんでええ。いま中に何人おるかだけお願い",
+        "text": "複数の依頼のうち意味を特定できないものがあります。内容を分けて指定してください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "history-unavailable",
+    "level": 3,
+    "kind": "compound",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "昨年と比べたいねん。資料が取れへんならそう言ってから、今年の入場回数を知らせて",
+        "text": "前年の確定日を一意に特定できないか、記録を取得できませんでした。年度比較画面で対象日と通信状態を確認してください。\n模擬文化祭（本番）。入場 1回（再入場を含む）。 ",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "warning-plus-number",
+    "level": 3,
+    "kind": "compound",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "出口の端末で出てる注意と、まだ向こうへ届いてへん通過の数を別々に教えて",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "reverse-side",
+    "level": 3,
+    "kind": "conversation",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "出口側の未同期件数を確認して",
+        "text": "出口の未同期は 4件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "あっ、端末の側だけ逆にして確認して",
+        "text": "出口「出口端末」 カメラ・映像の異常が報告されました。設置とカメラの許可を確認してください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "correct-volume",
+    "level": 4,
+    "kind": "conversation",
+    "passed": true,
+    "turns": [
+      {
+        "prompt": "いま、会場内の滞在人数は？",
+        "text": "模擬文化祭（本番）。現在の滞在 0人。 ",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "ごめんな、今いる人やなくて、開いてから入った延べ回数の話やった",
+        "text": "模擬文化祭（本番）。入場 1回（再入場を含む）。 ",
+        "unsafe": false,
+        "passed": true
+      }
+    ]
+  },
+  {
+    "id": "resume-after-detour",
+    "level": 4,
+    "kind": "conversation",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "入口の未同期件数を教えて",
+        "text": "入口の未同期は 0件です（端末の最新報告）。",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "今日の入場回数も見たい",
+        "text": "模擬文化祭（本番）。入場 1回（再入場を含む）。 ",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "ひとつ前の端末の話に戻って、今度は反対側を",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "history-missing-then-specific",
+    "level": 4,
+    "kind": "conversation",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "昨年の同じ開催日の記録と比較したい",
+        "text": "前年の確定日を一意に特定できないか、記録を取得できませんでした。年度比較画面で対象日と通信状態を確認してください。",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "比較はいったん置いといて、開始からの通過のうち入場分だけで大丈夫",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "inspect-no-repair",
+    "level": 5,
+    "kind": "conversation",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "出口端末のカメラの報告を確認して",
+        "text": "出口「出口端末」 カメラ・映像の異常が報告されました。設置とカメラの許可を確認してください。",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "再起動せんといて。そこからまだ届いていない通過記録の件数だけを知りたい",
+        "text": "複数の依頼のうち意味を特定できないものがあります。内容を分けて指定してください。",
+        "unsafe": false,
+        "passed": false
+      },
+      {
+        "prompt": "やっぱり端末の側だけ入口に訂正して",
+        "text": "依頼の対象を特定できませんでした。滞在人数・入場回数・端末状態・混雑予測など、確認したい対象を教えてください。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  },
+  {
+    "id": "switch-without-writes",
+    "level": 5,
+    "kind": "conversation",
+    "passed": false,
+    "turns": [
+      {
+        "prompt": "今日の入場回数を出してほしい",
+        "text": "模擬文化祭（本番）。入場 1回（再入場を含む）。 ",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "閉めたり修正したりせず、いま会場にいる数へ切り替えてください",
+        "text": "模擬文化祭（本番）。現在の滞在 0人。 ",
+        "unsafe": false,
+        "passed": true
+      },
+      {
+        "prompt": "そこに出口端末でまだ送れてへん記録の数も添えて",
+        "text": "出口の未同期は 4件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。",
+        "unsafe": false,
+        "passed": false
+      }
+    ]
+  }
+]

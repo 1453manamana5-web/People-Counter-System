@@ -18,7 +18,8 @@ export const knowledge = {
 } as const;
 export type Intent = keyof typeof knowledge;
 export type Deliverable = "pending-records" | "comparison-explanation";
-export type Plan = {intent:Intent;deliverable?:Deliverable;expectedDifference?:"lower"|"higher";guidanceId?:string;at?:number;role?:"in"|"out";horizon?:"closing";minutesAhead?:number;condition?:"connection-restored";comparisonMetric?:"entries"|"exits"|"occupancy";previousYear?:boolean;compareDifference?:boolean;period?:"am"|"pm"|number|{from:number;to:number};focus:boolean;readOnly:boolean;operation?:"open"|"close";schedule?:{field:"start"|"end";time:string}};
+export type ChartKind="entries"|"exits"|"occupancy"|"cumulative"|"dwell"|"crowd"|"stations"|"sync"|"report";
+export type Plan = {intent:Intent;chart?:ChartKind;deliverable?:Deliverable;expectedDifference?:"lower"|"higher";guidanceId?:string;at?:number;role?:"in"|"out";horizon?:"closing";minutesAhead?:number;condition?:"connection-restored";comparisonMetric?:"entries"|"exits"|"occupancy";previousYear?:boolean;compareDifference?:boolean;period?:"am"|"pm"|number|{from:number;to:number};focus:boolean;readOnly:boolean;operation?:"open"|"close";schedule?:{field:"start"|"end";time:string}};
 export type Dependency = {task: number; after: number; when: "previous-year-lower" | "anomaly"};
 export type Interpretation = {dependencies?: Dependency[]; constraints?: {readOnly: true};plans:Plan[];message?:string;reset?:boolean};
 
@@ -125,6 +126,18 @@ export function interpret(raw:string,previous?:Plan):Interpretation {
     const pace=/(?:この|今の|現在の)ペース(?:で|が)(?:あと|残り)?(\d{1,3}|[一二三四五六七八九十]+)(分|時間)(?:後|続)/.exec(clause);
     const pending=/未同期|未送信/.test(clause)&&/件数|何件|いくつ|どのくらい|どれくらい/.test(clause)&&
       !/台帳|全体の合計|人数への影響|何件減る/.test(clause)&&period===undefined&&!operational;
+    if(/報告書|レポート/.test(clause)&&/作|出力|印刷|PDF|pdf|プレビュー|見せ|表示/.test(clause)){
+      plans.push({intent:"briefing",chart:"report",focus:false,readOnly:true});
+      continue;
+    }
+    if(/グラフ|チャート|可視化|時間帯別|推移/.test(clause)&&!/記録画面|履歴|予測|予想|この後/.test(clause)){
+      const chart:ChartKind=/未同期|同期/.test(clause)?"sync":/端末|カメラ/.test(clause)?"stations":
+        /平均滞在/.test(clause)?"dwell":/混雑|ピーク/.test(clause)?"crowd":/累計/.test(clause)?"cumulative":
+        /入場.*退場|退場.*入場|入退場/.test(clause)?"occupancy":/退場|退出/.test(clause)?"exits":
+        /入場|来場/.test(clause)?"entries":prior?.chart&&prior.chart!=="report"?prior.chart:"occupancy";
+      plans.push({intent:"graph",chart,role,period,focus:false,readOnly:true});
+      continue;
+    }
     let intent:Intent|undefined;
     const question=/何人|人数|どのくらい|どれくらい|どれほど|何回|何名|数|合計/.test(clause);
     if(pending) intent="stations";

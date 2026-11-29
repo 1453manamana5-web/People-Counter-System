@@ -1,6 +1,6 @@
 import {previousOperation} from "./luxnora/adapt";
 import type {Plan} from "./luxnora/language";
-import {LuxnoraPanel} from "./luxnora/LuxnoraPanel";
+import {LuxnoraBoundary,LuxnoraPanel} from "./luxnora/LuxnoraPanel";
 import {canOpenTarget,matchesProposal} from "./luxnora/application";
 import {diagnose,type Target} from "./luxnora/assistant";
 import {forecast,type Forecast} from "./luxnora/forecast";
@@ -186,7 +186,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     return () => {current = false;stop();};
   },[scope,eventId,mode,manager.uid,revision]);
 
-  useEffect(() => {const id = setInterval(() => setNow(Date.now()),10000);return () => clearInterval(id);},[]);
+  useEffect(()=>{const update=()=>{if(!document.hidden)setNow(Date.now());};const id=setInterval(update,10000);document.addEventListener("visibilitychange",update);return()=>{clearInterval(id);document.removeEventListener("visibilitychange",update);};},[]);
 
   const denied = !!data && Object.values(data).some(failure);
   const ready = authReady && !denied && !!data && Object.values(data).every(part => part.source === "server");
@@ -215,11 +215,12 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       !analysis.issues.length&&scopeStations.every(station=>station.camera===true&&station.ai===true&&station.alert==="none"&&station.pending===0),
     total:analysis.entries,occupancy:analysis.occupancy,events:analysis.effective,
   }):[],[analysis,config,day,current,mode,now,scopeStations]);
+  const [focusMessage,setFocusMessage]=useState("");
   const [focusRequest,setFocusRequest]=useState<{target:Target;stamp:number;plan?:Plan;proposalVersion?:number;proposalScope?:string}|null>(null);
   useEffect(()=>{
     if(!focusRequest) return;
     const targetId=focusRequest.target==="graph"&&focusRequest.plan?.period!==undefined?"range":focusRequest.target;
-    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced=document.hidden||!!document.querySelector('.lux-motion[data-context="false"]')||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let target:HTMLElement|null=null,ray:HTMLElement|null=null,panel:HTMLElement|null=null;
     function restorePanel(){if(panel?.hasAttribute('data-focus-position')){panel.setAttribute('data-focus-return','true');panel.removeAttribute('data-focus-position');}}
     let frameId=0,timer:number|undefined,stopped=false;
@@ -228,7 +229,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       if(stopped) return;
       target=document.querySelector<HTMLElement>('[data-lux-focus="'+targetId+'"]')??
         ((targetId==="in"||targetId==="out")?document.querySelector<HTMLElement>('[data-lux-focus="stations"]'):null);
-      if(!target){if(performance.now()-started<1200)frameId=requestAnimationFrame(find);return;}
+      if(!target){if(!document.hidden&&performance.now()-started<1200)frameId=requestAnimationFrame(find);else setFocusMessage("この画面では該当箇所を表示できません。");return;}
       if(focusRequest?.target==="in"||focusRequest?.target==="out") {
         const diagnosis=target.querySelector<HTMLDetailsElement>(".cm-station-diagnosis");
         if(diagnosis) diagnosis.open=true;
@@ -258,7 +259,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         const elapsed=performance.now()-movingSince;
         if(!reduced&&elapsed<900&&(elapsed<260||stable<5)){frameId=requestAnimationFrame(settle);return;}
         const origin=document.querySelector(".lux-dock[data-open=true] .lux-header-mark")??document.querySelector(".lux-trigger");
-        if(!reduced&&origin&&box.bottom>0&&box.top<visibleBottom){
+        if(!reduced&&!document.hidden&&origin&&box.bottom>0&&box.top<visibleBottom&&box.right>0&&box.left<innerWidth){
           const o=origin.getBoundingClientRect(),x=o.left+o.width/2,y=o.top+o.height/2;
           const dx=Math.min(innerWidth-8,Math.max(8,box.right))-x;
           const dy=Math.min(visibleBottom-8,Math.max(8,box.top+Math.min(28,box.height/2)))-y;
@@ -289,6 +290,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     if(target==="compare"||target==="graph") setPage("analysis");
     else if(target==="in"||target==="out"||target==="stations") setPage("stations");
     else setPage(target==="occupancy"?"home":target);
+    setFocusMessage("");
     setFocusRequest({target,plan,stamp:Date.now(),
       proposalScope:proposed?scope:undefined,proposalVersion:proposed?day?.version:undefined});
   };
@@ -493,7 +495,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </>}</div>
       </main>
     </div>
-    {!denied&&<LuxnoraPanel key={JSON.stringify([manager.uid,scope])} operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={{scope,sealed,ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server",name:eventName,mode,now,config,day,stations,analysis,prediction,current}} focus={luxFocus} cancel={()=>setFocusRequest(null)}/>}
+    {!denied&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={{scope,sealed,ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server",name:eventName,mode,now,config,day,stations,analysis,prediction,current}} focus={luxFocus} target={focusRequest?.target} focusMessage={focusMessage} cancel={()=>{setFocusRequest(null);setFocusMessage("");}}/></LuxnoraBoundary>}
   </div>;
 }
 type Analysis = ReturnType<typeof analyze>;

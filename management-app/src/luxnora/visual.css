@@ -1,0 +1,241 @@
+:root {
+  --lux-main: #83a2ee;
+  --lux-secondary: #aa92e7;
+  --lux-core: #e6edff;
+  --lux-dark: #111722;
+  --apeir-main: #83d6e9;
+  --apeir-secondary: #b09bef;
+  --apeir-core: #f0faff;
+  --apeir-dark: #090d16;
+  --lux-warning: #dfad66;
+  --lux-critical: #df797b;
+  --lux-confirmed: #60977f;
+  --lux-tap: 44px;
+  --lux-radius: 20px;
+  --lux-padding: 16px;
+  --lux-ease: cubic-bezier(.19,1,.22,1);
+}
+@media screen {
+  .lux-dock.lux-motion {
+    --lux-solid: #fff;
+    --lux-glass: rgb(255 255 255 / 92%);
+    --lux-ink: #1b253a;
+    --lux-muted: #4e5d75;
+    --lux-border: #ccd6e9;
+    --lux-soft: #edf2fc;
+    --lux-shadow: rgb(17 23 34 / 14%);
+    --lux-edge: transparent;
+    --lux-width: 360px;
+    --lux-height: 160px;
+    --lux-right: max(16px, env(safe-area-inset-right));
+    --lux-bottom: max(12px, env(safe-area-inset-bottom), var(--lux-keyboard, 0px));
+    position: fixed;
+    display: grid;
+    justify-items: end;
+    inset: auto var(--lux-right) var(--lux-bottom) auto;
+    z-index: 20;
+    gap: 0;
+    font-family: inherit;
+  }
+  .lux-motion[data-stage="2"] {--lux-width: 420px; --lux-height: 260px}
+  .lux-motion[data-stage="3"] {--lux-width: 520px; --lux-height: 380px}
+  .lux-motion[data-alert="minor"] {--lux-alert: var(--lux-main)}
+  .lux-motion[data-alert="warning"] {--lux-alert: var(--lux-warning)}
+  .lux-motion[data-alert="critical"] {--lux-alert: var(--lux-critical); --lux-edge: var(--lux-critical)}
+  .lux-motion .lux-trigger, .lux-motion .lux-trigger:hover:not(:disabled) {
+    width: 48px; height: 48px; min-width: 48px; min-height: 48px;
+    position: relative; display: grid; place-items: center;
+    padding: 0; border: 1px solid transparent; border-radius: 12px;
+    background: var(--lux-solid); box-shadow: 0 2px 8px var(--lux-shadow);
+    transition: transform 80ms ease-out;
+    z-index: 2;
+  }
+  .lux-motion .lux-mark {display: block; object-fit: contain}
+  .lux-motion .lux-trigger:active {transform: scale(.94)}
+  .lux-motion[data-alert] .lux-trigger {border-color: var(--lux-alert)}
+  .lux-motion .lux-trigger-alert {
+    position: absolute; inset: 0 0 auto auto;
+    display: grid; place-items: center;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--lux-alert); color: var(--lux-dark); font-size: 11px; line-height: 1;
+  }
+  .lux-motion .lux-panel {
+    position: absolute;
+    inset: auto 0 56px auto;
+    width: min(var(--lux-width), calc(100vw - var(--lux-right) - max(16px, env(safe-area-inset-left))));
+    max-width: none;
+    max-height: 58vh;
+    max-height: min(560px, 58dvh, calc(var(--lux-viewport, 100vh) - 84px - env(safe-area-inset-top)));
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: var(--lux-ink);
+    background: var(--lux-solid);
+    border: 1px solid var(--lux-border);
+    border-radius: var(--lux-radius);
+    padding: var(--lux-padding);
+    box-shadow: 0 12px 32px var(--lux-shadow);
+    transform-origin: right bottom;
+    animation: none;
+    transition: width 420ms var(--lux-ease), max-height 420ms var(--lux-ease),
+      opacity 360ms ease-in-out, transform 360ms var(--lux-ease), visibility 360ms;
+    z-index: 1;
+  }
+  .lux-motion[data-open="true"] .lux-panel {
+    opacity: 1; transform: none; visibility: visible;
+    transition-duration: 420ms, 420ms, 500ms, 500ms, 0ms;
+  }
+  .lux-motion[data-open="false"] .lux-panel {
+    opacity: 0; transform: translateY(42px) scale(.15); visibility: hidden; pointer-events: none;
+  }
+  .lux-motion .lux-panel::before {display: none}
+  @supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+    .lux-motion:is([data-quality="standard"],[data-quality="ultra"]) .lux-panel {
+      background: var(--lux-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .lux-motion[data-quality="ultra"] .lux-panel {
+      box-shadow: 0 12px 32px var(--lux-shadow), inset 0 1px 0 var(--lux-core);
+    }
+  }
+  .lux-motion .lux-panel[data-focus-position] {max-height: min(38dvh, 100%); max-height: min(38dvh, calc(var(--lux-viewport, 100vh) - 84px))}
+  .lux-motion .lux-answers {
+    flex: 0 1 auto; min-height: 48px; overflow: auto;
+    max-height: min(var(--lux-height), 33dvh);
+    transition: max-height 420ms var(--lux-ease);
+  }
+  .lux-motion .lux-answers p {white-space: pre-line; overflow-wrap: anywhere; margin: 4px 0}
+  .lux-motion .lux-turn + .lux-turn {border-top: 1px solid var(--lux-border); padding-top: 8px}
+  .lux-motion .lux-question {padding: 8px; border-radius: 12px}
+  .lux-motion .lux-panel form, .lux-motion .lux-panel header {display: flex; align-items: center; justify-content: space-between; gap: 4px}
+  .lux-motion .lux-panel form input {min-width: 0; flex: 1}
+  .lux-motion .lux-support summary {display: flex; align-items: center; cursor: pointer}
+  .lux-motion .lux-setting {display: flex; gap: 8px; align-items: center}
+  .lux-motion .lux-activity {max-height: 80px; overflow: auto; padding-inline: 8px}
+  .lux-motion .lux-answers:empty {display: none}
+  .lux-motion .lux-panel > :not(.lux-answers) {flex-shrink: 0}
+  .lux-motion .lux-panel header {gap: 0; border-color: var(--lux-border)}
+  .lux-motion .lux-panel-brand {display: flex; align-items: center; gap: 4px; font-size: 15px}
+  .lux-motion .lux-header-mark {display: grid; flex: none}
+  .lux-motion .lux-header-mark img {object-fit: contain}
+  .lux-motion .lux-panel-controls {display: flex}
+  .lux-motion .lux-panel button, .lux-motion .lux-support summary, .lux-motion .lux-support select {
+    min-width: var(--lux-tap); min-height: var(--lux-tap);
+  }
+  .lux-motion .lux-panel header button {padding: 0; color: var(--lux-ink)}
+  .lux-motion .lux-response {color: var(--lux-ink); font-size: 15px; line-height: 1.65}
+  .lux-motion .lux-answers .lux-question,
+  .lux-motion .lux-activity {background: var(--lux-soft); color: var(--lux-ink)}
+  .lux-motion .lux-progress, .lux-motion .lux-support summary, .lux-motion .lux-panel > small {color: var(--lux-muted)}
+  .lux-motion .lux-progress {border-color: var(--lux-main)}
+  .lux-motion .lux-panel :is(input, select, button:not(header button)) {
+    color: var(--lux-ink); background: var(--lux-solid); border-color: var(--lux-border);
+  }
+  .lux-motion .lux-panel form input {font-size: 16px; border-radius: 14px; min-height: var(--lux-tap)}
+  .lux-motion .lux-panel :focus-visible, .lux-motion .lux-trigger:focus-visible {
+    outline: 2px solid var(--lux-main); outline-offset: 2px;
+  }
+  .lux-motion .lux-alert {border-inline-start: 3px solid var(--lux-alert); padding-inline: 8px; font-size: 13px}
+  .lux-motion .lux-alert p {margin: 4px 0}
+  .lux-motion .lux-screen-aura {
+    position: fixed; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 0 2px var(--lux-edge);
+  }
+  .lux-motion[data-ambient="true"] .lux-screen-aura::before {
+    content: ""; position: absolute; inset: 0;
+    box-shadow: inset 0 0 14px var(--lux-secondary);
+    animation: lux-opening-light 520ms ease-in-out both;
+  }
+  .lux-motion[data-core="true"] .lux-header-mark {
+    animation: lux-analysis 1.4s ease-in-out infinite alternate;
+  }
+  .lux-motion[data-interface="true"][data-open="true"][data-phase="complete"] .lux-turn:last-child {
+    animation: lux-result 300ms ease-out;
+  }
+  @keyframes lux-opening-light {from,to {opacity: 0} 40% {opacity: .23}}
+  @keyframes lux-analysis {to {transform: scale(.9); filter: drop-shadow(0 0 4px var(--lux-main))}}
+  @keyframes lux-result {from {background: var(--lux-soft)} to {background: transparent}}
+  .lux-focus-ray {animation-duration: 380ms; box-shadow: none; background: linear-gradient(90deg, transparent, var(--lux-main), var(--lux-secondary))}
+  .lux-highlight {outline-color: var(--lux-main); animation-duration: 360ms}
+  .cm-shell:has(.lux-motion[data-open="true"]) #cm-content {padding-bottom: max(92px, 60dvh)}
+  @media (min-width: 1000px) and (orientation: landscape) {
+    .cm-shell:has(.lux-motion[data-open="true"]) .cm-main {margin-right: min(38vw, 536px)}
+    .lux-motion .lux-panel {width: min(var(--lux-width), calc(38vw - 24px))}
+  }
+  .lux-motion[data-quality="lite"] .lux-screen-aura::before,
+  .lux-motion[data-quality="static"] .lux-screen-aura::before {display: none}
+  .lux-motion[data-quality="static"] :is(.lux-panel,.lux-answers,.lux-trigger,.lux-header-mark,.lux-turn) {
+    transition: none; animation: none;
+  }
+  .lux-dock.lux-motion[data-theme="dark"] {
+      color-scheme: dark;
+      --lux-solid: var(--lux-dark);
+      --lux-glass: rgb(17 23 34 / 92%);
+      --lux-ink: #f0f2f8;
+      --lux-muted: #bac5db;
+      --lux-border: #414c62;
+      --lux-soft: #242e42;
+      --lux-shadow: rgb(0 0 0 / 24%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lux-dock.lux-motion *, .lux-dock.lux-motion *::before, .lux-focus-ray, .lux-highlight {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* LVE material profiles share the base geometry and immutable logo. */
+.lux-dock.lux-motion[data-material="fluid-glass"] {
+  --lux-main: var(--apeir-main);
+  --lux-secondary: var(--apeir-secondary);
+  --lux-core: var(--apeir-core);
+  --lux-dark: var(--apeir-dark);
+  --lux-radius: 24px;
+}
+.lux-motion[data-quality="ultra"] .lux-panel {
+  background-image: linear-gradient(140deg, rgb(131 162 238 / 10%), transparent 46%);
+  border-top-color: var(--lux-main);
+}
+.lux-motion[data-material="fluid-glass"][data-quality="ultra"] .lux-panel {
+  background-image: radial-gradient(ellipse at 95% 0, rgb(131 214 233 / 16%), transparent 60%),
+    linear-gradient(125deg, rgb(176 155 239 / 10%), transparent 48%);
+}
+
+/* LME channels can stop independently of panel state or AI execution. */
+.lux-motion[data-interface="false"] :is(.lux-panel,.lux-answers,.lux-trigger,.lux-turn) {
+  animation: none; transition: none;
+}
+.lux-motion[data-hidden="true"] .lux-screen-aura {display: none}
+.cm-shell:has(.lux-motion[data-context="false"]) .lux-highlight {animation: none}
+body:has(.lux-motion[data-context="false"]) .lux-focus-ray {display: none}
+
+.lux-insight {margin: 8px 0; padding: 8px; border: 1px solid var(--lux-border); border-radius: 12px; overflow-wrap: anywhere}
+.lux-insight svg {display: block; width: 100%; color: var(--lux-ink)}
+.lux-insight figcaption {font-weight: 650}
+.lux-insight table {width: 100%; font-variant-numeric: tabular-nums}
+.lux-insight summary {min-height: 44px; cursor: pointer}
+@media print {
+  body.lux-printing #counter-root, body.lux-printing > .cm-print-report:not(.lux-print-active) {display: none}
+  body.lux-printing > .lux-print-active {display: block; padding: 11mm; color: #000; background: #fff}
+}
+
+@media screen {
+ .cm-shell:has(.lux-motion[data-open="true"]) .cm-main {margin-right:0;transition:none}
+ .cm-shell:has(.lux-motion[data-open="true"]) #cm-content {padding-bottom:100px}
+ .lux-dock.lux-motion {--lux-stroke:var(--lux-border);--lux-field:var(--lux-soft);--lux-question:var(--lux-soft)}
+ .lux-motion .lux-panel {color-scheme:light;bottom:0}
+ .lux-motion[data-theme="dark"] .lux-panel {color-scheme:dark}
+ .lux-motion .lux-panel form.lux-composer {background:var(--lux-soft);border:1px solid var(--lux-border);border-radius:16px;padding:4px 6px 4px 12px;gap:6px}
+ .lux-motion .lux-panel form.lux-composer input {background:transparent;border:0;color:var(--lux-ink);font-size:16px}
+ .lux-motion .lux-panel form.lux-composer .lux-send {border-radius:50%;width:44px;height:44px;min-width:44px;min-height:44px;background:var(--lux-ink);color:var(--lux-solid)}
+ .lux-motion[data-open="true"] .lux-trigger {opacity:0;pointer-events:none}
+ .lux-motion[data-open="false"] .lux-trigger {opacity:1}
+ .lux-motion .lux-screen-aura {animation:none;opacity:1}
+ .lux-motion[data-open="true"][data-ambient="true"] .lux-screen-aura {box-shadow:inset 0 0 0 1px #83a2ee4a,inset 0 0 16px #aa92e725}
+ .lux-motion[data-alert="critical"] .lux-screen-aura {box-shadow:inset 0 0 0 2px var(--lux-critical)}
+}

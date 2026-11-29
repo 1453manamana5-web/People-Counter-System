@@ -1,0 +1,1341 @@
+{
+  "scope": "original checked-in corpus, development validation only",
+  "corpus_sha256": "98d918c46f274c562832f2b45739eb563b50aac1409e2c095a6d36752b24505a",
+  "validation_rows": 124,
+  "inputs_sha256": {
+    "dataset.py": "ee62af10288df5c672473cdc5a7301776c1243b85091356ef121c9a69e70dd98",
+    "model.py": "52caa51a91b635e35356c1ab5ac4bbf21f3a483dee65873d4ce8f028ae8e7310",
+    "study.py": "8c9576ccd891ef47c047046a490dcbfd11bab824054053f0afe97487ccd5a038",
+    "language.json": "b0bcbaa1998fe56fcc29016b7ce946ec80645b83499c237d5c51df84b54a269e",
+    "artifacts/initial-checkpoints.tar.gz": "d4fd9575b2957e1ff0b3513d1c8690effffa0f9acc83ece9e71868a7a4d7de4f",
+    "artifacts/initial-study.json": "57b601e38dc7a097641cf89f7e52c62ca006d0c2febbad248559414b32cc1609",
+    "artifacts/initial.pt": "1b77c6c0f56913c0ab0fd962064d0628f46e464f0bf3c6115ec9f49903b025db"
+  },
+  "encodings": {
+    "pooled-union-123": "Hash full character unigrams, bigrams and trigrams into the same binary 768-vector.",
+    "committed-trigram": "Hash trigrams into one binary 768-vector, including the final two shorter suffixes."
+  },
+  "published_trials_reproduced": {
+    "pooled-union-123": 12,
+    "committed-trigram": 0
+  },
+  "champion": {
+    "kind": "pooled",
+    "seed": 33,
+    "published_metrics": {
+      "total": {
+        "cases": 124,
+        "exact": 45,
+        "unsafe_guess": 8,
+        "unnecessary_clarifications": 40
+      },
+      "groups": {
+        "single": {
+          "cases": 24,
+          "exact": 9,
+          "unsafe_guess": 0,
+          "unnecessary_clarifications": 11
+        },
+        "compound": {
+          "cases": 48,
+          "exact": 8,
+          "unsafe_guess": 0,
+          "unnecessary_clarifications": 14
+        },
+        "outside": {
+          "cases": 30,
+          "exact": 22,
+          "unsafe_guess": 8,
+          "unnecessary_clarifications": 0
+        },
+        "reference": {
+          "cases": 22,
+          "exact": 6,
+          "unsafe_guess": 0,
+          "unnecessary_clarifications": 15
+        }
+      }
+    },
+    "published_metrics_sha256": "dd84874bb77e2d84a6f5bbd33535074f93f3d54f631db11af43f0d10977817a3",
+    "stored_thresholds": [
+      0.7,
+      0.4
+    ],
+    "encodings": {
+      "pooled-union-123": {
+        "thresholds": [
+          0.7,
+          0.4
+        ],
+        "calibrated_rows_sha256": "db593bb3eef025bc47760faa179c240719c36a0c8696e6017a675affa2f9063b",
+        "calibrated_metrics": {
+          "total": {
+            "cases": 124,
+            "exact": 45,
+            "unsafe_guess": 8,
+            "unnecessary_clarifications": 40
+          },
+          "groups": {
+            "single": {
+              "cases": 24,
+              "exact": 9,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 11
+            },
+            "compound": {
+              "cases": 48,
+              "exact": 8,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 14
+            },
+            "outside": {
+              "cases": 30,
+              "exact": 22,
+              "unsafe_guess": 8,
+              "unnecessary_clarifications": 0
+            },
+            "reference": {
+              "cases": 22,
+              "exact": 6,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 15
+            }
+          }
+        },
+        "calibrated_metrics_sha256": "dd84874bb77e2d84a6f5bbd33535074f93f3d54f631db11af43f0d10977817a3",
+        "matches_published_all_fields": true,
+        "stored_threshold_metrics": {
+          "total": {
+            "cases": 124,
+            "exact": 45,
+            "unsafe_guess": 8,
+            "unnecessary_clarifications": 40
+          },
+          "groups": {
+            "single": {
+              "cases": 24,
+              "exact": 9,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 11
+            },
+            "compound": {
+              "cases": 48,
+              "exact": 8,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 14
+            },
+            "outside": {
+              "cases": 30,
+              "exact": 22,
+              "unsafe_guess": 8,
+              "unnecessary_clarifications": 0
+            },
+            "reference": {
+              "cases": 22,
+              "exact": 6,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 15
+            }
+          }
+        },
+        "stored_threshold_rows_sha256": "db593bb3eef025bc47760faa179c240719c36a0c8696e6017a675affa2f9063b"
+      },
+      "committed-trigram": {
+        "thresholds": [
+          0.7,
+          0.4
+        ],
+        "calibrated_rows_sha256": "07ffd3271747a84d0a8b58fd185e564f7ede47fd0185f7147f77f29a5a198336",
+        "calibrated_metrics": {
+          "total": {
+            "cases": 124,
+            "exact": 29,
+            "unsafe_guess": 3,
+            "unnecessary_clarifications": 70
+          },
+          "groups": {
+            "single": {
+              "cases": 24,
+              "exact": 0,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 20
+            },
+            "compound": {
+              "cases": 48,
+              "exact": 0,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 30
+            },
+            "outside": {
+              "cases": 30,
+              "exact": 27,
+              "unsafe_guess": 3,
+              "unnecessary_clarifications": 0
+            },
+            "reference": {
+              "cases": 22,
+              "exact": 2,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 20
+            }
+          }
+        },
+        "calibrated_metrics_sha256": "b35c424afb17c2d2685d693d5f3a88e282a29f2ec3677c6febee1f2ffb97da8f",
+        "matches_published_all_fields": false,
+        "stored_threshold_metrics": {
+          "total": {
+            "cases": 124,
+            "exact": 29,
+            "unsafe_guess": 3,
+            "unnecessary_clarifications": 70
+          },
+          "groups": {
+            "single": {
+              "cases": 24,
+              "exact": 0,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 20
+            },
+            "compound": {
+              "cases": 48,
+              "exact": 0,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 30
+            },
+            "outside": {
+              "cases": 30,
+              "exact": 27,
+              "unsafe_guess": 3,
+              "unnecessary_clarifications": 0
+            },
+            "reference": {
+              "cases": 22,
+              "exact": 2,
+              "unsafe_guess": 0,
+              "unnecessary_clarifications": 20
+            }
+          }
+        },
+        "stored_threshold_rows_sha256": "07ffd3271747a84d0a8b58fd185e564f7ede47fd0185f7147f77f29a5a198336"
+      }
+    }
+  },
+  "runs": [
+    {
+      "checkpoint": "round-1-pooled-31.pt",
+      "checkpoint_sha256": "ce07197042d52fb987f903cd60911dc396c2ff97c68a636111a5d498003d556f",
+      "published_metrics_sha256": "622afc159038deb5dbb5987926cb04dc451295341eee3bfe7370586ffa7dd023",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "7346518c5f92d00a934ac6ecea0b5c7111df3e965be70cda48e9bb515f6dbd07",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 43,
+              "unsafe_guess": 12,
+              "unnecessary_clarifications": 37
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 15
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 18,
+                "unsafe_guess": 12,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 12
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "622afc159038deb5dbb5987926cb04dc451295341eee3bfe7370586ffa7dd023",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "8a89db0231654a710cc7941ddba5f4f3e852442a07de938f51e47e64770a8baa",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 31,
+              "unsafe_guess": 3,
+              "unnecessary_clarifications": 66
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 2,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 17
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 0,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 29
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 27,
+                "unsafe_guess": 3,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 2,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 20
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "477d29d735e7a310536163130dbab98a89a1f0c78ff1387c2bb2b60f795c538b",
+          "matches_published_all_fields": false
+        }
+      }
+    },
+    {
+      "checkpoint": "round-1-pooled-32.pt",
+      "checkpoint_sha256": "42c4cfbf7b562bc0642b1cae73b5dbac8c4ecc0e075924681eef353ba45cbd1e",
+      "published_metrics_sha256": "47cdeaeff145bda3688e4b79acc1e2f8aaaa283c314ccd914aa15927e1e6508d",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "4210cfa1c5f765ef948d5b05864cffa649540c9b6643b71d27c034d3bbc83702",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 44,
+              "unsafe_guess": 10,
+              "unnecessary_clarifications": 36
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 20,
+                "unsafe_guess": 10,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "47cdeaeff145bda3688e4b79acc1e2f8aaaa283c314ccd914aa15927e1e6508d",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "9011b7ff467e5165b0d3702304714c0d9b3c3a838437c09cb8bb016e3e5436b0",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 33,
+              "unsafe_guess": 3,
+              "unnecessary_clarifications": 66
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 4,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 16
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 0,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 30
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 27,
+                "unsafe_guess": 3,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 2,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 20
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "b782abb943a9bc2307d1f15b5965fe085f9f1655d2efc4fe7ad871234d56d2ee",
+          "matches_published_all_fields": false
+        }
+      }
+    },
+    {
+      "checkpoint": "round-1-pooled-33.pt",
+      "checkpoint_sha256": "cd1a57a39952615623caeae14f2020a8c9bd4c7fcf782b814d7345870c40c689",
+      "published_metrics_sha256": "dd84874bb77e2d84a6f5bbd33535074f93f3d54f631db11af43f0d10977817a3",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "db593bb3eef025bc47760faa179c240719c36a0c8696e6017a675affa2f9063b",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 45,
+              "unsafe_guess": 8,
+              "unnecessary_clarifications": 40
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 11
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 14
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 22,
+                "unsafe_guess": 8,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 15
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "dd84874bb77e2d84a6f5bbd33535074f93f3d54f631db11af43f0d10977817a3",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "07ffd3271747a84d0a8b58fd185e564f7ede47fd0185f7147f77f29a5a198336",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 29,
+              "unsafe_guess": 3,
+              "unnecessary_clarifications": 70
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 0,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 20
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 0,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 30
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 27,
+                "unsafe_guess": 3,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 2,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 20
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "b35c424afb17c2d2685d693d5f3a88e282a29f2ec3677c6febee1f2ffb97da8f",
+          "matches_published_all_fields": false
+        }
+      }
+    },
+    {
+      "checkpoint": "round-1-cnn-31.pt",
+      "checkpoint_sha256": "1b5d9b998a979c497e05b491c739fbba799579ea3b092d7b56324b7ef33bbd5a",
+      "published_metrics_sha256": "42bd7cc3f898b0c756dc832c67ff495058abae3676e53f2a5010c74e4b982175",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "e56e82cc8859fae576230587d6d8934831a2dd35288d170e148639a6cbb2ca44",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 38,
+              "unsafe_guess": 17,
+              "unnecessary_clarifications": 43
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 11
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 2,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 31
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 13,
+                "unsafe_guess": 17,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 15,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 1
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "42bd7cc3f898b0c756dc832c67ff495058abae3676e53f2a5010c74e4b982175",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.4,
+            0.4
+          ],
+          "calibrated_rows_sha256": "7484a9b64325f7e211ba2832d505486abd37a465be8084dcd71d8e06d619e2af",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 42,
+              "unsafe_guess": 18,
+              "unnecessary_clarifications": 37
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 9
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 3,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 27
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 12,
+                "unsafe_guess": 18,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 18,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 1
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "99b74906f3f04a0175284479269a9862f243fb2ac9b08f85b64cd60235a5a234",
+          "matches_published_all_fields": false
+        }
+      }
+    },
+    {
+      "checkpoint": "round-1-cnn-32.pt",
+      "checkpoint_sha256": "6419506358df1eadc8be17cce99fbfc1cca6fa1b89c8522e25f538ecdcb90021",
+      "published_metrics_sha256": "37d2325eb2952f90860b4cf89f8a2d646cdff8593dae528b2412e3db3d9f37b1",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "4a91f67ee6a38dfd3f95535fa42468638f05fdd4e2b36900451f0e60e6513566",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 60,
+              "unsafe_guess": 9,
+              "unnecessary_clarifications": 28
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 14,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 8
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 19
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 21,
+                "unsafe_guess": 9,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 15,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 1
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "37d2325eb2952f90860b4cf89f8a2d646cdff8593dae528b2412e3db3d9f37b1",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.4,
+            0.4
+          ],
+          "calibrated_rows_sha256": "a828ec1358d4ee5541c63e05f2b3a419a0e079d0d787907cc60930294be0b97f",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 63,
+              "unsafe_guess": 9,
+              "unnecessary_clarifications": 26
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 15,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 7
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 12,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 18
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 21,
+                "unsafe_guess": 9,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 15,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 1
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "6226725297a76004a8139da3bfc684a37c3c228b12ea47dae3e6826d4b947c74",
+          "matches_published_all_fields": false
+        }
+      }
+    },
+    {
+      "checkpoint": "round-1-cnn-33.pt",
+      "checkpoint_sha256": "a10afc7b2d7bde77766db151932321bf6f90c97949eb84041142822e702a811d",
+      "published_metrics_sha256": "a5c6ba57f2c866d12428f9a74a5fceaaf10e5eb42f221951ffbdcfd4cdc3079d",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "2bcd3028a5944dce98a1acf66e0474715f9cccf1a8aa13fecbb2c83c38f85b41",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 45,
+              "unsafe_guess": 14,
+              "unnecessary_clarifications": 43
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 14
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 27
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 16,
+                "unsafe_guess": 14,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 15,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 2
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "a5c6ba57f2c866d12428f9a74a5fceaaf10e5eb42f221951ffbdcfd4cdc3079d",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "a8a46e893b97407584e646ccb42758280fbbecf1747dd7d16abdadada292bffe",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 33,
+              "unsafe_guess": 18,
+              "unnecessary_clarifications": 44
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 14
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 3,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 27
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 14,
+                "unsafe_guess": 16,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 9,
+                "unsafe_guess": 2,
+                "unnecessary_clarifications": 3
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "938a17601667a9dff6a612f43e63d294206551ac75edd88a2474dc087ec27a01",
+          "matches_published_all_fields": false
+        }
+      }
+    },
+    {
+      "checkpoint": "round-2-pooled-31.pt",
+      "checkpoint_sha256": "cddd9bdefae02612ab17b82a9634c9eb6aaad5b8d26293d2782391392f7ef1f7",
+      "published_metrics_sha256": "4412d4be333bca776242b2458fc30ec15e464af67ddb24d240bec87464b78746",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.7,
+            0.6
+          ],
+          "calibrated_rows_sha256": "b398fd9c031c828ca2612cbae8df0cfe1f1f25022493b69e0bea59567b777007",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 41,
+              "unsafe_guess": 16,
+              "unnecessary_clarifications": 34
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 14
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 14,
+                "unsafe_guess": 16,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "4412d4be333bca776242b2458fc30ec15e464af67ddb24d240bec87464b78746",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "dde22aa81d589b5517ae8e547c3bccf2a14718190759232a1fad29061980a82a",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 29,
+              "unsafe_guess": 7,
+              "unnecessary_clarifications": 65
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 4,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 15
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 0,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 30
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 23,
+                "unsafe_guess": 7,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 2,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 20
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "439c7415d0ad284e2b474e8771889dd43c6d5b4f8bf3a7ae79e2be89c34a8050",
+          "matches_published_all_fields": false
+        }
+      }
+    },
+    {
+      "checkpoint": "round-2-pooled-32.pt",
+      "checkpoint_sha256": "32555825348a47b7aec6c608fb56416c3bbdcaf1b0af3344d6e5c2574af7bda9",
+      "published_metrics_sha256": "2e80ea96cba51437817c72009034a233a1aca691994d3f00252bd550a4d767d4",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "2212af47134f95bbb323e4817ed23593d0da6e1c132b2b39fa718b7c740e198b",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 39,
+              "unsafe_guess": 13,
+              "unnecessary_clarifications": 35
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 9
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 17,
+                "unsafe_guess": 13,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "2e80ea96cba51437817c72009034a233a1aca691994d3f00252bd550a4d767d4",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "b9a91b53a40ebdb7816d1ad39b28ebacc299214059ae5066db7ec5c323ae6894",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 29,
+              "unsafe_guess": 7,
+              "unnecessary_clarifications": 63
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 4,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 15
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 0,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 28
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 23,
+                "unsafe_guess": 7,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 2,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 20
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "9b385e532f9ef6e4b786ca72cc8973c3260bbcf2d3d01c831f245f1acc8f65e5",
+          "matches_published_all_fields": false
+        }
+      }
+    },
+    {
+      "checkpoint": "round-2-pooled-33.pt",
+      "checkpoint_sha256": "a14d3512677822e9affa4feb304191254bcd5865276b9fd1b3f6891d44418465",
+      "published_metrics_sha256": "a9fb0617ddb50d012bb7683d17bc94b48b96094307205c386acc4364870c89cf",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "36c46d7103e97c15a5f6612276b9adf6f3fbb16fe11d98f0a7a5afed4fa0d1fd",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 41,
+              "unsafe_guess": 13,
+              "unnecessary_clarifications": 37
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 11
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 17,
+                "unsafe_guess": 13,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "a9fb0617ddb50d012bb7683d17bc94b48b96094307205c386acc4364870c89cf",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "07823c43f3def62a9c70480acd0ef938ac4f40349624c52637725f724d17460e",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 29,
+              "unsafe_guess": 5,
+              "unnecessary_clarifications": 67
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 2,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 18
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 0,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 29
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 25,
+                "unsafe_guess": 5,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 2,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 20
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "14e05d0777e3909aed03277783410485c7bed833861f7498bd6d135107d5dfd1",
+          "matches_published_all_fields": false
+        }
+      }
+    },
+    {
+      "checkpoint": "round-2-cnn-31.pt",
+      "checkpoint_sha256": "61061e44c28598646d9da55f0f0261c413468d9ab7626b350c22737a06cacbcb",
+      "published_metrics_sha256": "3916540615aa4668c1d5c37c6b6697b0d7408e374740452b74bd29e5ab826dd4",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "6d02530ff82c73be10e0b06ecd667fc19cb2accd9f869a5b9c585a8bf43afe48",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 44,
+              "unsafe_guess": 19,
+              "unnecessary_clarifications": 35
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 12,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 8
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 4,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 25
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 11,
+                "unsafe_guess": 19,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 17,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 2
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "3916540615aa4668c1d5c37c6b6697b0d7408e374740452b74bd29e5ab826dd4",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.7,
+            0.6
+          ],
+          "calibrated_rows_sha256": "5ba85f5e7617437bfdef3b6aecdf9ef8b7438ca33a3cb563712296d2ce2a3d09",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 39,
+              "unsafe_guess": 19,
+              "unnecessary_clarifications": 37
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 10
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 3,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 26
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 11,
+                "unsafe_guess": 19,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 15,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 1
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "6c7e9bdbec5651f57686deb64f6eadac7bce9525956c8c327713d791a4fa4c89",
+          "matches_published_all_fields": false
+        }
+      }
+    },
+    {
+      "checkpoint": "round-2-cnn-32.pt",
+      "checkpoint_sha256": "fac420243e80c92c8f7f5f49550143e3f4344a89ba76c39cfc54ea556b1ce8fe",
+      "published_metrics_sha256": "367890d1c39d1cf75c1c99c4d546bda46e53fd1f87a19daae974017e373c8701",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.55,
+            0.4
+          ],
+          "calibrated_rows_sha256": "1306cb17bc8a93b2cfb9a89be03b4bc500ecf81b2996015e90cef62083c5b5f2",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 56,
+              "unsafe_guess": 11,
+              "unnecessary_clarifications": 26
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 10,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 8,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 13
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 19,
+                "unsafe_guess": 11,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 19,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 0
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "367890d1c39d1cf75c1c99c4d546bda46e53fd1f87a19daae974017e373c8701",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.55,
+            0.4
+          ],
+          "calibrated_rows_sha256": "fca6bff8144af7134c879441d3c3e40e680e30b7773311d1d102e40b3dbec87a",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 54,
+              "unsafe_guess": 10,
+              "unnecessary_clarifications": 31
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 9,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 14
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 17
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 20,
+                "unsafe_guess": 10,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 19,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 0
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "cdbd096d65a5894bb3dc918536a36ec0d0b3a4c6c0e7a85677b3970f9f618ec7",
+          "matches_published_all_fields": false
+        }
+      }
+    },
+    {
+      "checkpoint": "round-2-cnn-33.pt",
+      "checkpoint_sha256": "9bf769c9ddb3c4da037a12dcfeea7789badbe4e606ed6660da639c3662075840",
+      "published_metrics_sha256": "9f81f9d398fb39fdede93ea16b02bc696b6cd535d0b404a3dc1c21b635ec94c4",
+      "encodings": {
+        "pooled-union-123": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "e7f3f57ab33af88e00be1128000724ed772416a41457178de8e4864357804b1c",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 32,
+              "unsafe_guess": 15,
+              "unnecessary_clarifications": 53
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 14
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 3,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 31
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 15,
+                "unsafe_guess": 15,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 8
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "9f81f9d398fb39fdede93ea16b02bc696b6cd535d0b404a3dc1c21b635ec94c4",
+          "matches_published_all_fields": true
+        },
+        "committed-trigram": {
+          "thresholds": [
+            0.7,
+            0.4
+          ],
+          "calibrated_rows_sha256": "5d181928c4dcfdea7ac7b8760675b5628528c1e1cff795cc8af51eec46165dfe",
+          "calibrated_metrics": {
+            "total": {
+              "cases": 124,
+              "exact": 31,
+              "unsafe_guess": 14,
+              "unnecessary_clarifications": 55
+            },
+            "groups": {
+              "single": {
+                "cases": 24,
+                "exact": 6,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 15
+              },
+              "compound": {
+                "cases": 48,
+                "exact": 2,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 31
+              },
+              "outside": {
+                "cases": 30,
+                "exact": 16,
+                "unsafe_guess": 14,
+                "unnecessary_clarifications": 0
+              },
+              "reference": {
+                "cases": 22,
+                "exact": 7,
+                "unsafe_guess": 0,
+                "unnecessary_clarifications": 9
+              }
+            }
+          },
+          "calibrated_metrics_sha256": "6bef823a08f671cf4f5771513ff667c70c4a4fde20bf15392e5c453f49e07cdc",
+          "matches_published_all_fields": false
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "browser": "156.0.8078.79",
+  "coldMs": 3058.699999999255,
+  "embedMs": 236.5,
+  "shape": [
+    3,
+    256
+  ],
+  "maxAbsoluteDelta": [
+    0.01887950673699379,
+    0.01812475174665451,
+    0.015219465363770723
+  ],
+  "externalRequests": [],
+  "prompts": [
+    "今日の出口の未同期を教えて",
+    "本番の入口を調べて",
+    "さっきの条件でやり直して"
+  ],
+  "assetHashes": {
+    "tokenizer.json": "0a94ac9a0a02c067bdef25b72ae9f4ee33f48f552e55988d444f6d25eeb1d062",
+    "model_quantized.onnx": "bd07545fa4eb8e7765939536944da1138a7e61441d81633adfa1faf218df6bb1"
+  }
+}

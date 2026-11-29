@@ -1,0 +1,46 @@
+{
+  "one_thread": {
+    "threads": 1,
+    "interruption_after_epoch": 1,
+    "audited_fields": [
+      "epoch",
+      "loss",
+      "validation",
+      "validation_prediction_sha256",
+      "replayed_family",
+      "seen_rows"
+    ],
+    "identical": true,
+    "prediction_hash_equal": [
+      true,
+      true
+    ],
+    "absolute_delta_of_loss": [
+      0.0,
+      0.0
+    ]
+  },
+  "two_threads": {
+    "threads": 2,
+    "interruption_after_epoch": 1,
+    "audited_fields": [
+      "epoch",
+      "loss",
+      "validation",
+      "validation_prediction_sha256",
+      "replayed_family",
+      "seen_rows"
+    ],
+    "identical": false,
+    "prediction_hash_equal": [
+      false,
+      false,
+      false
+    ],
+    "absolute_delta_of_loss": [
+      0.0001669272797104604,
+      0.003057117124420805,
+      0.002010461664680413
+    ]
+  }
+}

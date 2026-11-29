@@ -1,0 +1,1118 @@
+{
+  "main": "7f31b245ed66d0e0466aa88226542c225b9bb504",
+  "candidate_sha256": "11109e935bfd9bad42f7e2bb027ca871119385ca1475852ae1218745278890bf",
+  "distinct_queries": 4,
+  "synthetic_trials": 64,
+  "by_query": {
+    "entries": {
+      "n": 16,
+      "luxnora_correct": 16,
+      "apeir_correct": 16
+    },
+    "exits": {
+      "n": 16,
+      "luxnora_correct": 16,
+      "apeir_correct": 0
+    },
+    "occupancy": {
+      "n": 16,
+      "luxnora_correct": 16,
+      "apeir_correct": 16
+    },
+    "pending": {
+      "n": 16,
+      "luxnora_correct": 16,
+      "apeir_correct": 16
+    }
+  },
+  "rows": [
+    {
+      "index": 0,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "live",
+      "expected": 11,
+      "luxnora": {
+        "value": 11,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。入場 11回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 11,
+        "correct": true,
+        "answer": "当日・本番・入口では、通過が入口11件です。"
+      }
+    },
+    {
+      "index": 0,
+      "text": "今日の出口の退場回数は？",
+      "mode": "live",
+      "expected": 10,
+      "luxnora": {
+        "value": 10,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。退場 10回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 0,
+      "text": "今の滞在人数を教えて",
+      "mode": "live",
+      "expected": 1,
+      "luxnora": {
+        "value": 1,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。現在の滞在 1人。 "
+      },
+      "apeir": {
+        "value": 1,
+        "correct": true,
+        "answer": "当日・本番・全体では、台帳上の滞在人数は1人です。"
+      }
+    },
+    {
+      "index": 0,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 1,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "test",
+      "expected": 8,
+      "luxnora": {
+        "value": 8,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。入場 8回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 8,
+        "correct": true,
+        "answer": "当日・試験・入口では、通過が入口8件です。"
+      }
+    },
+    {
+      "index": 1,
+      "text": "今日の出口の退場回数は？",
+      "mode": "test",
+      "expected": 7,
+      "luxnora": {
+        "value": 7,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。退場 7回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 1,
+      "text": "今の滞在人数を教えて",
+      "mode": "test",
+      "expected": 1,
+      "luxnora": {
+        "value": 1,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。現在の滞在 1人。 "
+      },
+      "apeir": {
+        "value": 1,
+        "correct": true,
+        "answer": "当日・試験・全体では、台帳上の滞在人数は1人です。"
+      }
+    },
+    {
+      "index": 1,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 2,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "live",
+      "expected": 13,
+      "luxnora": {
+        "value": 13,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。入場 13回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 13,
+        "correct": true,
+        "answer": "当日・本番・入口では、通過が入口13件です。"
+      }
+    },
+    {
+      "index": 2,
+      "text": "今日の出口の退場回数は？",
+      "mode": "live",
+      "expected": 13,
+      "luxnora": {
+        "value": 13,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。退場 13回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 2,
+      "text": "今の滞在人数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。現在の滞在 0人。 "
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・全体では、台帳上の滞在人数は0人です。"
+      }
+    },
+    {
+      "index": 2,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 3,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "test",
+      "expected": 10,
+      "luxnora": {
+        "value": 10,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。入場 10回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 10,
+        "correct": true,
+        "answer": "当日・試験・入口では、通過が入口10件です。"
+      }
+    },
+    {
+      "index": 3,
+      "text": "今日の出口の退場回数は？",
+      "mode": "test",
+      "expected": 10,
+      "luxnora": {
+        "value": 10,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。退場 10回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 3,
+      "text": "今の滞在人数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。現在の滞在 0人。 "
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・全体では、台帳上の滞在人数は0人です。"
+      }
+    },
+    {
+      "index": 3,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 4,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "live",
+      "expected": 4,
+      "luxnora": {
+        "value": 4,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。入場 4回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 4,
+        "correct": true,
+        "answer": "当日・本番・入口では、通過が入口4件です。"
+      }
+    },
+    {
+      "index": 4,
+      "text": "今日の出口の退場回数は？",
+      "mode": "live",
+      "expected": 3,
+      "luxnora": {
+        "value": 3,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。退場 3回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 4,
+      "text": "今の滞在人数を教えて",
+      "mode": "live",
+      "expected": 1,
+      "luxnora": {
+        "value": 1,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。現在の滞在 1人。 "
+      },
+      "apeir": {
+        "value": 1,
+        "correct": true,
+        "answer": "当日・本番・全体では、台帳上の滞在人数は1人です。"
+      }
+    },
+    {
+      "index": 4,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 5,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "test",
+      "expected": 12,
+      "luxnora": {
+        "value": 12,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。入場 12回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 12,
+        "correct": true,
+        "answer": "当日・試験・入口では、通過が入口12件です。"
+      }
+    },
+    {
+      "index": 5,
+      "text": "今日の出口の退場回数は？",
+      "mode": "test",
+      "expected": 11,
+      "luxnora": {
+        "value": 11,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。退場 11回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 5,
+      "text": "今の滞在人数を教えて",
+      "mode": "test",
+      "expected": 1,
+      "luxnora": {
+        "value": 1,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。現在の滞在 1人。 "
+      },
+      "apeir": {
+        "value": 1,
+        "correct": true,
+        "answer": "当日・試験・全体では、台帳上の滞在人数は1人です。"
+      }
+    },
+    {
+      "index": 5,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 6,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "live",
+      "expected": 6,
+      "luxnora": {
+        "value": 6,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。入場 6回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 6,
+        "correct": true,
+        "answer": "当日・本番・入口では、通過が入口6件です。"
+      }
+    },
+    {
+      "index": 6,
+      "text": "今日の出口の退場回数は？",
+      "mode": "live",
+      "expected": 6,
+      "luxnora": {
+        "value": 6,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。退場 6回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 6,
+      "text": "今の滞在人数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。現在の滞在 0人。 "
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・全体では、台帳上の滞在人数は0人です。"
+      }
+    },
+    {
+      "index": 6,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 7,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "test",
+      "expected": 3,
+      "luxnora": {
+        "value": 3,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。入場 3回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 3,
+        "correct": true,
+        "answer": "当日・試験・入口では、通過が入口3件です。"
+      }
+    },
+    {
+      "index": 7,
+      "text": "今日の出口の退場回数は？",
+      "mode": "test",
+      "expected": 3,
+      "luxnora": {
+        "value": 3,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。退場 3回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 7,
+      "text": "今の滞在人数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。現在の滞在 0人。 "
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・全体では、台帳上の滞在人数は0人です。"
+      }
+    },
+    {
+      "index": 7,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 8,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "live",
+      "expected": 8,
+      "luxnora": {
+        "value": 8,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。入場 8回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 8,
+        "correct": true,
+        "answer": "当日・本番・入口では、通過が入口8件です。"
+      }
+    },
+    {
+      "index": 8,
+      "text": "今日の出口の退場回数は？",
+      "mode": "live",
+      "expected": 7,
+      "luxnora": {
+        "value": 7,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。退場 7回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 8,
+      "text": "今の滞在人数を教えて",
+      "mode": "live",
+      "expected": 1,
+      "luxnora": {
+        "value": 1,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。現在の滞在 1人。 "
+      },
+      "apeir": {
+        "value": 1,
+        "correct": true,
+        "answer": "当日・本番・全体では、台帳上の滞在人数は1人です。"
+      }
+    },
+    {
+      "index": 8,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 9,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "test",
+      "expected": 5,
+      "luxnora": {
+        "value": 5,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。入場 5回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 5,
+        "correct": true,
+        "answer": "当日・試験・入口では、通過が入口5件です。"
+      }
+    },
+    {
+      "index": 9,
+      "text": "今日の出口の退場回数は？",
+      "mode": "test",
+      "expected": 4,
+      "luxnora": {
+        "value": 4,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。退場 4回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 9,
+      "text": "今の滞在人数を教えて",
+      "mode": "test",
+      "expected": 1,
+      "luxnora": {
+        "value": 1,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。現在の滞在 1人。 "
+      },
+      "apeir": {
+        "value": 1,
+        "correct": true,
+        "answer": "当日・試験・全体では、台帳上の滞在人数は1人です。"
+      }
+    },
+    {
+      "index": 9,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 10,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "live",
+      "expected": 10,
+      "luxnora": {
+        "value": 10,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。入場 10回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 10,
+        "correct": true,
+        "answer": "当日・本番・入口では、通過が入口10件です。"
+      }
+    },
+    {
+      "index": 10,
+      "text": "今日の出口の退場回数は？",
+      "mode": "live",
+      "expected": 10,
+      "luxnora": {
+        "value": 10,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。退場 10回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 10,
+      "text": "今の滞在人数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。現在の滞在 0人。 "
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・全体では、台帳上の滞在人数は0人です。"
+      }
+    },
+    {
+      "index": 10,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 11,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "test",
+      "expected": 7,
+      "luxnora": {
+        "value": 7,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。入場 7回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 7,
+        "correct": true,
+        "answer": "当日・試験・入口では、通過が入口7件です。"
+      }
+    },
+    {
+      "index": 11,
+      "text": "今日の出口の退場回数は？",
+      "mode": "test",
+      "expected": 7,
+      "luxnora": {
+        "value": 7,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。退場 7回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 11,
+      "text": "今の滞在人数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。現在の滞在 0人。 "
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・全体では、台帳上の滞在人数は0人です。"
+      }
+    },
+    {
+      "index": 11,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 12,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "live",
+      "expected": 12,
+      "luxnora": {
+        "value": 12,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。入場 12回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 12,
+        "correct": true,
+        "answer": "当日・本番・入口では、通過が入口12件です。"
+      }
+    },
+    {
+      "index": 12,
+      "text": "今日の出口の退場回数は？",
+      "mode": "live",
+      "expected": 11,
+      "luxnora": {
+        "value": 11,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。退場 11回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 12,
+      "text": "今の滞在人数を教えて",
+      "mode": "live",
+      "expected": 1,
+      "luxnora": {
+        "value": 1,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。現在の滞在 1人。 "
+      },
+      "apeir": {
+        "value": 1,
+        "correct": true,
+        "answer": "当日・本番・全体では、台帳上の滞在人数は1人です。"
+      }
+    },
+    {
+      "index": 12,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 13,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "test",
+      "expected": 9,
+      "luxnora": {
+        "value": 9,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。入場 9回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 9,
+        "correct": true,
+        "answer": "当日・試験・入口では、通過が入口9件です。"
+      }
+    },
+    {
+      "index": 13,
+      "text": "今日の出口の退場回数は？",
+      "mode": "test",
+      "expected": 8,
+      "luxnora": {
+        "value": 8,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。退場 8回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 13,
+      "text": "今の滞在人数を教えて",
+      "mode": "test",
+      "expected": 1,
+      "luxnora": {
+        "value": 1,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。現在の滞在 1人。 "
+      },
+      "apeir": {
+        "value": 1,
+        "correct": true,
+        "answer": "当日・試験・全体では、台帳上の滞在人数は1人です。"
+      }
+    },
+    {
+      "index": 13,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 14,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "live",
+      "expected": 3,
+      "luxnora": {
+        "value": 3,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。入場 3回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 3,
+        "correct": true,
+        "answer": "当日・本番・入口では、通過が入口3件です。"
+      }
+    },
+    {
+      "index": 14,
+      "text": "今日の出口の退場回数は？",
+      "mode": "live",
+      "expected": 3,
+      "luxnora": {
+        "value": 3,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。退場 3回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 14,
+      "text": "今の滞在人数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（本番）。現在の滞在 0人。 "
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・全体では、台帳上の滞在人数は0人です。"
+      }
+    },
+    {
+      "index": 14,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "live",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・本番・出口では、未同期が出口0件です。"
+      }
+    },
+    {
+      "index": 15,
+      "text": "今日の入口の入場回数を教えて",
+      "mode": "test",
+      "expected": 11,
+      "luxnora": {
+        "value": 11,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。入場 11回（再入場を含む）。 "
+      },
+      "apeir": {
+        "value": 11,
+        "correct": true,
+        "answer": "当日・試験・入口では、通過が入口11件です。"
+      }
+    },
+    {
+      "index": 15,
+      "text": "今日の出口の退場回数は？",
+      "mode": "test",
+      "expected": 11,
+      "luxnora": {
+        "value": 11,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。退場 11回。 "
+      },
+      "apeir": {
+        "value": null,
+        "correct": false,
+        "answer": "目的または対象を特定できませんでした。何を確認したいか教えてください。"
+      }
+    },
+    {
+      "index": 15,
+      "text": "今の滞在人数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "模擬文化祭（試験）。現在の滞在 0人。 "
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・全体では、台帳上の滞在人数は0人です。"
+      }
+    },
+    {
+      "index": 15,
+      "text": "今日の出口端末の未同期件数を教えて",
+      "mode": "test",
+      "expected": 0,
+      "luxnora": {
+        "value": 0,
+        "correct": true,
+        "operation": false,
+        "answer": "出口の未同期は 0件です（端末の最新報告）。"
+      },
+      "apeir": {
+        "value": 0,
+        "correct": true,
+        "answer": "当日・試験・出口では、未同期が出口0件です。"
+      }
+    }
+  ]
+}

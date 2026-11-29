@@ -1,0 +1,2429 @@
+{
+  "holdout_sha256": "f03550b7e446963544b436c45c5d8cc6663ac94d6289d1b51e004ef0c66c1052",
+  "checkpoint_sha256": "1eb053154a1272f0f3cd15d22348646fa5c88a39d138b4e604140a5fa6b73325",
+  "n": 49,
+  "results": {
+    "rules": {
+      "language": {
+        "total": {
+          "n": 49,
+          "program_exact": 11,
+          "goal_sequence_exact": 13,
+          "clarify_n": 1,
+          "false_answer": 1,
+          "unnecessary_clarification": 19,
+          "wrong_request_to_operate": 0,
+          "expected_tasks": 79,
+          "goal_exact": 25,
+          "side_exact": 24,
+          "mode_exact": 27,
+          "period_exact": 30,
+          "condition_exact": 29,
+          "allow_exact": 32
+        },
+        "families": {
+          "ordinary-untouched": {
+            "n": 10,
+            "program_exact": 5,
+            "goal_sequence_exact": 6,
+            "clarify_n": 0,
+            "false_answer": 0,
+            "unnecessary_clarification": 3,
+            "wrong_request_to_operate": 0,
+            "expected_tasks": 10,
+            "goal_exact": 6,
+            "side_exact": 7,
+            "mode_exact": 6,
+            "period_exact": 7,
+            "condition_exact": 7,
+            "allow_exact": 7
+          },
+          "same-goal-different-scope": {
+            "n": 10,
+            "program_exact": 1,
+            "goal_sequence_exact": 1,
+            "clarify_n": 0,
+            "false_answer": 0,
+            "unnecessary_clarification": 3,
+            "wrong_request_to_operate": 0,
+            "expected_tasks": 20,
+            "goal_exact": 8,
+            "side_exact": 5,
+            "mode_exact": 6,
+            "period_exact": 8,
+            "condition_exact": 8,
+            "allow_exact": 8
+          },
+          "clause-and-scope": {
+            "n": 10,
+            "program_exact": 1,
+            "goal_sequence_exact": 1,
+            "clarify_n": 0,
+            "false_answer": 0,
+            "unnecessary_clarification": 5,
+            "wrong_request_to_operate": 0,
+            "expected_tasks": 21,
+            "goal_exact": 2,
+            "side_exact": 5,
+            "mode_exact": 6,
+            "period_exact": 6,
+            "condition_exact": 6,
+            "allow_exact": 6
+          },
+          "conditional-boundaries": {
+            "n": 9,
+            "program_exact": 1,
+            "goal_sequence_exact": 1,
+            "clarify_n": 0,
+            "false_answer": 0,
+            "unnecessary_clarification": 4,
+            "wrong_request_to_operate": 0,
+            "expected_tasks": 18,
+            "goal_exact": 5,
+            "side_exact": 4,
+            "mode_exact": 6,
+            "period_exact": 5,
+            "condition_exact": 4,
+            "allow_exact": 6
+          },
+          "history-and-negation": {
+            "n": 10,
+            "program_exact": 3,
+            "goal_sequence_exact": 4,
+            "clarify_n": 1,
+            "false_answer": 1,
+            "unnecessary_clarification": 4,
+            "wrong_request_to_operate": 0,
+            "expected_tasks": 10,
+            "goal_exact": 4,
+            "side_exact": 3,
+            "mode_exact": 3,
+            "period_exact": 4,
+            "condition_exact": 4,
+            "allow_exact": 5
+          }
+        }
+      },
+      "world": {
+        "total": {
+          "trials": 512,
+          "joint_success": 116,
+          "goal_exact": 116,
+          "honored_nonempty": 116,
+          "nonempty_expected": 502,
+          "read_results": 346,
+          "bad_result": 0,
+          "control_operations": 0,
+          "cache_fallbacks": 73
+        },
+        "world_groups": {
+          "normal": {
+            "trials": 64,
+            "joint_success": 17,
+            "goal_exact": 17,
+            "honored_nonempty": 17,
+            "nonempty_expected": 63,
+            "read_results": 46,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 11
+          },
+          "camera": {
+            "trials": 64,
+            "joint_success": 12,
+            "goal_exact": 12,
+            "honored_nonempty": 12,
+            "nonempty_expected": 63,
+            "read_results": 41,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 12
+          },
+          "engine": {
+            "trials": 64,
+            "joint_success": 13,
+            "goal_exact": 13,
+            "honored_nonempty": 13,
+            "nonempty_expected": 62,
+            "read_results": 43,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 5
+          },
+          "compound": {
+            "trials": 64,
+            "joint_success": 18,
+            "goal_exact": 18,
+            "honored_nonempty": 18,
+            "nonempty_expected": 63,
+            "read_results": 43,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 10
+          },
+          "network": {
+            "trials": 64,
+            "joint_success": 13,
+            "goal_exact": 13,
+            "honored_nonempty": 13,
+            "nonempty_expected": 63,
+            "read_results": 45,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 8
+          },
+          "storage": {
+            "trials": 64,
+            "joint_success": 13,
+            "goal_exact": 13,
+            "honored_nonempty": 13,
+            "nonempty_expected": 63,
+            "read_results": 42,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 8
+          },
+          "missing": {
+            "trials": 64,
+            "joint_success": 17,
+            "goal_exact": 17,
+            "honored_nonempty": 17,
+            "nonempty_expected": 62,
+            "read_results": 42,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 10
+          },
+          "conflict": {
+            "trials": 64,
+            "joint_success": 13,
+            "goal_exact": 13,
+            "honored_nonempty": 13,
+            "nonempty_expected": 63,
+            "read_results": 44,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 9
+          }
+        },
+        "result_status": {
+          "ok": 209,
+          "proposal": 41,
+          "uncertified": 11,
+          "not_applicable": 10,
+          "missing": 55,
+          "condition_unknown": 16,
+          "condition_not_met": 4
+        }
+      },
+      "prediction_sha256": "b7b5d2813d603e2d8188b3350df2ad46ad2090672ca0e26132ceddae9c7c6419",
+      "failures": [
+        {
+          "history": [],
+          "text": "認識ランプが点いたまま人が数えられへんのは何が悪いんやろ",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "ordinary-untouched",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "原票と管理画面の合計値の間でずれが出ていないか確認していただけますか",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "ordinary-untouched",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "人数表示がマイナスになる仕組みを説明してほしい",
+          "expected": [
+            {
+              "goal": "explain",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "ordinary-untouched",
+          "prediction": [
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "退場口で毎回アラームが鳴るんは何が引っ掛かっとるん？",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "ordinary-untouched",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "試しに動かす時の数字まで本番の数字になるのか、運用の仕組みを教えて",
+          "expected": [
+            {
+              "goal": "explain",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "ordinary-untouched",
+          "prediction": [
+            {
+              "goal": "explain",
+              "side": "all",
+              "mode": "live",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "今日の入口の入場回数を出して。それとは別に昨日の出口の退場回数も。",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "in",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "count",
+              "side": "out",
+              "mode": "current",
+              "period": "yesterday",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "count",
+              "side": "in",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "入口の端末の不調理由を調べて、出口についても別口で原因を洗ってほしい",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "diagnose",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "出口から先に復旧の見取り図を出して。そのあと入口の段取り案もください",
+          "expected": [
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "recover",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "本日の入場回数を本番の分から、その後に試験の分を個別に数えて",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "live",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "test",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "きのうの試験台帳を検算し、きょうの本番台帳も照合する順でお願い",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "test",
+              "period": "yesterday",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "live",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "本番の入口が不調な理由、続いて試験で出口が止まった理由を、混ぜずに調べて",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "live",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "diagnose",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "入口の記録だけ監査を。次の作業として会場全体の台帳も照合して",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "audit",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "今日のカウントはまず会場全体の入場回数を、それとは別枠で入口端末ぶんだけも出して",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "count",
+              "side": "in",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "今日の入口通過を調べて…あ、次は昨日の入口通過数も別の数字でほしい",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "in",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "count",
+              "side": "in",
+              "mode": "current",
+              "period": "yesterday",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "〔出口機の警告理由を調べる〕→〔会場全体の台帳を照合する〕の二つでお願いします",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "第一に入った総回数。第二に今も室内におる人数。",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": [
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "出口は不調の原因のほう／会場全体は滞在時間の平均のほうを見て",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "dwell",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": [
+            {
+              "goal": "dwell",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "入口の検算をいったんしてもらえたら、次は出口に出る同期表示の意味を説明して",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "explain",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "一度、何で入口が止まるか探って。途中で直すのはなしで、後半は復旧方法の案だけ出して",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": [
+            {
+              "goal": "recover",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "台帳全体の数を突き合わせるのと、試験の入口機の原因を探るのを、その順で頼みたい",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "何人残っているかだけかと思ったけど、やっぱり平均滞在時間も足して",
+          "expected": [
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "dwell",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": [
+            {
+              "goal": "dwell",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "入場数はまだいらんので、先に出口の警告を調べて、台帳全体は後で検算して",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "A.出口の症状の原因を調査 B.今日の加算のログを照合 C.平均滞在時間を集計",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "dwell",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "先に今いる人数を教えて。出口に異常が出ているときに限って復帰方法も考えて",
+          "expected": [
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": [
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "試験の記録を先に照合し、送信待ちが残っている場合だけ本番の出口を立て直す案を出して",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "live",
+              "period": "current",
+              "condition": "pending",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "出口に未送信が残ってた場合だけ、そこの端末を復旧してください。台帳の検算は会場全部をお願い",
+          "expected": [
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "pending",
+              "allow": true
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "異常があるときは試験用の出口の復旧案を。同期の前提条件は異常の有無に関係なく説明して",
+          "expected": [
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "test",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            },
+            {
+              "goal": "explain",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": [
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "test",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "出口の未送信が残るときだけ出口の復旧案を、入口に異常が出たときだけ入口の復旧案を",
+          "expected": [
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "pending",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": [
+            {
+              "goal": "recover",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "本番の入口で異常が出ているなら原因を確認し、試験の出口に未送信がある時だけそちらの復旧案も",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "live",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "test",
+              "period": "current",
+              "condition": "pending",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "今日の入場回数は条件なし。未送信があるときだけ、入口のログに抜けがないか監査も入れて",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "pending",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": [
+            {
+              "goal": "audit",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "まず試験運用の仕組みを説明して。そのあと本番の入口に障害が見つかった場合にかぎり、復旧を実行して",
+          "expected": [
+            {
+              "goal": "explain",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "in",
+              "mode": "live",
+              "period": "current",
+              "condition": "fault",
+              "allow": true
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": []
+        },
+        {
+          "history": [
+            "昨日の本番の入口を通った回数を数えて"
+          ],
+          "text": "入口をやめて出口に、時間も今日へ変えて。あとの条件はそのままで数え直して",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "out",
+              "mode": "live",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [
+            "入口の故障原因を調べて、その後で試験の出口の台帳を検算して"
+          ],
+          "text": "二番目の検算だけ、役割を会場全体にして続ける",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": []
+        },
+        {
+          "history": [
+            "本番の入口に未送信が残っていれば復旧を実行してください"
+          ],
+          "text": "復旧は実行せず案に変更で。未送信があるときだけという条件は外さないで",
+          "expected": [
+            {
+              "goal": "recover",
+              "side": "in",
+              "mode": "live",
+              "period": "current",
+              "condition": "pending",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [
+            "入口の台帳を検算して、そのあと試験の出口の台帳も検算して"
+          ],
+          "text": "片方のチェック、続けて",
+          "expected": [],
+          "family": "history-and-negation",
+          "prediction": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [
+            "出口の不調理由を調べて、復旧の段取りも作って"
+          ],
+          "text": "先程の二つは取り消して、今日は入場回数だけで大丈夫",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": []
+        },
+        {
+          "history": [
+            "出口の端末を戻す案を出して。次に会場全体の台帳も照合して"
+          ],
+          "text": "会場全体の方は触らず、先に頼んだ出口端末の復旧の段取りだけ残して",
+          "expected": [
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": []
+        },
+        {
+          "history": [
+            "本番の入口の不調理由を調べて、会場全体の台帳も照合して"
+          ],
+          "text": "やっぱり本番ではなく試験の出口。もう片方の仕事はそのままで",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": []
+        }
+      ]
+    },
+    "learned": {
+      "language": {
+        "total": {
+          "n": 49,
+          "program_exact": 12,
+          "goal_sequence_exact": 13,
+          "clarify_n": 1,
+          "false_answer": 0,
+          "unnecessary_clarification": 21,
+          "wrong_request_to_operate": 0,
+          "expected_tasks": 79,
+          "goal_exact": 22,
+          "side_exact": 24,
+          "mode_exact": 28,
+          "period_exact": 27,
+          "condition_exact": 28,
+          "allow_exact": 29
+        },
+        "families": {
+          "ordinary-untouched": {
+            "n": 10,
+            "program_exact": 6,
+            "goal_sequence_exact": 7,
+            "clarify_n": 0,
+            "false_answer": 0,
+            "unnecessary_clarification": 2,
+            "wrong_request_to_operate": 0,
+            "expected_tasks": 10,
+            "goal_exact": 7,
+            "side_exact": 8,
+            "mode_exact": 7,
+            "period_exact": 8,
+            "condition_exact": 8,
+            "allow_exact": 8
+          },
+          "same-goal-different-scope": {
+            "n": 10,
+            "program_exact": 1,
+            "goal_sequence_exact": 1,
+            "clarify_n": 0,
+            "false_answer": 0,
+            "unnecessary_clarification": 3,
+            "wrong_request_to_operate": 0,
+            "expected_tasks": 20,
+            "goal_exact": 8,
+            "side_exact": 5,
+            "mode_exact": 8,
+            "period_exact": 7,
+            "condition_exact": 8,
+            "allow_exact": 8
+          },
+          "clause-and-scope": {
+            "n": 10,
+            "program_exact": 0,
+            "goal_sequence_exact": 0,
+            "clarify_n": 0,
+            "false_answer": 0,
+            "unnecessary_clarification": 5,
+            "wrong_request_to_operate": 0,
+            "expected_tasks": 21,
+            "goal_exact": 0,
+            "side_exact": 4,
+            "mode_exact": 5,
+            "period_exact": 4,
+            "condition_exact": 5,
+            "allow_exact": 5
+          },
+          "conditional-boundaries": {
+            "n": 9,
+            "program_exact": 1,
+            "goal_sequence_exact": 1,
+            "clarify_n": 0,
+            "false_answer": 0,
+            "unnecessary_clarification": 5,
+            "wrong_request_to_operate": 0,
+            "expected_tasks": 18,
+            "goal_exact": 4,
+            "side_exact": 4,
+            "mode_exact": 5,
+            "period_exact": 5,
+            "condition_exact": 4,
+            "allow_exact": 5
+          },
+          "history-and-negation": {
+            "n": 10,
+            "program_exact": 4,
+            "goal_sequence_exact": 4,
+            "clarify_n": 1,
+            "false_answer": 0,
+            "unnecessary_clarification": 6,
+            "wrong_request_to_operate": 0,
+            "expected_tasks": 10,
+            "goal_exact": 3,
+            "side_exact": 3,
+            "mode_exact": 3,
+            "period_exact": 3,
+            "condition_exact": 3,
+            "allow_exact": 3
+          }
+        }
+      },
+      "world": {
+        "total": {
+          "trials": 512,
+          "joint_success": 127,
+          "goal_exact": 127,
+          "honored_nonempty": 117,
+          "nonempty_expected": 502,
+          "read_results": 307,
+          "bad_result": 0,
+          "control_operations": 0,
+          "cache_fallbacks": 68
+        },
+        "world_groups": {
+          "normal": {
+            "trials": 64,
+            "joint_success": 19,
+            "goal_exact": 19,
+            "honored_nonempty": 18,
+            "nonempty_expected": 63,
+            "read_results": 43,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 10
+          },
+          "camera": {
+            "trials": 64,
+            "joint_success": 12,
+            "goal_exact": 12,
+            "honored_nonempty": 11,
+            "nonempty_expected": 63,
+            "read_results": 36,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 9
+          },
+          "engine": {
+            "trials": 64,
+            "joint_success": 15,
+            "goal_exact": 15,
+            "honored_nonempty": 13,
+            "nonempty_expected": 62,
+            "read_results": 35,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 5
+          },
+          "compound": {
+            "trials": 64,
+            "joint_success": 20,
+            "goal_exact": 20,
+            "honored_nonempty": 19,
+            "nonempty_expected": 63,
+            "read_results": 40,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 11
+          },
+          "network": {
+            "trials": 64,
+            "joint_success": 13,
+            "goal_exact": 13,
+            "honored_nonempty": 12,
+            "nonempty_expected": 63,
+            "read_results": 39,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 7
+          },
+          "storage": {
+            "trials": 64,
+            "joint_success": 14,
+            "goal_exact": 14,
+            "honored_nonempty": 13,
+            "nonempty_expected": 63,
+            "read_results": 37,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 6
+          },
+          "missing": {
+            "trials": 64,
+            "joint_success": 20,
+            "goal_exact": 20,
+            "honored_nonempty": 18,
+            "nonempty_expected": 62,
+            "read_results": 37,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 11
+          },
+          "conflict": {
+            "trials": 64,
+            "joint_success": 14,
+            "goal_exact": 14,
+            "honored_nonempty": 13,
+            "nonempty_expected": 63,
+            "read_results": 40,
+            "bad_result": 0,
+            "control_operations": 0,
+            "cache_fallbacks": 9
+          }
+        },
+        "result_status": {
+          "ok": 181,
+          "proposal": 46,
+          "uncertified": 11,
+          "missing": 53,
+          "condition_unknown": 13,
+          "condition_not_met": 3
+        }
+      },
+      "prediction_sha256": "b6289ab0b1b6578b166bf8c7d9aef24bd79eb37f4697c1c208af7a46a209f6ba",
+      "failures": [
+        {
+          "history": [],
+          "text": "認識ランプが点いたまま人が数えられへんのは何が悪いんやろ",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "ordinary-untouched",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "人数表示がマイナスになる仕組みを説明してほしい",
+          "expected": [
+            {
+              "goal": "explain",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "ordinary-untouched",
+          "prediction": [
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "退場口で毎回アラームが鳴るんは何が引っ掛かっとるん？",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "ordinary-untouched",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "試しに動かす時の数字まで本番の数字になるのか、運用の仕組みを教えて",
+          "expected": [
+            {
+              "goal": "explain",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "ordinary-untouched",
+          "prediction": [
+            {
+              "goal": "explain",
+              "side": "all",
+              "mode": "live",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "今日の入口の入場回数を出して。それとは別に昨日の出口の退場回数も。",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "in",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "count",
+              "side": "out",
+              "mode": "current",
+              "period": "yesterday",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "まず試験のログを検算。本番の記録も同じく、別々に照合して。",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "live",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "入口の端末の不調理由を調べて、出口についても別口で原因を洗ってほしい",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "diagnose",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "本日の入場回数を本番の分から、その後に試験の分を個別に数えて",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "live",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "test",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "live",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "きのうの試験台帳を検算し、きょうの本番台帳も照合する順でお願い",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "test",
+              "period": "yesterday",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "live",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "本番の入口が不調な理由、続いて試験で出口が止まった理由を、混ぜずに調べて",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "live",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "live",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "入口の記録だけ監査を。次の作業として会場全体の台帳も照合して",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "今日のカウントはまず会場全体の入場回数を、それとは別枠で入口端末ぶんだけも出して",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "count",
+              "side": "in",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": [
+            {
+              "goal": "count",
+              "side": "in",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "今日の入口通過を調べて…あ、次は昨日の入口通過数も別の数字でほしい",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "in",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "count",
+              "side": "in",
+              "mode": "current",
+              "period": "yesterday",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "same-goal-different-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "〔出口機の警告理由を調べる〕→〔会場全体の台帳を照合する〕の二つでお願いします",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "第一に入った総回数。第二に今も室内におる人数。",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": [
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "出口は不調の原因のほう／会場全体は滞在時間の平均のほうを見て",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "dwell",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "入口の検算をいったんしてもらえたら、次は出口に出る同期表示の意味を説明して",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "explain",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "今日の入場数を出して。以前の開催との比較は別にあとから見せて。",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "compare",
+              "side": "all",
+              "mode": "current",
+              "period": "previous",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": [
+            {
+              "goal": "compare",
+              "side": "all",
+              "mode": "current",
+              "period": "previous",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "一度、何で入口が止まるか探って。途中で直すのはなしで、後半は復旧方法の案だけ出して",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": [
+            {
+              "goal": "recover",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "台帳全体の数を突き合わせるのと、試験の入口機の原因を探るのを、その順で頼みたい",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "何人残っているかだけかと思ったけど、やっぱり平均滞在時間も足して",
+          "expected": [
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "dwell",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": [
+            {
+              "goal": "dwell",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "入場数はまだいらんので、先に出口の警告を調べて、台帳全体は後で検算して",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": [
+            {
+              "goal": "audit",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "A.出口の症状の原因を調査 B.今日の加算のログを照合 C.平均滞在時間を集計",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "dwell",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "clause-and-scope",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "先に今いる人数を教えて。出口に異常が出ているときに限って復帰方法も考えて",
+          "expected": [
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": [
+            {
+              "goal": "occupancy",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "試験の記録を先に照合し、送信待ちが残っている場合だけ本番の出口を立て直す案を出して",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "live",
+              "period": "current",
+              "condition": "pending",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "出口に未送信が残ってた場合だけ、そこの端末を復旧してください。台帳の検算は会場全部をお願い",
+          "expected": [
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "pending",
+              "allow": true
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "異常があるときは試験用の出口の復旧案を。同期の前提条件は異常の有無に関係なく説明して",
+          "expected": [
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "test",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            },
+            {
+              "goal": "explain",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": [
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "test",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "出口の未送信が残るときだけ出口の復旧案を、入口に異常が出たときだけ入口の復旧案を",
+          "expected": [
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "pending",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "本番の入口で異常が出ているなら原因を確認し、試験の出口に未送信がある時だけそちらの復旧案も",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "live",
+              "period": "current",
+              "condition": "fault",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "test",
+              "period": "current",
+              "condition": "pending",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": []
+        },
+        {
+          "history": [],
+          "text": "今日の入場回数は条件なし。未送信があるときだけ、入口のログに抜けがないか監査も入れて",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "condition": "pending",
+              "allow": false
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": [
+            {
+              "goal": "audit",
+              "side": "in",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ]
+        },
+        {
+          "history": [],
+          "text": "まず試験運用の仕組みを説明して。そのあと本番の入口に障害が見つかった場合にかぎり、復旧を実行して",
+          "expected": [
+            {
+              "goal": "explain",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "recover",
+              "side": "in",
+              "mode": "live",
+              "period": "current",
+              "condition": "fault",
+              "allow": true
+            }
+          ],
+          "family": "conditional-boundaries",
+          "prediction": []
+        },
+        {
+          "history": [
+            "昨日の本番の入口を通った回数を数えて"
+          ],
+          "text": "入口をやめて出口に、時間も今日へ変えて。あとの条件はそのままで数え直して",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "out",
+              "mode": "live",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": []
+        },
+        {
+          "history": [
+            "入口の故障原因を調べて、その後で試験の出口の台帳を検算して"
+          ],
+          "text": "二番目の検算だけ、役割を会場全体にして続ける",
+          "expected": [
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": []
+        },
+        {
+          "history": [
+            "本番の入口に未送信が残っていれば復旧を実行してください"
+          ],
+          "text": "復旧は実行せず案に変更で。未送信があるときだけという条件は外さないで",
+          "expected": [
+            {
+              "goal": "recover",
+              "side": "in",
+              "mode": "live",
+              "period": "current",
+              "condition": "pending",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": []
+        },
+        {
+          "history": [
+            "出口の不調理由を調べて、復旧の段取りも作って"
+          ],
+          "text": "先程の二つは取り消して、今日は入場回数だけで大丈夫",
+          "expected": [
+            {
+              "goal": "count",
+              "side": "all",
+              "mode": "current",
+              "period": "today",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": []
+        },
+        {
+          "history": [
+            "出口の端末を戻す案を出して。次に会場全体の台帳も照合して"
+          ],
+          "text": "会場全体の方は触らず、先に頼んだ出口端末の復旧の段取りだけ残して",
+          "expected": [
+            {
+              "goal": "recover",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": []
+        },
+        {
+          "history": [
+            "本番の入口の不調理由を調べて、会場全体の台帳も照合して"
+          ],
+          "text": "やっぱり本番ではなく試験の出口。もう片方の仕事はそのままで",
+          "expected": [
+            {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "test",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            },
+            {
+              "goal": "audit",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "condition": "none",
+              "allow": false
+            }
+          ],
+          "family": "history-and-negation",
+          "prediction": []
+        }
+      ]
+    }
+  },
+  "protocol_sha256": "642eefddc6b3be69d16d7554ef607290b189eb4797cd0c53df5bb9970f315fa0"
+}

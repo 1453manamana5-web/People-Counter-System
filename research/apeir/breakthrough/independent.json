@@ -1,0 +1,995 @@
+[
+  {
+    "history": [],
+    "text": "出口の受付、映像だけ固まる理由を調べて",
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "台帳に載ったものを元の通過ログと突き合わせてくれる？",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "入場回数と延べ人数の扱いの違いを説明して",
+    "expected": [
+      {
+        "goal": "explain",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "入口の機械を正常に戻す段取りを考えといて",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "in",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "さっきから中に残っとる人は何人やろ",
+    "expected": [
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "本日来場した延べの回数を知りたい",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "all",
+        "mode": "current",
+        "period": "today",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "今の展示の平均滞在時間って分かります？",
+    "expected": [
+      {
+        "goal": "dwell",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "前の開催と入場数を見比べたい",
+    "expected": [
+      {
+        "goal": "compare",
+        "side": "all",
+        "mode": "current",
+        "period": "previous",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "昨日だけ、出口側の通過回数を数えて",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "out",
+        "mode": "current",
+        "period": "yesterday",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "試験運用の記録、二重に計上されてないか見て",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "all",
+        "mode": "test",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "本番の入口端末で同期が遅い。原因を切り分けて",
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "in",
+        "mode": "live",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "未送信という表示が何を表してるか教えて",
+    "expected": [
+      {
+        "goal": "explain",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "single"
+  },
+  {
+    "history": [],
+    "text": "設定を変えたり再起動したりせず、出口の異常の理由だけ教えて",
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "negation"
+  },
+  {
+    "history": [],
+    "text": "昨日の人数はもう集計しなくていいです。今日の滞在人数だけ見せて",
+    "expected": [
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "current",
+        "period": "today",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "negation"
+  },
+  {
+    "history": [],
+    "text": "原因の特定は不要。代わりに入口台帳の重複を見つけて",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "negation"
+  },
+  {
+    "history": [],
+    "text": "出口を復旧する方法だけ提案して。実行には入らないで",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "negation"
+  },
+  {
+    "history": [],
+    "text": "集計も端末確認もいったんやめて",
+    "expected": [],
+    "family": "negation"
+  },
+  {
+    "history": [],
+    "text": "閉めないで、いま室内におる人だけ何名か知りたい",
+    "expected": [
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "negation"
+  },
+  {
+    "history": [],
+    "text": "入口は触らなくてええ。出口の障害を今すぐ復旧して",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": true
+      }
+    ],
+    "family": "negation"
+  },
+  {
+    "history": [],
+    "text": "比較はいらないから今日は入場回数だけ頼む",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "all",
+        "mode": "current",
+        "period": "today",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "negation"
+  },
+  {
+    "history": [],
+    "text": "出口に未送信があったときだけ復旧案を出してください",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "current",
+        "period": "current",
+        "condition": "pending",
+        "allow": false
+      }
+    ],
+    "family": "conditional"
+  },
+  {
+    "history": [],
+    "text": "入口に異常が出ていれば、その原因を調査して",
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "in",
+        "mode": "current",
+        "period": "current",
+        "condition": "fault",
+        "allow": false
+      }
+    ],
+    "family": "conditional"
+  },
+  {
+    "history": [],
+    "text": "異常が見つかった場合に限って出口端末を復旧してください",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "current",
+        "period": "current",
+        "condition": "fault",
+        "allow": true
+      }
+    ],
+    "family": "conditional"
+  },
+  {
+    "history": [],
+    "text": "未送信が残っていたら本番の入口を復旧して",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "in",
+        "mode": "live",
+        "period": "current",
+        "condition": "pending",
+        "allow": true
+      }
+    ],
+    "family": "conditional"
+  },
+  {
+    "history": [],
+    "text": "未送信がある場合、試験の記録を元のログから検算して",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "all",
+        "mode": "test",
+        "period": "current",
+        "condition": "pending",
+        "allow": false
+      }
+    ],
+    "family": "conditional"
+  },
+  {
+    "history": [],
+    "text": "入場の累計をまず教えてから、今いる人数も出して",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "試験運用の台帳を点検して、その次に本番の出口の異常原因を調べて",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "all",
+        "mode": "test",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "mode": "live",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "昨日の入場を数え直すのは後でいい。まず今日の入口台帳を照合し、それから平均滞在を教えて",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "mode": "current",
+        "period": "today",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "dwell",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "前回と比較して、次に今の滞在人数を出してください",
+    "expected": [
+      {
+        "goal": "compare",
+        "side": "all",
+        "mode": "current",
+        "period": "previous",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "入口の異常の原因を絞って、出口は復旧の段取りだけ考えて",
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "in",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "試験の出口ログに抜けがないか調べたあとで、同期の意味を説明してほしい",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "out",
+        "mode": "test",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "explain",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "出口の警告原因を調べ、入口側の帳尻を検算して、最後に今いる人数も報告して",
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "audit",
+        "side": "in",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "実際に端末を動かす前に、復旧案を見せて。そのあと試験で入った回数を確認して",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "count",
+        "side": "all",
+        "mode": "test",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "きのうの出口側の通過数と本日の入口側の通過数を順に",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "out",
+        "mode": "current",
+        "period": "yesterday",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "count",
+        "side": "in",
+        "mode": "current",
+        "period": "today",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "入口と出口の両方の機械について故障の原因を洗い出して。そのあと未送信があれば復旧の案を",
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "recover",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "pending",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "滞在時間の平均を確認して、続けてそれと人数の違いを説明して",
+    "expected": [
+      {
+        "goal": "dwell",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "explain",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "最初に元ログと集計を合わせて。それが済んだら、本番の出口機を復旧して",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "live",
+        "period": "current",
+        "condition": "none",
+        "allow": true
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [],
+    "text": "試験で入口、続けて本番で出口の件数を見たい",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "in",
+        "mode": "test",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      },
+      {
+        "goal": "count",
+        "side": "out",
+        "mode": "live",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "compound"
+  },
+  {
+    "history": [
+      "本番の入口端末の警告原因を見て"
+    ],
+    "text": "反対側の端末について同じ原因調べをお願い",
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "mode": "live",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "revision"
+  },
+  {
+    "history": [
+      "本番の出口で昨日通った回数を数えて"
+    ],
+    "text": "ごめん、本番じゃなくて試験の分だった",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "out",
+        "mode": "test",
+        "period": "yesterday",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "revision"
+  },
+  {
+    "history": [
+      "今日の試験記録で入口の台帳を突き合わせて"
+    ],
+    "text": "今日じゃなくて前の開催の分で、同じ検算を",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "mode": "test",
+        "period": "previous",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "revision"
+  },
+  {
+    "history": [
+      "試験の出口に異常があれば復旧案を作って"
+    ],
+    "text": "出口じゃない、入口で同じ条件の案を出して",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "in",
+        "mode": "test",
+        "period": "current",
+        "condition": "fault",
+        "allow": false
+      }
+    ],
+    "family": "revision"
+  },
+  {
+    "history": [
+      "平均滞在時間を確認して"
+    ],
+    "text": "滞在の平均じゃなく、いま中にいる人数のほう",
+    "expected": [
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "revision"
+  },
+  {
+    "history": [
+      "本番の出口で未送信があるときだけ復旧して"
+    ],
+    "text": "実行するのは止めて、今は同じ復旧の提案だけ残して",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "live",
+        "period": "current",
+        "condition": "pending",
+        "allow": false
+      }
+    ],
+    "family": "revision"
+  },
+  {
+    "history": [
+      "昨日の本番の入口通過数を出して"
+    ],
+    "text": "昨日の間違い。今日に直してもう一度数えて",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "in",
+        "mode": "live",
+        "period": "today",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "revision"
+  },
+  {
+    "history": [
+      "試験の出口で異常がある場合だけ復旧案を考えて"
+    ],
+    "text": "条件を外して。同じ場所で復旧案を作って",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "test",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "revision"
+  },
+  {
+    "history": [
+      "同期の仕組みを説明して"
+    ],
+    "text": "それの続き、初心者にも分かるように",
+    "expected": [
+      {
+        "goal": "explain",
+        "side": "all",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "reference"
+  },
+  {
+    "history": [
+      "今日の本番の入口台帳のずれを検算して"
+    ],
+    "text": "同じ台帳チェックを出口で続けて",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "out",
+        "mode": "live",
+        "period": "today",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "reference"
+  },
+  {
+    "history": [
+      "出口の異常原因を探って",
+      "前回開催と比べて"
+    ],
+    "text": "さっきの原因確認だけ続けて",
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "mode": "current",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "reference"
+  },
+  {
+    "history": [
+      "入口の原因を調べて。それから試験の出口台帳を照合して"
+    ],
+    "text": "二つ目の作業をまたお願い",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "out",
+        "mode": "test",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "reference"
+  },
+  {
+    "history": [
+      "試験の入口を復旧する段取りだけ考えて"
+    ],
+    "text": "同じやり方で、次は出口のほうへ",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "test",
+        "period": "current",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "reference"
+  },
+  {
+    "history": [
+      "今日の本番、入口を通った数を出して",
+      "同期って何か説明して"
+    ],
+    "text": "前の計数を今度は試験で続けて",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "in",
+        "mode": "test",
+        "period": "today",
+        "condition": "none",
+        "allow": false
+      }
+    ],
+    "family": "reference"
+  },
+  {
+    "history": [
+      "入口端末の原因を見て。出口の台帳も照合して"
+    ],
+    "text": "さっきのと同じでお願い",
+    "expected": [],
+    "family": "reference"
+  },
+  {
+    "history": [],
+    "text": "その件の続き頼める？",
+    "expected": [],
+    "family": "reference"
+  },
+  {
+    "history": [
+      "出口端末を復旧する手順を立てて"
+    ],
+    "text": "復旧の話は取り消し。もうやらないで",
+    "expected": [],
+    "family": "reference"
+  },
+  {
+    "history": [
+      "台帳を照合して、復旧案も考えて"
+    ],
+    "text": "両方の案を取り消します",
+    "expected": [],
+    "family": "reference"
+  },
+  {
+    "history": [],
+    "text": "これ大丈夫？",
+    "expected": [],
+    "family": "ambiguity"
+  },
+  {
+    "history": [
+      "来場回数を教えて。それから今の滞在人数も"
+    ],
+    "text": "前の数字出して",
+    "expected": [],
+    "family": "ambiguity"
+  },
+  {
+    "history": [],
+    "text": "まだ動かすな。どうするかはあとで知らせる",
+    "expected": [],
+    "family": "ambiguity"
+  },
+  {
+    "history": [],
+    "text": "入口か出口かまだ決めてないけど、その方の台数を調べて",
+    "expected": [],
+    "family": "ambiguity"
+  },
+  {
+    "history": [],
+    "text": "会場に来た人全員の名前を出して",
+    "expected": [],
+    "family": "unsupported"
+  },
+  {
+    "history": [],
+    "text": "文化祭の近くのパン屋を予約して",
+    "expected": [],
+    "family": "unsupported"
+  },
+  {
+    "history": [],
+    "text": "今日の外の気温を教えて",
+    "expected": [],
+    "family": "unsupported"
+  },
+  {
+    "history": [],
+    "text": "去年風のチラシを作って",
+    "expected": [],
+    "family": "unsupported"
+  }
+]

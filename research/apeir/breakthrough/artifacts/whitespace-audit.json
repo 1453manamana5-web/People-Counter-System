@@ -1,0 +1,10 @@
+{
+  "changed_source": [
+    "ledger_world.mjs"
+  ],
+  "original_and_reformatted_sha256": [
+    "b3bee3130594e4fdbfa4e9eabe7537356dbf9084f379d9803c513f70d30c7e0b",
+    "646c1786dbf6b239e0b1fc6081df8f35c7669532d49c9cc6898b0b1b6062352e"
+  ],
+  "same_development_predictions_and_independent_metrics": true
+}

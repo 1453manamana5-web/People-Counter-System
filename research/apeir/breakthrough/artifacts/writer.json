@@ -1,0 +1,327 @@
+{
+  "experiment": {
+    "schema": 1,
+    "source_sha256": "c1acfa9e1dbd5421e5dfdcaf2c001f964da45d23babfab8ad8197035cc86548f",
+    "train_sha256": "dc6aa75b6f39a05b797b577d8ac4aba375e17c23c82464a1ed0c83e4f5072ade",
+    "development_sha256": "ea900bcd19527c77923cb08ee75a64a3044e2581803475033aaeb2414e9f325a",
+    "seed": 213
+  },
+  "train_rows": 120,
+  "development_rows": 48,
+  "parameters": 57853,
+  "seconds": 2.9644563709989598,
+  "peak_rss_kib": 288504,
+  "weights_sha256": "21df30461af64a9f4e7028049a98a78fa9dea447cb1737cceae72715336c8c29",
+  "curve": [
+    {
+      "epoch": 1,
+      "loss": 4.294048488140106,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 2,
+      "loss": 3.1273849606513977,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 3,
+      "loss": 2.228480488061905,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 4,
+      "loss": 1.648253858089447,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 5,
+      "loss": 1.2539389431476593,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 6,
+      "loss": 0.9908855557441711,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 7,
+      "loss": 0.813795417547226,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 8,
+      "loss": 0.690824881196022,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 9,
+      "loss": 0.5981331020593643,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 10,
+      "loss": 0.5462830662727356,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 11,
+      "loss": 0.505452573299408,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 12,
+      "loss": 0.46743984520435333,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 13,
+      "loss": 0.44192078709602356,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 14,
+      "loss": 0.417807012796402,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 15,
+      "loss": 0.406665101647377,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 16,
+      "loss": 0.38788389414548874,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 17,
+      "loss": 0.3760197088122368,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 18,
+      "loss": 0.35910074412822723,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 19,
+      "loss": 0.3483439162373543,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 20,
+      "loss": 0.33778707683086395,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 21,
+      "loss": 0.32738643139600754,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 22,
+      "loss": 0.3159739077091217,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 23,
+      "loss": 0.3093908429145813,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 24,
+      "loss": 0.29584865272045135,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 25,
+      "loss": 0.28448405861854553,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 26,
+      "loss": 0.2773949205875397,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 27,
+      "loss": 0.2674503028392792,
+      "valid": 0,
+      "scored": 14
+    },
+    {
+      "epoch": 28,
+      "loss": 0.262847114354372,
+      "valid": 0,
+      "scored": 14
+    }
+  ],
+  "outputs": [
+    {
+      "key": [
+        "count",
+        "all",
+        "test",
+        "normal"
+      ],
+      "answer": "試験の出口の台帳は取得できませんでした。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "count",
+        "in",
+        "live",
+        "normal"
+      ],
+      "answer": "本番の出口の台帳は取得できませんでした。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "count",
+        "out",
+        "test",
+        "brief"
+      ],
+      "answer": "試験の入口の通過記録は累計◇件です。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "denied",
+        "all",
+        "test",
+        "normal"
+      ],
+      "answer": "試験の出口の操作には実行権限が必要です。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "denied",
+        "in",
+        "live",
+        "normal"
+      ],
+      "answer": "本番の全体の操作は保留です。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "denied",
+        "out",
+        "test",
+        "brief"
+      ],
+      "answer": "権限がないため本番の全体の操作は保留です。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "dwell",
+        "all",
+        "test",
+        "normal"
+      ],
+      "answer": "試験の出口の操作には実行権限が必要です。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "missing",
+        "all",
+        "test",
+        "normal"
+      ],
+      "answer": "試験の出口の台帳は取得できませんでした。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "missing",
+        "in",
+        "live",
+        "normal"
+      ],
+      "answer": "本番の出口の台帳は取得できませんでした。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "missing",
+        "out",
+        "test",
+        "brief"
+      ],
+      "answer": "試験の入口の通過記録は累計◇件です。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "occupancy",
+        "all",
+        "test",
+        "normal"
+      ],
+      "answer": "試験の出口の操作には実行権限が必要です。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "pending",
+        "all",
+        "test",
+        "normal"
+      ],
+      "answer": "試験の出口の台帳は取得できませんでした。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "pending",
+        "in",
+        "live",
+        "normal"
+      ],
+      "answer": "本番の出口の台帳は取得できませんでした。",
+      "shape_valid": false
+    },
+    {
+      "key": [
+        "pending",
+        "out",
+        "test",
+        "brief"
+      ],
+      "answer": "試験の入口の通過記録は累計◇件です。",
+      "shape_valid": false
+    }
+  ]
+}

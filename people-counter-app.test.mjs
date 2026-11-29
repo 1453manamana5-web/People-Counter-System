@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {webcrypto} from 'node:crypto';
 import {IDBFactory} from 'fake-indexeddb';
-import {appendActivity,recoveryBudget,recoveryDecision,signals} from './counter-app/public/people-counter/luxnora-core.mjs';
+import {recoveryLabels,appendActivity,recoveryBudget,recoveryDecision,signals} from './counter-app/public/people-counter/luxnora-core.mjs';
 import {LineTracker} from './counter-app/public/people-counter/tracker.mjs';
 import {PROFILES,peopleFromResult} from './counter-app/public/people-counter/detection.mjs';
 import {verifyBodies} from './counter-app/public/people-counter/body-check.mjs';
@@ -32,7 +32,7 @@ function harness({factory=new IDBFactory(), denyLocal=false, savedOptions=null, 
   crypto:webcrypto,console,Blob,URL,setTimeout,clearTimeout,performance:{now:()=>clock.now},
   setInterval:(fn,ms)=>{const id=++next;timers.set(id,{fn,ms});return id},clearInterval:id=>timers.delete(id),
   requestAnimationFrame:fn=>{const id=++next;raf.set(id,fn);return id},cancelAnimationFrame:id=>raf.delete(id),confirm:()=>true,
-  appendActivity,recoveryBudget,recoveryDecision,signals,LineTracker,PROFILES,peopleFromResult,verifyBodies,openRecordStore:options=>openRecordStore({...options,indexedDB:factory}),totalOf,CameraHealth,MAX_INFERENCE_MS,withDeadline,
+  recoveryLabels,appendActivity,recoveryBudget,recoveryDecision,signals,LineTracker,PROFILES,peopleFromResult,verifyBodies,openRecordStore:options=>openRecordStore({...options,indexedDB:factory}),totalOf,CameraHealth,MAX_INFERENCE_MS,withDeadline,
   createVisionPipeline:async()=>{modelLoads++;return pipelineFactory?pipelineFactory(modelLoads,clock):{async detectForVideo(){return{objects:{detections:[]},parts:null}},close(){}}}
  });
  vm.runInContext(source+`\nglobalThis.api={initialize,record,flush:()=>eventQueue,startCamera,stopCamera,tick,newSession,checkCameraHealth,refreshRecords,
@@ -362,12 +362,12 @@ test("Luxnora verifies multiple advancing inferences before reporting recovery a
  await a.api.record(1,'manual');
  await a.api.startCamera();
  a.tracks[0].end();
- assert.equal(a.element('luxStationState').dataset.state,'recovering');
+ assert.equal(a.element('luxStationState').dataset.state,'retry');
  assert.equal(a.api.state().running,false);
  const until=Date.now()+2000;
  while(!a.api.state().running&&Date.now()<until) await new Promise(resolve=>setTimeout(resolve,20));
  assert.equal(a.api.state().running,true);
- assert.equal(a.element('luxStationState').dataset.state,'recovering');
+ assert.equal(a.element('luxStationState').dataset.state,'verification');
  for(const [n,stamp] of [100,500,950].entries()){
    a.clock.now=stamp;a.element('video').currentTime=n+2;
    await a.api.tick(stamp);

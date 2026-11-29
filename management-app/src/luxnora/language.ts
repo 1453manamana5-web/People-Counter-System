@@ -16,7 +16,8 @@ export const knowledge = {
   event: ["開催設定を開いて", "開場時間を変更して", "イベント編集画面", "閉場の設定を見せて"],
 } as const;
 export type Intent = keyof typeof knowledge;
-export type Plan = {intent:Intent;role?:"in"|"out";period?:"am"|"pm"|number|{from:number;to:number};focus:boolean;readOnly:boolean;operation?:"open"|"close";schedule?:{field:"start"|"end";time:string}};
+export type ChartKind="entries"|"exits"|"occupancy"|"cumulative"|"dwell"|"crowd"|"stations"|"sync"|"report";
+export type Plan = {intent:Intent;chart?:ChartKind;role?:"in"|"out";period?:"am"|"pm"|number|{from:number;to:number};focus:boolean;readOnly:boolean;operation?:"open"|"close";schedule?:{field:"start"|"end";time:string}};
 export type Interpretation = {plans:Plan[];message?:string;reset?:boolean};
 
 const normalize = (raw:string) => raw.normalize("NFKC").toLowerCase().replace(/[\s？！?!。]/g,"")
@@ -115,6 +116,18 @@ export function interpret(raw:string,previous?:Plan):Interpretation {
       }
     }
     if (/設定は変えない|設定を変えない|設定はそのまま|操作しない/.test(clause) && !role&&!period) continue;
+    if(/報告書|レポート/.test(clause)&&/作|出力|印刷|PDF|pdf|プレビュー|見せ|表示/.test(clause)){
+      plans.push({intent:"briefing",chart:"report",focus:false,readOnly:true});
+      continue;
+    }
+    if(/グラフ|チャート|可視化|時間帯別|推移/.test(clause)&&!/記録画面|履歴|予測|予想|この後/.test(clause)){
+      const chart:ChartKind=/未同期|同期/.test(clause)?"sync":/端末|カメラ/.test(clause)?"stations":
+        /平均滞在/.test(clause)?"dwell":/混雑|ピーク/.test(clause)?"crowd":/累計/.test(clause)?"cumulative":
+        /入場.*退場|退場.*入場|入退場/.test(clause)?"occupancy":/退場|退出/.test(clause)?"exits":
+        /入場|来場/.test(clause)?"entries":prior?.chart&&prior.chart!=="report"?prior.chart:"occupancy";
+      plans.push({intent:"graph",chart,role,period,focus:false,readOnly:true});
+      continue;
+    }
     let intent:Intent|undefined;
     const question=/何人|人数|どのくらい|どれくらい|どれほど|何回|何名|数|合計/.test(clause);
     if(/受付|開場|運用/.test(clause)&&/準備|始められ|開始でき|始めていい/.test(clause)) intent="readiness";

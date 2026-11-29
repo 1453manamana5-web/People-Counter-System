@@ -1,0 +1,42 @@
+{
+  "fixed_language": {
+    "counts": {
+      "diagnose": 3,
+      "audit": 3,
+      "explain": 3,
+      "recover": 3,
+      "unknown": 3
+    },
+    "baseline": {
+      "diagnose": 3,
+      "audit": 1,
+      "explain": 1,
+      "recover": 1,
+      "unknown": 3
+    },
+    "candidates": {
+      "round-1": {
+        "diagnose": 3,
+        "audit": 1,
+        "explain": 3,
+        "recover": 0,
+        "unknown": 2
+      },
+      "round-2": {
+        "diagnose": 2,
+        "audit": 2,
+        "explain": 3,
+        "recover": 1,
+        "unknown": 1
+      }
+    }
+  },
+  "synthetic_matrix": {
+    "cases": 1260,
+    "read-only": 560,
+    "control_candidates": 0,
+    "scope_errors": 0,
+    "clarify": 700
+  },
+  "elapsed_seconds": 0.840290181000455
+}

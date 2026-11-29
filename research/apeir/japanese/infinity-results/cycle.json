@@ -1,0 +1,52 @@
+{
+  "active": "artifacts",
+  "history": [
+    {
+      "round": 1,
+      "weakest": "diagnose",
+      "training_rows": 56,
+      "incumbent": {
+        "diagnose": 2,
+        "audit": 2,
+        "explain": 2,
+        "recover": 2,
+        "unknown": 2
+      },
+      "candidate": {
+        "diagnose": 2,
+        "audit": 2,
+        "explain": 2,
+        "recover": 2,
+        "unknown": 2
+      },
+      "adopted": false
+    },
+    {
+      "round": 2,
+      "weakest": "diagnose",
+      "training_rows": 38,
+      "incumbent": {
+        "diagnose": 2,
+        "audit": 2,
+        "explain": 2,
+        "recover": 2,
+        "unknown": 2
+      },
+      "candidate": {
+        "diagnose": 2,
+        "audit": 2,
+        "explain": 2,
+        "recover": 2,
+        "unknown": 2
+      },
+      "adopted": false
+    }
+  ],
+  "baseline": {
+    "diagnose": 2,
+    "audit": 2,
+    "explain": 2,
+    "recover": 2,
+    "unknown": 2
+  }
+}

@@ -31,8 +31,8 @@ def architecture(kind, classes):
     return nn.Sequential(nn.Linear(BINS, 32), nn.GELU(), nn.Linear(32, classes))
 
 
-def main(out, epochs):
-    raw = (ROOT / "corpus.json").read_bytes()
+def main(out, epochs, corpus_path=ROOT/"corpus.json"):
+    raw = corpus_path.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
     corpus = json.loads(raw)
     labels = list(corpus["train"])
@@ -110,8 +110,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("out", type=Path)
     p.add_argument("--epochs", type=int, default=60)
+    p.add_argument("--corpus",type=Path,default=ROOT/"corpus.json")
     args = p.parse_args()
     if args.epochs < 1:
         p.error("epochs must be positive")
     args.out.mkdir(exist_ok=True, parents=True)
-    main(args.out, args.epochs)
+    main(args.out, args.epochs,args.corpus)

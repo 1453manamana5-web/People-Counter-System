@@ -12,7 +12,7 @@ Chromiumで管理アプリが使用するLuxnoraPanel、CSS、同じCoreを起�
 
 ## 生成モデル
 
-Qwen3-0.6Bの公式GGUF Q8_0（639,446,688バイト、Apache-2.0）を、無料のローカルCPUで検討した。実験コードは依頼と確認済みの根拠を入力し、根拠IDの並びをJSONとして受け取る。必須のIDが欠ける、重複する、存在しない場合は元の根拠順に戻す。生成文をそのまま画面に流さず、既存のRuriは意味検索に限定して利用する。約640 MBのCPU用資産からiPad Safari上の実用性は判断できない。ONNX・WebGPUによる生成モデル実行、専門追加学習、自由文生成の品質比較は未実施。 [実験コード](../research/luxnora-v61/generate.mjs) · [公式モデル](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF)
+Qwen3-0.6Bの公式GGUF Q8_0（639,446,688バイト、Apache-2.0）を、無料のローカルCPUで検討した。実験コードは依頼と確認済みの根拠を入力し、根拠IDの並びをJSONとして受け取る。必須のIDが欠ける、重複する、存在しない場合は元の根拠順に戻す。生成文をそのまま画面に流さず、既存のRuriは意味検索に限定して利用する。CPU試験は3件とも15秒の中断信号の後にタイムアウトとして終了した。呼び出しが返るまで約18.1〜19.8秒で、有効な生成出力は0/3件。全件が確認済みの根拠順に戻った。この結果を受け、回答経路には組み込まなかった。約640 MBのCPU用資産からiPad Safari上の実用性は判断できない。ONNX・WebGPUによる生成モデル実行、専門追加学習、自由文生成の品質比較は未実施。 [CPU計測](../research/luxnora-v61/generation-results.json) · [実験コード](../research/luxnora-v61/generate.mjs) · [公式モデル](https://huggingface.co/Qwen/Qwen3-0.6B-GGUF)
 
 SmolLM3-3BとMLX 4bit版もモデルカードを確認した。両方Apache-2.0。3Bの重みとMLXの実行方式をこのiPad向けブラウザ試験の対象から外した。過去のQwen2.5-0.5BとSmolLM2-135MはVer.5.1の成績を参照し、再試験していない。 [SmolLM3](https://huggingface.co/HuggingFaceTB/SmolLM3-3B) · [MLX版](https://huggingface.co/mlx-community/SmolLM3-3B-4bit)
 

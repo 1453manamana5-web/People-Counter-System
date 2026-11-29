@@ -36,7 +36,7 @@ export const capabilities = [
     surface:"stations",access:"manual",offline:"server",input:"開催日、受付端末からの申請、役割",output:"登録・承認状態",
     requires:"人数カウント専用開催日と通信",effect:"確認後に受付端末を割り当て",verify:"入口・出口の承認状態を確認",
     related:["station.health","access"],source:"CounterPairPanel / StationList",
-    guide:"管理アプリの「受付端末」でペアリング用QRを開き、受付端末で読み取って申請します。承認と入口・出口の割り当てを確認してください。",target:"stations"},
+    guide:"ペアリング用QRは不要です。受付アプリで開催日・端末名を選択して申請し、管理アプリの端末管理で承認と入口・出口の割り当てを確認してください。",target:"stations"},
   {id:"station.health",title:"受付端末の診断と復旧",terms:"履歴 通信 診断 復旧 カメラ 停止 未同期 異常 端末 状態",
     surface:"stations",access:"manual",offline:"loaded-data",input:"開催日、入口または出口、端末報告",output:"通信・カメラ・認識・未同期状態",
     requires:"対象端末が承認済み",effect:"診断は閲覧のみ。復旧は既存画面の確認操作",verify:"端末が応答し新しい推論が継続すること",

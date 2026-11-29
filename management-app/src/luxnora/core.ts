@@ -30,7 +30,7 @@ export async function processLuxnoraRequest(input: {
   if(signal.aborted) return undefined;
   if(!initial.view?.ready) input.memo?.clear();
   if(initial.view?.ready===false) {
-    return {request:{plans:[]},answers:[{text:"閲覧権限を確認できません。管理画面で権限を確認してから再度依頼してください。"}],experiences:[]};
+    return {request:{plans:[]},answers:[{text:"閲覧権限を確認できません。新規作成や保存などの操作も実行できません。管理画面で権限を確認してから再度依頼してください。"}],experiences:[]};
   }
   const workflow=countImprovement(text,initial.evidence);
   const mixed=workflow?undefined:mixedGuide(text,initial.view,part=>interpret(part).plans);

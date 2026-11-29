@@ -1,0 +1,34 @@
+{
+  "stop_after": 18,
+  "resumed_through": 19,
+  "exact_epoch_fields": [
+    "epoch",
+    "loss",
+    "metrics",
+    "validation_prediction_sha256"
+  ],
+  "epoch_agreement": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "resume_candidate_sha256": "ec09a8978e969908fb8a71f7673af593b99c098f77498730037a0a35258dcc21",
+  "independently_retrained_candidate_sha256": "ec09a8978e969908fb8a71f7673af593b99c098f77498730037a0a35258dcc21",
+  "last_epoch_prediction_sha256": "e56d439d511f3c0e4613abac65f0161a3014549216a6976bc81fe395bb815a4e"
+}

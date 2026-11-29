@@ -13,3 +13,11 @@ jobs:
       - run: npm install
       - run: npm run build
       - run: npm test
+      - run: npm run evaluate:luxnora
+      - run: npm run evaluate:luxnora:reasoning
+      - run: npm run evaluate:luxnora:reasoning -- --independent
+      - run: npm run evaluate:luxnora:v4
+      - run: npm run evaluate:luxnora:v41 -- --independent
+      - run: npm run evaluate:luxnora:v5
+      - run: npm run evaluate:luxnora:v51
+      - run: npm run evaluate:luxnora:v51 -- --independent

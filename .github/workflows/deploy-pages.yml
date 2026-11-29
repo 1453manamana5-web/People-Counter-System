@@ -24,7 +24,17 @@ jobs:
           java-version: '21'
       - run: npm install
       - run: npm run build
+        env:
+          VITE_LUXNORA_BUILD: ${{ github.sha }}
       - run: npm test
+      - run: npm run evaluate:luxnora
+      - run: npm run evaluate:luxnora:reasoning
+      - run: npm run evaluate:luxnora:reasoning -- --independent
+      - run: npm run evaluate:luxnora:v4
+      - run: npm run evaluate:luxnora:v41 -- --independent
+      - run: npm run evaluate:luxnora:v5
+      - run: npm run evaluate:luxnora:v51
+      - run: npm run evaluate:luxnora:v51 -- --independent
       - run: npm run test:rules
       - name: Prepare local Luxnora model
         run: node scripts/prepare-luxnora-model.mjs counter-app/dist

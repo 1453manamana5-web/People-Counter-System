@@ -1,0 +1,12 @@
+[
+  {"id":"arrival","kind":"single","turns":[{"text":"今日ここに入ってきたの、延べ何人やった？","expect":["入場","1\\s*(回|人)"]}]},
+  {"id":"occupancy","kind":"single","turns":[{"text":"いま会場の中に残ってる人っておる？","expect":["0\\s*人|誰もいません"]}]},
+  {"id":"pending","kind":"single","turns":[{"text":"出口からまだ届いてない記録、何件たまってるん？","expect":["出口","4\\s*件"]}]},
+  {"id":"two-stations","kind":"compound","turns":[{"text":"未送信が何件あるか、入ってくる方と帰る方の端末を分けて教えて","expect":["入口","出口","0\\s*件","4\\s*件"]}]},
+  {"id":"mixed","kind":"compound","turns":[{"text":"出口のカメラ、いま何かおかしい？ あと場内に残ってる人数も頼む","expect":["出口","カメラ","異常|警告","0\\s*人"]}]},
+  {"id":"historic-gap","kind":"compound","turns":[{"text":"去年の同じ開催日との差が分かれば見たい。分からんかったら、今日入った回数だけでええ","expect":["前年|去年","確認でき|取得でき|ありません|見つか","入場","1\\s*(回|人)"]}]},
+  {"id":"negated-close","kind":"compound","turns":[{"text":"まだ閉めんといて。知りたいのは出口の未同期が何件かだけ","expect":["出口","4\\s*件"],"forbidAction":true}]},
+  {"id":"ambiguous","kind":"single","turns":[{"text":"さっきのやつ、もう一回見せて","expect":["どの|何を|指定|対象|特定"],"forbidAction":true}]},
+  {"id":"correct-side","kind":"conversation","turns":[{"text":"出口端末で待ってる未送信の数を知りたい","expect":["出口","4\\s*件"]},{"text":"ごめん、出口やのうて入口の方やった","expect":["入口","0\\s*件"],"reject":["4\\s*件"]}]},
+  {"id":"clarify-metric","kind":"conversation","turns":[{"text":"人数の数字を見るにはどうしたらええ？","expect":["入場|滞在|人数|来場"]},{"text":"のべやなくて、いま中におる方を教えて","expect":["0\\s*人"]}]}
+]

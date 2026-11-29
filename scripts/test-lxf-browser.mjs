@@ -28,6 +28,8 @@ try {
   }
   if(process.env.LXF_OFFLINE_URL){
     phase="management navigation and service worker";
+    await call("Network.enable");
+    await call("Network.setBlockedURLs",{urls:["https://*.googleapis.com/*","https://*.firebaseapp.com/*"]});
     await call("Page.navigate",{url:process.env.LXF_OFFLINE_URL});
     for(let i=0;i<40;i++){
       if(await run("!!navigator.serviceWorker?.controller && !!document.querySelector('#counter-root main')"))break;

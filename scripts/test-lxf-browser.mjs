@@ -68,11 +68,13 @@ try {
   assert.equal((await state()).stage,"0");
   await click(".lux-trigger");
   assert.equal((await state()).stage,"1");
-  phase="primary model selection";
-  assert.equal(await run("!!document.querySelector('.lux-model-selector select') && !document.querySelector('.lux-model-selector select').closest('details')"),true);
-  assert.equal(await run("document.querySelector('.lux-model-selector select').value"),"swift");
-  await run(`{const el=document.querySelector('.lux-model-selector select');el.value="auto";el.dispatchEvent(new Event('change',{bubbles:true}));}`);
-  assert.equal(await run("document.querySelector('.lux-model-selector select').value"),"auto");
+  phase="model name menu";
+  await click(".lux-model-name");
+  assert.equal(await run("document.querySelector('.lux-model-name').getAttribute('aria-expanded')"),"true");
+  assert.equal(await run("document.querySelector('.lux-model-options button:last-child').getAttribute('aria-pressed')"),"true");
+  await click(".lux-model-options button:first-child");
+  assert.equal(await run("document.querySelector('.lux-model-name small').textContent"),"Auto");
+  assert.equal(await run("!!document.querySelector('.lux-model-options')"),false);
   assert.equal(await run("document.querySelector('.lux-support').open"),false);
   phase="panel transitions";
 
@@ -82,8 +84,8 @@ try {
   await click('[aria-label="会話を閉じる"]');await click(".lux-trigger");
   assert.equal((await state()).stage,"3");
   await new Promise(r=>setTimeout(r,650));
-  const geometry=await run(`(()=>{const dock=document.querySelector('.lux-dock'),panel=document.querySelector('.lux-panel'),trigger=document.querySelector('.lux-trigger'),p=panel.getBoundingClientRect(),t=trigger.getBoundingClientRect();return {right:Math.abs(p.right-t.right),bottom:Math.abs(p.bottom-t.bottom),width:p.width,height:p.height,transform:getComputedStyle(panel).transform,margin:getComputedStyle(document.querySelector('.cm-main')).marginRight,clickable:document.elementFromPoint(p.left+15,p.top+20)?.closest('.lux-panel')===panel};})()`);
-  assert.ok(geometry.right<2&&geometry.bottom<2&&geometry.width>250&&geometry.height>48,JSON.stringify(geometry));
+  const geometry=await run(`(()=>{const dock=document.querySelector('.lux-dock'),panel=document.querySelector('.lux-panel'),trigger=document.querySelector('.lux-trigger'),p=panel.getBoundingClientRect(),t=trigger.getBoundingClientRect();return {right:Math.abs(p.right-t.right),top:Math.abs(p.top-t.bottom-5),width:p.width,height:p.height,transform:getComputedStyle(panel).transform,margin:getComputedStyle(document.querySelector('.cm-main')).marginRight,clickable:document.elementFromPoint(p.left+15,p.top+20)?.closest('.lux-panel')===panel};})()`);
+  assert.ok(geometry.right<2&&geometry.top<2&&geometry.width>250&&geometry.height>48,JSON.stringify(geometry));
   assert.equal(geometry.transform,"none");
   assert.equal(geometry.margin,"0px");
   assert.equal(geometry.clickable,true);

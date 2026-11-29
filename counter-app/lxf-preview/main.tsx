@@ -37,6 +37,9 @@ function Preview() {
 
   return <div className="cm-shell"><main className="cm-main">
     <div id="cm-content">
+      <div className="cm-workspace-heading"><span>人数カウント管理（模擬）</span><div className="cm-workspace-tools"><LuxnoraPanel evidence={evidence} preview={preview} target={target} focusMessage={focusMessage}
+      focus={next=>{setTarget(next);document.getElementById("preview-stations")?.focus();setFocusMessage("模擬の端末一覧を表示しました。");}}
+      cancel={()=>{setTarget(undefined);setFocusMessage("");}}/></div></div>
       <h1>Luxnora Experience Framework</h1>
       <p>検証用プレビュー。端末とAIの状態には模擬データを使用しています。</p>
       <section className="cm-section" aria-label="模擬状態">
@@ -60,9 +63,7 @@ function Preview() {
       </section>
       <section className="cm-section" id="preview-stations" tabIndex={-1}><h2>登録端末（模擬）</h2><p>入口端末・出口端末</p></section>
     </div>
-    </main><LuxnoraPanel evidence={evidence} preview={preview} target={target} focusMessage={focusMessage}
-      focus={next=>{setTarget(next);document.getElementById("preview-stations")?.focus();setFocusMessage("模擬の端末一覧を表示しました。");}}
-      cancel={()=>{setTarget(undefined);setFocusMessage("");}}/>
+    </main>
   </div>;
 }
 

@@ -329,18 +329,74 @@ body:has(.lux-motion[data-context="false"]) .lux-focus-ray {display: none}
  }
 }
 
+/* Header-integrated blue-violet glass. */
 @media screen {
-  /* Model selection is a primary control, not an advanced support setting. */
-  .lux-motion .lux-model-selector {
-    display:flex;align-items:center;justify-content:space-between;gap:8px;
-    min-height:44px;padding:0 4px;color:var(--lux-muted);font-size:12px;
-    border-bottom:1px solid var(--lux-border);
-  }
-  .lux-motion .lux-model-selector span {flex:0 0 auto}
-  .lux-motion .lux-panel .lux-model-selector select {
-    flex:0 1 auto;min-width:0;max-width:70%;min-height:44px;padding:6px 10px;
-    font:inherit;font-size:14px;font-weight:550;color:var(--lux-ink);
-    background:var(--lux-soft);border:1px solid var(--lux-border);border-radius:10px;
-    color-scheme:inherit;
-  }
+ .cm-workspace-heading {position:sticky;top:0;z-index:40;background:var(--ground);padding:6px 0 10px;min-height:56px}
+ .cm-workspace-tools {display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0;flex:none}
+ .cm-workspace-heading .cm-workspace-brand {min-width:0}
+ .cm-workspace-heading .lux-dock.lux-motion[data-open] {
+   --lux-solid:#dce2f5;--lux-glass:rgb(211 218 244 / 94%);--lux-ink:#303d68;
+   --lux-muted:#53648d;--lux-border:#aebcdd;--lux-soft:#c4d0ec;
+   --lux-shadow:rgb(57 69 113 / 20%);--lux-anchor:128px;
+   position:relative;inset:auto;width:var(--lux-anchor);height:44px;max-width:none;
+   pointer-events:auto;isolation:auto;z-index:1;
+ }
+ .cm-workspace-heading .lux-dock.lux-motion[data-theme="dark"] {
+   --lux-solid:#29334f;--lux-glass:rgb(40 49 78 / 95%);--lux-ink:#edf1ff;
+   --lux-muted:#b5c3e4;--lux-border:#57688f;--lux-soft:#364466;--lux-shadow:rgb(0 0 0 / 28%);
+ }
+ .cm-workspace-heading .lux-dock.lux-motion[data-material="fluid-glass"]:not([data-theme="dark"]) {
+   --lux-solid:#d7e9f1;--lux-glass:rgb(211 231 243 / 94%);--lux-ink:#2f4b69;
+   --lux-muted:#4d6783;--lux-border:#a9c4dd;--lux-soft:#bed9e8;
+ }
+ .cm-workspace-heading .lux-dock.lux-motion[data-open] .lux-trigger {
+   position:relative;inset:auto;display:flex;align-items:center;justify-content:center;gap:5px;
+   width:100%;height:44px;min-width:0;min-height:44px;padding:5px 8px;opacity:1;
+   pointer-events:auto;color:var(--lux-ink);border:1px solid var(--lux-border);border-radius:13px;
+   background:var(--lux-solid);box-shadow:inset 0 1px 0 rgb(255 255 255 / 55%);
+   transition:background-color 180ms,border-color 180ms,transform 80ms;
+ }
+ .cm-workspace-heading .lux-trigger .lux-launch-name {font-size:14px;font-weight:650;white-space:nowrap}
+ .cm-workspace-heading .lux-trigger .lux-launch-chevron {flex:none;transition:transform 340ms var(--lux-ease)}
+ .cm-workspace-heading .lux-dock[data-open="true"] .lux-launch-chevron {transform:rotate(180deg)}
+ .cm-workspace-heading .lux-dock[data-open="true"] .lux-trigger {border-color:var(--lux-main);background:var(--lux-soft)}
+ .cm-workspace-heading .lux-dock.lux-motion[data-open] .lux-panel {
+   inset:calc(100% + 5px) 0 auto auto;transform-origin:right top;z-index:3;
+   width:min(var(--lux-width),calc(100vw - 40px));
+   max-height:min(560px,72vh,calc(var(--lux-viewport,100vh) - 100px));
+   max-height:min(560px,72dvh,calc(var(--lux-viewport,100vh) - 100px));
+   border-radius:20px;clip-path:inset(0 round 20px);padding:12px;
+   transition:clip-path 580ms var(--lux-ease),opacity 250ms ease-out,width 420ms var(--lux-ease),max-height 420ms var(--lux-ease),visibility 0s;
+ }
+ .cm-workspace-heading .lux-dock.lux-motion[data-open="false"] .lux-panel {
+   clip-path:inset(0 0 calc(100% - 2px) calc(100% - var(--lux-anchor)) round 13px);
+   transition:clip-path 340ms var(--lux-ease),opacity 340ms ease-in,width 420ms var(--lux-ease),max-height 420ms var(--lux-ease),visibility 0s 340ms;
+ }
+ .cm-workspace-heading .lux-dock.lux-motion[data-open] .lux-panel[data-focus-position] {max-height:min(34dvh,calc(var(--lux-viewport,100vh) - 100px));width:min(320px,calc(100vw - 40px))}
+ .cm-workspace-heading .lux-motion .lux-panel header {display:flex;align-items:center;gap:4px;justify-content:space-between;flex-wrap:nowrap}
+ .cm-workspace-heading .lux-model-menu {flex:1;min-width:0}
+ .cm-workspace-heading .lux-motion .lux-panel .lux-model-name {display:flex;align-items:center;gap:6px;min-height:44px;border:0;background:transparent;padding:2px 4px;text-align:left;box-shadow:none;color:var(--lux-ink);max-width:100%}
+ .lux-model-name>span:nth-child(2){min-width:0;display:grid;line-height:1.2}
+ .lux-model-name strong{font-size:15px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ .lux-model-name small{font-size:11px;color:var(--lux-muted)}
+ .lux-model-name[aria-expanded="true"]>svg{transform:rotate(180deg)}
+ .cm-workspace-heading .lux-model-options {position:absolute;top:46px;left:0;right:0;z-index:10;display:grid;gap:4px;background:var(--lux-solid);border:1px solid var(--lux-border);border-radius:14px;padding:6px;box-shadow:0 8px 18px var(--lux-shadow)}
+ .cm-workspace-heading .lux-motion .lux-panel .lux-model-options button{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;padding:8px;border:0;border-radius:10px;background:transparent;color:var(--lux-ink)}
+ .cm-workspace-heading .lux-motion .lux-panel .lux-model-options button[aria-pressed="true"]{background:var(--lux-soft)}
+ .lux-model-options button strong,.lux-model-options button small{display:block}
+ .lux-model-options button small{font-size:11px;color:var(--lux-muted)}
+ .cm-workspace-heading .lux-motion .lux-panel:has(.lux-model-options){min-height:220px}
+ .cm-workspace-heading .lux-motion .lux-panel form.lux-composer{border-radius:999px;min-height:58px;padding:5px 6px 5px 11px;gap:6px;background:var(--lux-soft);border-color:var(--lux-border)}
+ .cm-workspace-heading .lux-motion .lux-panel form.lux-composer:focus-within{border-color:var(--lux-main);box-shadow:0 0 0 2px rgb(131 162 238 / 22%)}
+ .cm-workspace-heading .lux-motion .lux-panel form.lux-composer input{background:transparent;color:var(--lux-ink);border:0;border-radius:0;padding:5px 0;min-width:0}
+ .cm-workspace-heading .lux-motion .lux-panel .lux-composer-mark {flex:none;object-fit:contain}
+ .cm-workspace-heading .lux-motion .lux-panel form.lux-composer .lux-send{background:#596ca9;color:white;flex:none}
+ .cm-workspace-heading .lux-motion .lux-panel form.lux-composer .lux-send:disabled{background:var(--lux-muted);opacity:.45}
+ .cm-workspace-heading .lux-motion[data-alert="critical"] .lux-trigger{border-color:var(--lux-critical)}
+ .cm-workspace-heading .lux-motion[data-alert="warning"] .lux-trigger{border-color:var(--lux-warning)}
+ .cm-workspace-heading .lux-motion .lux-screen-aura{z-index:-1}
+ @media(max-width:500px){.cm-workspace-tools{gap:4px}.cm-workspace-tools .cm-workspace-account{font-size:10px}.cm-workspace-heading{gap:5px}.cm-workspace-heading .lux-dock.lux-motion[data-open]{--lux-anchor:113px}.cm-workspace-heading .lux-trigger .lux-launch-name{font-size:12px}}
+ @media(max-width:360px){.cm-workspace-tools .cm-workspace-account{display:none}}
+ @media(prefers-reduced-motion:reduce){.cm-workspace-heading .lux-dock.lux-motion *, .cm-workspace-heading .lux-dock.lux-motion *::before{transition:none!important;animation:none!important}}
+ .cm-workspace-heading .lux-dock.lux-motion[data-interface="false"] :is(.lux-panel,.lux-trigger,.lux-launch-chevron){transition:none;animation:none}
 }

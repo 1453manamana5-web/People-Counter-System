@@ -246,9 +246,10 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       }
       const p=panel?.getBoundingClientRect();
       const sheet=!!(p&&bounds.left<p.right&&bounds.right>p.left&&panel?.hasAttribute("data-focus-position"));
-      const visibleBottom=sheet&&p?Math.max(90,p.top-18):innerHeight-24;
-      const y=bounds.height>visibleBottom-50?60:Math.max(50,(visibleBottom-bounds.height)/2);
-      if(bounds.top<40||bounds.bottom>visibleBottom)window.scrollTo({top:Math.max(0,scrollY+bounds.top-y),behavior:reduced?"auto":"smooth"});
+      const visibleTop=sheet&&p?Math.min(innerHeight-100,p.bottom+18):Math.max(50,(document.querySelector(".cm-workspace-heading")?.getBoundingClientRect().bottom??40)+12);
+      const visibleBottom=innerHeight-24;
+      const y=Math.max(visibleTop,visibleTop+(visibleBottom-visibleTop-bounds.height)/2);
+      if(bounds.top<visibleTop||bounds.bottom>visibleBottom)window.scrollTo({top:Math.max(0,scrollY+bounds.top-y),behavior:reduced?"auto":"smooth"});
       const movingSince=performance.now();
       let lastTop=NaN,lastLeft=NaN,lastWidth=NaN,stable=0;
       function settle(){
@@ -404,7 +405,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     <a className="cm-skip" href="#cm-content">内容へ移動</a>
     <div className="cm-main">
       <main ref={content} id="cm-content" tabIndex={-1}>
-        <div className="cm-workspace-heading"><span className="cm-workspace-brand"><span className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></span><span>人数カウント管理<small>交通研究部</small></span></span><span className="cm-workspace-account">{admin?"管理者":"副管理者"}</span></div>
+        <div className="cm-workspace-heading"><span className="cm-workspace-brand"><span className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></span><span>人数カウント管理<small>交通研究部</small></span></span><div className="cm-workspace-tools"><span className="cm-workspace-account">{admin?"管理者":"副管理者"}</span>{!denied&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={{scope,sealed,ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server",name:eventName,mode,now,config,day,stations,analysis,prediction,current}} focus={luxFocus} target={focusRequest?.target} focusMessage={focusMessage} cancel={()=>{setFocusRequest(null);setFocusMessage("");}}/></LuxnoraBoundary>}</div></div>
         <div className="cm-title"><div>
           <span className="cm-context-label">選択中のイベント</span><details className="cm-picker" ref={eventMenu}><summary>{eventName}</summary>
             <div className="cm-picker-menu">
@@ -495,7 +496,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </>}</div>
       </main>
     </div>
-    {!denied&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={{scope,sealed,ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server",name:eventName,mode,now,config,day,stations,analysis,prediction,current}} focus={luxFocus} target={focusRequest?.target} focusMessage={focusMessage} cancel={()=>{setFocusRequest(null);setFocusMessage("");}}/></LuxnoraBoundary>}
+
   </div>;
 }
 type Analysis = ReturnType<typeof analyze>;

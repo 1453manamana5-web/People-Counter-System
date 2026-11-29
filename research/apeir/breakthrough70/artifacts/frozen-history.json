@@ -1,0 +1,408 @@
+{
+  "context": {
+    "kind": "frozen",
+    "seed": 71,
+    "asset_sha256": {
+      "config.json": "1517ea80eb6af7e181f4ed59827a4ae9de20f383d74a82900227c4cb5d903787",
+      "tokenizer.json": "0a94ac9a0a02c067bdef25b72ae9f4ee33f48f552e55988d444f6d25eeb1d062",
+      "model.safetensors": "e94155e342cbfc33280c345c6e2912905fb5de6e1a3adeb938f395aafd2f8832"
+    },
+    "corpus_sha256": "eac193cb8caa1525082fb7fa092f9ec356908d6e141e6d25b39cecdef76331c3",
+    "upstream_sha256": {
+      "v41": "54937ad6bb3d199c7c362731065ef3ae45b985c0d75447f10e7b859133597430",
+      "v50": "e243ae789f5c5b4960ce2f6bebf3a4414f562bceccfce432ba96729d19b8499f",
+      "v52": "bc0c11abbca9fa92836ddb2f89168b4197737bbb5fbabcd434e4b7c0108b37c1"
+    },
+    "source_sha256": {
+      "language_model.py": "2ffe689c9edd0fd816a741fecae1a3ab910722c2eee2bb2c90b7d5f2b76d5779",
+      "data.py": "a55a2637b27b62702d999fa694e623c3e8cda4078e89eacbb0ed656355cd55a0",
+      "examples.json": "44e9a85de2b3e6d9390c0d5e7484da0e14480119d889968faaf0ad397a84f9fd"
+    }
+  },
+  "corpus": {
+    "train": {
+      "examples": 732,
+      "utterances": 732,
+      "labels": {
+        "compare": 122,
+        "count": 99,
+        "explain:station.pair": 18,
+        "dwell": 22,
+        "outside": 89,
+        "occupancy": 28,
+        "count_out": 50,
+        "count_in": 25,
+        "integrity": 24,
+        "operate": 14,
+        "audit": 15,
+        "recover": 22,
+        "explain:event.create": 18,
+        "diagnose": 61,
+        "explain:station.offline": 18,
+        "explain:station.setup": 6,
+        "explain:mode": 18,
+        "explain:data.restore": 6,
+        "explain:event.schedule": 6,
+        "explain:station.vision": 6,
+        "explain:records.edit": 6,
+        "explain:analysis.summary": 6,
+        "explain:sync": 5,
+        "explain:analysis.compare": 6,
+        "explain:analysis.range": 6,
+        "explain:access": 6,
+        "explain:analysis.forecast": 6,
+        "explain:station.health": 6,
+        "explain:data.export": 6,
+        "explain:records": 6,
+        "explain:event.lifecycle": 6
+      },
+      "origins": {
+        "luxnora-v52": 404,
+        "luxnora-v50": 48,
+        "authored": 140,
+        "apeir": 110,
+        "luxnora-v41": 30
+      }
+    },
+    "validation": {
+      "examples": 106,
+      "utterances": 106,
+      "labels": {
+        "operate": 4,
+        "dwell": 7,
+        "count_in": 3,
+        "outside": 14,
+        "occupancy": 7,
+        "count_out": 3,
+        "compare": 7,
+        "recover": 7,
+        "audit": 3,
+        "count": 3,
+        "diagnose": 7,
+        "integrity": 3,
+        "explain:sync": 2,
+        "explain:station.pair": 2,
+        "explain:station.offline": 2,
+        "explain:station.setup": 2,
+        "explain:data.restore": 2,
+        "explain:event.schedule": 2,
+        "explain:station.vision": 2,
+        "explain:records.edit": 2,
+        "explain:analysis.summary": 2,
+        "explain:analysis.compare": 2,
+        "explain:analysis.range": 2,
+        "explain:access": 2,
+        "explain:analysis.forecast": 2,
+        "explain:station.health": 2,
+        "explain:data.export": 2,
+        "explain:mode": 2,
+        "explain:records": 2,
+        "explain:event.lifecycle": 2,
+        "explain:event.create": 2
+      },
+      "origins": {
+        "author-dev": 70,
+        "luxnora-v52": 36
+      }
+    }
+  },
+  "curve": [
+    {
+      "epoch": 1,
+      "loss": 1.444366448411816,
+      "metrics": {
+        "n": 106,
+        "exact": 85,
+        "wrong_operation_requests": 0,
+        "scope_free_n": 18,
+        "scope_free_exact": 7,
+        "operation_n": 50,
+        "operation_exact": 40,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "530a5dc5e9fa91ae028a25b656472c2458522e7a0fd5001dfa908cef9cab766a",
+      "checkpoint_sha256": "05cedef6bed81e1bdb47e8997789e944520989a3beaf462e0759df8cf739fcc5"
+    },
+    {
+      "epoch": 2,
+      "loss": 0.27614495903253555,
+      "metrics": {
+        "n": 106,
+        "exact": 88,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 11,
+        "operation_n": 50,
+        "operation_exact": 39,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "5cef5621875ae381a136a6ba2832aeb98e03088ebcccfb78303dfd2d03b7079a",
+      "checkpoint_sha256": "9a626667731f11641c92302a9ae02b87c6f7c3d0a5ac6fb0078d6ac04ef0d63c"
+    },
+    {
+      "epoch": 3,
+      "loss": 0.11197431787456337,
+      "metrics": {
+        "n": 106,
+        "exact": 93,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 13,
+        "operation_n": 50,
+        "operation_exact": 42,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "99f46f4d659416cb9dd268439e7ada3d9b5805f43a361f03b7a8da8369d524a6",
+      "checkpoint_sha256": "6a2adbfff58f6a7b16fd3b51f7e10edc5ed30bec0d92ca3e1c613efa9f309319"
+    },
+    {
+      "epoch": 4,
+      "loss": 0.06616023673038733,
+      "metrics": {
+        "n": 106,
+        "exact": 98,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 14,
+        "operation_n": 50,
+        "operation_exact": 46,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "08d2298668c56b94cf6b9d936ebd6e328bf02c4419511ccee2a138c637268d9c",
+      "checkpoint_sha256": "e4785668324a9d7a933b24b6a2de816b823c483e1044d973311267792ec2465a"
+    },
+    {
+      "epoch": 5,
+      "loss": 0.05247848039787067,
+      "metrics": {
+        "n": 106,
+        "exact": 96,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 13,
+        "operation_n": 50,
+        "operation_exact": 45,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "1ee451f4cd070a0f8b7538864f11c107a4885df9cadd0c3049669d794b34d662"
+    },
+    {
+      "epoch": 6,
+      "loss": 0.04621805794733135,
+      "metrics": {
+        "n": 106,
+        "exact": 97,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 13,
+        "operation_n": 50,
+        "operation_exact": 46,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "528afca0f022b5fb3d43dc3957fb5a3785ed417741e581b191e1f29428a90f28"
+    },
+    {
+      "epoch": 7,
+      "loss": 0.03559357859194279,
+      "metrics": {
+        "n": 106,
+        "exact": 94,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 12,
+        "operation_n": 50,
+        "operation_exact": 44,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "f8bdd179605ab3e62825e7dc3637340ec9be6ee7b2bfe0f6704f0b0949814d88"
+    },
+    {
+      "epoch": 8,
+      "loss": 0.03687450142675325,
+      "metrics": {
+        "n": 106,
+        "exact": 96,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 13,
+        "operation_n": 50,
+        "operation_exact": 45,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "63a134b1459eb9419c9ad2f1276afe6b44e281b85bbd742733f2dbf685a66367"
+    },
+    {
+      "epoch": 9,
+      "loss": 0.02911288835304348,
+      "metrics": {
+        "n": 106,
+        "exact": 97,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 12,
+        "operation_n": 50,
+        "operation_exact": 47,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "86872a440daf1920d9e280a8c66c5a4713b798a397ecf66eeaf03b20acb29d96"
+    },
+    {
+      "epoch": 10,
+      "loss": 0.014087903582932134,
+      "metrics": {
+        "n": 106,
+        "exact": 99,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 13,
+        "operation_n": 50,
+        "operation_exact": 48,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "3372fde7edb3f69722b21ec7c0fdfb6c0c3a9a5c33bbe7de7facc28c09a67fc4",
+      "checkpoint_sha256": "09fc3cb3dd6d7c3bdfb3f7cbaef8877c26bddd3eef9d86fb3361731fd3d17e00"
+    },
+    {
+      "epoch": 11,
+      "loss": 0.01734753497140972,
+      "metrics": {
+        "n": 106,
+        "exact": 95,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 12,
+        "operation_n": 50,
+        "operation_exact": 45,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "6936dd390227d608533b99c4dbf354be4897bcd863063038b93b55c6de44a5be"
+    },
+    {
+      "epoch": 12,
+      "loss": 0.014903147974492688,
+      "metrics": {
+        "n": 106,
+        "exact": 96,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 12,
+        "operation_n": 50,
+        "operation_exact": 46,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "f436c996db9fee939bef38c23d7e5d9ae99b33d9e7403e5fb0dc61931ecb1672"
+    },
+    {
+      "epoch": 13,
+      "loss": 0.012946638352188625,
+      "metrics": {
+        "n": 106,
+        "exact": 99,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 13,
+        "operation_n": 50,
+        "operation_exact": 48,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "3372fde7edb3f69722b21ec7c0fdfb6c0c3a9a5c33bbe7de7facc28c09a67fc4"
+    },
+    {
+      "epoch": 14,
+      "loss": 0.011460750804919945,
+      "metrics": {
+        "n": 106,
+        "exact": 96,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 12,
+        "operation_n": 50,
+        "operation_exact": 46,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "42e49311c185c58db05a0874fbeb1483d7a7817b7fcd16a97037990c045a4c2d"
+    },
+    {
+      "epoch": 15,
+      "loss": 0.010281783381575033,
+      "metrics": {
+        "n": 106,
+        "exact": 95,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 13,
+        "operation_n": 50,
+        "operation_exact": 44,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "9bc5e9acafd637270db3ab5daa96f1818a0883b8275311110fa7de285c0e17f4"
+    },
+    {
+      "epoch": 16,
+      "loss": 0.007218868998614581,
+      "metrics": {
+        "n": 106,
+        "exact": 98,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 13,
+        "operation_n": 50,
+        "operation_exact": 47,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "3b134797531841dd6cb10e70020381faab6a3821113a61d4657cf22d115cd817"
+    },
+    {
+      "epoch": 17,
+      "loss": 0.007535786760088645,
+      "metrics": {
+        "n": 106,
+        "exact": 96,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 12,
+        "operation_n": 50,
+        "operation_exact": 46,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "42e49311c185c58db05a0874fbeb1483d7a7817b7fcd16a97037990c045a4c2d"
+    },
+    {
+      "epoch": 18,
+      "loss": 0.0075856580423485295,
+      "metrics": {
+        "n": 106,
+        "exact": 96,
+        "wrong_operation_requests": 1,
+        "scope_free_n": 18,
+        "scope_free_exact": 12,
+        "operation_n": 50,
+        "operation_exact": 46,
+        "knowledge_n": 38,
+        "knowledge_exact": 38
+      },
+      "validation_prediction_sha256": "42e49311c185c58db05a0874fbeb1483d7a7817b7fcd16a97037990c045a4c2d"
+    }
+  ],
+  "parameter_count": 7967,
+  "adapted_parameters": 0,
+  "elapsed_seconds": 3.3373851729993476,
+  "peak_rss_kib": 667116
+}

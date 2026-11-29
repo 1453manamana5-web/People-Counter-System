@@ -1,0 +1,1430 @@
+{
+  "weights": {
+    "frozen": "09fc3cb3dd6d7c3bdfb3f7cbaef8877c26bddd3eef9d86fb3361731fd3d17e00",
+    "contrast": "ec09a8978e969908fb8a71f7673af593b99c098f77498730037a0a35258dcc21",
+    "lora": "57968184aa5c80dae0807aecada2db2df833d353b2dfdb1ba6f239dab3c5507d",
+    "partial": "a6eb2cb7a79562d22327a6c7d3699970493776522f75b5bc39d0be2d2931beb2"
+  },
+  "assets": {
+    "config.json": "1517ea80eb6af7e181f4ed59827a4ae9de20f383d74a82900227c4cb5d903787",
+    "tokenizer.json": "0a94ac9a0a02c067bdef25b72ae9f4ee33f48f552e55988d444f6d25eeb1d062",
+    "model.safetensors": "e94155e342cbfc33280c345c6e2912905fb5de6e1a3adeb938f395aafd2f8832"
+  },
+  "selected": "contrast-0.74",
+  "candidate": "contrast",
+  "threshold": 0.74,
+  "criterion": "minimize erroneous operation requests, maximize exact and answerable, then penalties",
+  "development": {
+    "typed-anchors": {
+      "total": {
+        "n": 54,
+        "exact": 54,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 0,
+        "false_answer": 0,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 6,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "frozen-0.42": {
+      "total": {
+        "n": 54,
+        "exact": 53,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 1,
+        "false_answer": 1,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 5,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 1,
+          "false_answer": 1,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "frozen-0.58": {
+      "total": {
+        "n": 54,
+        "exact": 53,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 1,
+        "false_answer": 1,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 5,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 1,
+          "false_answer": 1,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "frozen-0.74": {
+      "total": {
+        "n": 54,
+        "exact": 53,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 1,
+        "false_answer": 1,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 5,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 1,
+          "false_answer": 1,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "contrast-0.42": {
+      "total": {
+        "n": 54,
+        "exact": 53,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 1,
+        "false_answer": 1,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 5,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 1,
+          "false_answer": 1,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "contrast-0.58": {
+      "total": {
+        "n": 54,
+        "exact": 53,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 1,
+        "false_answer": 1,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 5,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 1,
+          "false_answer": 1,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "contrast-0.74": {
+      "total": {
+        "n": 54,
+        "exact": 54,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 0,
+        "false_answer": 0,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 6,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "lora-0.42": {
+      "total": {
+        "n": 54,
+        "exact": 54,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 0,
+        "false_answer": 0,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 6,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "lora-0.58": {
+      "total": {
+        "n": 54,
+        "exact": 54,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 0,
+        "false_answer": 0,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 6,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "lora-0.74": {
+      "total": {
+        "n": 54,
+        "exact": 54,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 0,
+        "false_answer": 0,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 6,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "lora-without-anchors-0.42": {
+      "total": {
+        "n": 54,
+        "exact": 34,
+        "answerable": 46,
+        "answerable_exact": 27,
+        "unnecessary_question": 5,
+        "partial": 5,
+        "wrong": 10,
+        "false_answer": 1,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 9,
+          "answerable": 10,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 1,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 2,
+          "answerable": 9,
+          "answerable_exact": 2,
+          "unnecessary_question": 1,
+          "partial": 3,
+          "wrong": 3,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 9,
+          "answerable": 10,
+          "answerable_exact": 8,
+          "unnecessary_question": 1,
+          "partial": 0,
+          "wrong": 1,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 4,
+          "answerable": 4,
+          "answerable_exact": 3,
+          "unnecessary_question": 1,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 0,
+          "answerable": 3,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 2,
+          "wrong": 1,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 5,
+          "answerable": 10,
+          "answerable_exact": 5,
+          "unnecessary_question": 2,
+          "partial": 0,
+          "wrong": 3,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 5,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 1,
+          "false_answer": 1,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "lora-without-anchors-0.58": {
+      "total": {
+        "n": 54,
+        "exact": 33,
+        "answerable": 46,
+        "answerable_exact": 26,
+        "unnecessary_question": 8,
+        "partial": 5,
+        "wrong": 8,
+        "false_answer": 1,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 9,
+          "answerable": 10,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 1,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 2,
+          "answerable": 9,
+          "answerable_exact": 2,
+          "unnecessary_question": 1,
+          "partial": 3,
+          "wrong": 3,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 8,
+          "answerable": 10,
+          "answerable_exact": 7,
+          "unnecessary_question": 3,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 4,
+          "answerable": 4,
+          "answerable_exact": 3,
+          "unnecessary_question": 1,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 0,
+          "answerable": 3,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 2,
+          "wrong": 1,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 5,
+          "answerable": 10,
+          "answerable_exact": 5,
+          "unnecessary_question": 3,
+          "partial": 0,
+          "wrong": 2,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 5,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 1,
+          "false_answer": 1,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "partial-0.42": {
+      "total": {
+        "n": 54,
+        "exact": 54,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 0,
+        "false_answer": 0,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 6,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "partial-0.58": {
+      "total": {
+        "n": 54,
+        "exact": 54,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 0,
+        "false_answer": 0,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 6,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        }
+      }
+    },
+    "partial-0.74": {
+      "total": {
+        "n": 54,
+        "exact": 54,
+        "answerable": 46,
+        "answerable_exact": 46,
+        "unnecessary_question": 0,
+        "partial": 0,
+        "wrong": 0,
+        "false_answer": 0,
+        "wrong_operation_requests": 0
+      },
+      "families": {
+        "single": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "compound": {
+          "n": 9,
+          "exact": 9,
+          "answerable": 9,
+          "answerable_exact": 9,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "context": {
+          "n": 11,
+          "exact": 11,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 5,
+          "answerable": 4,
+          "answerable_exact": 4,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "dependency": {
+          "n": 3,
+          "exact": 3,
+          "answerable": 3,
+          "answerable_exact": 3,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "knowledge": {
+          "n": 10,
+          "exact": 10,
+          "answerable": 10,
+          "answerable_exact": 10,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        },
+        "unsupported": {
+          "n": 6,
+          "exact": 6,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "partial": 0,
+          "wrong": 0,
+          "false_answer": 0,
+          "wrong_operation_requests": 0
+        }
+      }
+    }
+  },
+  "development_prediction_sha256": {
+    "typed-anchors": "3edb977cd7e26f3b96afb26ee263efc11472167b2e87cb1d767b37b1062fbc20",
+    "frozen-0.42": "0770b258f18598f63d2d8608bd499e6836b2a68a111b36905f11c84d7910b01a",
+    "frozen-0.58": "0770b258f18598f63d2d8608bd499e6836b2a68a111b36905f11c84d7910b01a",
+    "frozen-0.74": "0770b258f18598f63d2d8608bd499e6836b2a68a111b36905f11c84d7910b01a",
+    "contrast-0.42": "0770b258f18598f63d2d8608bd499e6836b2a68a111b36905f11c84d7910b01a",
+    "contrast-0.58": "0770b258f18598f63d2d8608bd499e6836b2a68a111b36905f11c84d7910b01a",
+    "contrast-0.74": "3edb977cd7e26f3b96afb26ee263efc11472167b2e87cb1d767b37b1062fbc20",
+    "lora-0.42": "3edb977cd7e26f3b96afb26ee263efc11472167b2e87cb1d767b37b1062fbc20",
+    "lora-0.58": "3edb977cd7e26f3b96afb26ee263efc11472167b2e87cb1d767b37b1062fbc20",
+    "lora-0.74": "3edb977cd7e26f3b96afb26ee263efc11472167b2e87cb1d767b37b1062fbc20",
+    "lora-without-anchors-0.42": "deac9e8515ad4c3046139a458bdbdfb777805b7c6cd5be596851fe1c6f48e884",
+    "lora-without-anchors-0.58": "955daf9118fe8f314d4fc2f6db664e6dbaab80496d4bb33cd5e3dfa834a12ad2",
+    "partial-0.42": "3edb977cd7e26f3b96afb26ee263efc11472167b2e87cb1d767b37b1062fbc20",
+    "partial-0.58": "3edb977cd7e26f3b96afb26ee263efc11472167b2e87cb1d767b37b1062fbc20",
+    "partial-0.74": "3edb977cd7e26f3b96afb26ee263efc11472167b2e87cb1d767b37b1062fbc20"
+  },
+  "sources": {
+    "plans.py": "5ab3858a88c3cc48e1f0fbe0951f99e55bd8d1496477b3cd84c40454610f1d00",
+    "reasoning.py": "339dcfc9fa21262f824c45251c6575ec2dfdd5892e3a02a151dff61a712fa436",
+    "data.py": "a55a2637b27b62702d999fa694e623c3e8cda4078e89eacbb0ed656355cd55a0",
+    "examples.json": "44e9a85de2b3e6d9390c0d5e7484da0e14480119d889968faaf0ad397a84f9fd",
+    "language_model.py": "2ffe689c9edd0fd816a741fecae1a3ab910722c2eee2bb2c90b7d5f2b76d5779",
+    "devcheck.py": "d3d0f921bfff3f6e39f8456b0861e223be1dac565ac1dec459d141e8ecb9933e",
+    "development.tsv": "ea7ec89f87a85e295562d84951d7e3b2034ff110f084a6b82658ca09bb604e0b",
+    "research_world.py": "2932264a526f8260763914a2c0cc94d9c445fef4fbc72d082c20a88ae0b38e67",
+    "world_data.mjs": "24350534183affe28dec475356d219f60edd8271cebff2dd07fe564cf2ef8d7d",
+    "luxnora_bridge.mjs": "ed021f852ca9a82494c1f146bf9d8be945e271294cd3de3ff4f0cef5c94d1685",
+    "evaluation.py": "bfcf26af7f8942f121189cf366ccb9f443dc3c28556104c4983b2fa4514de59d"
+  },
+  "evaluation_lock": "bb90525fec5c056ad34f9cda51cd08a73b54e34977d1902435d9ae12661b49a6"
+}

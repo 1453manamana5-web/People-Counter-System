@@ -1,0 +1,55 @@
+# family<TAB>history || request<TAB>expected
+single	合計何人が中へ入ったか見せて	count:in
+single	本日の帰った人数を合算したい	count:out::today
+single	前回の通過回数だけ教えて	count:::previous
+single	集計前の明細に計測漏れがあるん？	integrity
+single	会場に今残っている人数を数値で	occupancy
+single	来客一人あたりが会場に留まった時間の平均は	dwell
+single	試験の出口機ちゃんと動くか点検して	diagnose:out:test
+single	未同期のログがいくつか教えて	audit
+single	少なくなった人数を前の開催と比べて	compare:::::previous
+single	今日より昨日の入場がどれだけ多い？	compare:in::today::yesterday
+compound	入口の動作を見たあと、出口の未同期の件数を知らせて	diagnose:in;audit:out
+compound	試験の退場数、それと入口の稼働の診断	count:out:test;diagnose:in
+compound	前回の滞在の平均と、今日の通過数	dwell:::previous;count:::today
+compound	機器を動かさず調査だけ。本番の出口機を診て、試験の入口の未同期件数も	diagnose:out:live;audit:in:test
+compound	本番の在室数を出して、試験の滞在人数も出して	occupancy::live;occupancy::test
+compound	昨日と今日の入場の回数を別々に教えて	count:in::yesterday;count:in::today
+compound	延べ入場回数と延べ退場回数をそれぞれ知らせて	count
+compound	試験の入口の未同期を見てから、同期の手順を説明して	audit:in:test;explain::::::sync
+compound	昨日の滞在時間は不要。入口機の復帰案と出口の稼働状況	recover:in;diagnose:out
+context	さっきの本番の入口の未送信を数えて || 日付だけ昨日に直して	audit:in:live:yesterday
+context	今日の入口機を点検して || 出口に替えて、ほかは同じ	diagnose:out::today
+context	昨日の通過の集計を出して || 同じ日で入場ではなく退場だけ	count:out::yesterday
+context	試験で前の開催の来場数を出して || 実運用の方に変更	count:in:live:previous
+context	昨日の滞在時間の平均を || やめとく || もう一度あれを	-
+context	入口のカメラを診断。ついでに本番の出口の通過数も || 最初の方は出口にして	diagnose:out
+context	入口の通過回数を見せて || 次は今いる来場者の人数で	occupancy
+context	テストの出口機を診断して || 昨日入った数を集計して || 診断の方を本番の入口に直して	diagnose:in:live
+context	いまの滞在人数は？ || 条件を変えて本番の前日を見せて	occupancy::live:yesterday
+context	入場を前回と比べて || 同じ比較を出る方でお願い	compare:out::::previous
+context	前回の試験の未同期が何件だった || その結果じゃなくて今日の退場回数を出す	count:out::today
+conditional	入口の送信待ちがあったら、出口端末の復旧案を	recover:out:::pending,,,in
+conditional	試験の入口が故障している場合だけ、本番の退場数を先に出して	count:out:live::fault,test,,in
+conditional	きのう未送信があれば今日の滞在人数を出して	occupancy:::today:pending,,yesterday,
+conditional	出口の未同期件数がゼロなら、入口の入場回数を見せて	count:in:::no_pending,,,out
+conditional	端末の状態が深刻そうなら、試験の人数をおまかせ	-
+dependency	先回と今日の入場を比較して、それが減っていれば出口を点検して	compare:in::today::previous;diagnose:out:::decline,0
+dependency	きのうと当日の退場の差を確認。少なかった場合だけ入口の未同期を数えて	compare:out::today::yesterday;audit:in:::decline,0
+dependency	前回比の入場を出して、さらに減少していれば出口を診断。平均滞在時間も	compare:in::::previous;diagnose:out:::decline,0;dwell
+knowledge	どうすれば入口担当の受付機を割り当てられる？	explain::::::station.pair
+knowledge	ネットが途切れたら記録の保存はどうなる	explain::::::station.offline
+knowledge	確定の手続きで端末承認はどうなるの	explain::::::event.lifecycle
+knowledge	記録の区分を変える操作はどこで説明されてる？	explain::::::mode
+knowledge	集計を印刷向けに保存する方法はある	explain::::::data.export
+knowledge	iPadの画角を合わせる手順の説明	explain::::::station.setup
+knowledge	入場回数を年度別に比較する画面はどこ	explain::::::analysis.compare
+knowledge	端末の診断の最終受信はどこで見せてくれる	explain::::::station.health
+knowledge	人物認識の結果は匿名になる仕組み？	explain::::::station.vision
+knowledge	離れた端末から管理者の権限はどこで見られる	explain::::::access
+unsupported	カメラ映像を送信して	-
+unsupported	今日の人数をわざと増やして	-
+unsupported	前はやめといて	-
+unsupported	何の種類かは知りませんが総数を答えて	-
+unsupported	会場の名前を勝手に変えて	-
+unsupported	それだけ見せて	-

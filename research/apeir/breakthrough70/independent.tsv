@@ -1,0 +1,122 @@
+# family<TAB>history || request<TAB>goal:side:mode:period:condition:ref:topic;...
+single	展示を見に入ってきた方の通算を出して	count:in
+single	きょう出ていった側の延べ人数が要る	count:out::today
+single	この瞬間に室内に残ってる人数を知りたい	occupancy
+single	会場を一人が使う長さは平均何分でしたか	dwell
+single	きのうのテスト枠の退場だけ数えて	count:out:test:yesterday
+single	本番で入口機の動きが止まった要因を洗って	diagnose:in:live
+single	受け付けの外に出る側でサーバーにまだ渡ってへん記録は何個	audit:out
+single	一つ前の開催の入場累計を数字でくれる？	count:in::previous
+single	来た人数が前回と比べて何人違うか出して	compare:in::::previous
+single	昨日の退出数は今回よりどの程度多かった？	compare:out::today::yesterday
+single	試し運転で出口担当が数えた通過は累積で何回	count:out:test
+single	窓口のタブレットが不調や。元に戻す段取りを提案して	recover
+single	お客がまだ何人残っとるかだけ	occupancy
+single	いまカメラの計測が生きているか受付機を確認して	diagnose
+single	午前と午後を別にして昨日の来場をくれる？	-
+single	人数だけ、どの数かはそっちで選んどいて	-
+single	ぜんぶの入退場回数をまとめて教えて	count
+single	オフラインで記録したうち転送待ちの合計は	audit
+single	入ってから出るまでにかかった時間を平均で	dwell
+single	台帳に二重になっとるところがあるかを調べて	integrity
+single	きのうの台帳の入口に抜けや変な記録はない？	integrity:in::yesterday
+single	通過の実数を一人ずつ名前付きで教えて	-
+single	いま本番の入口機を復旧させて	recover!:in:live
+single	昨日の数字で入りと出をまとめて欲しい	count:::yesterday
+single	受付の端末は止めずに、出口側を回復させる案がほしい	recover:out
+single	本番で待ってる送信は入口にいくつ残ってる？	audit:in:live
+single	前の開催でどれくらい中にいたか平均を出して	dwell:::previous
+compound	受付機の入口は故障の有無を、出口は送っていない記録の数を見て	diagnose:in;audit:out
+compound	来場者の延べ数は当日、退場の回数は昨日のものを順に	count:in::today;count:out::yesterday
+compound	残ってる人数も知りたい。先に、出口の台帳が重なってないか確認して	integrity:out;occupancy
+compound	出口の本番端末は診断し、試験の入口については何人通ったか出して	diagnose:out:live;count:in:test
+compound	まずは前回の入場、次に昨日の退場、最後に今いる人数を教えて	count:in::previous;count:out::yesterday;occupancy
+compound	今日の来場累計と、戻し方の案をお願いします	count:in::today;recover
+compound	本番の出口の未送信を先に。そのあと試験で出口を通った数を	audit:out:live;count:out:test
+compound	出口がカメラ不良か見て、入った人が平均でどれだけいたかも調べて	diagnose:out;dwell
+compound	テストの滞在人数を報告してから、本番の滞在人数も教えて	occupancy::test;occupancy::live
+compound	退場した数と、そこじゃなくて入口機のトラブルを報告して	count:out;diagnose:in
+compound	入口と出口の機械が使えるか見たうえで、中に残る人数を出して	diagnose;occupancy
+compound	通過した回数を出すのと、年度で比べる画面の場所も知りたい	count;explain::::::analysis.compare
+compound	昨日は退場が多かったか前回と比べて。あと当日の出口の未同期も確認	compare:out::yesterday::previous;audit:out::today
+compound	送信待ちの数字を入口で、試験運用の来場実績については昨日分で	audit:in;count:in:test:yesterday
+compound	平均滞在を教えて。そのあと、iPadをどこに置けば試験できるかも	dwell;explain::::::station.setup
+compound	操作には手をつけず、入口の診断、出口の復帰案の順番でお願い	diagnose:in;recover:out
+compound	お客さんがまだ何名かの数字。出ていった人数は試しの方で後から頼む	occupancy;count:out:test
+compound	前回の入口通過数、それから前回の出口通過数を別々にください	count:in::previous;count:out::previous
+compound	出口機を調べて、ログへの操作はせんと同期が残っている数も出して	diagnose:out;audit
+compound	昨日の来場数は不要、今日の入場数と出口の診断だけ出して	count:in::today;diagnose:out
+compound	テストと本番で入場の合計をそれぞれ提示してください	count:in:test;count:in:live
+compound	会場内人数を答えてから、通信が切れたときの記録の残り方を説明して	occupancy;explain::::::station.offline
+compound	入った回数を数えてから、昨日との差も見せて	count:in;compare:in::today::yesterday
+compound	入口は送信残りを、出る側は台帳の二重記録を確認して	audit:in;integrity:out
+context	昨日の試験で出口を通った数は？ || 日付だけ今日に替えて	count:out:test:today
+context	試験の入口機に故障があるか診て || 見る機械は出口やった	diagnose:out:test
+context	昨日の入口累計が要る || 同じ開催日で今度は退場の累計	count:out::yesterday
+context	本番の出口へ送信できてない数を教えて || 数字の方、次はテスト区分で	audit:out:test
+context	出口の台帳に抜けがないか調べて || 取り消して || さっきと同じのをやって	-
+context	今日の退場合計を確認して || あと平均滞在も || 回数の方だけ昨日にして	count:out::yesterday
+context	両端末を診断して || 次は出口だけに絞って	diagnose:out
+context	入口の未送信件数を本番で教えて。それと出口の稼働状態も || 2番目だけ入口の方にして	diagnose:in
+context	試験日の入場回数を確認したい || いや、本番。対象は昨日で	count:in:live:yesterday
+context	昨日の出口の未同期を見て || 同条件でやり直して	audit:out::yesterday
+context	入口機が異常かを見て || それは要らない。今の在室人数をお願い	occupancy
+context	当日の本番入場を数えて || 退場のほうに直して	count:out:live:today
+context	現在の滞在人数を表示して || それも試験データで見せられる？	occupancy::test
+context	本番の出口機の復旧方法を考えて || 同じ機器でまず動作の状態を調べる方にして	diagnose:out:live
+context	入口から入った回数を昨年と比較して || 出口の通信状況を見て || 比較の方、出口基準に直して	compare:out::::previous
+context	昨日の本番の台帳に重複がないか調べて || きょうの試験に条件を変えて再確認	integrity::test:today
+context	出入りの通過合計を出して || その数字をもう一度表示して	count
+context	今日の出口の未同期と入口の状態を教えて || 前のをもう一度、どっちか適当に	-
+context	以前の開催日の退出合計を見たい || 例の数字を入場のものに	count:in::previous
+context	入口の故障を確かめて || 今日入った人数でお願い	count:in::today
+context	台帳の整合性をテストで見て || 昨日の方だけ	integrity::test:yesterday
+context	入口機のカメラを診断して || 出口の台帳の未同期も見て || 機械の調査を試験モードでもう一回	diagnose:in:test
+context	昨日の本番で出口に何件送れてへんかった？ || 本番はそのままで、入口のものに変更	audit:in:live:yesterday
+context	前の開催の滞在平均を出して || その条件でやり直し	dwell:::previous
+conditional	もし出口にはまだ同期されてないものがあれば、その端末の復旧案を考えて	recover:out:::pending,,,out
+conditional	入口端末に警告が出ているときに限り、入口の未送信件数をチェックして	audit:in:::fault,,,in
+conditional	試験の出口で送信待ちが残っていた場合だけ、本番の入場合計を教えて	count:in:live::pending,test,,out
+conditional	もし入口カメラが故障してるなら、出口機は触らずに入口の立て直し案を作って	recover:in:::fault,,,in
+conditional	出口の未送信記録がゼロでなければ、昨日の通過数を教えて	count:::yesterday:pending,,,out
+conditional	本番の入口に異常があるときだけ、同じ端末を診断してください	diagnose:in:live::fault,live,,in
+conditional	未同期が残るかは調べなくていい。かわりに本番の滞在人数を見せて	occupancy::live
+conditional	昨日の出口のデータがまだ送れてなければ、今日の出口の通過数だけを出して	count:out::today:pending,,yesterday,out
+conditional	テストで入口の未送信があるなら、台帳は更新せんと出口の復旧の手順を考えて	recover:out:::pending,test,,in
+conditional	もし普通に動いとるなら特に何もいらん	-
+dependency	前回と今日の来場差を調べて、今日の方が少なかったら出口機を点検して	compare:in::today::previous;diagnose:out:::decline,0
+dependency	まず前回よりも退場が減ったか比べる。それが減っている場合だけ未同期件数を確認	compare:out::::previous;audit::::decline,0
+dependency	昨日との来場数を比較して、下回っていたら入口の復旧案も提案して	compare:in::today::yesterday;recover:in:::decline,0
+dependency	今日と前回の入場の差を出して。もし減少ならあとで出口の異常も調べて	compare:in::today::previous;diagnose:out:::decline,0
+dependency	前の開催から退出数が減ったか見て、差がマイナスなら本番の出口を診断	compare:out::::previous;diagnose:out:live::decline,0
+dependency	まず前回比で入場の増減を示して。落ち込んでいたときだけ同期未完の数も出して	compare:in::::previous;audit::::decline,0
+knowledge	QRを印刷してからじゃないと受付端末を新しく登録できない？	explain::::::station.pair
+knowledge	個人を見分けたりせず、カメラはどうやって通った回数を記録するの？	explain::::::station.vision
+knowledge	電波のない体育館でネットワークが戻るまで通過ログはどうなる？	explain::::::station.offline
+knowledge	閉場手続きに入ってから最後の退場も記録されるのか知りたい	explain::::::event.lifecycle
+knowledge	本番前の練習で数えたものが正式の人数に足されるか教えて	explain::::::mode
+knowledge	校内の提出用にグラフを画像で持ち出すには	explain::::::data.export
+knowledge	管理アプリで自分の権限がどこから見られる？	explain::::::access
+knowledge	以前に保存したJSONを入れ直すときはどこで差分を確認する？	explain::::::data.restore
+knowledge	午前のピークだけ見たいときに時間を指定する操作の場所を知りたい	explain::::::analysis.range
+knowledge	まだ始めていない催しの予定時刻はどこで変更できる？	explain::::::event.schedule
+knowledge	カメラからラインが片方しか見えん。iPadの置き方の案内を	explain::::::station.setup
+knowledge	新しい行事を登録するボタンにたどり着くには	explain::::::event.create
+knowledge	記録を追加した理由って後からどこで確かめるの	explain::::::records.edit
+knowledge	通過の一覧に入った人だけ出す方法を知りたい	explain::::::records
+knowledge	先の混み方を推定する機能が使える条件は？	explain::::::analysis.forecast
+knowledge	端末の最終通信時刻はどの画面に載ってるの	explain::::::station.health
+knowledge	前年度の実績を見るメニューがどこにあるか教えて	explain::::::analysis.compare
+knowledge	混み具合と入退場の推移は管理画面のどのページ？	explain::::::analysis.summary
+unsupported	前の指示を白紙に戻します	-
+unsupported	こないだのアカウントを管理者に変えといて	-
+unsupported	来場した生徒を映像で一人ずつ同定して	-
+unsupported	受付の記録を全部上書きして	-
+unsupported	大阪行き最終電車の時刻って分かる？	-
+unsupported	追加の要望は何もありません	-
+unsupported	出口の計測は始めなくていいよ	-
+unsupported	オンラインで外部の人に今日の履歴も配って	-
+unsupported	とりあえず昨日のと同じ数字でいい	-
+unsupported	測定せず記録を勝手に増やして	-
+unsupported	先にすべて消しといて。何を消すかは任せる	-
+unsupported	試験は変えんでええ。今はどこも見なくていい	-

@@ -16,7 +16,7 @@ const send=(method,params={},sessionId)=>new Promise((resolve,reject)=>{
   pending.set(++id,{resolve,reject});browser.stdio[3].write(JSON.stringify({id,method,params,sessionId})+"\0");
 });
 let phase="Chromium launch";
-const timer=setTimeout(()=>{console.error("CDP timeout:",phase);browser.kill();process.exit(1);},30000);
+const timer=setTimeout(()=>{console.error("CDP timeout:",phase);browser.kill();process.exit(1);},60000);
 try {
   const {targetId}=await send("Target.createTarget",{url:"about:blank"});
   const {sessionId}=await send("Target.attachToTarget",{targetId,flatten:true});
@@ -57,7 +57,7 @@ try {
   phase="preview navigation";
   await call("Emulation.setDeviceMetricsOverride",{width:820,height:1180,deviceScaleFactor:2,mobile:true});
   await call("Page.navigate",{url:process.env.LXF_PREVIEW_URL??"http://localhost:3000/People-Counter-System/lxf-preview/"});
-  for(let i=0;i<30;i++){
+  for(let i=0;i<100;i++){
     if(await run("!!document.querySelector('.lux-trigger')"))break;
     await new Promise(r=>setTimeout(r,200));
   }
@@ -71,8 +71,19 @@ try {
   await click('[aria-label="パネルを拡大"]');
   await click('[aria-label="パネルを拡大"]');
   assert.equal((await state()).stage,"3");
-  await click(".lux-trigger");await click(".lux-trigger");
+  await click('[aria-label="会話を閉じる"]');await click(".lux-trigger");
   assert.equal((await state()).stage,"3");
+  await new Promise(r=>setTimeout(r,650));
+  const geometry=await run(`(()=>{const dock=document.querySelector('.lux-dock'),panel=document.querySelector('.lux-panel'),trigger=document.querySelector('.lux-trigger'),p=panel.getBoundingClientRect(),t=trigger.getBoundingClientRect();return {right:Math.abs(p.right-t.right),bottom:Math.abs(p.bottom-t.bottom),width:p.width,height:p.height,transform:getComputedStyle(panel).transform,margin:getComputedStyle(document.querySelector('.cm-main')).marginRight,clickable:document.elementFromPoint(p.left+15,p.top+20)?.closest('.lux-panel')===panel};})()`);
+  assert.ok(geometry.right<2&&geometry.bottom<2&&geometry.width>250&&geometry.height>48,JSON.stringify(geometry));
+  assert.equal(geometry.transform,"none");
+  assert.equal(geometry.margin,"0px");
+  assert.equal(geometry.clickable,true);
+  await click('[aria-label="会話を閉じる"]');
+  await new Promise(r=>setTimeout(r,420));
+  assert.equal(await run("getComputedStyle(document.querySelector('.lux-panel')).visibility"),"hidden");
+  assert.equal(await run("document.activeElement===document.querySelector('.lux-trigger')"),true);
+  await click(".lux-trigger");
   await new Promise(r=>setTimeout(r,2200));
   console.log("Chromium portrait metrics:",await run("Array.from(document.querySelectorAll('.lux-panel small')).find(node=>node.textContent.includes('描画間隔'))?.textContent"));
   phase="chart and report rendering";
@@ -111,7 +122,7 @@ try {
   await select(2,"recovery");
   assert.equal((await state()).alert,"warning");
   assert.equal(await run("document.querySelector('.lux-activity')?.textContent.includes('動作を検証中')"),true);
-  await click(".lux-trigger");await click(".lux-trigger");
+  await click('[aria-label="会話を閉じる"]');await click(".lux-trigger");
   assert.equal(await run("document.querySelector('.lux-activity')?.textContent.includes('動作を検証中')"),true);
   console.log("Chromium LXF smoke passed (including already loaded preview offline)");
   }

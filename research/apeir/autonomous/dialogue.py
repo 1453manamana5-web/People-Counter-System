@@ -12,19 +12,19 @@ SCOPES=dict(side='all',mode='current',period='current')
 ROLES={**EXPLICIT_SIDE,'in':EXPLICIT_SIDE['in']+r'|入る(?:側|方)|入って来る(?:側|方)|入場側',
        'out':EXPLICIT_SIDE['out']+r'|出る(?:側|方)|退場側|退館側'}
 DAY={**PERIOD,'previous':PERIOD['previous']+r'|前の催し|前の行事|ひとつ前の開催'}
-GUARD_END=re.compile(r'場合(?:に限って|にだけ|だけ|に限り)?|とき(?:だけ|に限って)?|時(?:だけ|に限る)?|(?:で)?なければ|(?:で)?あれば|あったら|なかったら|たら|なら(?:ば)?')
-QUERY=r'教え|知りた|出して|見せ|見たい|見て|何(?:人|名|回|件|分)|いくつ|確認|調べ|点検|切り分け|検算|照らし合わせ|突き合わせ|比較|示して|報告|表示|集計|算出|計算|しといて|してほしい|してくれ|お願い'
+GUARD_END=re.compile(r'場合(?:に限って|にだけ|だけ|に限り)?|とき(?:だけ|に限って)?|時(?:だけ|に限る)?|(?:で)?なければ|(?:で)?あれば|あったら|なかったら|ていれば|たら|なら(?:ば)?')
+QUERY=r'教え|知りた|出して|見せ|見たい|見て|何(?:人|名|回|件|分)|いくつ|確認|調べ|点検|切り分け|検算|照らし合わせ|突き合わせ|照合|確かめ|比較|示して|報告|表示|集計|算出|計算|しといて|してほしい|してくれ|お願い|考えて|知らせ|(?:回数|人数|合計|累計|総数|状態)(?:を|も)?$'
 WINDOW=r'午前|午後|昼間|夕方|先週|月間|時間帯別|[0-9]+時(?:[0-9]+分)?(?:から|まで|以降|以前|[〜~-])'
-FORBID=r'(?:設定|台帳|端末|機器|操作|実行|適用|記録).{0,14}(?:いじらず|しません|変更は不要|変更せん|加えず|禁止|書き換えない|行わない)'
-CHANGE=r'変更|訂正|直し|差し替|入れ替|(?:に|へ)変え|にして|方だけ|だけ|じゃなく|でなく|ではなく|やっぱり|そのまま'
-CONDITION_FOCUS=r'条件|前提|判定(?:先|の基準|する側)|確認(?:元|する側)|もし(?:の|を)|トリガー'
-TARGET_FOCUS=r'作業|表示|処理|実行|読む|出す|答え|対象|調査先|点検先|集計先'
+FORBID=r'(?:設定|台帳|端末|機器|操作|実行|適用|記録).{0,14}(?:いじらず|しません|拒否|却下|手を入れな|変更は不要|変更せん|加えず|禁止|書き換えない|行わない)'
+CHANGE=r'変更|訂正|直し|差し替|入れ替|(?:に|へ)変え|にして|に替え|後に戻|確認に戻|戻って|数え直|逆|反対|方だけ|だけ|じゃなく|でなく|ではなく|やっぱり|そのまま'
+CONDITION_FOCUS=r'条件|前提|判定(?:先|の基準|する側)|(?:異常|未同期)の確認先|確認(?:元|先|する側|するのは)|調べるのは|もし(?:の|を)|トリガー'
+TARGET_FOCUS=r'作業|表示|処理|実行|読む|出す|答え|対象|処理する|原因を調べる|記録を見る|調査先|点検先|集計先'
 REF=r'それ|その|さっき|先ほど|前の|同じ|ほか|残り|片方'
-CANCEL=re.compile(r'取り消|キャンセル|撤回|白紙|やっぱり(?:不要|いい)|頼んだ.*やめ|(?:操作|依頼)は中止')
+CANCEL=re.compile(r'取り消|キャンセル|撤回|白紙|やっぱり(?:不要|いい)|頼んだ.*やめ|(?:操作|依頼)は中止|(?:適用|操作|再起動).{0,12}(?:却下|拒否)')
 SPEC=r'仕組み|仕様|どう扱|何のため|一般に|ルール|手順の意味|原理|画面の(?:場所|どこ)'
 PREFIX=r'^(?:まず|先に|そのあと|その後|ついでに|続いて|そして|次に|それから|加えて|それと|そのうえで|さらに|あわせて|あと|今度は)[、, ]*'
-SEPARATE=re.compile(r'[。！!？?；;]+|[、,](?=(?:その後|そのあと|続いて|さらに|次に|あわせて|それと|加えて|それから|もう一つ))|(?:してから|した後|して、)(?=(?:今日|本番|試験|昨日|出口|入口|前回|両端末))')
-ORDINAL={'一つ目':0,'1つ目':0,'最初':0,'先頭':0,'前半':0,'二つ目':1,'2つ目':1,'三つ目':2,'3つ目':2,'最後':-1,'後半':-1}
+SEPARATE=re.compile(r'[。！!？?；;]+|[、,](?=(?:その後|そのあと|続いて|さらに|次に|あわせて|それと|加えて|それから|もう一つ))|(?:してから|した後[、,]?|したあと[、,]?|して[、,]|し[、,](?=済んだら)|済んだら)(?=(?:今日|本番|試験|昨日|出口|入口|前回|両端末|今|済んだら))')
+ORDINAL={'一つ目':0,'1つ目':0,'一件目':0,'一番目':0,'最初':0,'先頭':0,'前半':0,'二つ目':1,'2つ目':1,'二件目':1,'二番目':1,'三つ目':2,'3つ目':2,'最後':-1,'後半':-1}
 CONDITION_TYPES={'pending','no_pending','fault','no_fault'}
 
 
@@ -42,7 +42,7 @@ def mentions(text,implicit=False):
 
 def selected_value(text,implicit=False):
     # Both "AからBに" and "AじゃなくB" bind the replacement independently.
-    corrected=re.split(r'ではなく|でなく|じゃなく|でのではなく|から(?=入口|出口|本番|試験|昨日|今日)',text)[-1]
+    corrected=re.split(r'ではなく|でなく|じゃなく(?:て)?|でのではなく|から(?=入口|出口|本番|試験|昨日|今日)',text)[-1]
     return mentions(corrected,implicit)
 
 
@@ -59,10 +59,18 @@ def condition_prefix(text,model,earlier):
     comparison=next((index for index,task in reversed(list(enumerate(earlier))) if task.goal=='compare'),None)
     if re.search(r'減|下回|マイナス|低い|少な|落ち込|下が',prefix) and comparison is not None:
         return ('decline',{},comparison),remainder
-    negative=bool(re.search(r'なければ|なかったら|(?:が|は|が.*[0０])(?:ない|無い|ゼロ|0件)|(?:異常|不調|故障|警告).{0,8}(?:なし|していない)|確認されな',prefix))
+    reference=next((task for task in reversed(earlier) if task.goal=='audit'),None)
+    if reference is not None and re.search(r'(?:結果|その値|この件数|それ)が',prefix):
+        source={key:getattr(reference.scope,key) for key in SCOPES}
+        if re.search(r'ゼロ|0件|なし|なかっ',prefix):
+            return ('no_pending',source,None),remainder
+        if re.search(r'あ(?:る|った)|残',prefix):
+            return ('pending',source,None),remainder
+    normal=bool(re.search(r'正常|不調がない|問題がな(?:い|けれ)|異常なし',prefix))
+    negative=normal or bool(re.search(r'なければ|なかったら|(?:が|は|が.*[0０])(?:ない|無い|ゼロ|0件)|(?:異常|不調|故障|警告).{0,8}(?:なし|していない)|確認されな',prefix))
     pending=re.search(PENDING+r'|保留中の記録|届いていな|(?:転送|送信).{0,8}(?:残り|できていない)',prefix)
     fault=re.search(FAULT+r'|機器.{0,8}停止|認識.{0,8}停止|不具合|アラーム',prefix)
-    if pending or fault:
+    if pending or fault or normal:
         return (('no_' if negative else '')+('pending' if pending else 'fault'),mentions(prefix),None),remainder
     if model is not None and not re.search(SPEC,prefix) and len(prefix)>8 and re.search(r'端末|入口|出口|機器|記録|警報',prefix):
         label,score=model.classify(prefix,'guard')[0]
@@ -96,10 +104,18 @@ def choices(body,lexicon,model):
     if explicit in ('operate','outside'):
         return None
     prior=explicit if explicit and not explicit.startswith('explain:') else None
-    if re.search(r'突き合わせ|照らし合わせ|検算',positive) and re.search(r'台帳|原票|記録|合計|元の|元帳',positive):
+    if re.search(PENDING+r'|送り残|転送待ち',positive) and re.search(r'何件|件数|有無|いくつ|個数',positive):
+        return 'audit'
+    if re.search(r'突き合わせ|照らし合わせ|検算|照合|つじつま',positive) and re.search(r'台帳|原票|記録|合計|元の|元帳',positive):
         return 'integrity'
+    if re.search(r'(?:復旧|復帰|立て直|再起動|戻す|再取得|同期.{0,6}やり直).{0,8}(?:案|手順|段取り)',positive):
+        return 'recover'
     if re.search(r'切り分け|不調|故障|警告|原因',positive) and not re.search(DRAFT,positive):
         return 'diagnose'
+    if re.search(r'在室|滞在人数|(?:会場|展示室).{0,8}(?:中の|内の|にいる).{0,10}(?:人数|何人)|今の滞在(?!時間)',positive):
+        return 'occupancy'
+    if prior is None and re.search(r'累計|通過.{0,7}(?:数|回)|入場.{0,7}合計',positive):
+        return 'count'
     if model is not None:
         first,confidence=model.classify(positive,'goal')[0]
         # The learned head supplies a new goal only when the clause itself is a request.
@@ -131,21 +147,38 @@ class Compiler:
     def revision(self,text,frames):
         if not frames or not re.search(CHANGE,text):
             return None
-        focus='condition' if re.search(CONDITION_FOCUS,text) else 'target' if re.search(TARGET_FOCUS,text) else None
-        if focus is None and self.model is not None and re.search(REF,text) and re.search(r'側|範囲|部分',text):
-            proposed,score=self.model.classify(text,'patch')[0]
+        fragments=branches(text)
+        active=[piece for piece in fragments if not re.search(r'そのまま|変更な[しす]|変えず|ままでいい|手を入れ',piece)]
+        anchor=active[0] if active else text
+        focus='condition' if re.search(CONDITION_FOCUS,anchor) else 'target' if re.search(TARGET_FOCUS,anchor) else None
+        if focus is None and self.model is not None and re.search(REF,anchor) and re.search(r'側|範囲|部分',anchor):
+            proposed,score=self.model.classify(anchor,'patch')[0]
             if score>=.9:
                 focus=proposed
-        delta=selected_value(text)
-        explicit_index=next((i for phrase,i in ORDINAL.items() if phrase in text),None)
-        if not delta or focus is None and explicit_index is None and not re.search(REF,text):
-            return None
+        delta=selected_value(anchor)
+        explicit_index=next((i for phrase,i in ORDINAL.items() if phrase in anchor),None)
         previous=frames[-1]
+        if '戻' in anchor and re.search(REF+r'|初め|最初',anchor):
+            goal=choices(anchor,self.lexicon,None)
+            if not goal:
+                if re.search(r'照合|台帳|検算',anchor):
+                    goal='integrity'
+                elif re.search(r'原因|不調|診断',anchor):
+                    goal='diagnose'
+            earlier=next(([(i,step) for i,step in enumerate(frame) if step['goal']==goal]
+                          for frame in reversed(frames) if any(step['goal']==goal for step in frame)),None)
+            if earlier and len(earlier)==1:
+                previous=[earlier[0][1]]
+                explicit_index=0
+        if not delta and not re.search(r'戻|逆|反対|しないで',text):
+            return None
+        if focus is None and explicit_index is None and not re.search(REF+r'|数え直|前にお願い',text):
+            return None
         if explicit_index is None:
-            matches=[i for i,card in enumerate(previous) if focus!='condition' or card.get('condition_scope')]
-            if len(matches)!=1:
-                return None
-            explicit_index=matches[0]
+            positions=[i for i,card in enumerate(previous) if focus!='condition' or card.get('condition_scope')]
+            if len(positions)!=1:
+                return []
+            explicit_index=positions[0]
         if not -len(previous)<=explicit_index<len(previous):
             return []
         cards=[dict(step) for step in previous]
@@ -154,15 +187,20 @@ class Compiler:
             if not card.get('condition_scope'):
                 return []
             card['condition_scope']={**card['condition_scope'],**delta}
+            if re.search(r'逆|反対',anchor) and not delta and card['condition'] in CONDITION_TYPES:
+                kind=card['condition']
+                card['condition']=kind[3:] if kind.startswith('no_') else 'no_'+kind
         else:
+            if re.search(r'逆|反対',anchor) and not delta and card['side'] in ('in','out'):
+                delta={'side':'out' if card['side']=='in' else 'in'}
             card.update(delta)
-        # A prior request to change the world never survives a scope edit.
+        if len(cards)>1 and not re.search(r'ほか|他|残り|両方|そのまま',text):
+            cards=[card] if card.get('condition')!='decline' else []
         for step in cards:
             if step['permission']=='operate':
                 step['permission']='forbid'
                 step.pop('action',None)
-        if readonly_constraint(text):
-            for step in cards:
+            if readonly_constraint(text):
                 step['permission']='forbid'
         return cards
 
@@ -172,10 +210,26 @@ class Compiler:
             return []
         if CANCEL.search(text) and not re.search(r'集計.{0,8}確定',text):
             renewed=re.split(r'代わりに|その代わり|今度は|かわりに',text)
-            return self.turn(renewed[-1],[]) if len(renewed)>1 else []
+            if len(renewed)>1:
+                rest=self.turn(renewed[-1],[])
+                if frames and len(frames[-1])==1 and re.search(r'その|同じ',renewed[-1]):
+                    for step in rest:
+                        if step['side']=='all':
+                            step.update({k:frames[-1][0][k] for k in SCOPES})
+                        step['permission']='forbid'
+                return rest
+            if frames and re.search(r'一(?:件|つ|番)目.{0,8}(?:続|そのまま)',text):
+                part=frames[-1][0]
+                if part['permission']!='operate':
+                    return [part]
+            return []
         revised=self.revision(text,frames)
         if revised is not None:
             return revised
+        if frames and len(frames[-1])==1 and readonly_constraint(text) and re.search(r'条件が揃|条件はそのまま',text):
+            prior=frames[-1][0]
+            if prior['goal']=='recover' and prior.get('condition'):
+                return [{**{k:v for k,v in prior.items() if k!='action'},'permission':'forbid'}]
         if re.match(r'^(?:それ|同じ|その|さっき|先ほど)',text):
             delta=selected_value(text)
             if frames and len(frames[-1])==1 and delta and not re.search(r'とき|場合|であれば|なら',text):
@@ -202,7 +256,8 @@ class Compiler:
                     continue
             else:
                 body=part
-            explicit=direct_repairs(body) if not prohibit else []
+            is_unresolved_guard=bool(GUARD_END.search(part) and not detected)
+            explicit=direct_repairs(body) if not prohibit and not is_unresolved_guard else []
             if len(explicit)==1:
                 witness=explicit[0]
                 task=Task('recover',Scope(witness['side'],witness['mode'],witness['period']))
@@ -216,8 +271,9 @@ class Compiler:
                 task=make_task(label,body,scope)
                 if task is None or task.goal=='explain':
                     continue
-                permission='forbid' if prohibit else 'read'
-                action=None
+                permission='forbid' if prohibit or re.search(r'(?:対処|操作|実行)を行うのではなく',body) else 'read'
+                supported=direct_repairs(re.sub(r'(?:する|を)?案.{0,8}$','してください',body))
+                action=supported[0]['action'] if label=='recover' and len(supported)==1 else None
             if re.search(WINDOW,body):
                 return []
             steps.append(task)

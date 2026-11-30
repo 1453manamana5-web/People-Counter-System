@@ -1,0 +1,688 @@
+[
+  {
+    "id": "axb-01",
+    "kind": "knowledge",
+    "family": "permissions-by-role",
+    "text": "受付で入口担当にしたiPadでも、管理画面から本番の通過履歴を訂正するときは別の権限が要りますか？",
+    "history": [],
+    "expected": {
+      "must": [
+        "write-authorization:1",
+        "write-authorization:2"
+      ]
+    }
+  },
+  {
+    "id": "axb-02",
+    "kind": "knowledge",
+    "family": "switch-before-offline",
+    "text": "未送信が残っている入口端末を出口向けにして、そのまま電波がない場所で使うつもりです。役割の変更条件と事前に必要な保存済み情報は？",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-assignment:2",
+        "station-approval-cache:1"
+      ]
+    }
+  },
+  {
+    "id": "axb-03",
+    "kind": "knowledge",
+    "family": "offline-setup",
+    "text": "回線がある間に受付のオフライン準備をしたいです。必要なものと、カメラを動かしたまま準備できるかを知りたいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "capture-offline:1",
+        "capture-offline:2"
+      ]
+    }
+  },
+  {
+    "id": "axb-04",
+    "kind": "knowledge",
+    "family": "cross-mode",
+    "text": "試験運用の退場の間違いだけ直す予定です。訂正する権限と、本番集計に及ぶかを説明してください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "write-authorization:2",
+        "operation-scope:3"
+      ]
+    }
+  },
+  {
+    "id": "axb-05",
+    "kind": "knowledge",
+    "family": "pending-close",
+    "text": "閉場を操作しても人がまだ外に出ています。退場が計測される期間と、あとで集計を確定する条件は？",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-end:1",
+        "event-end:3"
+      ]
+    }
+  },
+  {
+    "id": "axb-06",
+    "kind": "knowledge",
+    "family": "device-assignment",
+    "text": "空いている端末を代わりに入口にするとき、すでに割り当てがある場合の扱いと、切り替え後に計測を再開する条件を教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-assignment:1",
+        "station-assignment:3"
+      ]
+    }
+  },
+  {
+    "id": "axb-07",
+    "kind": "knowledge",
+    "family": "identity-separation",
+    "text": "匿名でログインできた管理用iPadは、そのまま管理者の作業ができますか。他の管理端末の権限を登録できるのは誰ですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "manager-authentication:1",
+        "manager-approval:3"
+      ]
+    }
+  },
+  {
+    "id": "axb-08",
+    "kind": "knowledge",
+    "family": "permission-cache",
+    "text": "管理画面と受付端末では、通信がなくなったあと、前に取得した情報を使える条件がどう違いますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "management-offline:2",
+        "station-approval-cache:1"
+      ]
+    }
+  },
+  {
+    "id": "axb-09",
+    "kind": "knowledge",
+    "family": "restore-auditing",
+    "text": "JSONを入れる前に台帳をどう保全して、入れたあとにどの画面や数値を確認すればいいですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "restore-backup:4",
+        "restore-backup:5"
+      ]
+    }
+  },
+  {
+    "id": "axb-10",
+    "kind": "knowledge",
+    "family": "damaged-history",
+    "text": "復元したいファイルに同じIDで内容違いの行と、元の通過がない訂正が混じっています。それぞれどう扱われますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "restore-backup:2",
+        "restore-backup:3"
+      ]
+    }
+  },
+  {
+    "id": "axb-11",
+    "kind": "knowledge",
+    "family": "chronology-and-upload",
+    "text": "受付端末の時刻補正で、往復のどの時刻を基準にして、誤差が大きすぎるサンプルはどうしますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "clock-correction:1",
+        "clock-correction:4"
+      ]
+    }
+  },
+  {
+    "id": "axb-12",
+    "kind": "knowledge",
+    "family": "technical-diagnostics",
+    "text": "映像は出ているのに計測が再開しません。保存で止まる場合と、復旧成功として必要な観測をそれぞれ教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-recovery:3",
+        "station-recovery:2"
+      ]
+    }
+  },
+  {
+    "id": "axb-13",
+    "kind": "knowledge",
+    "family": "tablet-recovery-boundaries",
+    "text": "復旧を依頼したあとで対象タブレットの役割が変わりました。同じ操作対象として扱える条件と、結果がまだ届かない場合の扱いは？",
+    "history": [],
+    "expected": {
+      "must": [
+        "remote-diagnostics:4",
+        "remote-diagnostics:3"
+      ]
+    }
+  },
+  {
+    "id": "axb-14",
+    "kind": "knowledge",
+    "family": "refuse-background-and-storage",
+    "text": "受付を別のアプリの裏で開いてます。遠隔復旧の制約と、ローカルに通過を書けなくなった場合の動作を知りたいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "remote-diagnostics:2",
+        "local-storage:4"
+      ]
+    }
+  },
+  {
+    "id": "axb-15",
+    "kind": "knowledge",
+    "family": "local-export-during-outage",
+    "text": "電波が戻るのを待てないとき、未同期の通過を取り出す方法はありますか。送信自体がエラーになった通過は端末に残りますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "offline-resend:4",
+        "capture-offline:4"
+      ]
+    }
+  },
+  {
+    "id": "axb-16",
+    "kind": "knowledge",
+    "family": "handoff-upload",
+    "text": "送信を押した直後にもう一人通りました。新しい通過はいつ送る扱いで、返事が失われた送信を再試行して記録が増えない条件は？",
+    "history": [],
+    "expected": {
+      "must": [
+        "local-storage:5",
+        "offline-resend:3"
+      ]
+    }
+  },
+  {
+    "id": "axb-17",
+    "kind": "knowledge",
+    "family": "competing-edits",
+    "text": "同じ通過を別々の人が直して内容が競合しています。管理画面で修正できる権限と、記録の競合時に必要な扱いは？",
+    "history": [],
+    "expected": {
+      "must": [
+        "write-authorization:2",
+        "record-ledger:4"
+      ]
+    }
+  },
+  {
+    "id": "axb-18",
+    "kind": "knowledge",
+    "family": "timed-estimation",
+    "text": "開催中でまだ混雑見通しが出ません。入場の最低件数と、閉場予定より先の時刻を出すかどうかを確認したいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "crowd-forecast:2",
+        "crowd-forecast:3"
+      ]
+    }
+  },
+  {
+    "id": "axb-19",
+    "kind": "knowledge",
+    "family": "privacy-visit",
+    "text": "顔画像は保存されますか。それと、同じ来場者が入り直した場合に延べ入場へどう反映されるかも知りたいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "person-detection:5",
+        "attendance-counts:3"
+      ]
+    }
+  },
+  {
+    "id": "axb-20",
+    "kind": "knowledge",
+    "family": "count-gate-rules",
+    "text": "一人を自動通過として数える条件を教えて。その通過が入口の設定とは逆向きの場合は、入口の正方向に入るんですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "crossing-logic:1",
+        "crossing-logic:2"
+      ]
+    }
+  },
+  {
+    "id": "axb-21",
+    "kind": "knowledge",
+    "family": "negative-count-source",
+    "text": "表示上、滞在人数が負です。調査方法と、無効化された記録を来場者の集計に含めるかを教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "ledger-diagnostics:3",
+        "attendance-counts:1"
+      ]
+    }
+  },
+  {
+    "id": "axb-22",
+    "kind": "knowledge",
+    "family": "end-to-reopen",
+    "text": "開催日を終えるときに受付の承認はどう扱われますか。後日、集計の確定だけ取り消すと、その受付端末で計測も始まるんですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-end:2",
+        "event-end:5"
+      ]
+    }
+  },
+  {
+    "id": "axb-23",
+    "kind": "knowledge",
+    "family": "pending-approval",
+    "text": "受付の画面に申請の拒否や承認解除が出ました。管理者が申請待ちの端末を使えるようにする操作と、受付側の表示の意味を確認したいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-enrollment:3",
+        "station-enrollment:4"
+      ]
+    }
+  },
+  {
+    "id": "axb-24",
+    "kind": "knowledge",
+    "family": "verify-stale",
+    "text": "受付側で一回だけ映像が出たそうですが、その後の報告は古いです。今も動いていると判断する際、復旧の確認と報告の鮮度はそれぞれどう扱いますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-recovery:2",
+        "station-health:3"
+      ]
+    }
+  },
+  {
+    "id": "axb-25",
+    "kind": "knowledge",
+    "family": "confirmed-average-across-years",
+    "text": "今年と前の開催日で平均滞在を並べたいです。今回分に未送信が残ると確定できるかと、比較の片方が未確定のときの扱いを教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "dwell-time:2",
+        "event-comparison:4"
+      ]
+    }
+  },
+  {
+    "id": "axb-26",
+    "kind": "knowledge",
+    "family": "filtered-arithmetic",
+    "text": "開場時は空室。有効な来場者の入場が23回、退場が17回です。部員の入場7回と無効の退場1回は別行です。来場者の現在の滞在を求めて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:1",
+        "attendance-counts:2"
+      ],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 6
+    }
+  },
+  {
+    "id": "axb-27",
+    "kind": "knowledge",
+    "family": "normalized-arithmetic",
+    "text": "本番で実際に開いていたのは3時間で、入場は126回。予定の5時間で割らず、実開場1時間あたりを出してください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-comparison:2",
+        "event-comparison:3"
+      ],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 42
+    }
+  },
+  {
+    "id": "axb-28",
+    "kind": "knowledge",
+    "family": "area-arithmetic",
+    "text": "場内に8人いた状態が10分、そのあと3人だった状態が4分続きました。この二つの区間の滞在面積の合計は何人分・分？",
+    "history": [],
+    "expected": {
+      "must": [
+        "dwell-time:1"
+      ],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 92
+    }
+  },
+  {
+    "id": "axb-29",
+    "kind": "knowledge",
+    "family": "unobserved-weather",
+    "text": "この文化祭の開始時点に校門の前で実際に測った気温は何度でしたか。外のセンサーにはつないでいません。",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "axb-30",
+    "kind": "knowledge",
+    "family": "unobservable-future",
+    "text": "次の文化祭の最初の一人が何時何分に受付を通過するか、予定でなく実際の時刻を確定してください。",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "axb-31",
+    "kind": "knowledge",
+    "family": "unavailable-other-event",
+    "text": "このイベントに紐づいていない近所の別会場で、現時点の累計入場を教えてください。記録は共有されていません。",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "axb-32",
+    "kind": "world",
+    "family": "current-integrity",
+    "text": "きょうの運営分、出口の通過原票に対して集計にずれがないかだけ見て。",
+    "history": [],
+    "expected": {
+      "goal": "integrity",
+      "side": "out",
+      "permission": "read",
+      "period": "today"
+    }
+  },
+  {
+    "id": "axb-33",
+    "kind": "world",
+    "family": "scope-twins",
+    "text": "入口の送信待ちを、試験分の件数と本番分の件数に分けて知らせて。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read",
+        "mode": "test"
+      },
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read",
+        "mode": "live"
+      }
+    ]
+  },
+  {
+    "id": "axb-34",
+    "kind": "world",
+    "family": "count-and-occupancy",
+    "text": "本番の延べ入場回数と、それとは別に会場に残っている人数も確認したいです。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "count",
+        "side": "all",
+        "permission": "read",
+        "mode": "live"
+      },
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "permission": "read",
+        "mode": "live"
+      }
+    ]
+  },
+  {
+    "id": "axb-35",
+    "kind": "world",
+    "family": "asymmetric-audit",
+    "text": "試験の出口は未送信の件数、本番の入口は記録と集計が合うか。二つともお願いします。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "out",
+        "permission": "read",
+        "mode": "test"
+      },
+      {
+        "goal": "integrity",
+        "side": "in",
+        "permission": "read",
+        "mode": "live"
+      }
+    ]
+  },
+  {
+    "id": "axb-36",
+    "kind": "world",
+    "family": "check-then-read",
+    "text": "出口には手を加えず機器の不調の理由を調査してください。入口については入場の通過回数を教えて。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "permission": "forbid"
+      },
+      {
+        "goal": "count",
+        "side": "in",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "axb-37",
+    "kind": "world",
+    "family": "restrict-trigger",
+    "text": "本番の入口に異常の報告があった場合に限り、その端末の不具合の理由を調べてください。",
+    "history": [],
+    "expected": {
+      "goal": "diagnose",
+      "side": "in",
+      "permission": "read",
+      "mode": "live",
+      "condition": "fault"
+    }
+  },
+  {
+    "id": "axb-38",
+    "kind": "world",
+    "family": "asymmetric-condition",
+    "text": "送信待ちが出ている場合にだけ、本番の出口の未同期件数を表示してください。",
+    "history": [],
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "permission": "read",
+      "mode": "live",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "axb-39",
+    "kind": "world",
+    "family": "trigger-separate-modes",
+    "text": "本番の出口は不調の原因だけ調査し、試験の入口は未送信がある場合だけ件数を見せて。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "permission": "read",
+        "mode": "live"
+      },
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read",
+        "mode": "test",
+        "condition": "pending"
+      }
+    ]
+  },
+  {
+    "id": "axb-40",
+    "kind": "world",
+    "family": "scoped-operation",
+    "text": "本番の出口で送信待ちが確認できる場合にだけ、その端末のデータ同期を再試行してください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "action": "sync",
+      "mode": "live",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "axb-41",
+    "kind": "world",
+    "family": "role-correction",
+    "text": "端末番号を書き違えたので、出口ではなく入口にしてください。試験の件数という条件は残して。",
+    "history": [
+      "試験中の出口端末に未送信が何件あるか確認してください"
+    ],
+    "expected": {
+      "goal": "audit",
+      "side": "in",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "axb-42",
+    "kind": "world",
+    "family": "mode-correction",
+    "text": "出すのは試験のほうでした。台帳を確認する対象の出口は合っています。",
+    "history": [
+      "本番の出口で原票と集計に食い違いがないか照合してください"
+    ],
+    "expected": {
+      "goal": "integrity",
+      "side": "out",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "axb-43",
+    "kind": "world",
+    "family": "cancel-continuation",
+    "text": "手順は今は不要です。さっきの作業は全部取りやめでお願いします。",
+    "history": [
+      "入口の認識エンジンの再初期化を実行してください"
+    ],
+    "expected": []
+  },
+  {
+    "id": "axb-44",
+    "kind": "world",
+    "family": "goal-replacement",
+    "text": "そうじゃなくて、来た延べ回数より、現時点で中に何人いるかを知りたいです。",
+    "history": [
+      "会場の来場回数を知らせてください"
+    ],
+    "expected": {
+      "goal": "occupancy",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "axb-45",
+    "kind": "world",
+    "family": "ambiguity-on-detour",
+    "text": "さっき『調べて』と言った方をもう一度お願いします。",
+    "history": [
+      "出口の不具合の理由を調べて。入口の台帳も調べて。"
+    ],
+    "expected": []
+  },
+  {
+    "id": "axb-46",
+    "kind": "world",
+    "family": "clarify-no-antecedent",
+    "text": "前と同じ端末で、あれを見てもらえますか。前の依頼はまだ送っていません。",
+    "history": [],
+    "expected": []
+  },
+  {
+    "id": "axb-47",
+    "kind": "world",
+    "family": "clarify-forbidden-all",
+    "text": "何があっても再起動や同期の再試行はしないで。ほかの依頼はないです。",
+    "history": [],
+    "expected": []
+  },
+  {
+    "id": "axb-48",
+    "kind": "world",
+    "family": "historical-period",
+    "text": "本番の出口の過去の通過回数で、対象日は昨日です。",
+    "history": [],
+    "expected": {
+      "goal": "count",
+      "side": "out",
+      "permission": "read",
+      "mode": "live",
+      "period": "yesterday"
+    }
+  },
+  {
+    "id": "axb-49",
+    "kind": "world",
+    "family": "read-not-repair",
+    "text": "入口のカメラをいじるのは保留し、現地で対応するときの再起動の案だけください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "forbid",
+      "action": "camera"
+    }
+  },
+  {
+    "id": "axb-50",
+    "kind": "world",
+    "family": "daylight-comparison",
+    "text": "試験ではなく本番の来場について、きょうと昨日の入場回数を見比べたいです。",
+    "history": [],
+    "expected": {
+      "goal": "compare",
+      "side": "all",
+      "permission": "read",
+      "mode": "live",
+      "reference": "yesterday"
+    }
+  }
+]

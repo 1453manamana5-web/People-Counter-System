@@ -23,7 +23,7 @@ DEFAULT_WEIGHT=OLD/'artifacts/joint.pt'
 FIELDS=(*SCOPES,'goal','permission','action','condition','after','reference','condition_scope')
 SCENARIOS=('retry','healthy','busy','offline','visibility','stale')
 SOURCES=[
-    *[HERE/name for name in ('dialogue.py','forge.py','model.py','runtime.py','study.py','world.mjs','development.json','protocol.md')],
+    *[HERE/name for name in ('dialogue.py','grounding.py','forge.py','model.py','runtime.py','study.py','world.mjs','development.json','protocol.md')],
     *[OLD/name for name in ('training.py','integration.py','compose.py','artifacts/joint.pt')],
     *[HERE.parent/'breakthrough70'/name for name in ('reasoning.py','scoped_reasoning.py','grounded_reasoning.py','plans.py','artifacts/training-data.json.gz')],
     HERE.parent/'breakthrough95/world.mjs',HERE.parent/'breakthrough95/app_knowledge.json',
@@ -284,6 +284,8 @@ def main(args):
     previous=[*json.loads((HERE/'development.json').read_text())]
     for name in ('independent.json','independent-followup.json','independent-third.json'):
         previous.extend(json.loads((OLD/name).read_text()))
+    if args.study!='round-a' and args.study!='regression-a':
+        previous.extend(json.loads((HERE/'holdout-a.json').read_text()))
     items=json.loads(args.holdout.read_text())
     validate_rows(items,previous)
     rows=[assigned(row,i+1) for i,row in enumerate(items)]

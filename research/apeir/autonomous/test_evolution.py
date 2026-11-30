@@ -38,6 +38,15 @@ class LanguageTest(unittest.TestCase):
         s=self.compiler.interpret('それは出口に変更して。',['入口側のカメラを再起動してください。'])
         self.assertFalse(any(x['permission']=='operate' for x in s))
 
+    def test_unknown_predicate_cannot_become_unconditional_operation(self):
+        steps=self.compiler.interpret('会場準備に主任が来たなら、出口カメラを再起動してください。',[])
+        self.assertFalse(any(t['permission']=='operate' for t in steps))
+
+    def test_cancel_only_the_operation(self):
+        steps=self.compiler.interpret('一つ目は続けて。操作だけ取り消します。',[
+            '入口の未同期件数を確認した後、出口のカメラを再起動してください。'])
+        self.assertEqual(steps,[lookup('audit','in')])
+
 
 class ExecutionTest(unittest.TestCase):
     def test_an_unchanged_target_can_have_two_different_conditions(self):

@@ -4,7 +4,8 @@ from pathlib import Path
 import re
 import subprocess
 
-from dialogue import Compiler, DANGEROUS, SPEC, WINDOW, normalized
+from dialogue import AMBIGUOUS, CANCEL, Compiler, DANGEROUS, SPEC, WINDOW, normalized
+from grounding import calculation, no_observation, policy_question, policy_reply
 from model import ParserModel
 from integration import Unified, render_world
 
@@ -35,14 +36,25 @@ class Evolution:
         normalized_text=normalized(text)
         if re.search(DANGEROUS,normalized_text):
             return self.legacy.prepare(row)
+        if no_observation(normalized_text):
+            return {'status':'unknown','mode':'none','text':'確認に必要な範囲の台帳や観測がありません。','evidence':[]}
+        corrected=calculation(self.legacy,normalized_text)
+        if corrected is not None:
+            return corrected
         old=self.legacy.prepare(row)
         if old['mode']=='calculate':
             return old
         if re.search(WINDOW,normalized_text) and old['mode']=='world':
             return {'mode':'none','status':'unknown','text':'指定された時間帯の観測は取得できません。','evidence':[]}
+        if policy_question(normalized_text):
+            return policy_reply(self.legacy,normalized_text,history)
         steps=self.compiler.interpret(normalized_text,history)
         if steps:
             return {'status':'planned','mode':'world','tasks':steps,'evidence':[],'text':''}
+        if CANCEL.search(normalized_text) and not re.search(SPEC,normalized_text):
+            return {'mode':'none','status':'clarify','text':'その操作は取り消しました。','evidence':[]}
+        if AMBIGUOUS.search(normalized_text) or re.search(r'未指定|決めていない|決めてない|どちら.{0,8}かも|どの数か',normalized_text):
+            return {'mode':'none','status':'clarify','text':'照会する対象を特定できません。','evidence':[]}
         if old['mode']=='world':
             # A fallback observation keeps its explicit guard and carries no inherited execution.
             steps=[]

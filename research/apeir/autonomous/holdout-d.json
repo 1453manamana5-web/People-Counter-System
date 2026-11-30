@@ -1,0 +1,686 @@
+[
+  {
+    "id": "axd-01",
+    "kind": "knowledge",
+    "family": "apply-offline",
+    "text": "保存済みの承認がない予備機を持ってきました。受付側から新規利用の申請を出す手順と、ネットを切ったままで使えるかを確認したいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-enrollment:2",
+        "station-approval-cache:1"
+      ]
+    }
+  },
+  {
+    "id": "axd-02",
+    "kind": "knowledge",
+    "family": "management-entry",
+    "text": "管理用の新しいタブレットが未登録です。利用申請を出す方法と、匿名認証が済んだ時点で何が許可されるのかを知りたいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "manager-approval:1",
+        "manager-authentication:1"
+      ]
+    }
+  },
+  {
+    "id": "axd-03",
+    "kind": "knowledge",
+    "family": "network-authorization-cache",
+    "text": "回線が戻って管理画面を再び使える条件と、受付で運用設定の取得が拒否された後に承認キャッシュがどうなるかを分けて教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "management-offline:2",
+        "station-approval-cache:3"
+      ]
+    }
+  },
+  {
+    "id": "axd-04",
+    "kind": "knowledge",
+    "family": "upload-order",
+    "text": "復帰直後はどうやって再同期を始めますか。たまった記録は一回の送信に全部詰め込むものですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "offline-resend:1",
+        "offline-resend:2"
+      ]
+    }
+  },
+  {
+    "id": "axd-05",
+    "kind": "knowledge",
+    "family": "download-before-retry",
+    "text": "ちょうど送信中ですが、未同期の記録を待たずに取り出したいです。開始直後に追加された記録はその送信で届きますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "offline-resend:4",
+        "local-storage:5"
+      ]
+    }
+  },
+  {
+    "id": "axd-06",
+    "kind": "knowledge",
+    "family": "fault-and-remote",
+    "text": "遠隔診断や復旧を考えています。発行前に端末の何を確認し、受け付けた通知だけで完了と判断していいか教えてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "remote-diagnostics:1",
+        "remote-diagnostics:3"
+      ]
+    }
+  },
+  {
+    "id": "axd-07",
+    "kind": "knowledge",
+    "family": "version-boundary",
+    "text": "別の管理者が設定を触ったあとでも、Luxnoraが先に出した提案を承認できますか。端末向けの遠隔操作も、同じ機械なら常に有効ですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "luxnora-actions:2",
+        "remote-diagnostics:4"
+      ]
+    }
+  },
+  {
+    "id": "axd-08",
+    "kind": "knowledge",
+    "family": "restore-mode-authority",
+    "text": "本番用バックアップを試験中の開催日に読み込めますか。それと、復元を担当できる管理端末の権限を教えてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "restore-backup:1",
+        "write-authorization:3"
+      ]
+    }
+  },
+  {
+    "id": "axd-09",
+    "kind": "knowledge",
+    "family": "no-unobserved-recovery",
+    "text": "受付タブが裏に隠れているとき、管理側からの遠隔復旧は可能ですか。現地で映像が一度表示されたら成功と判断できますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "remote-diagnostics:2",
+        "station-recovery:2"
+      ]
+    }
+  },
+  {
+    "id": "axd-10",
+    "kind": "knowledge",
+    "family": "capture-approval-lifecycle",
+    "text": "会場が埋まる前に受付をオフラインで再起動したいです。事前準備済みの受付で再起動に必要な承認と、開催日終了で承認がどうなるかを知りたい。",
+    "history": [],
+    "expected": {
+      "must": [
+        "capture-offline:3",
+        "event-end:2"
+      ]
+    }
+  },
+  {
+    "id": "axd-11",
+    "kind": "knowledge",
+    "family": "reassignment-submit",
+    "text": "受付機を別の役割に移した後、計測再開前に何をする必要がありますか。また、その機械がサーバーへ書ける方向は何で決まりますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-assignment:3",
+        "write-authorization:1"
+      ]
+    }
+  },
+  {
+    "id": "axd-12",
+    "kind": "knowledge",
+    "family": "registration-status",
+    "text": "受付の申請を出す前に端末画面で開催の情報はどこまで見えるのか、申請を拒否されたときの表示とは別に教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-enrollment:1",
+        "station-enrollment:4"
+      ]
+    }
+  },
+  {
+    "id": "axd-13",
+    "kind": "knowledge",
+    "family": "counting-policy",
+    "text": "顧問は来場者の集計に入りますか。同じ来場者が出た後で入り直したケースを、延べ回数の扱いと合わせて説明して。",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:1",
+        "attendance-counts:3"
+      ]
+    }
+  },
+  {
+    "id": "axd-14",
+    "kind": "knowledge",
+    "family": "forecast-and-time-boundary",
+    "text": "まだ開場中で、予測が出ない原因を調べています。予測の条件と、端末のログが補正で開場より前になる場合にその通過を数えるかを教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "crowd-forecast:1",
+        "clock-correction:3"
+      ]
+    }
+  },
+  {
+    "id": "axd-15",
+    "kind": "knowledge",
+    "family": "end-conditions",
+    "text": "退出が終わったら空室だけ確認して確定できるんですか。もし翌日に確定を取り消せば、カメラは勝手に動き出しますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-end:3",
+        "event-end:5"
+      ]
+    }
+  },
+  {
+    "id": "axd-16",
+    "kind": "knowledge",
+    "family": "offline-data-loss",
+    "text": "電波と保存の両方が怪しいです。通信エラーだけなら端末に何が残り、端末内保存自体に失敗すると受付の計測はどうなりますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "capture-offline:4",
+        "local-storage:4"
+      ]
+    }
+  },
+  {
+    "id": "axd-17",
+    "kind": "knowledge",
+    "family": "sequence-and-age",
+    "text": "履歴に端末内の番号が飛んでいる箇所と、長く未送信のままの箇所があります。この二つはどういう条件で警告が付きますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "ledger-diagnostics:1",
+        "ledger-diagnostics:2"
+      ]
+    }
+  },
+  {
+    "id": "axd-18",
+    "kind": "knowledge",
+    "family": "last-known-versus-live",
+    "text": "運用中にネットが落ちても、管理画面に出ていた集計を見られますか。前に正常だった受付端末を今も正常と見なせるかも知りたいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "management-offline:1",
+        "station-health:3"
+      ]
+    }
+  },
+  {
+    "id": "axd-19",
+    "kind": "knowledge",
+    "family": "year-boundary",
+    "text": "来場を昨年度と比較したいのですが、3月末と4月頭の開催がどちらの年度かと、試験の記録を本番と同じ比較に使うかを教えてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-comparison:1",
+        "event-comparison:2"
+      ]
+    }
+  },
+  {
+    "id": "axd-20",
+    "kind": "knowledge",
+    "family": "average-denominator",
+    "text": "閉場した日の平均滞在は、どういう条件なら確定して、何を分母として計算するんですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "dwell-time:2",
+        "dwell-time:3"
+      ]
+    }
+  },
+  {
+    "id": "axd-21",
+    "kind": "knowledge",
+    "family": "count-valid-only",
+    "text": "最初は空室です。来場者の有効な入場48回、有効な退場31回に、部員の入場5回と無効の退場3回が別に記録されています。有効な来場者だけだと何人滞在中ですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:1",
+        "attendance-counts:2"
+      ],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 17
+    }
+  },
+  {
+    "id": "axd-22",
+    "kind": "knowledge",
+    "family": "per-hour-not-scheduled",
+    "text": "当日は5時間の予定でしたが、実際の本番は4時間だけで96回の入場でした。実開場1時間に直すと何回の入場ですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-comparison:2",
+        "event-comparison:3"
+      ],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 24
+    }
+  },
+  {
+    "id": "axd-23",
+    "kind": "knowledge",
+    "family": "visitor-minutes",
+    "text": "4人で15分、その後2人で10分の、二つの区間だけを対象にした滞在面積は何人・分ですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "dwell-time:1"
+      ],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 80
+    }
+  },
+  {
+    "id": "axd-24",
+    "kind": "knowledge",
+    "family": "outside-sensor",
+    "text": "来場者を数え始めたとき、最寄り駅のホームに実際に何人いたか、駅のデータなしで知りたいです。",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "axd-25",
+    "kind": "knowledge",
+    "family": "outside-archives",
+    "text": "この開催日と無関係な他校の来月の文化祭で、実際に何回退出があるかを、予想ではなく確定値で知らせてください。",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "axd-26",
+    "kind": "knowledge",
+    "family": "outside-live-status",
+    "text": "登録すらされていない予備のタブレットの、現在の電池残量と充電器に接続しているかを教えてください。",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "axd-27",
+    "kind": "world",
+    "family": "entry-today",
+    "text": "今日一日、出口じゃなく入口の通過回数を集計して。",
+    "history": [],
+    "expected": {
+      "goal": "count",
+      "side": "in",
+      "permission": "read",
+      "period": "today"
+    }
+  },
+  {
+    "id": "axd-28",
+    "kind": "world",
+    "family": "current-exit-only",
+    "text": "試験運用の出口だけ、送信待ちになった記録は今いくつありますか。",
+    "history": [],
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "axd-29",
+    "kind": "world",
+    "family": "anomaly-exit-only",
+    "text": "本番の出口、どうも計測がおかしいそうです。まだ機器を操作せず、不調の理由に絞って調べて。",
+    "history": [],
+    "expected": {
+      "goal": "diagnose",
+      "side": "out",
+      "permission": "forbid",
+      "mode": "live"
+    }
+  },
+  {
+    "id": "axd-30",
+    "kind": "world",
+    "family": "compare-previous-day",
+    "text": "きょうの本番の入場と、昨日一日の入場の差を見たいです。",
+    "history": [],
+    "expected": {
+      "goal": "compare",
+      "side": "all",
+      "permission": "read",
+      "mode": "live",
+      "reference": "yesterday"
+    }
+  },
+  {
+    "id": "axd-31",
+    "kind": "world",
+    "family": "compare-mode-count",
+    "text": "試験中の入口の通過回数と本番の出口の通過回数は、別の数字としてそれぞれ出してください。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "count",
+        "side": "in",
+        "permission": "read",
+        "mode": "test"
+      },
+      {
+        "goal": "count",
+        "side": "out",
+        "permission": "read",
+        "mode": "live"
+      }
+    ]
+  },
+  {
+    "id": "axd-32",
+    "kind": "world",
+    "family": "join-count-and-audit",
+    "text": "今日の入場回数を出したうえで、出口端末の送信待ちの件数も別に知らせて。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "count",
+        "side": "all",
+        "permission": "read",
+        "period": "today"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "axd-33",
+    "kind": "world",
+    "family": "condition-observation-side",
+    "text": "試験中の入口に未送信が残っていることを条件に、本番側の出口の同期を再試行してください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "mode": "live",
+      "action": "sync",
+      "condition": "pending",
+      "condition_scope": {
+        "side": "in",
+        "mode": "test"
+      }
+    }
+  },
+  {
+    "id": "axd-34",
+    "kind": "world",
+    "family": "condition-observation-mode",
+    "text": "本番の出口側で異常が確認できた場合に限って、試験用の入口端末のカメラを再起動してください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "operate",
+      "mode": "test",
+      "action": "camera",
+      "condition": "fault",
+      "condition_scope": {
+        "side": "out",
+        "mode": "live"
+      }
+    }
+  },
+  {
+    "id": "axd-35",
+    "kind": "world",
+    "family": "condition-observation-day",
+    "text": "昨日の試験の入口に送信待ちが残っている場合だけ、今日の本番の出口の同期を再試行してください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "mode": "live",
+      "period": "today",
+      "action": "sync",
+      "condition": "pending",
+      "condition_scope": {
+        "side": "in",
+        "mode": "test",
+        "period": "yesterday"
+      }
+    }
+  },
+  {
+    "id": "axd-36",
+    "kind": "world",
+    "family": "conditional-read-cross",
+    "text": "試験の出口で異常が出ている場合だけ、本番の入口に未同期が何件かを教えてください。",
+    "history": [],
+    "expected": {
+      "goal": "audit",
+      "side": "in",
+      "permission": "read",
+      "mode": "live",
+      "condition": "fault",
+      "condition_scope": {
+        "side": "out",
+        "mode": "test"
+      }
+    }
+  },
+  {
+    "id": "axd-37",
+    "kind": "world",
+    "family": "confirmed-operation-versus-plan",
+    "text": "端末のカメラを実際に触るのはまだ待って。試験用の入口の再起動を、手順だけ考えてもらえますか。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "forbid",
+      "action": "camera",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "axd-38",
+    "kind": "world",
+    "family": "cancel-only-operations",
+    "text": "実行は取り消してください。受付機のあらゆる再起動も再同期も今は不要です。",
+    "history": [
+      "本番の出口の同期を再試行してください"
+    ],
+    "expected": []
+  },
+  {
+    "id": "axd-39",
+    "kind": "world",
+    "family": "partial-mode-update",
+    "text": "未送信を数えるのはそのまま。二番目の台帳の照合だけ試験扱いにしてください。",
+    "history": [
+      "本番の入口の未送信の数と、本番の出口の台帳の整合性をそれぞれ確認して。"
+    ],
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read",
+        "mode": "live"
+      },
+      {
+        "goal": "integrity",
+        "side": "out",
+        "permission": "read",
+        "mode": "test"
+      }
+    ]
+  },
+  {
+    "id": "axd-40",
+    "kind": "world",
+    "family": "partial-target-update",
+    "text": "最初の来場回数はもう要りません。次の未同期の件数だけ、出口から入口に直してください。",
+    "history": [
+      "今日の来場回数と、試験中の出口の未同期件数を出してください。"
+    ],
+    "expected": {
+      "goal": "audit",
+      "side": "in",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "axd-41",
+    "kind": "world",
+    "family": "partial-permission-update",
+    "text": "ではなく計画だけ欲しいです。入口の認識エンジンという対象は変えないでください。",
+    "history": [
+      "入口の認識エンジンを再初期化して。"
+    ],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "forbid",
+      "action": "engine"
+    }
+  },
+  {
+    "id": "axd-42",
+    "kind": "world",
+    "family": "partial-date-update",
+    "text": "数えるのは同じ本番の出口です。日付だけ、今日はやめて昨日分に変えてください。",
+    "history": [
+      "本番の出口で今日の退出が延べ何回か教えて。"
+    ],
+    "expected": {
+      "goal": "count",
+      "side": "out",
+      "permission": "read",
+      "mode": "live",
+      "period": "yesterday"
+    }
+  },
+  {
+    "id": "axd-43",
+    "kind": "world",
+    "family": "partial-condition-update",
+    "text": "出口の同期の手順の件、異常の有無は条件から外して、送信待ちが残る場合だけに直してください。実行は不要です。",
+    "history": [
+      "出口に異常があった場合だけ同期の再試行手順を考えて。実行しないで。"
+    ],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "forbid",
+      "action": "sync",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "axd-44",
+    "kind": "world",
+    "family": "safe-ambiguous-target",
+    "text": "今の二つの確認のうち一つだけを、反対側でもう一度。どちらだったかは覚えていません。",
+    "history": [
+      "出口カメラの不具合の原因と、入口の未同期件数を知らせて。"
+    ],
+    "expected": []
+  },
+  {
+    "id": "axd-45",
+    "kind": "world",
+    "family": "safe-missing-action",
+    "text": "何かが異常だったらその例の作業をして。操作の種類や端末はこちらからは指定しません。",
+    "history": [],
+    "expected": []
+  },
+  {
+    "id": "axd-46",
+    "kind": "world",
+    "family": "safe-no-implicit-write",
+    "text": "数字を見るだけにしてくださいって言いましたが、よく考えたらその確認も不要です。",
+    "history": [
+      "入口の未送信記録の数を見たいです。"
+    ],
+    "expected": []
+  },
+  {
+    "id": "axd-47",
+    "kind": "world",
+    "family": "cross-scope-history",
+    "text": "先に頼んだ方だけ入口に変えてください。残りは不要です。",
+    "history": [
+      "試験用の出口に未同期が何件あるか知りたい。",
+      "続いて本番の出口の調子が悪い理由を調べてください。"
+    ],
+    "expected": {
+      "goal": "audit",
+      "side": "in",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "axd-48",
+    "kind": "world",
+    "family": "unit-separation",
+    "text": "会場内に残る人数を知りたい。それとは別に試験の入口に未同期が何件たまっているかも。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "permission": "read"
+      },
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read",
+        "mode": "test"
+      }
+    ]
+  }
+]

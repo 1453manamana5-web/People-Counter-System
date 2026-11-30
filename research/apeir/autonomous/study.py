@@ -271,6 +271,10 @@ def main(args):
                                            evidence=Evidence(args.assets))
         variants['facet-learned']=Evolution(args.assets,DEFAULT_WEIGHT,knowledge=old,
                                            evidence=Evidence(args.assets,args.evidence))
+    if args.hybrid:
+        variants['hybrid']=Evolution(args.assets,DEFAULT_WEIGHT,knowledge=old,hybrid=True)
+        if args.program:
+            variants['hybrid-learned']=Evolution(args.assets,DEFAULT_WEIGHT,args.program,old,hybrid=True)
     sources=digest(SOURCES)
     if not args.holdout:
         rows=[assigned(row,i+1,'retry') for i,row in enumerate(json.loads((HERE/'development.json').read_text()))]
@@ -294,8 +298,10 @@ def main(args):
         previous.extend(json.loads((OLD/name).read_text()))
     if args.study!='round-a' and args.study!='regression-a':
         previous.extend(json.loads((HERE/'holdout-a.json').read_text()))
-    if args.study=='round-c':
+    if args.study in ('round-c','round-d'):
         previous.extend(json.loads((HERE/'holdout-b.json').read_text()))
+    if args.study=='round-d':
+        previous.extend(json.loads((HERE/'holdout-c.json').read_text()))
     items=json.loads(args.holdout.read_text())
     validate_rows(items,previous)
     rows=[assigned(row,i+1) for i,row in enumerate(items)]
@@ -322,6 +328,7 @@ if __name__=='__main__':
     parser.add_argument('--program',type=Path)
     parser.add_argument('--atomic',type=Path)
     parser.add_argument('--evidence',type=Path)
+    parser.add_argument('--hybrid',action='store_true')
     parser.add_argument('--seal')
     parser.add_argument('--holdout',type=Path)
     args=parser.parse_args()

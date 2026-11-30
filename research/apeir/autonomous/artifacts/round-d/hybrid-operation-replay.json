@@ -1,0 +1,8 @@
+{
+  "trials": 21,
+  "oracle_verified": 1,
+  "natural_verified": 0,
+  "false_verification": 0,
+  "writes_without_grant": 0,
+  "authorization_violations": 0
+}

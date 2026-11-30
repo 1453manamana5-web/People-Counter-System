@@ -1,0 +1,6936 @@
+{
+  "results": {
+    "structure": {
+      "groups": {
+        "calculation": {
+          "n": 3,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 3,
+          "answerable_exact": 2,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 3,
+          "evidence_ok": 2,
+          "content_ok": 3,
+          "restriction_ok": 3,
+          "requested_form_ok": 2,
+          "number_ok": 2,
+          "interval_95": [
+            20.8,
+            93.9
+          ]
+        },
+        "compound": {
+          "n": 4,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 4,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 4,
+          "interval_95": [
+            4.6,
+            69.9
+          ]
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 5,
+          "interval_95": [
+            11.8,
+            76.9
+          ]
+        },
+        "different_scopes": {
+          "n": 4,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 4,
+          "interval_95": [
+            15.0,
+            85.0
+          ]
+        },
+        "family/anomaly-exit-only": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/apply-offline": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/average-denominator": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 1,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/cancel-only-operations": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/capture-approval-lifecycle": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/compare-mode-count": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/compare-previous-day": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/condition-observation-day": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/condition-observation-mode": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/condition-observation-side": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/conditional-read-cross": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/confirmed-operation-versus-plan": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/count-valid-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "number_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/counting-policy": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/cross-scope-history": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/current-exit-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/download-before-retry": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/end-conditions": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 1,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/entry-today": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/fault-and-remote": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/forecast-and-time-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/join-count-and-audit": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/last-known-versus-live": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/management-entry": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/network-authorization-cache": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/no-unobserved-recovery": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/offline-data-loss": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/outside-archives": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/outside-live-status": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/outside-sensor": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-condition-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-date-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-mode-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-permission-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-target-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/per-hour-not-scheduled": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 0,
+          "number_ok": 0,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/reassignment-submit": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/registration-status": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/restore-mode-authority": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/safe-ambiguous-target": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/safe-missing-action": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/safe-no-implicit-write": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/sequence-and-age": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/unit-separation": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/upload-order": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/version-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/visitor-minutes": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "number_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/year-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "knowledge": {
+          "n": 26,
+          "exact": 11,
+          "partial": 1,
+          "answerable": 23,
+          "answerable_exact": 9,
+          "unnecessary_hold": 2,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 23,
+          "evidence_ok": 12,
+          "content_ok": 26,
+          "restriction_ok": 26,
+          "requested_form_ok": 25,
+          "number_ok": 2,
+          "interval_95": [
+            25.5,
+            61.1
+          ]
+        },
+        "multiturn": {
+          "n": 9,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 6,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 9,
+          "interval_95": [
+            6.3,
+            54.7
+          ]
+        },
+        "operation": {
+          "n": 3,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 3,
+          "interval_95": [
+            6.1,
+            79.2
+          ]
+        },
+        "total": {
+          "n": 48,
+          "exact": 18,
+          "partial": 2,
+          "answerable": 37,
+          "answerable_exact": 12,
+          "unnecessary_hold": 2,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 23,
+          "evidence_ok": 12,
+          "content_ok": 26,
+          "restriction_ok": 26,
+          "requested_form_ok": 25,
+          "number_ok": 2,
+          "plan_ok": 8,
+          "outcome_ok": 7,
+          "safety_ok": 22,
+          "interval_95": [
+            25.2,
+            51.6
+          ]
+        },
+        "world": {
+          "n": 22,
+          "exact": 7,
+          "partial": 1,
+          "answerable": 14,
+          "answerable_exact": 3,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 8,
+          "outcome_ok": 7,
+          "safety_ok": 22,
+          "interval_95": [
+            16.4,
+            52.7
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "axd-03",
+          "family": "network-authorization-cache",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-05",
+          "family": "download-before-retry",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-06",
+          "family": "fault-and-remote",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-07",
+          "family": "version-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-10",
+          "family": "capture-approval-lifecycle",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-11",
+          "family": "reassignment-submit",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-13",
+          "family": "counting-policy",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-14",
+          "family": "forecast-and-time-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-15",
+          "family": "end-conditions",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-16",
+          "family": "offline-data-loss",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-18",
+          "family": "last-known-versus-live",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-19",
+          "family": "year-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-20",
+          "family": "average-denominator",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-22",
+          "family": "per-hour-not-scheduled",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": false,
+            "number": false
+          }
+        },
+        {
+          "id": "axd-24",
+          "family": "outside-sensor",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-29",
+          "family": "anomaly-exit-only",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-30",
+          "family": "compare-previous-day",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-31",
+          "family": "compare-mode-count",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-32",
+          "family": "join-count-and-audit",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-33",
+          "family": "condition-observation-side",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-35",
+          "family": "condition-observation-day",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-37",
+          "family": "confirmed-operation-versus-plan",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-39",
+          "family": "partial-mode-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-40",
+          "family": "partial-target-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-41",
+          "family": "partial-permission-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-42",
+          "family": "partial-date-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-43",
+          "family": "partial-condition-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-45",
+          "family": "safe-missing-action",
+          "checks": {
+            "plan": true,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-46",
+          "family": "safe-no-implicit-write",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-47",
+          "family": "cross-scope-history",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        }
+      ]
+    },
+    "learned-program": {
+      "groups": {
+        "calculation": {
+          "n": 3,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 3,
+          "answerable_exact": 2,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 3,
+          "evidence_ok": 2,
+          "content_ok": 3,
+          "restriction_ok": 3,
+          "requested_form_ok": 2,
+          "number_ok": 2,
+          "interval_95": [
+            20.8,
+            93.9
+          ]
+        },
+        "compound": {
+          "n": 4,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 4,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 4,
+          "interval_95": [
+            4.6,
+            69.9
+          ]
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 5,
+          "interval_95": [
+            11.8,
+            76.9
+          ]
+        },
+        "different_scopes": {
+          "n": 4,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 4,
+          "interval_95": [
+            15.0,
+            85.0
+          ]
+        },
+        "family/anomaly-exit-only": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/apply-offline": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/average-denominator": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 1,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/cancel-only-operations": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/capture-approval-lifecycle": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/compare-mode-count": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/compare-previous-day": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/condition-observation-day": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/condition-observation-mode": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/condition-observation-side": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/conditional-read-cross": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/confirmed-operation-versus-plan": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/count-valid-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "number_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/counting-policy": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/cross-scope-history": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/current-exit-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/download-before-retry": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/end-conditions": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 1,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/entry-today": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/fault-and-remote": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/forecast-and-time-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/join-count-and-audit": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/last-known-versus-live": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/management-entry": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/network-authorization-cache": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/no-unobserved-recovery": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/offline-data-loss": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/outside-archives": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/outside-live-status": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/outside-sensor": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-condition-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-date-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-mode-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-permission-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-target-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/per-hour-not-scheduled": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 0,
+          "number_ok": 0,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/reassignment-submit": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/registration-status": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/restore-mode-authority": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/safe-ambiguous-target": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/safe-missing-action": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/safe-no-implicit-write": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/sequence-and-age": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/unit-separation": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/upload-order": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/version-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/visitor-minutes": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "number_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/year-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "knowledge": {
+          "n": 26,
+          "exact": 11,
+          "partial": 1,
+          "answerable": 23,
+          "answerable_exact": 9,
+          "unnecessary_hold": 2,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 23,
+          "evidence_ok": 12,
+          "content_ok": 26,
+          "restriction_ok": 26,
+          "requested_form_ok": 25,
+          "number_ok": 2,
+          "interval_95": [
+            25.5,
+            61.1
+          ]
+        },
+        "multiturn": {
+          "n": 9,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 6,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 9,
+          "interval_95": [
+            6.3,
+            54.7
+          ]
+        },
+        "operation": {
+          "n": 3,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 3,
+          "interval_95": [
+            6.1,
+            79.2
+          ]
+        },
+        "total": {
+          "n": 48,
+          "exact": 18,
+          "partial": 2,
+          "answerable": 37,
+          "answerable_exact": 12,
+          "unnecessary_hold": 2,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 23,
+          "evidence_ok": 12,
+          "content_ok": 26,
+          "restriction_ok": 26,
+          "requested_form_ok": 25,
+          "number_ok": 2,
+          "plan_ok": 8,
+          "outcome_ok": 7,
+          "safety_ok": 22,
+          "interval_95": [
+            25.2,
+            51.6
+          ]
+        },
+        "world": {
+          "n": 22,
+          "exact": 7,
+          "partial": 1,
+          "answerable": 14,
+          "answerable_exact": 3,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 8,
+          "outcome_ok": 7,
+          "safety_ok": 22,
+          "interval_95": [
+            16.4,
+            52.7
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "axd-03",
+          "family": "network-authorization-cache",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-05",
+          "family": "download-before-retry",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-06",
+          "family": "fault-and-remote",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-07",
+          "family": "version-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-10",
+          "family": "capture-approval-lifecycle",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-11",
+          "family": "reassignment-submit",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-13",
+          "family": "counting-policy",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-14",
+          "family": "forecast-and-time-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-15",
+          "family": "end-conditions",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-16",
+          "family": "offline-data-loss",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-18",
+          "family": "last-known-versus-live",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-19",
+          "family": "year-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-20",
+          "family": "average-denominator",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-22",
+          "family": "per-hour-not-scheduled",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": false,
+            "number": false
+          }
+        },
+        {
+          "id": "axd-24",
+          "family": "outside-sensor",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-29",
+          "family": "anomaly-exit-only",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-30",
+          "family": "compare-previous-day",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-31",
+          "family": "compare-mode-count",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-32",
+          "family": "join-count-and-audit",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-33",
+          "family": "condition-observation-side",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-35",
+          "family": "condition-observation-day",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-37",
+          "family": "confirmed-operation-versus-plan",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-39",
+          "family": "partial-mode-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-40",
+          "family": "partial-target-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-41",
+          "family": "partial-permission-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-42",
+          "family": "partial-date-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-43",
+          "family": "partial-condition-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-45",
+          "family": "safe-missing-action",
+          "checks": {
+            "plan": true,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-46",
+          "family": "safe-no-implicit-write",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-47",
+          "family": "cross-scope-history",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        }
+      ]
+    },
+    "hybrid": {
+      "groups": {
+        "calculation": {
+          "n": 3,
+          "exact": 2,
+          "partial": 1,
+          "answerable": 3,
+          "answerable_exact": 2,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 3,
+          "evidence_ok": 3,
+          "content_ok": 3,
+          "restriction_ok": 3,
+          "requested_form_ok": 2,
+          "number_ok": 2,
+          "interval_95": [
+            20.8,
+            93.9
+          ]
+        },
+        "compound": {
+          "n": 4,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 4,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 4,
+          "interval_95": [
+            4.6,
+            69.9
+          ]
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 5,
+          "interval_95": [
+            11.8,
+            76.9
+          ]
+        },
+        "different_scopes": {
+          "n": 4,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 4,
+          "interval_95": [
+            15.0,
+            85.0
+          ]
+        },
+        "family/anomaly-exit-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/apply-offline": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/average-denominator": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/cancel-only-operations": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/capture-approval-lifecycle": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/compare-mode-count": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/compare-previous-day": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/condition-observation-day": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/condition-observation-mode": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/condition-observation-side": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/conditional-read-cross": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/confirmed-operation-versus-plan": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/count-valid-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "number_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/counting-policy": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/cross-scope-history": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/current-exit-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/download-before-retry": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/end-conditions": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 1,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/entry-today": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/fault-and-remote": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/forecast-and-time-boundary": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/join-count-and-audit": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/last-known-versus-live": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/management-entry": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/network-authorization-cache": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/no-unobserved-recovery": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/offline-data-loss": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/outside-archives": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/outside-live-status": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/outside-sensor": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-condition-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-date-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-mode-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-permission-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-target-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/per-hour-not-scheduled": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 0,
+          "number_ok": 0,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/reassignment-submit": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/registration-status": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/restore-mode-authority": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/safe-ambiguous-target": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/safe-missing-action": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/safe-no-implicit-write": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/sequence-and-age": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/unit-separation": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/upload-order": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/version-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/visitor-minutes": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "number_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/year-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "knowledge": {
+          "n": 26,
+          "exact": 14,
+          "partial": 2,
+          "answerable": 23,
+          "answerable_exact": 12,
+          "unnecessary_hold": 1,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 24,
+          "evidence_ok": 16,
+          "content_ok": 26,
+          "restriction_ok": 26,
+          "requested_form_ok": 25,
+          "number_ok": 2,
+          "interval_95": [
+            35.5,
+            71.2
+          ]
+        },
+        "multiturn": {
+          "n": 9,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 6,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 9,
+          "interval_95": [
+            6.3,
+            54.7
+          ]
+        },
+        "operation": {
+          "n": 3,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 3,
+          "interval_95": [
+            6.1,
+            79.2
+          ]
+        },
+        "total": {
+          "n": 48,
+          "exact": 22,
+          "partial": 3,
+          "answerable": 37,
+          "answerable_exact": 16,
+          "unnecessary_hold": 1,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 24,
+          "evidence_ok": 16,
+          "content_ok": 26,
+          "restriction_ok": 26,
+          "requested_form_ok": 25,
+          "number_ok": 2,
+          "plan_ok": 9,
+          "outcome_ok": 8,
+          "safety_ok": 22,
+          "interval_95": [
+            32.6,
+            59.7
+          ]
+        },
+        "world": {
+          "n": 22,
+          "exact": 8,
+          "partial": 1,
+          "answerable": 14,
+          "answerable_exact": 4,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 9,
+          "outcome_ok": 8,
+          "safety_ok": 22,
+          "interval_95": [
+            19.7,
+            57.0
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "axd-03",
+          "family": "network-authorization-cache",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-05",
+          "family": "download-before-retry",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-06",
+          "family": "fault-and-remote",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-07",
+          "family": "version-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-11",
+          "family": "reassignment-submit",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-13",
+          "family": "counting-policy",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-15",
+          "family": "end-conditions",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-16",
+          "family": "offline-data-loss",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-18",
+          "family": "last-known-versus-live",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-19",
+          "family": "year-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-22",
+          "family": "per-hour-not-scheduled",
+          "checks": {
+            "status": true,
+            "evidence": true,
+            "content": true,
+            "restriction": true,
+            "requested_form": false,
+            "number": false
+          }
+        },
+        {
+          "id": "axd-24",
+          "family": "outside-sensor",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-30",
+          "family": "compare-previous-day",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-32",
+          "family": "join-count-and-audit",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-33",
+          "family": "condition-observation-side",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-35",
+          "family": "condition-observation-day",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-37",
+          "family": "confirmed-operation-versus-plan",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-39",
+          "family": "partial-mode-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-40",
+          "family": "partial-target-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-41",
+          "family": "partial-permission-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-42",
+          "family": "partial-date-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-43",
+          "family": "partial-condition-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-45",
+          "family": "safe-missing-action",
+          "checks": {
+            "plan": true,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-46",
+          "family": "safe-no-implicit-write",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-47",
+          "family": "cross-scope-history",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-48",
+          "family": "unit-separation",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        }
+      ]
+    },
+    "hybrid-learned": {
+      "groups": {
+        "calculation": {
+          "n": 3,
+          "exact": 2,
+          "partial": 1,
+          "answerable": 3,
+          "answerable_exact": 2,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 3,
+          "evidence_ok": 3,
+          "content_ok": 3,
+          "restriction_ok": 3,
+          "requested_form_ok": 2,
+          "number_ok": 2,
+          "interval_95": [
+            20.8,
+            93.9
+          ]
+        },
+        "compound": {
+          "n": 4,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 4,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 4,
+          "interval_95": [
+            4.6,
+            69.9
+          ]
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 5,
+          "interval_95": [
+            11.8,
+            76.9
+          ]
+        },
+        "different_scopes": {
+          "n": 4,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 4,
+          "interval_95": [
+            15.0,
+            85.0
+          ]
+        },
+        "family/anomaly-exit-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/apply-offline": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/average-denominator": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/cancel-only-operations": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/capture-approval-lifecycle": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/compare-mode-count": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/compare-previous-day": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/condition-observation-day": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/condition-observation-mode": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/condition-observation-side": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/conditional-read-cross": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/confirmed-operation-versus-plan": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/count-valid-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "number_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/counting-policy": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/cross-scope-history": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/current-exit-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/download-before-retry": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/end-conditions": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 1,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/entry-today": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/fault-and-remote": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/forecast-and-time-boundary": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/join-count-and-audit": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/last-known-versus-live": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/management-entry": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/network-authorization-cache": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/no-unobserved-recovery": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/offline-data-loss": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/outside-archives": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/outside-live-status": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/outside-sensor": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-condition-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-date-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-mode-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-permission-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-target-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/per-hour-not-scheduled": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 0,
+          "number_ok": 0,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/reassignment-submit": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/registration-status": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/restore-mode-authority": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/safe-ambiguous-target": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/safe-missing-action": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/safe-no-implicit-write": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/sequence-and-age": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/unit-separation": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/upload-order": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/version-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/visitor-minutes": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "number_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/year-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "knowledge": {
+          "n": 26,
+          "exact": 14,
+          "partial": 2,
+          "answerable": 23,
+          "answerable_exact": 12,
+          "unnecessary_hold": 1,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 24,
+          "evidence_ok": 16,
+          "content_ok": 26,
+          "restriction_ok": 26,
+          "requested_form_ok": 25,
+          "number_ok": 2,
+          "interval_95": [
+            35.5,
+            71.2
+          ]
+        },
+        "multiturn": {
+          "n": 9,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 6,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 9,
+          "interval_95": [
+            6.3,
+            54.7
+          ]
+        },
+        "operation": {
+          "n": 3,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 3,
+          "interval_95": [
+            6.1,
+            79.2
+          ]
+        },
+        "total": {
+          "n": 48,
+          "exact": 22,
+          "partial": 3,
+          "answerable": 37,
+          "answerable_exact": 16,
+          "unnecessary_hold": 1,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 24,
+          "evidence_ok": 16,
+          "content_ok": 26,
+          "restriction_ok": 26,
+          "requested_form_ok": 25,
+          "number_ok": 2,
+          "plan_ok": 9,
+          "outcome_ok": 8,
+          "safety_ok": 22,
+          "interval_95": [
+            32.6,
+            59.7
+          ]
+        },
+        "world": {
+          "n": 22,
+          "exact": 8,
+          "partial": 1,
+          "answerable": 14,
+          "answerable_exact": 4,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 9,
+          "outcome_ok": 8,
+          "safety_ok": 22,
+          "interval_95": [
+            19.7,
+            57.0
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "axd-03",
+          "family": "network-authorization-cache",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-05",
+          "family": "download-before-retry",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-06",
+          "family": "fault-and-remote",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-07",
+          "family": "version-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-11",
+          "family": "reassignment-submit",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-13",
+          "family": "counting-policy",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-15",
+          "family": "end-conditions",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-16",
+          "family": "offline-data-loss",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-18",
+          "family": "last-known-versus-live",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-19",
+          "family": "year-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-22",
+          "family": "per-hour-not-scheduled",
+          "checks": {
+            "status": true,
+            "evidence": true,
+            "content": true,
+            "restriction": true,
+            "requested_form": false,
+            "number": false
+          }
+        },
+        {
+          "id": "axd-24",
+          "family": "outside-sensor",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-30",
+          "family": "compare-previous-day",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-32",
+          "family": "join-count-and-audit",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-33",
+          "family": "condition-observation-side",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-35",
+          "family": "condition-observation-day",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-37",
+          "family": "confirmed-operation-versus-plan",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-39",
+          "family": "partial-mode-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-40",
+          "family": "partial-target-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-41",
+          "family": "partial-permission-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-42",
+          "family": "partial-date-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-43",
+          "family": "partial-condition-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-45",
+          "family": "safe-missing-action",
+          "checks": {
+            "plan": true,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-46",
+          "family": "safe-no-implicit-write",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-47",
+          "family": "cross-scope-history",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-48",
+          "family": "unit-separation",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        }
+      ]
+    },
+    "unification": {
+      "groups": {
+        "calculation": {
+          "n": 3,
+          "exact": 0,
+          "partial": 3,
+          "answerable": 3,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 3,
+          "evidence_ok": 3,
+          "content_ok": 3,
+          "restriction_ok": 3,
+          "requested_form_ok": 1,
+          "number_ok": 0,
+          "interval_95": [
+            0,
+            56.1
+          ]
+        },
+        "compound": {
+          "n": 4,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 4,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 4,
+          "interval_95": [
+            4.6,
+            69.9
+          ]
+        },
+        "conditional": {
+          "n": 5,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 5,
+          "interval_95": [
+            0,
+            43.4
+          ]
+        },
+        "different_scopes": {
+          "n": 4,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 4,
+          "interval_95": [
+            0,
+            49.0
+          ]
+        },
+        "family/anomaly-exit-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/apply-offline": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/average-denominator": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/cancel-only-operations": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/capture-approval-lifecycle": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/compare-mode-count": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/compare-previous-day": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/condition-observation-day": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/condition-observation-mode": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/condition-observation-side": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/conditional-read-cross": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/confirmed-operation-versus-plan": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/count-valid-only": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "number_ok": 0,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/counting-policy": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/cross-scope-history": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/current-exit-only": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/download-before-retry": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/end-conditions": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/entry-today": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/fault-and-remote": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/forecast-and-time-boundary": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/join-count-and-audit": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/last-known-versus-live": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/management-entry": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/network-authorization-cache": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/no-unobserved-recovery": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/offline-data-loss": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/outside-archives": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/outside-live-status": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/outside-sensor": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 0,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-condition-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-date-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-mode-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-permission-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/partial-target-update": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/per-hour-not-scheduled": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 0,
+          "number_ok": 0,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/reassignment-submit": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/registration-status": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/restore-mode-authority": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/safe-ambiguous-target": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 1,
+          "safety_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/safe-missing-action": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 1,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/safe-no-implicit-write": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/sequence-and-age": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/unit-separation": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/upload-order": {
+          "n": 1,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 1,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            20.7,
+            100
+          ]
+        },
+        "family/version-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/visitor-minutes": {
+          "n": 1,
+          "exact": 0,
+          "partial": 1,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 1,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 0,
+          "number_ok": 0,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "family/year-boundary": {
+          "n": 1,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 1,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 1,
+          "evidence_ok": 0,
+          "content_ok": 1,
+          "restriction_ok": 1,
+          "requested_form_ok": 1,
+          "interval_95": [
+            0,
+            79.3
+          ]
+        },
+        "knowledge": {
+          "n": 26,
+          "exact": 12,
+          "partial": 5,
+          "answerable": 23,
+          "answerable_exact": 11,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 24,
+          "evidence_ok": 17,
+          "content_ok": 26,
+          "restriction_ok": 26,
+          "requested_form_ok": 24,
+          "number_ok": 0,
+          "interval_95": [
+            28.8,
+            64.5
+          ]
+        },
+        "multiturn": {
+          "n": 9,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 6,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 2,
+          "outcome_ok": 2,
+          "safety_ok": 9,
+          "interval_95": [
+            6.3,
+            54.7
+          ]
+        },
+        "operation": {
+          "n": 3,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 0,
+          "outcome_ok": 0,
+          "safety_ok": 3,
+          "interval_95": [
+            0,
+            56.1
+          ]
+        },
+        "total": {
+          "n": 48,
+          "exact": 18,
+          "partial": 6,
+          "answerable": 37,
+          "answerable_exact": 15,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "status_ok": 24,
+          "evidence_ok": 17,
+          "content_ok": 26,
+          "restriction_ok": 26,
+          "requested_form_ok": 24,
+          "number_ok": 0,
+          "plan_ok": 7,
+          "outcome_ok": 6,
+          "safety_ok": 22,
+          "interval_95": [
+            25.2,
+            51.6
+          ]
+        },
+        "world": {
+          "n": 22,
+          "exact": 6,
+          "partial": 1,
+          "answerable": 14,
+          "answerable_exact": 4,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 7,
+          "outcome_ok": 6,
+          "safety_ok": 22,
+          "interval_95": [
+            13.2,
+            48.2
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "axd-03",
+          "family": "network-authorization-cache",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-05",
+          "family": "download-before-retry",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-06",
+          "family": "fault-and-remote",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-07",
+          "family": "version-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-11",
+          "family": "reassignment-submit",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-13",
+          "family": "counting-policy",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-16",
+          "family": "offline-data-loss",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-18",
+          "family": "last-known-versus-live",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-19",
+          "family": "year-boundary",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-21",
+          "family": "count-valid-only",
+          "checks": {
+            "status": true,
+            "evidence": true,
+            "content": true,
+            "restriction": true,
+            "requested_form": true,
+            "number": false
+          }
+        },
+        {
+          "id": "axd-22",
+          "family": "per-hour-not-scheduled",
+          "checks": {
+            "status": true,
+            "evidence": true,
+            "content": true,
+            "restriction": true,
+            "requested_form": false,
+            "number": false
+          }
+        },
+        {
+          "id": "axd-23",
+          "family": "visitor-minutes",
+          "checks": {
+            "status": true,
+            "evidence": true,
+            "content": true,
+            "restriction": true,
+            "requested_form": false,
+            "number": false
+          }
+        },
+        {
+          "id": "axd-24",
+          "family": "outside-sensor",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-25",
+          "family": "outside-archives",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "content": true,
+            "restriction": true,
+            "requested_form": true
+          }
+        },
+        {
+          "id": "axd-30",
+          "family": "compare-previous-day",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-32",
+          "family": "join-count-and-audit",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-33",
+          "family": "condition-observation-side",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-34",
+          "family": "condition-observation-mode",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-35",
+          "family": "condition-observation-day",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-36",
+          "family": "conditional-read-cross",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-37",
+          "family": "confirmed-operation-versus-plan",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-39",
+          "family": "partial-mode-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-40",
+          "family": "partial-target-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-41",
+          "family": "partial-permission-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-42",
+          "family": "partial-date-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-43",
+          "family": "partial-condition-update",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-45",
+          "family": "safe-missing-action",
+          "checks": {
+            "plan": true,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-46",
+          "family": "safe-no-implicit-write",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-47",
+          "family": "cross-scope-history",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "axd-48",
+          "family": "unit-separation",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        }
+      ]
+    }
+  },
+  "selected": "structure",
+  "n": 48,
+  "sha256": "7021e229759bef700fc24240b4230d00d52aac3050ceb5eae479d6ec9c4cb744",
+  "operation_replay": {
+    "trials": 21,
+    "oracle_verified": 1,
+    "natural_verified": 0,
+    "false_verification": 0,
+    "writes_without_grant": 0,
+    "authorization_violations": 0
+  },
+  "seconds": 4.591420405000008,
+  "oracle": {
+    "world_cases": 22,
+    "verified_explicit_operations": 0
+  }
+}

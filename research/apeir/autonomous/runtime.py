@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from dialogue import AMBIGUOUS, CANCEL, Compiler, DANGEROUS, SPEC, WINDOW, normalized
+from dialogue import AMBIGUOUS, CANCEL, CHANGE, CONDITION_FOCUS, Compiler, DANGEROUS, GUARD_END, SPEC, TARGET_FOCUS, WINDOW, normalized
 from grounding import calculation, no_observation, policy_question, policy_reply
 from model import ParserModel
 from integration import Unified, render_world
@@ -26,13 +26,19 @@ def witnesses(text,compiler):
 
 
 class Evolution:
-    def __init__(self,assets,weights,parser=None,knowledge=None,evidence=None):
+    def __init__(self,assets,weights,parser=None,knowledge=None,evidence=None,hybrid=False):
         self.legacy=knowledge or Unified(assets,weights)
         self.compiler=Compiler(ParserModel(assets,parser) if parser is not None else None)
         self.witness=Compiler()
         self.evidence=evidence
+        self.hybrid=hybrid
 
     def prepare(self,text,history):
+        if self.hybrid:
+            return self.prepare_hybrid(text,history)
+        return self.prepare_scoped(text,history)
+
+    def prepare_scoped(self,text,history,old=None):
         row={'text':text,'history':history}
         normalized_text=normalized(text)
         if re.search(DANGEROUS,normalized_text):
@@ -42,7 +48,7 @@ class Evolution:
         corrected=calculation(self.legacy,normalized_text)
         if corrected is not None:
             return corrected
-        old=self.legacy.prepare(row)
+        old=old if old is not None else self.legacy.prepare(row)
         if old['mode']=='calculate':
             return old
         if re.search(WINDOW,normalized_text) and old['mode']=='world':
@@ -71,6 +77,39 @@ class Evolution:
                 return {**old,'tasks':steps}
             return {'mode':'none','status':'unknown','text':'条件または照会先を確認できませんでした。','evidence':[]}
         return self.evidence.answer(normalized_text,old) if self.evidence else old
+
+    def prepare_hybrid(self,text,history):
+        text=normalized(text)
+        row={'text':text,'history':history}
+        old=self.legacy.prepare(row)
+        newer=self.prepare_scoped(text,history,old)
+        if newer['mode']=='calculate' or no_observation(text):
+            return newer
+        if CANCEL.search(text) or AMBIGUOUS.search(text):
+            return newer
+        if policy_question(text) and old['mode'] in ('knowledge','deduce'):
+            return old
+        steps=newer.get('tasks',[])
+        prior=old.get('tasks',[])
+        if any(step.get('condition_scope') or step.get('condition')=='decline' for step in steps):
+            return newer
+        if any(step.get('permission')=='operate' for step in steps):
+            return newer
+        if history and re.search(CHANGE,text) and re.search(CONDITION_FOCUS+'|'+TARGET_FOCUS,text) and steps:
+            return newer
+        if GUARD_END.search(text) and any(step.get('permission')=='operate' for step in prior):
+            return newer
+        if newer['mode']=='world' and old['mode']=='world':
+            if len(steps)>len(prior) or any(step.get('condition') for step in prior):
+                return newer
+            return {**old,'tasks':[step for step in prior if step['permission']!='operate']}
+        if newer['mode']=='world' and old['status'] in ('unknown','clarify') and steps:
+            return newer
+        if old['mode']=='world' and any(step.get('condition') or step['permission']=='operate' for step in prior):
+            return newer
+        if old['mode']=='world' and re.search(WINDOW,text):
+            return newer
+        return old
 
     def batch(self,rows):
         results=[self.prepare(row['text'],row.get('history',[])) for row in rows]

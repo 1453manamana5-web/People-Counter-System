@@ -65,7 +65,7 @@ export async function requestCounterStation(eventId:string,station:Pick<Station,
     const current=await tx.get(ref);
     if(current.exists()&&current.get("device")!==station.device)throw Error("このSafariには別の端末登録が紐づいています。");
     if(current.get("status")==="approved"||current.get("status")==="pending")return;
-    if(current.exists())tx.update(ref,{status:"pending",pairingIssuedAt:serverTimestamp(),pairingConfirmed:deleteField()});
+    if(current.exists())tx.update(ref,{name:station.name,status:"pending",requestedAt:serverTimestamp(),pairingIssuedAt:serverTimestamp(),pairingConfirmed:deleteField()});
     else tx.set(ref,{...station,status:"pending",requestedAt:serverTimestamp(),pairingIssuedAt:serverTimestamp()});
   },{maxAttempts:1});
 }

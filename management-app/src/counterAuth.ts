@@ -12,7 +12,7 @@ export async function verifyManager():Promise<CounterManager>{
  if(token.signInProvider!=="anonymous")throw denied();
  let grant;try{grant=(await getDocFromServer(doc(getFirebaseDb(),"counterManagers",u.uid))).data();}catch(error){if(authCode(error)==="permission-denied")throw denied("manager/rules-denied","管理者情報を読み取れません。Firebaseの専用ルールが公開済みか確認してください。");throw error;}
  if(auth.currentUser?.uid!==u.uid)throw denied();
- if(!grant)throw denied("manager/grant-missing","この端末は未承認です。表示された端末UIDをFirebaseで承認してください。");
+ if(!grant)throw denied("manager/grant-missing","この端末は未承認です。管理者の承認が必要です。");
  if(grant.enabled!==true||!["admin","subAdmin"].includes(grant.role))throw denied("manager/grant-disabled","管理者の権限が無効、または登録内容が正しくありません。");
  return {uid:u.uid,terminalId:u.uid,role:grant.role,name:typeof grant.name==="string"?grant.name:"管理者"};
 }

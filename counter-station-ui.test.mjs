@@ -12,8 +12,8 @@ test("station UI retains unique control IDs and defaults to the pairing screen",
 });
 test("station screen script and updated ledger shell are available offline",()=>{
  const sw=read("counter-offline.js"),html=read("index.html"),ledger=read("ledger-ui.mjs");
- for(const asset of ["style.css?v=23","ledger-ui.mjs?v=29","station-ui.mjs?v=10"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
- assert.ok(sw.includes("pcs-counter-v31"));assert.ok(ledger.includes("pcs-counter-v31"));
+ for(const asset of ["style.css?v=23","ledger-ui.mjs?v=30","station-ui.mjs?v=11"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
+ assert.ok(sw.includes("pcs-counter-v32"));assert.ok(ledger.includes("pcs-counter-v32"));
 });
 
 test("count screen distinguishes event totals from the standalone trial counter",()=>{const html=read("index.html"),ui=read("station-ui.mjs"),ledger=read("ledger-ui.mjs");assert.match(html,/id="stationCount"/);assert.match(html,/id="total"/);assert.match(ui,/summary\.exits:summary\.entries/);assert.match(ledger,/resultScope === settings/);});

@@ -1,8 +1,9 @@
 # 独立バックエンド構築
 - 専用 Firebase: people-counter-system-aed75。Spark 無料プラン。
 - Authentication の匿名認証を有効にする。管理アプリ・計測アプリは別の Firebase App 名で端末の認証状態を分離する。
-- 管理アプリを通常の Safari で開き、未承認画面の端末UIDを確認する。UIDはブラウザの認証保存領域に依存し、データ消去やプライベートブラウズでは変わりうる。
-- 信頼できる管理者が Firebase Console で Authentication の匿名ユーザーとUIDを照合し、Firestore の counterManagers/{uid} に name (string), role (admin または subAdmin), enabled (boolean: true) を設定する。UIDの申告だけで承認せず、実際の管理端末上の表示を確認する。
+- 最初の管理者と追加の管理者権限は Firebase Console で登録する。管理アプリの「端末UIDを確認」を開き、Authentication の匿名ユーザーと照合する。Firestore の `counterManagers/{uid}` に `name` (string)、`role` (`admin`)、`enabled` (true) を設定する。UIDはブラウザのデータ消去やプライベートブラウズで変わることがある。
+- 追加の管理端末は端末名を入力して「申請する」を押す。管理者は「端末管理」の「管理端末の申請」で実際の端末名とUIDを照合し、副管理者として承認する。承認後、申請した端末の管理画面が自動で開く。
+- 受付端末は「端末管理」で対象の開催日を選び、申請受付が始まったら受付アプリで申請する。管理者は受付端末の一覧で入口・出口を指定して承認する。
 - メール/パスワードの旧アカウントや権限文書は自動削除しないが、新方式では使用できない。不要なら新端末の承認成功後、コンソールで無効化する。
 - 端末の紛失・交換時は enabled を false にして旧UIDを失効させ、新UIDを別途承認する。ログイン操作は不要、管理画面のロックはUIDを維持する。
-- CI 成功を確認してから firestore.rules を専用 Firebase Console で公開する。GitHub Pages は main 更新時にテスト後自動公開する。既存QRシステムは変更しない。
+- CI 成功を確認してから `firestore.rules` を専用 Firebase で公開する。管理端末の申請機能を含む版は、ルール公開の完了後に `main` へマージする。GitHub Pages は `main` 更新時にテスト後自動公開する。

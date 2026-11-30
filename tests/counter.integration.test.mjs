@@ -31,6 +31,17 @@ const managerModules=(db,uid)=>{
 };
 const stationModule=(db,uid,code)=>load("counter-app/src/counterSync.ts",{"./firebaseClient":adapter(db,uid),"../public/people-counter/station-command.mjs":{...commands,pairingCode:()=>code}});
 const dbFor=(env,uid)=>env.authenticatedContext(uid,{firebase:{sign_in_provider:"anonymous"}}).firestore();
+const managerRequests=(db,uid)=>load("management-app/src/counterManagerRequests.ts",{"../../counter-app/src/managerFirebaseClient":adapter(db,uid)});
+
+function takeSnapshot(subscribe, matches){
+ return new Promise((resolve,reject)=>{
+  let stop=()=>{};
+  const timer=setTimeout(()=>{stop();reject(Error("Timed out waiting for approval snapshot"));},15000);
+  stop=subscribe(value=>{
+   if(matches(value)){clearTimeout(timer);stop();resolve(value);}
+  },()=>{});
+ });
+}
 function untilRecords(data,day,mode,count){
  return new Promise((resolve,reject)=>{
   let stop=()=>{};
@@ -61,7 +72,25 @@ test("real modules: event → two stations → trial → live → offline retry 
   assert.deepEqual(await entry.listCounterEnrollmentDays(),[{id:day,name:"Integration",date:"2027-11-13"}]);
   await assert.rejects(firestore.setDoc(firestore.doc(entryDb,"counterEnrollmentDays",day),{name:"fake",date:"2027-11-13"}),{code:"permission-denied"});
   await entry.requestCounterStation(day,{name:"入口",device:inDevice,role:"in"});
-  await entry.requestCounterStation(day,{name:"入口",device:inDevice,role:"in"}); // repeat application is idempotent
+  await entry.requestCounterStation(day,{name:"変更しない",device:inDevice,role:"in"}); // pending identity stays stable
+  const pendingEntry=await takeSnapshot((next,unavailable)=>admin.data.subscribeCounterEvent(day,"live",{
+   config(){}, operations(){}, stations(snapshot){
+    if(snapshot.source==="server")next(snapshot.data);
+    if(snapshot.source==="error")unavailable();
+   }
+  }),rows=>rows.some(row=>row.uid==="entrance"&&row.status==="pending"));
+  assert.equal(pendingEntry.find(row=>row.uid==="entrance").name,"入口");
+  const retryDevice=crypto.randomUUID();
+  await env.withSecurityRulesDisabled(async ctx=>{
+   const previous=new Date(Date.now()-60000);
+   await firestore.setDoc(firestore.doc(ctx.firestore(),"events",day,"counterDevices","retry"),{
+    name:"旧端末名",device:retryDevice,role:"in",status:"rejected",requestedAt:previous,pairingIssuedAt:previous
+   });
+  });
+  const retry=stationModule(dbFor(env,"retry"),"retry","552302");
+  await retry.requestCounterStation(day,{name:"再申請した端末",device:retryDevice,role:"in"});
+  const retried=await retry.readCounterStation(day);
+  assert.deepEqual([retried.name,retried.status],["再申請した端末","pending"]);
   await assert.rejects(firestore.getDocs(firestore.collection(entryDb,"events",day,"counterDevices")),{code:"permission-denied"});
   await exit.requestCounterStation(day,{name:"出口",device:outDevice,role:"out"});
   assert.equal((await entry.readCounterStation(day)).status,"pending");
@@ -134,4 +163,32 @@ test("real modules: event → two stations → trial → live → offline retry 
   await assert.rejects(admin.data.saveCounterStation(day,"exit",{status:"approved"}),/終了した開催日/);
   await assert.rejects(exit.readCounterConfig(day,"live"),{code:"permission-denied"});
  }finally{for(const store of stores)store.close();await env.cleanup();}
+});
+
+test("real modules: manager application reaches the inbox and approval grants access to the original installation", {timeout:45000}, async()=>{
+ const env=await initializeTestEnvironment({projectId:"demo-people-counter",firestore:{rules:readFileSync("firestore.rules","utf8")}});
+ try {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async ctx=>firestore.setDoc(firestore.doc(ctx.firestore(),"counterManagers","approver"),{name:"Admin",role:"admin",enabled:true}));
+  const applicantDb=dbFor(env,"applicant"), applicant=managerRequests(applicantDb,"applicant");
+  const admin=managerRequests(dbFor(env,"approver"),"approver");
+  const watchApplicant=status=>takeSnapshot((next,unavailable)=>applicant.watchOwnManagerRequest("applicant",next,unavailable),row=>row?.status===status);
+  const inbox=()=>takeSnapshot(admin.watchPendingManagerRequests,rows=>rows.length===1);
+  const incoming=inbox();
+  await applicant.requestManagerAccess("applicant"," 受付本部iPad ");
+  const [original]=await incoming;
+  assert.equal(original.name,"受付本部iPad");
+  assert.equal((await watchApplicant("pending")).uid,"applicant");
+  await admin.decideManagerRequest(original,"rejected");
+  await watchApplicant("rejected");
+  await applicant.requestManagerAccess("applicant","本部の管理iPad");
+  const [latest]=await inbox();
+  await assert.rejects(admin.decideManagerRequest(original,"approved"),/更新されました/);
+  const approved=watchApplicant("approved");
+  await admin.decideManagerRequest(latest,"approved");
+  await approved;
+  const grant=await firestore.getDocFromServer(firestore.doc(applicantDb,"counterManagers","applicant"));
+  assert.deepEqual(grant.data(),{name:"本部の管理iPad",role:"subAdmin",enabled:true});
+  await firestore.getDocsFromServer(firestore.collection(applicantDb,"counterEvents"));
+ } finally {await env.cleanup();}
 });

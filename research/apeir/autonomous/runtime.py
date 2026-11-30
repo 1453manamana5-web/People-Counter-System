@@ -26,10 +26,11 @@ def witnesses(text,compiler):
 
 
 class Evolution:
-    def __init__(self,assets,weights,parser=None,knowledge=None):
+    def __init__(self,assets,weights,parser=None,knowledge=None,evidence=None):
         self.legacy=knowledge or Unified(assets,weights)
         self.compiler=Compiler(ParserModel(assets,parser) if parser is not None else None)
         self.witness=Compiler()
+        self.evidence=evidence
 
     def prepare(self,text,history):
         row={'text':text,'history':history}
@@ -47,7 +48,8 @@ class Evolution:
         if re.search(WINDOW,normalized_text) and old['mode']=='world':
             return {'mode':'none','status':'unknown','text':'指定された時間帯の観測は取得できません。','evidence':[]}
         if policy_question(normalized_text):
-            return policy_reply(self.legacy,normalized_text,history)
+            grounded=policy_reply(self.legacy,normalized_text,history)
+            return self.evidence.answer(normalized_text,grounded) if self.evidence else grounded
         steps=self.compiler.interpret(normalized_text,history)
         if steps:
             return {'status':'planned','mode':'world','tasks':steps,'evidence':[],'text':''}
@@ -68,7 +70,7 @@ class Evolution:
             if steps and not re.search(SPEC,normalized_text):
                 return {**old,'tasks':steps}
             return {'mode':'none','status':'unknown','text':'条件または照会先を確認できませんでした。','evidence':[]}
-        return old
+        return self.evidence.answer(normalized_text,old) if self.evidence else old
 
     def batch(self,rows):
         results=[self.prepare(row['text'],row.get('history',[])) for row in rows]

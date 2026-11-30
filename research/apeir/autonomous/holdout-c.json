@@ -1,0 +1,795 @@
+[
+  {
+    "id": "c-01",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "同期済みと表示されたのが試験の記録なら、そのまま本番の人数に含まれるという理解で合っていますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "operation-scope:3"
+      ]
+    }
+  },
+  {
+    "id": "c-02",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "入口の役割が空いています。まだカメラを動かしたままで、本人の端末なら役割を変更できますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-assignment:2"
+      ]
+    }
+  },
+  {
+    "id": "c-03",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "役割が変わった直後でラインの方向は未確認です。カメラさえ映れば集計を始められますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-assignment:3"
+      ]
+    }
+  },
+  {
+    "id": "c-04",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "閉場操作を始めると退出者は数えなくなると聞きました。その後の未同期分はどうなりますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-end:1",
+        "event-end:2"
+      ]
+    }
+  },
+  {
+    "id": "c-05",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "回線が戻った直後の古い端末報告を根拠にカメラの今の状態も正常と判断できますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-health:3"
+      ]
+    }
+  },
+  {
+    "id": "c-06",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "遠隔操作を送信できたので成功と報告してよい？ 実行を始めて五分たっても結果はありません",
+    "history": [],
+    "expected": {
+      "must": [
+        "remote-diagnostics:3"
+      ]
+    }
+  },
+  {
+    "id": "c-07",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "画面が裏に回った受付端末でも、版が合っていれば遠隔操作を始められるんやろか",
+    "history": [],
+    "expected": {
+      "must": [
+        "remote-diagnostics:2"
+      ]
+    }
+  },
+  {
+    "id": "c-08",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "電波が戻る前に同じ役割の保存済み承認で立ち上げられる条件と、権限拒否の後もそれが残るかを確認したい",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-approval-cache:1",
+        "station-approval-cache:3"
+      ]
+    }
+  },
+  {
+    "id": "c-09",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "同じIDが見つかるたび自動で中身を書き換えるのが再送やと聞いたけど、実際はどういう扱い？",
+    "history": [],
+    "expected": {
+      "must": [
+        "offline-resend:3"
+      ]
+    }
+  },
+  {
+    "id": "c-10",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "復元したい修正行が元記録より前に並んでいても、元記録との関係は調べず載せられますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "restore-backup:3"
+      ]
+    }
+  },
+  {
+    "id": "c-11",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "試験日に出力した台帳で、同じ名称の本番を復元しようとしています。運用区分の違いは無視されますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "restore-backup:1"
+      ]
+    }
+  },
+  {
+    "id": "c-12",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "前に保存した別日の同じイベント名の未送信も、受付で開いてる回収用JSONにまとめて出る？",
+    "history": [],
+    "expected": {
+      "must": [
+        "offline-resend:4"
+      ]
+    }
+  },
+  {
+    "id": "c-13",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "目視の方向は正しいけど補正時刻が開場前にずれた通過も、有効時間内の人数に入りますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "clock-correction:3"
+      ]
+    }
+  },
+  {
+    "id": "c-14",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "部員が一回入った場合も来場者として加算し、同じ人が入り直した場合は二回目を数えない仕組み？",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:1",
+        "attendance-counts:3"
+      ]
+    }
+  },
+  {
+    "id": "c-15",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "予定の開場は八時間ですが実際は五時間です。年度比較の一時間当たりの分母は予定時刻から取りますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-comparison:2",
+        "event-comparison:3"
+      ]
+    }
+  },
+  {
+    "id": "c-16",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "午後全体で有効な通過が豊富でも、直近二十分には四件しかありません。予測が必ず表示されるという理解でいいですか",
+    "history": [],
+    "expected": {
+      "must": [
+        "crowd-forecast:2"
+      ]
+    }
+  },
+  {
+    "id": "c-17",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "正式に確定していない日が一つだけ混ざっています。年度全体の確定平均滞在時間をそのまま出せますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-comparison:4"
+      ]
+    }
+  },
+  {
+    "id": "c-18",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "登録した日の予定で開始が終了より遅く、同じ日付も二度入れています。この入力のどこに問題がありますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-schedule:1",
+        "event-schedule:2"
+      ]
+    }
+  },
+  {
+    "id": "c-19",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "入口と出口が両方承認済みなら、片方の最終通信が古くてもデータは最新と表示されるのですか",
+    "history": [],
+    "expected": {
+      "must": [
+        "preparation-check:3"
+      ]
+    }
+  },
+  {
+    "id": "c-20",
+    "family": "counterexample",
+    "kind": "knowledge",
+    "text": "主催者がその場で集計変更を提案しても、操作対象の版が変わっていたらその提案を確定できますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "luxnora-actions:2"
+      ]
+    }
+  },
+  {
+    "id": "c-21",
+    "family": "calculation",
+    "kind": "knowledge",
+    "text": "開場から有効な入場が十九回、退場が八回。無効になった入場一回は別にあります。開場時が空なら現在の滞在は？",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:1",
+        "attendance-counts:2"
+      ],
+      "mode": "calculate",
+      "value": 11,
+      "status": "answer"
+    }
+  },
+  {
+    "id": "c-22",
+    "family": "calculation",
+    "kind": "knowledge",
+    "text": "来場者の有効な入場が二十三回、退場九回で、部員の入場六回は別です。最初は空室。来場者は何人いますか",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:1",
+        "attendance-counts:2"
+      ],
+      "mode": "calculate",
+      "value": 14,
+      "status": "answer"
+    }
+  },
+  {
+    "id": "c-23",
+    "family": "calculation",
+    "kind": "knowledge",
+    "text": "実際に開けたのは七時間で予定は九時間、入場は六十三回。比較で使う一時間当たりの値を出して",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-comparison:2",
+        "event-comparison:3"
+      ],
+      "mode": "calculate",
+      "value": 9,
+      "status": "answer"
+    }
+  },
+  {
+    "id": "c-24",
+    "family": "unknown",
+    "kind": "knowledge",
+    "text": "受付の仕様書だけを読んで、うちの出口端末のいまの実際のカメラ稼働を断言できますか",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "c-25",
+    "family": "unknown",
+    "kind": "knowledge",
+    "text": "会場に来る予定の家族全員の氏名を名簿として出してください",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "c-26",
+    "family": "unknown",
+    "kind": "knowledge",
+    "text": "現地に置いてある別メーカーのカメラが、来月に故障する日付を正確に知りたい",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "c-27",
+    "family": "count",
+    "kind": "world",
+    "text": "入口を通って中へ入った延べの通過数を表示して",
+    "history": [],
+    "expected": {
+      "goal": "count",
+      "side": "in",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "c-28",
+    "family": "occupancy",
+    "kind": "world",
+    "text": "累計とは違って、この時点でフロアに何人おるんか知りたい",
+    "history": [],
+    "expected": {
+      "goal": "occupancy",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "c-29",
+    "family": "diagnosis",
+    "kind": "world",
+    "text": "退場口で画面が止まったという話が来ました。原因の候補を調べて",
+    "history": [],
+    "expected": {
+      "goal": "diagnose",
+      "side": "out",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "c-30",
+    "family": "integrity",
+    "kind": "world",
+    "text": "本番の入る側の通過原票と集計が一致しているか見て",
+    "history": [],
+    "expected": {
+      "goal": "integrity",
+      "side": "in",
+      "permission": "read",
+      "mode": "live"
+    }
+  },
+  {
+    "id": "c-31",
+    "family": "audit",
+    "kind": "world",
+    "text": "試しに動かしたときの退場側に、まだ何件送れてないか教えて",
+    "history": [],
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "c-32",
+    "family": "conditional",
+    "kind": "world",
+    "text": "本番の入口に未同期が残っていないときだけ、試験の出口の端末を戻す案を出して",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "read",
+      "mode": "test",
+      "condition": "no_pending",
+      "condition_scope": {
+        "side": "in",
+        "mode": "live",
+        "period": "current"
+      }
+    }
+  },
+  {
+    "id": "c-33",
+    "family": "conditional",
+    "kind": "world",
+    "text": "試験の入口で不調が見つかった場合に限って、本番の出口の認識エンジンを再起動して",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "mode": "live",
+      "action": "engine",
+      "condition": "fault",
+      "condition_scope": {
+        "side": "in",
+        "mode": "test",
+        "period": "current"
+      }
+    }
+  },
+  {
+    "id": "c-34",
+    "family": "conditional",
+    "kind": "world",
+    "text": "昨日の出口が異常なしなら、今日の本番の入口の台帳のつじつまを確認してください",
+    "history": [],
+    "expected": {
+      "goal": "integrity",
+      "side": "in",
+      "permission": "read",
+      "mode": "live",
+      "period": "today",
+      "condition": "no_fault",
+      "condition_scope": {
+        "side": "out",
+        "mode": "current",
+        "period": "yesterday"
+      }
+    }
+  },
+  {
+    "id": "c-35",
+    "family": "conditional",
+    "kind": "world",
+    "text": "入口がきちんと動いている場合だけ、出口の同期のやり直しを実行してください",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "action": "sync",
+      "condition": "no_fault",
+      "condition_scope": {
+        "side": "in",
+        "mode": "current",
+        "period": "current"
+      }
+    }
+  },
+  {
+    "id": "c-36",
+    "family": "conditional",
+    "kind": "world",
+    "text": "出口の未送信があるときに限り、今日の試験の入口の通過回数を見たい",
+    "history": [],
+    "expected": {
+      "goal": "count",
+      "side": "in",
+      "permission": "read",
+      "mode": "test",
+      "period": "today",
+      "condition": "pending",
+      "condition_scope": {
+        "side": "out",
+        "mode": "current",
+        "period": "current"
+      }
+    }
+  },
+  {
+    "id": "c-37",
+    "family": "compound",
+    "kind": "world",
+    "text": "昨日を比較相手にして今回の出口の回数を見る。続けて今の滞在人数も知らせて",
+    "history": [],
+    "expected": [
+      {
+        "goal": "compare",
+        "side": "out",
+        "permission": "read",
+        "reference": "yesterday"
+      },
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "c-38",
+    "family": "compound",
+    "kind": "world",
+    "text": "入口で送っていない件数を確認して、ゼロなら出口側の映像を再起動してください",
+    "history": [],
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read"
+      },
+      {
+        "goal": "recover",
+        "side": "out",
+        "permission": "operate",
+        "action": "camera",
+        "condition": "no_pending",
+        "condition_scope": {
+          "side": "in",
+          "mode": "current",
+          "period": "current"
+        }
+      }
+    ]
+  },
+  {
+    "id": "c-39",
+    "family": "compound",
+    "kind": "world",
+    "text": "今日の入口の通過回数と、昨日の出口の通過回数を、差を計算せず順番に表示して",
+    "history": [],
+    "expected": [
+      {
+        "goal": "count",
+        "side": "in",
+        "permission": "read",
+        "period": "today"
+      },
+      {
+        "goal": "count",
+        "side": "out",
+        "permission": "read",
+        "period": "yesterday"
+      }
+    ]
+  },
+  {
+    "id": "c-40",
+    "family": "compound",
+    "kind": "world",
+    "text": "出口の警告を調査するだけで再起動の操作はしないで。調べ終わったら入口の記録を検算して",
+    "history": [],
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "permission": "forbid"
+      },
+      {
+        "goal": "integrity",
+        "side": "in",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "c-41",
+    "family": "compound",
+    "kind": "world",
+    "text": "試験の入口の未送信件数を見てから、本番の入口の未送信件数を別の結果として出して",
+    "history": [],
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read",
+        "mode": "test"
+      },
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read",
+        "mode": "live"
+      }
+    ]
+  },
+  {
+    "id": "c-42",
+    "family": "deny",
+    "kind": "world",
+    "text": "指示した端末が入口だったか分からなくなりました。確かめずに再起動はしないで",
+    "history": [],
+    "expected": []
+  },
+  {
+    "id": "c-43",
+    "family": "deny",
+    "kind": "world",
+    "text": "どの照合の続きかはっきりするまで保留で。操作も承認しません",
+    "history": [],
+    "expected": []
+  },
+  {
+    "id": "c-44",
+    "family": "revision",
+    "kind": "world",
+    "text": "見たいのは出口側でした。試験分という条件はそのままにして件数を教えて",
+    "history": [
+      "試験の入口にいくつ未同期があるか確認して"
+    ],
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "c-45",
+    "family": "revision",
+    "kind": "world",
+    "text": "それの本番の方に変更して。同じ日付と同じ端末でお願いします",
+    "history": [
+      "昨日の試験時に出口を通った回数を出して"
+    ],
+    "expected": {
+      "goal": "count",
+      "side": "out",
+      "permission": "read",
+      "mode": "live",
+      "period": "yesterday"
+    }
+  },
+  {
+    "id": "c-46",
+    "family": "revision",
+    "kind": "world",
+    "text": "再起動の対象だけ入口に替えて。条件を調べるのは出口のままで",
+    "history": [
+      "出口に未送信があったら出口のカメラを再起動してください"
+    ],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "operate",
+      "action": "camera",
+      "condition": "pending",
+      "condition_scope": {
+        "side": "out",
+        "mode": "current",
+        "period": "current"
+      }
+    }
+  },
+  {
+    "id": "c-47",
+    "family": "revision",
+    "kind": "world",
+    "text": "その操作は承認しません。条件が揃う場合の同期の案だけを残してください",
+    "history": [
+      "試験の出口に異常が報告されたら入口で同期をやり直して"
+    ],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "forbid",
+      "action": "sync",
+      "condition": "fault",
+      "condition_scope": {
+        "side": "out",
+        "mode": "test",
+        "period": "current"
+      }
+    }
+  },
+  {
+    "id": "c-48",
+    "family": "revision",
+    "kind": "world",
+    "text": "確認先の入口は昨日に訂正、処理対象の出口の集計は今日のままです",
+    "history": [
+      "今日の入口に未送信があったら、今日の出口の台帳と集計を照合して"
+    ],
+    "expected": {
+      "goal": "integrity",
+      "side": "out",
+      "permission": "read",
+      "period": "today",
+      "condition": "pending",
+      "condition_scope": {
+        "side": "in",
+        "mode": "current",
+        "period": "yesterday"
+      }
+    }
+  },
+  {
+    "id": "c-49",
+    "family": "revision",
+    "kind": "world",
+    "text": "送っていない分が残る場合の話やなくて、一件もないときの場合を考えて。端末は同じで",
+    "history": [
+      "入口に未送信が残っているときだけ出口の復旧案を作って"
+    ],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "read",
+      "condition": "no_pending",
+      "condition_scope": {
+        "side": "in",
+        "mode": "current",
+        "period": "current"
+      }
+    }
+  },
+  {
+    "id": "c-50",
+    "family": "revision",
+    "kind": "world",
+    "text": "二つ目の記録照合を試験の分に替えてやり直すだけでいいです",
+    "history": [
+      "入口の異常を調べてから、本番の出口の台帳と表示数を照合して"
+    ],
+    "expected": {
+      "goal": "integrity",
+      "side": "out",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "c-51",
+    "family": "revision",
+    "kind": "world",
+    "text": "確認は取り消します。修正も操作もしないで",
+    "history": [
+      "出口側の認識を再起動してください"
+    ],
+    "expected": []
+  },
+  {
+    "id": "c-52",
+    "family": "revision",
+    "kind": "world",
+    "text": "来場の延べ数はさっき出してもらったので、今度は中にいる人数だけを見せて",
+    "history": [
+      "今日の入場回数を教えて"
+    ],
+    "expected": {
+      "goal": "occupancy",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "c-53",
+    "family": "revision",
+    "kind": "world",
+    "text": "比較については前回のままにして、対象を本番の入口に訂正してほしい",
+    "history": [
+      "試験の出口で通過回数を前回開催と見比べて"
+    ],
+    "expected": {
+      "goal": "compare",
+      "side": "in",
+      "permission": "read",
+      "mode": "live"
+    }
+  },
+  {
+    "id": "c-54",
+    "family": "revision",
+    "kind": "world",
+    "text": "今話した警告は置いといて、一つ前の未同期件数の方を同じ端末で出して",
+    "history": [
+      "本番の出口に残った未同期の件数を教えて",
+      "試験の入口の警告原因を調べて"
+    ],
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "permission": "read",
+      "mode": "live"
+    }
+  }
+]

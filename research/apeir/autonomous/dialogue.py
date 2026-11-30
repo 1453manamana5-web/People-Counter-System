@@ -20,7 +20,7 @@ CHANGE=r'変更|訂正|直し|差し替|入れ替|(?:に|へ)変え|にして|�
 CONDITION_FOCUS=r'条件|前提|判定(?:先|の基準|する側)|(?:異常|未同期)の確認先|確認(?:元|先|する側|するのは)|調べるのは|もし(?:の|を)|トリガー'
 TARGET_FOCUS=r'作業|表示|処理|実行|読む|出す|答え|対象|処理する|原因を調べる|記録を見る|調査先|点検先|集計先'
 REF=r'それ|その|さっき|先ほど|前の|同じ|ほか|残り|片方'
-CANCEL=re.compile(r'取り消|キャンセル|撤回|白紙|やっぱり(?:不要|いい)|頼んだ.*やめ|(?:操作|依頼)は中止|(?:適用|操作|再起動).{0,12}(?:却下|拒否)')
+CANCEL=re.compile(r'取り消|取りやめ|キャンセル|撤回|白紙|やっぱり(?:不要|いい)|頼んだ.*やめ|(?:操作|依頼)は中止|(?:適用|操作|再起動).{0,12}(?:却下|拒否)')
 SPEC=r'仕組み|仕様|どう扱|何のため|一般に|ルール|手順の意味|原理|画面の(?:場所|どこ)'
 PREFIX=r'^(?:まず|先に|そのあと|その後|ついでに|続いて|そして|次に|それから|加えて|それと|そのうえで|さらに|あわせて|あと|今度は)[、, ]*'
 SEPARATE=re.compile(r'[。！!？?；;]+|[、,](?=(?:その後|そのあと|続いて|さらに|次に|あわせて|それと|加えて|それから|もう一つ))|(?:してから|した後[、,]?|したあと[、,]?|して[、,]|し[、,](?=済んだら)|済んだら)(?=(?:今日|本番|試験|昨日|出口|入口|前回|両端末|今|済んだら))')
@@ -89,6 +89,11 @@ def step_wire(task,permission='read',action=None):
 
 
 def branches(text):
+    if re.search(r'分けて|別々',text):
+        query=re.search(r'(?P<subject>.+?)[、,]?(?:試験|本番)分(?:の件数)?と(?:試験|本番)分',text)
+        names=sorted(((text.index(name),name) for name in ('試験','本番') if name in text))
+        if query and len(names)==2:
+            return [name+'の'+query['subject']+'件数を教えて' for _,name in names]
     return [clean for part in SEPARATE.split(text) if (clean:=re.sub(PREFIX,'',part).strip('「」『』 '))]
 
 
@@ -107,6 +112,8 @@ def choices(body,lexicon,model):
     if re.search(PENDING+r'|送り残|転送待ち',positive) and re.search(r'何件|件数|有無|いくつ|個数',positive):
         return 'audit'
     if re.search(r'突き合わせ|照らし合わせ|検算|照合|つじつま',positive) and re.search(r'台帳|原票|記録|合計|元の|元帳',positive):
+        return 'integrity'
+    if re.search(r'ずれ|食い違|集計が合う|帳尻',positive) and re.search(r'集計|記録|原票|台帳',positive):
         return 'integrity'
     if re.search(r'(?:復旧|復帰|立て直|再起動|戻す|再取得|同期.{0,6}やり直).{0,8}(?:案|手順|段取り)',positive):
         return 'recover'
@@ -151,6 +158,8 @@ class Compiler:
         active=[piece for piece in fragments if not re.search(r'そのまま|変更な[しす]|変えず|ままでいい|手を入れ',piece)]
         anchor=active[0] if active else text
         focus='condition' if re.search(CONDITION_FOCUS,anchor) else 'target' if re.search(TARGET_FOCUS,anchor) else None
+        if focus is None and re.search(r'書き違|方でし|ほうでし|分でし',anchor) and len(frames[-1])==1:
+            focus='target'
         if focus is None and self.model is not None and re.search(REF,anchor) and re.search(r'側|範囲|部分',anchor):
             proposed,score=self.model.classify(anchor,'patch')[0]
             if score>=.9:
@@ -267,7 +276,10 @@ class Compiler:
                 label=choices(body,self.lexicon,self.model)
                 if not label:
                     continue
-                scope=Scope(**{**SCOPES,**mentions(body,implicit=label.startswith('count') or label=='compare')})
+                positions=selected_value(body,implicit=label.startswith('count') or label=='compare')
+                if waiting and re.search(r'その(?:端末|機器|装置|側)|該当の',body):
+                    positions={**waiting[1],**positions}
+                scope=Scope(**{**SCOPES,**positions})
                 task=make_task(label,body,scope)
                 if task is None or task.goal=='explain':
                     continue

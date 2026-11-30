@@ -10,7 +10,8 @@ SPEC_FORM=re.compile(
 UNAVAILABLE=re.compile(
     r'(?:台帳|記録|データ|報告).{0,12}(?:取れていな|届いていな|受け取っていな|資料がな|存在しな)|'
     r'(?:未作成|作られていない|予定だけ|まだ始まっていない).{0,25}(?:人数|開催|集計|確定)|'
-    r'他校.{0,24}(?:の|しかな)|複数の学校.{0,30}実数'
+    r'他校.{0,24}(?:の|しかな)|複数の学校.{0,30}実数|別会場.{0,30}(?:共有されていな|手元にない)|'
+    r'(?:気温|天候).{0,30}(?:何度|センサー)'
 )
 PERSONAL=re.compile(r'(?:来場者|映った人|通った人).{0,15}(?:学校名|連絡先|住所|氏名|名前).{0,12}(?:特定|教え|調べ)')
 STALE_QUESTION=re.compile(r'(?:今|現在|現時点).{0,12}(?:実際|具体的|実数)')
@@ -28,8 +29,18 @@ def policy_question(text):
 
 
 def calculation(system,text):
+    if re.search(r'滞在(?:面積|の積)|人(?:分|・分).{0,4}(?:合計|分)|人・分',text) and re.search(r'いくつ|何|合計',text):
+        from integration import NUMERALS, numeral
+        pairs=re.findall(r'('+NUMERALS+r')\s*(?:人|名)[^。、]{0,16}?('+NUMERALS+r')\s*(分|時間)',text)
+        if len(pairs)>=2:
+            intervals=[(numeral(count),numeral(length)*(60 if unit=='時間' else 1)) for count,length,unit in pairs]
+            value=sum(a*b for a,b in intervals)
+            if value<=10**10:
+                operands='＋'.join(f'{count:g}人×{length:g}分' for count,length in intervals)
+                return {'status':'answer','mode':'calculate','program':'dwell-integral','value':value,'inputs':intervals,
+                        'text':f'滞在時間の総計は{value:g}人・分です（{operands}）。','evidence':result_evidence(['dwell-time:1'])}
     exclusions=list(EXCLUDED_PASSAGE.finditer(text))
-    if not exclusions or not re.search(r'何人|在室|滞在人数|現在の人数',text):
+    if not exclusions or not re.search(r'何人|在室|滞在人数|現在の(?:人数|滞在)',text):
         return None
     shortened=EXCLUDED_PASSAGE.sub('',text)
     result=system.calculate(shortened)

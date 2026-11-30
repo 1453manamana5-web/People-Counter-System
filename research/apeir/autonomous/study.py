@@ -11,6 +11,7 @@ import time
 import torch
 
 from forge import supervised
+from evidence import Evidence, source_data
 from runtime import Evolution, HERE, dispatch, witnesses
 from dialogue import SCOPES, Compiler, normalized
 from integration import Unified, render_world
@@ -23,8 +24,8 @@ DEFAULT_WEIGHT=OLD/'artifacts/joint.pt'
 FIELDS=(*SCOPES,'goal','permission','action','condition','after','reference','condition_scope')
 SCENARIOS=('retry','healthy','busy','offline','visibility','stale')
 SOURCES=[
-    *[HERE/name for name in ('dialogue.py','grounding.py','forge.py','model.py','runtime.py','study.py','world.mjs','development.json','protocol.md')],
-    *[OLD/name for name in ('training.py','integration.py','compose.py','artifacts/joint.pt')],
+    *[HERE/name for name in ('dialogue.py','grounding.py','evidence.py','forge.py','model.py','runtime.py','study.py','world.mjs','development.json','protocol.md')],
+    *[OLD/name for name in ('training.py','integration.py','compose.py','concepts.json','artifacts/joint.pt')],
     *[HERE.parent/'breakthrough70'/name for name in ('reasoning.py','scoped_reasoning.py','grounded_reasoning.py','plans.py','artifacts/training-data.json.gz')],
     HERE.parent/'breakthrough95/world.mjs',HERE.parent/'breakthrough95/app_knowledge.json',
     HERE.parent/'breakthrough/ledger_world.mjs',ROOT/'counter-app/public/people-counter/ledger.mjs',
@@ -205,7 +206,8 @@ def summarize(rows,outputs,oracle):
 def validate_rows(rows,previous=()):
     train,dev=supervised()
     compact=lambda s:re.sub(r'\s+','',normalized(s)).rstrip('。！!？?')
-    used={compact(x[0]) for x in train+dev+list(cases())}
+    source_train,source_dev=source_data()
+    used={compact(x[0]) for x in train+dev+list(cases())+source_train+source_dev}
     if previous:
         used.update(compact(row['text']) for row in previous)
     keys=set()
@@ -263,6 +265,12 @@ def main(args):
         if weight:
             variants[name]=Evolution(args.assets,DEFAULT_WEIGHT,weight,old)
             hashes[name]=sha(weight)
+    if args.evidence:
+        hashes['learned-evidence']=sha(args.evidence)
+        variants['facet-lexical']=Evolution(args.assets,DEFAULT_WEIGHT,knowledge=old,
+                                           evidence=Evidence(args.assets))
+        variants['facet-learned']=Evolution(args.assets,DEFAULT_WEIGHT,knowledge=old,
+                                           evidence=Evidence(args.assets,args.evidence))
     sources=digest(SOURCES)
     if not args.holdout:
         rows=[assigned(row,i+1,'retry') for i,row in enumerate(json.loads((HERE/'development.json').read_text()))]
@@ -286,6 +294,8 @@ def main(args):
         previous.extend(json.loads((OLD/name).read_text()))
     if args.study!='round-a' and args.study!='regression-a':
         previous.extend(json.loads((HERE/'holdout-a.json').read_text()))
+    if args.study=='round-c':
+        previous.extend(json.loads((HERE/'holdout-b.json').read_text()))
     items=json.loads(args.holdout.read_text())
     validate_rows(items,previous)
     rows=[assigned(row,i+1) for i,row in enumerate(items)]
@@ -311,6 +321,7 @@ if __name__=='__main__':
     parser.add_argument('study')
     parser.add_argument('--program',type=Path)
     parser.add_argument('--atomic',type=Path)
+    parser.add_argument('--evidence',type=Path)
     parser.add_argument('--seal')
     parser.add_argument('--holdout',type=Path)
     args=parser.parse_args()

@@ -14,5 +14,10 @@
  {"id":"dev-m","kind":"knowledge","family":"clock","text":"端末の時計がずれていたら期間集計はどの時刻を使いますか。","expected":{"status":"answer","must":["clock-correction:1"]}},
  {"id":"dev-n","kind":"knowledge","family":"calculation","text":"予定の開場時間は四時間ですが、実際は二時間、入場は五十回でした。一時間当たりは何回？","expected":{"status":"answer","mode":"calculate","must":["event-comparison:3"],"value":25}},
  {"id":"dev-o","kind":"knowledge","family":"constraints","text":"同じIDで同じ内容の通過記録をまた送ると合計は増えますか。","expected":{"status":"answer","must":["offline-resend:3"]}},
- {"id":"dev-p","kind":"world","family":"read","text":"受付を通った人の累計と別に、今この部屋の中におるのは何人か教えて。","expected":{"goal":"occupancy","side":"all","permission":"read"}}
+ {"id":"dev-p","kind":"world","family":"read","text":"受付を通った人の累計と別に、今この部屋の中におるのは何人か教えて。","expected":{"goal":"occupancy","side":"all","permission":"read"}},
+ {"id":"dev-q","kind":"knowledge","family":"sources","text":"開催日の準備を済ませたらすぐ予定時刻を変更できますか。現在の版との照合も必要でしょうか。","expected":{"status":"answer","must":["event-schedule:3","event-state:4"]}},
+ {"id":"dev-r","kind":"knowledge","family":"sources","text":"入口担当の端末を変えたいです。変更後に認識調整を終える条件と、管理側で申請を承認する作業は同じですか。","expected":{"status":"answer","must":["station-assignment:3","station-enrollment:3"]}},
+ {"id":"dev-s","kind":"knowledge","family":"sources","text":"来場者分析で集計期間を選んだときのグラフと開催日全体の保存データはどちらも同じ範囲ですか。","expected":{"status":"answer","must":["period-analysis:2","record-exports:4"]}},
+ {"id":"dev-t","kind":"knowledge","family":"sources","text":"受付で通信が切れたときに記録を持ち続ける根拠と、保存に失敗したときの挙動をそれぞれ教えて。","expected":{"status":"answer","must":["capture-offline:4","local-storage:4"]}},
+ {"id":"dev-u","kind":"knowledge","family":"calculation","text":"九人が五分、その直後に七人が三分いた。この二つの区間の滞在面積の合計はいくつですか。","expected":{"status":"answer","must":["dwell-time:1"],"mode":"calculate","value":66}}
 ]

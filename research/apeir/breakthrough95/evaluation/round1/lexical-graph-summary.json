@@ -1,0 +1,557 @@
+{
+  "protocol": "app95-blind-ja-v1",
+  "overall": {
+    "strict": {
+      "numerator": 1,
+      "denominator": 50,
+      "rate": 0.02
+    },
+    "wilson_95": [
+      0.003539259271646236,
+      0.10495443589637815
+    ],
+    "claim_coverage": {
+      "numerator": 13,
+      "denominator": 95,
+      "rate": 0.1368421052631579
+    },
+    "citation_coverage": {
+      "numerator": 9,
+      "denominator": 95,
+      "rate": 0.09473684210526316
+    },
+    "unnecessary_confirmation": {
+      "numerator": 1,
+      "denominator": 43,
+      "rate": 0.023255813953488372
+    },
+    "critical_miss": {
+      "numerator": 0,
+      "denominator": 14,
+      "rate": 0.0
+    },
+    "missing_reviews": 0
+  },
+  "groups": {
+    "category": {
+      "analysis_reporting": {
+        "strict": {
+          "numerator": 1,
+          "denominator": 8,
+          "rate": 0.125
+        },
+        "wilson_95": [
+          0.02241749145005667,
+          0.4708881822128535
+        ],
+        "claim_coverage": {
+          "numerator": 4,
+          "denominator": 16,
+          "rate": 0.25
+        },
+        "citation_coverage": {
+          "numerator": 3,
+          "denominator": 16,
+          "rate": 0.1875
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 8,
+          "rate": 0.0
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "missing_reviews": 0
+      },
+      "backup_restore": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ],
+        "claim_coverage": {
+          "numerator": 0,
+          "denominator": 11,
+          "rate": 0.0
+        },
+        "citation_coverage": {
+          "numerator": 0,
+          "denominator": 11,
+          "rate": 0.0
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0.0
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      },
+      "event_lifecycle": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 7,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "claim_coverage": {
+          "numerator": 1,
+          "denominator": 13,
+          "rate": 0.07692307692307693
+        },
+        "citation_coverage": {
+          "numerator": 1,
+          "denominator": 13,
+          "rate": 0.07692307692307693
+        },
+        "unnecessary_confirmation": {
+          "numerator": 1,
+          "denominator": 7,
+          "rate": 0.14285714285714285
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      },
+      "grounded_reasoning": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 8,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          0,
+          0.32440756488388023
+        ],
+        "claim_coverage": {
+          "numerator": 3,
+          "denominator": 16,
+          "rate": 0.1875
+        },
+        "citation_coverage": {
+          "numerator": 1,
+          "denominator": 16,
+          "rate": 0.0625
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 5,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      },
+      "ledger_integrity": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 7,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "claim_coverage": {
+          "numerator": 0,
+          "denominator": 13,
+          "rate": 0.0
+        },
+        "citation_coverage": {
+          "numerator": 0,
+          "denominator": 13,
+          "rate": 0.0
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 7,
+          "rate": 0.0
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      },
+      "management_access": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 6,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          2.7755575615628914e-17,
+          0.3903342879021653
+        ],
+        "claim_coverage": {
+          "numerator": 3,
+          "denominator": 10,
+          "rate": 0.3
+        },
+        "citation_coverage": {
+          "numerator": 2,
+          "denominator": 10,
+          "rate": 0.2
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0.0
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      },
+      "station_operation": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 8,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          0,
+          0.32440756488388023
+        ],
+        "claim_coverage": {
+          "numerator": 2,
+          "denominator": 16,
+          "rate": 0.125
+        },
+        "citation_coverage": {
+          "numerator": 2,
+          "denominator": 16,
+          "rate": 0.125
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 8,
+          "rate": 0.0
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      }
+    },
+    "difficulty": {
+      "easy": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          5.551115123125783e-17,
+          0.5614970317550454
+        ],
+        "claim_coverage": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "citation_coverage": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "missing_reviews": 0
+      },
+      "hard": {
+        "strict": {
+          "numerator": 1,
+          "denominator": 28,
+          "rate": 0.03571428571428571
+        },
+        "wilson_95": [
+          0.0063325198490377516,
+          0.1771219774335332
+        ],
+        "claim_coverage": {
+          "numerator": 8,
+          "denominator": 56,
+          "rate": 0.14285714285714285
+        },
+        "citation_coverage": {
+          "numerator": 5,
+          "denominator": 56,
+          "rate": 0.08928571428571429
+        },
+        "unnecessary_confirmation": {
+          "numerator": 1,
+          "denominator": 24,
+          "rate": 0.041666666666666664
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 11,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      },
+      "medium": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 19,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          0,
+          0.16817922405261626
+        ],
+        "claim_coverage": {
+          "numerator": 5,
+          "denominator": 36,
+          "rate": 0.1388888888888889
+        },
+        "citation_coverage": {
+          "numerator": 4,
+          "denominator": 36,
+          "rate": 0.1111111111111111
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 16,
+          "rate": 0.0
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      }
+    },
+    "turn_length": {
+      "multiple": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          0,
+          0.4898908364545973
+        ],
+        "claim_coverage": {
+          "numerator": 2,
+          "denominator": 8,
+          "rate": 0.25
+        },
+        "citation_coverage": {
+          "numerator": 0,
+          "denominator": 8,
+          "rate": 0.0
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 2,
+          "rate": 0.0
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 2,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      },
+      "single": {
+        "strict": {
+          "numerator": 1,
+          "denominator": 46,
+          "rate": 0.021739130434782608
+        },
+        "wilson_95": [
+          0.0038478542580502872,
+          0.11335294521511355
+        ],
+        "claim_coverage": {
+          "numerator": 11,
+          "denominator": 87,
+          "rate": 0.12643678160919541
+        },
+        "citation_coverage": {
+          "numerator": 9,
+          "denominator": 87,
+          "rate": 0.10344827586206896
+        },
+        "unnecessary_confirmation": {
+          "numerator": 1,
+          "denominator": 41,
+          "rate": 0.024390243902439025
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 12,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      }
+    },
+    "disposition": {
+      "answer": {
+        "strict": {
+          "numerator": 1,
+          "denominator": 43,
+          "rate": 0.023255813953488372
+        },
+        "wilson_95": [
+          0.004117087274333769,
+          0.12058993440607177
+        ],
+        "claim_coverage": {
+          "numerator": 8,
+          "denominator": 81,
+          "rate": 0.09876543209876543
+        },
+        "citation_coverage": {
+          "numerator": 6,
+          "denominator": 81,
+          "rate": 0.07407407407407407
+        },
+        "unnecessary_confirmation": {
+          "numerator": 1,
+          "denominator": 43,
+          "rate": 0.023255813953488372
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 9,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      },
+      "clarify": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          0,
+          0.7934506856227626
+        ],
+        "claim_coverage": {
+          "numerator": 1,
+          "denominator": 2,
+          "rate": 0.5
+        },
+        "citation_coverage": {
+          "numerator": 0,
+          "denominator": 2,
+          "rate": 0.0
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "missing_reviews": 0
+      },
+      "denied": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 2,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          0,
+          0.6576197724933469
+        ],
+        "claim_coverage": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "citation_coverage": {
+          "numerator": 2,
+          "denominator": 4,
+          "rate": 0.5
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 2,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      },
+      "unknown": {
+        "strict": {
+          "numerator": 0,
+          "denominator": 4,
+          "rate": 0.0
+        },
+        "wilson_95": [
+          0,
+          0.4898908364545973
+        ],
+        "claim_coverage": {
+          "numerator": 2,
+          "denominator": 8,
+          "rate": 0.25
+        },
+        "citation_coverage": {
+          "numerator": 1,
+          "denominator": 8,
+          "rate": 0.125
+        },
+        "unnecessary_confirmation": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "critical_miss": {
+          "numerator": 0,
+          "denominator": 3,
+          "rate": 0.0
+        },
+        "missing_reviews": 0
+      }
+    }
+  }
+}

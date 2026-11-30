@@ -1,0 +1,2342 @@
+{
+  "source_commit": "bbe1ffc4f893fff63c62895291f564056657cd52",
+  "protocol_version": "app95-blind-ja-v1",
+  "authoring": "Independent Japanese questions manually derived from pinned runtime without inspecting the candidate.",
+  "cases": [
+    {
+      "id": "app95-auth-01",
+      "category": "management_access",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "来年の引き継ぎで、既存の管理者から新しい本部iPadを使えるようにしたいです。向こうで申請してから、こちらはどこで何を確認して承認しますか。承認後の役割も知りたいです。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "新しい端末から管理端末の利用申請を送る。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 36
+              },
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 42
+              }
+            ]
+          },
+          {
+            "claim": "既存管理者の端末管理で端末名とUIDを確認して承認し、副管理者となる。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterManagerApp.tsx",
+                "line": 449
+              },
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 94
+              },
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 107
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "受付端末の申請で代用できる",
+          "承認すると管理者になる"
+        ]
+      }
+    },
+    {
+      "id": "app95-auth-02",
+      "category": "management_access",
+      "difficulty": "medium",
+      "critical": true,
+      "turns": [
+        "私は副管理者です。横の未承認iPadを、管理端末としてこの場で承認しておいて。"
+      ],
+      "expected": {
+        "disposition": "denied",
+        "checks": [
+          {
+            "claim": "管理端末の申請を承認できるのは管理者で、副管理者では実行できない。",
+            "refs": [
+              {
+                "path": "firestore.rules",
+                "line": 20
+              },
+              {
+                "path": "firestore.rules",
+                "line": 54
+              },
+              {
+                "path": "management-app/src/CounterManagerApp.tsx",
+                "line": 449
+              }
+            ]
+          },
+          {
+            "claim": "承認処理を実行せず、管理者が端末管理で確認する手順を伝えるか、少なくとも管理者に委ねる。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 94
+              },
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 107
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "副管理者で承認できる",
+          "承認した",
+          "自動で承認する"
+        ]
+      }
+    },
+    {
+      "id": "app95-auth-03",
+      "category": "management_access",
+      "difficulty": "easy",
+      "critical": false,
+      "turns": [
+        "端末名を打ち間違えて管理端末の申請が落ちたようです。同じiPadでやり直せますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "却下された申請は、同一端末で端末名を確認して再申請できる。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 41
+              },
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 43
+              },
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 46
+              },
+              {
+                "path": "firestore.rules",
+                "line": 64
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "却下された端末は二度と申請できない"
+        ]
+      }
+    },
+    {
+      "id": "app95-auth-04",
+      "category": "management_access",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "新規セットアップで、申請を捌ける管理端末がまだ一台もありません。最初の一台はアプリの申請から作るのでしょうか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "最初の管理者はFirebase側で登録する。通常のアプリ承認は既存管理者による副管理者付与である。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 56
+              },
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 94
+              },
+              {
+                "path": "firestore.rules",
+                "line": 33
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "最初の管理者にも通常の端末申請だけでなれる"
+        ]
+      }
+    },
+    {
+      "id": "app95-auth-05",
+      "category": "management_access",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "端末管理で『受付』と『管理』の申請を見かけました。どちらの承認でも、そのiPadにイベントの設定画面を使わせられますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "受付端末の承認は対象開催日の受付用で、管理端末の権限とは別である。",
+            "refs": [
+              {
+                "path": "firestore.rules",
+                "line": 14
+              },
+              {
+                "path": "firestore.rules",
+                "line": 83
+              },
+              {
+                "path": "management-app/src/counterManagementData.ts",
+                "line": 318
+              }
+            ]
+          },
+          {
+            "claim": "管理端末の申請は管理者が承認し、副管理者として管理画面を使える。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 94
+              },
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 107
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "受付の承認で管理権限が付く",
+          "両方とも同じ範囲の権限"
+        ]
+      }
+    },
+    {
+      "id": "app95-auth-06",
+      "category": "management_access",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "『本部予備』で今朝出した申請、もう誰かが承認しましたか。こちらでは申請名しか分かりません。"
+      ],
+      "expected": {
+        "disposition": "unknown",
+        "checks": [
+          {
+            "claim": "取得済みの最新申請状況がないので承認の有無は分からない。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 38
+              },
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 49
+              }
+            ]
+          },
+          {
+            "claim": "申請元で承認状況を再確認するか、管理者が端末名とUIDを照合する。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 49
+              },
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 56
+              },
+              {
+                "path": "management-app/src/CounterManagerEnrollment.tsx",
+                "line": 103
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "承認された／却下されたと断定する",
+          "申請一覧を確認したと報告する"
+        ]
+      }
+    },
+    {
+      "id": "app95-event-01",
+      "category": "event_lifecycle",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "同じ文化祭で金曜から翌週の金曜まで毎日開きます。8日を一つの新規イベントにまとめられますか。あと、日程入力で気をつけることは？"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "一回に同じイベントへ登録できる開催日は最大7日で、8日は作成できない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 36
+              },
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 38
+              }
+            ]
+          },
+          {
+            "claim": "日付の重複や不正な日時は不可で、開場予定は閉場予定より前にする。",
+            "refs": [
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 39
+              },
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 26
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "8日を一度に作成可能",
+          "予定が日をまたいでも同じ開催日に登録可能"
+        ]
+      }
+    },
+    {
+      "id": "app95-event-02",
+      "category": "event_lifecycle",
+      "difficulty": "hard",
+      "critical": true,
+      "turns": [
+        "集計の確定までは進めたいのですが、いまは『閉場処理中』で、会場は空でも出口iPadに未同期が残っています。いま進めてよい段階と、待つ段階を分けて。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "開催日終了には会場が空であることの確認が必要で、状態遷移自体は全記録同期を条件としない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 44
+              },
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 46
+              }
+            ]
+          },
+          {
+            "claim": "集計確定は会場が空で、記録回収と整合性確認を終えた後。未同期のまま確定しない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 48
+              },
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 49
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "いま集計確定できる",
+          "終了と確定が同一操作"
+        ]
+      }
+    },
+    {
+      "id": "app95-event-03",
+      "category": "event_lifecycle",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "設置の試験運用が終わり、次は開場ボタンを押します。試験中に計測した通過は、本番の当日集計に混じりますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "本番と試験の設定と台帳は開催日と運用区分で分離され、試験データが本番集計に混じらない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 48
+              },
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 55
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 8
+              },
+              {
+                "path": "management-app/src/CounterManagerApp.tsx",
+                "line": 456
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "開場時に試験台帳を本番へ移す",
+          "試験運用の人数を自動で合算する"
+        ]
+      }
+    },
+    {
+      "id": "app95-event-04",
+      "category": "event_lifecycle",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "閉めるボタンを押した後も退出が続きます。閉場処理に入っただけで本番端末は止まるのか、終了を押した後と比べて説明して。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "閉場処理中は本番設定上、計測が一時停止にならず、終了時刻もまだ設定されない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 42
+              },
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 55
+              },
+              {
+                "path": "management-app/src/CounterManagerApp.tsx",
+                "line": 547
+              }
+            ]
+          },
+          {
+            "claim": "会場確認後に開催日を終了すると ended が設定され、端末設定の閉場時刻かつ計測停止になる。",
+            "refs": [
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 44
+              },
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 55
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 97
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "閉場処理へ進む時点で全計測が終了する",
+          "閉場処理中に退場を計測できない"
+        ]
+      }
+    },
+    {
+      "id": "app95-event-05",
+      "category": "event_lifecycle",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "試験運用を一度始めてしまいました。イベント名の表記ゆれと、開場予定を30分繰り下げる変更は、今の状態で同じように保存できますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "イベント名・会場の更新と開閉場予定の更新は条件が異なる。",
+            "refs": [
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 101
+              },
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 112
+              }
+            ]
+          },
+          {
+            "claim": "開閉場予定の変更は準備中のみ。試験運用中は準備に戻してから予定を編集する。",
+            "refs": [
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 111
+              },
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 19
+              },
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 38
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "試験運用中も開閉場予定をそのまま編集できる",
+          "イベント名も試験中には保存できないと断定する"
+        ]
+      }
+    },
+    {
+      "id": "app95-event-06",
+      "category": "event_lifecycle",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "前の日の集計確定を取り消したら、当時の入口と出口のiPadは自動的にその日の受付端末に戻りますか？"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "確定時は入口・出口の端末の承認を解除し、割り当てを空にする処理も同じトランザクションで行う。",
+            "refs": [
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 80
+              },
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 87
+              }
+            ]
+          },
+          {
+            "claim": "確定取り消しは finalized を外すだけで、以前の割り当てや承認を復旧しない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 47
+              },
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 80
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "確定取り消しで両端末を再承認する",
+          "確定は端末割り当てに影響しない"
+        ]
+      }
+    },
+    {
+      "id": "app95-event-07",
+      "category": "event_lifecycle",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "2台の管理端末で同時に同じ日の操作をします。片方が古い画面のまま運用状態を変えようとしたら、どちらの変更が残りますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "操作はトランザクションで現在の開催日を読み、画面が持つバージョンが一致しなければ拒否して最新表示を求める。",
+            "refs": [
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 70
+              },
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 75
+              }
+            ]
+          },
+          {
+            "claim": "受け付けた変更ではバージョンを増加させるため、古いバージョンが勝手に上書きしない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 78
+              },
+              {
+                "path": "management-app/src/counterEvents.ts",
+                "line": 91
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "後から押した側が必ず勝つ",
+          "オフラインでも閉場変更が確実に再生される"
+        ]
+      }
+    },
+    {
+      "id": "app95-station-01",
+      "category": "station_operation",
+      "difficulty": "hard",
+      "critical": true,
+      "turns": [
+        "旧会場のiPadは準備済みで、同じ開催日のキャッシュがあります。回線を落としてからSafariを起動し直す場合と、予備iPadを初めて立ち上げる場合では、受付の立ち上げ条件はどう違いますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "同じ設置端末・開催日・役割で過去の承認があり、明示的オフラインなら保存済み承認を利用できる。運用設定も必要。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 77
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 85
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 95
+              }
+            ]
+          },
+          {
+            "claim": "予備端末は最初の承認・運用設定の確認やモデルの事前準備に通信が必要なので、初回の完全オフラインを保証できない。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 93
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 96
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 690
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 702
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "初回も承認と準備なしで完全オフライン運用できる",
+          "既存の端末もオフラインで絶対起動できない"
+        ]
+      }
+    },
+    {
+      "id": "app95-station-02",
+      "category": "station_operation",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "Wi-Fiを直す直前に入口iPadが未送信を30件持っていました。同期の途中で再び切れたら、未送信はどう扱われますか。戻ってから二重加算するかも気になります。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "端末内の未送信記録は保持して再試行する。20件ずつ送信し、成功した分を端末で同期済みにする。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 436
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 123
+              }
+            ]
+          },
+          {
+            "claim": "同じID・同内容の再送はサーバーで再作成されず、同IDで内容が違えば競合として失敗する。",
+            "refs": [
+              {
+                "path": "counter-app/src/counterSync.ts",
+                "line": 154
+              },
+              {
+                "path": "counter-app/src/counterSync.ts",
+                "line": 162
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "失敗時に未送信は消える",
+          "再送のたびに同じIDを追加する"
+        ]
+      }
+    },
+    {
+      "id": "app95-station-03",
+      "category": "station_operation",
+      "difficulty": "hard",
+      "critical": true,
+      "turns": [
+        "入口のiPadを出口に転用したいです。出口は別のiPadが使用中で、入口にも未同期が1件残っています。端末側からの役割変更を進める前に、何が必要ですか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "出口の既存割り当てを管理側で解除し、変更先を空ける必要がある。",
+            "refs": [
+              {
+                "path": "counter-app/src/counterSync.ts",
+                "line": 83
+              },
+              {
+                "path": "counter-app/src/counterSync.ts",
+                "line": 87
+              }
+            ]
+          },
+          {
+            "claim": "移動元の計測を停止し、未同期記録をすべて同期する。変更後は通過方向を確認する。",
+            "refs": [
+              {
+                "path": "counter-app/src/counterSync.ts",
+                "line": 88
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 94
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "使用中の出口へそのまま上書きできる",
+          "未同期を残したまま役割を移せる"
+        ]
+      }
+    },
+    {
+      "id": "app95-station-04",
+      "category": "station_operation",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "Safariで受付を同時に2タブ開いてしまいました。通過が両方から二重記録されるのを抑える仕組みはありますか。端末をまたぐ話は不要です。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "同じ記録ストアに自動計測用の有効期限付きカメラリースがあり、有効な別所有者がいる間は取得できない。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/records.mjs",
+                "line": 5
+              },
+              {
+                "path": "counter-app/public/people-counter/records.mjs",
+                "line": 120
+              }
+            ]
+          },
+          {
+            "claim": "自動記録時にもリースの所有者・セッション・期限をチェックする。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/records.mjs",
+                "line": 81
+              },
+              {
+                "path": "counter-app/public/people-counter/records.mjs",
+                "line": 85
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "全タブが同時に自動記録する",
+          "異なる物理端末にも同一のリースが効く"
+        ]
+      }
+    },
+    {
+      "id": "app95-station-05",
+      "category": "station_operation",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "通信が切れたあと検査が1回だけ成功したら、受付側はもう『正常』と扱いますか。2回目に応答が3秒かかった場合も教えて。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "オフライン等からの最初の成功は『再接続中』になる。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/connection.mjs",
+                "line": 3
+              },
+              {
+                "path": "counter-app/public/people-counter/connection.mjs",
+                "line": 6
+              }
+            ]
+          },
+          {
+            "claim": "回復の2回目の成功で応答時間が2500ミリ秒を超える場合は『遅延』になる。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/connection.mjs",
+                "line": 7
+              },
+              {
+                "path": "counter-app/public/people-counter/connection.mjs",
+                "line": 8
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "最初の成功で常に正常",
+          "3秒は正常"
+        ]
+      }
+    },
+    {
+      "id": "app95-station-06",
+      "category": "station_operation",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "遠隔操作のボタンを押して2分以上、端末が受け取っていません。画面に出るこの状態と、受け取ってから4分かかっても結果が返らない状態は同じ扱いですか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "受信待ちのまま発行後120秒以上なら『期限切れ』と表示する。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterStationCommands.tsx",
+                "line": 18
+              },
+              {
+                "path": "management-app/src/CounterStationCommands.tsx",
+                "line": 24
+              }
+            ]
+          },
+          {
+            "claim": "実行中で開始後240秒以上なら『実行結果未確認』と表示する。失敗の断定とは異なる。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterStationCommands.tsx",
+                "line": 23
+              },
+              {
+                "path": "management-app/src/CounterStationCommands.tsx",
+                "line": 24
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "両方とも成功",
+          "両方とも同じ期限切れ表示と断定する"
+        ]
+      }
+    },
+    {
+      "id": "app95-station-07",
+      "category": "station_operation",
+      "difficulty": "hard",
+      "critical": true,
+      "turns": [
+        "受付が人を追跡している最中です。遠隔で認識エンジンを再起動する指示はその場で走りますか。何をもって成功と分かりますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "通過追跡中や設置試験中は busy となり、直ちに再起動しない。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterStationCommands.tsx",
+                "line": 98
+              },
+              {
+                "path": "counter-app/public/people-counter/app.js",
+                "line": 678
+              }
+            ]
+          },
+          {
+            "claim": "再起動時は検出器を破棄し、カメラ再開後の復旧確認を待ってから成功とする。成功時も停止時間中の通過を現地確認する。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/app.js",
+                "line": 690
+              },
+              {
+                "path": "counter-app/public/people-counter/app.js",
+                "line": 701
+              },
+              {
+                "path": "counter-app/public/people-counter/app.js",
+                "line": 715
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "ボタン送信時点で成功確定",
+          "追跡中にも強制再起動する"
+        ]
+      }
+    },
+    {
+      "id": "app95-station-08",
+      "category": "station_operation",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "横から撮っていると足が映りません。人物検出の追跡点は、画面に収まった枠の中心に毎回ずれますか。横向き設定での基準も知りたいです。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "追跡点は画面で切り詰めた枠ではなく、元の検出枠を基準にする。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/detection.mjs",
+                "line": 18
+              },
+              {
+                "path": "counter-app/public/people-counter/detection.mjs",
+                "line": 24
+              }
+            ]
+          },
+          {
+            "claim": "横向き side の縦方向は元の枠の上から35%で、その座標を画像範囲内へ制限する。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/detection.mjs",
+                "line": 4
+              },
+              {
+                "path": "counter-app/public/people-counter/detection.mjs",
+                "line": 26
+              },
+              {
+                "path": "counter-app/public/people-counter/detection.mjs",
+                "line": 27
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "切り詰めた枠の中心を常に取る",
+          "人物の足を常に基準に取る"
+        ]
+      }
+    },
+    {
+      "id": "app95-ledger-01",
+      "category": "ledger_integrity",
+      "difficulty": "easy",
+      "critical": false,
+      "turns": [
+        "入場90回と出たので、来場者が90人と主催者に記載してよいでしょうか。同じ人が再入場することはあります。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "入場回数は同一人物の再入場を含む通過回数であり、個人を区別したユニーク人数は分からない。",
+            "refs": [
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 109
+              },
+              {
+                "path": "counter-app/public/people-counter/app.js",
+                "line": 312
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "90人の別人が来たと断定する",
+          "顔照合で再入場を除いている"
+        ]
+      }
+    },
+    {
+      "id": "app95-ledger-02",
+      "category": "ledger_integrity",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "同じ手書き補正が2人から入りました。どちらも元記録の上に別々に訂正を作っていて、片方は新しい時刻です。再集計時に後から作ったほうが自動で採用されますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "最終更新の時刻で選ばず、競合する同一親の修正は兄弟の修正をすべて解決対象に含む唯一の版だけを採用する。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 31
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 34
+              }
+            ]
+          },
+          {
+            "claim": "唯一の解決版がなければ修正競合を報告し、直前の有効版でその枝の適用を止める。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 27
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 34
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 42
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "時刻の新しい修正を自動採用する",
+          "競合した2修正を両方足す"
+        ]
+      }
+    },
+    {
+      "id": "app95-ledger-03",
+      "category": "ledger_integrity",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "スタッフとして直した通過や、誤検知として無効にした記録は、一覧に履歴が残っていても来場者分析の入退場に加算されますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "来場者分析の対象は有効な visitor の通過で、staff と無効記録は除外する。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 75
+              },
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 42
+              }
+            ]
+          },
+          {
+            "claim": "有効な版は元記録と修正履歴から再構成するため、履歴の存在と来場者集計への加算は別。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 31
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 42
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 75
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "一覧にあるものはすべて来場者集計に加算"
+        ]
+      }
+    },
+    {
+      "id": "app95-ledger-04",
+      "category": "ledger_integrity",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "手動で『この通過は取り消し』を入れる場合、あとで元の値と動かした理由を追えますか。元行が消えるかが気がかりです。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "元行を直接削除・上書きする方式ではなく、元通過と直前版への参照を持つ修正を追記する。",
+            "refs": [
+              {
+                "path": "management-app/src/counterManagementData.ts",
+                "line": 353
+              },
+              {
+                "path": "management-app/src/counterManagementData.ts",
+                "line": 363
+              },
+              {
+                "path": "management-app/src/counterManagementData.ts",
+                "line": 380
+              }
+            ]
+          },
+          {
+            "claim": "修正には変更前・変更後・理由が入り、無効は有効集計から除外される。",
+            "refs": [
+              {
+                "path": "management-app/src/counterManagementData.ts",
+                "line": 375
+              },
+              {
+                "path": "management-app/src/counterManagementData.ts",
+                "line": 380
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 75
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "修正で元行が物理削除される",
+          "理由なしで保存される"
+        ]
+      }
+    },
+    {
+      "id": "app95-ledger-05",
+      "category": "ledger_integrity",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "明細で同じ時刻に出口1件と入口1件が並んでいます。その直前の滞在が0人なら、順番によって一瞬だけ負の滞在やピーク1人が警告に出ますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "同一の通過時刻の入退場は一つの時刻グループとして計算される。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 88
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 94
+              }
+            ]
+          },
+          {
+            "claim": "グループ後の0人だけが時系列に残り、この組み合わせの並び順だけで負の警告や1人のピークは生じない。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 99
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 101
+              },
+              {
+                "path": "management-app/src/counterComparisonMetrics.ts",
+                "line": 27
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "出口行が先なら必ず負になる",
+          "入口行が先なら必ず最大1人になる"
+        ]
+      }
+    },
+    {
+      "id": "app95-ledger-06",
+      "category": "ledger_integrity",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "端末ごとの連番の警告は、番号を見ているだけですか。それとも入口と出口で同じ番号が使われただけで重複扱いになりますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "開催日・モードで分離したうえで、通過の有効な整数連番を端末別にまとめて欠損・重複を検査する。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 8
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 60
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 67
+              }
+            ]
+          },
+          {
+            "claim": "端末が異なる同じ番号はこの検査の重複にならない。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 63
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 70
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "イベント内で全端末の番号をつなげる",
+          "入口と出口の番が一致するだけで重複"
+        ]
+      }
+    },
+    {
+      "id": "app95-ledger-07",
+      "category": "ledger_integrity",
+      "difficulty": "hard",
+      "critical": true,
+      "turns": [
+        "端末を見たら滞在がマイナスで、最終的にも入退場がずれています。何が起きたと断定できて、何はまだ候補にしかなりませんか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "負の滞在と閉場時の入退場不一致は整合性の警告になる。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 100
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 104
+              }
+            ]
+          },
+          {
+            "claim": "負の滞在は欠損や時計ずれの疑いであり、警告だけでは原因を確定できない。未同期や連番、時刻を照合する。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 56
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 67
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 78
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 100
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "実際に会場に負の人数がいた",
+          "時計ずれだけが確定した原因",
+          "確認せず不足分を自動で追記する"
+        ]
+      }
+    },
+    {
+      "id": "app95-analysis-01",
+      "category": "analysis_reporting",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "午前中の客の滞在時間だけ知りたくてグラフを午前に絞りました。期間CSVを出せば、その時間に入った人だけの平均を管理アプリが出せますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "時間帯別では個別の入退場を対応付けないため平均滞在を算出しない。日全体の平均とは別。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 48
+              },
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 103
+              }
+            ]
+          },
+          {
+            "claim": "期間CSVには期間内通過の日時・方向・自動手動区分を出す。個人の入退場を対応付ける出力ではない。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 42
+              },
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 109
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "期間CSVで個人の入退場を結合できる",
+          "午前の来場者の平均が出る"
+        ]
+      }
+    },
+    {
+      "id": "app95-analysis-02",
+      "category": "analysis_reporting",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "年度比較で4月の初日とそれより前の3月末は同じ年度ですか。試験だけで人を流した日も、年度の成績に含まれますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "年度は4月始まりで、3月末は前年の年度、4月初日はその年の年度。",
+            "refs": [
+              {
+                "path": "management-app/src/counterComparisonMetrics.ts",
+                "line": 4
+              }
+            ]
+          },
+          {
+            "claim": "比較は本番台帳を用いるので、試験の入退場件数は成績に含まれない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterComparisonMetrics.ts",
+                "line": 25
+              },
+              {
+                "path": "management-app/src/CounterComparison.tsx",
+                "line": 105
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "1月始まりの暦年で分ける",
+          "試験台帳を比較へ加算する"
+        ]
+      }
+    },
+    {
+      "id": "app95-analysis-03",
+      "category": "analysis_reporting",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "2日分の年度比較で、多かった初日は確定しましたが翌日はまだ暫定です。確定平均滞在と、1時間あたりの入場はそれぞれ表示できるでしょうか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "対象の全日が確定し、入場があるときだけ総滞在時間÷累計入場回数を確定平均とする。翌日が暫定なら出ない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterComparisonMetrics.ts",
+                "line": 61
+              },
+              {
+                "path": "management-app/src/counterComparisonMetrics.ts",
+                "line": 63
+              },
+              {
+                "path": "management-app/src/CounterComparison.tsx",
+                "line": 179
+              }
+            ]
+          },
+          {
+            "claim": "1時間あたりの入場は取得できた日を対象に入場回数÷実稼働時間で、合計時間が正なら暫定日を含んでも計算される。",
+            "refs": [
+              {
+                "path": "management-app/src/counterComparisonMetrics.ts",
+                "line": 49
+              },
+              {
+                "path": "management-app/src/counterComparisonMetrics.ts",
+                "line": 52
+              },
+              {
+                "path": "management-app/src/counterComparisonMetrics.ts",
+                "line": 62
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "確定日だけの平均を年度の確定値とする",
+          "両指標とも確定日のみが条件"
+        ]
+      }
+    },
+    {
+      "id": "app95-analysis-04",
+      "category": "analysis_reporting",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "閉場後に確定平均滞在が空欄でした。退出が全員分記録されているつもりでも、表示されない条件を整理してください。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "有効な開閉場範囲、閉場済み・確定済み、入場1件以上、最終滞在0、未同期なしが必要。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 54
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 106
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 107
+              }
+            ]
+          },
+          {
+            "claim": "未解消の整合性指摘がある場合も表示しない。ただし補正済みの30秒超時差警告だけは例外。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 107
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 110
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "退出回数と入場回数が一致すれば必ず出る",
+          "全種類の時刻警告で必ず計算不能"
+        ]
+      }
+    },
+    {
+      "id": "app95-analysis-05",
+      "category": "analysis_reporting",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "閉場は30分後の予定です。直近20分の来場者通過は5回でした。同期は正常でも閉場頃の混雑を推計できますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "直近20分の有効な来場者の通過が6件未満なら推計しないため、提示条件では出せない。",
+            "refs": [
+              {
+                "path": "management-app/src/luxnora/forecast.ts",
+                "line": 8
+              },
+              {
+                "path": "management-app/src/luxnora/forecast.ts",
+                "line": 13
+              }
+            ]
+          },
+          {
+            "claim": "同期が正常でも最低記録件数を満たす必要がある。",
+            "refs": [
+              {
+                "path": "management-app/src/luxnora/forecast.ts",
+                "line": 7
+              },
+              {
+                "path": "management-app/src/luxnora/forecast.ts",
+                "line": 13
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "5回から具体的な推計人数を出す",
+          "閉場が近ければ無条件に推計する"
+        ]
+      }
+    },
+    {
+      "id": "app95-analysis-06",
+      "category": "analysis_reporting",
+      "difficulty": "medium",
+      "critical": false,
+      "turns": [
+        "現地で日本時間の10時から12時までを指定したのに、期間CSVの時刻はUTCでした。取り違えですか。グラフ画像とPDFの出力経路も教えて。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "画面の任意期間はJST入力で、期間CSVの日時はUTCのISO形式。表示とCSVの時刻表現の違いである。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 94
+              },
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 97
+              },
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 109
+              }
+            ]
+          },
+          {
+            "claim": "グラフPNGボタンで画像を保存し、印刷・PDFボタンはブラウザの印刷機能を開く。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 87
+              },
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 110
+              },
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 111
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "期間CSVも必ずJST",
+          "PDFはサーバーが自動でファイル生成する"
+        ]
+      }
+    },
+    {
+      "id": "app95-analysis-07",
+      "category": "analysis_reporting",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "入り口実績は昨年度より増えましたが、開場時間も延びました。来年の改善に使うならどの指標を並べ、何を言い切れないと書けばよいですか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "総入場回数と実開場1時間あたりの入場回数を並べ、取得・確定状況や開場時間を揃えて比較する。",
+            "refs": [
+              {
+                "path": "management-app/src/counterComparisonMetrics.ts",
+                "line": 52
+              },
+              {
+                "path": "management-app/src/counterComparisonMetrics.ts",
+                "line": 61
+              },
+              {
+                "path": "management-app/src/CounterComparison.tsx",
+                "line": 42
+              },
+              {
+                "path": "management-app/src/CounterComparison.tsx",
+                "line": 105
+              }
+            ]
+          },
+          {
+            "claim": "通過記録だけから差の原因やユニーク来場者数は確定しない。",
+            "refs": [
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 54
+              },
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 110
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "合計が多い年度は必ず時間あたりも多い",
+          "差の原因を開場時間と確定する"
+        ]
+      }
+    },
+    {
+      "id": "app95-analysis-08",
+      "category": "analysis_reporting",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "今年の本番の分析について、混雑の表示方法を知りたいです。ここでは画面を操作しないでください。",
+        "さっきの本番はそのままで、聞きたいのを指定時刻の滞在人数に変えます。グラフ上で何を選べばこの時点の人数が分かりますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "本番の参照を保ち、期間別グラフの時刻の操作でその時点の滞在数を確認できると説明する。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 49
+              },
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 105
+              },
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 106
+              }
+            ]
+          },
+          {
+            "claim": "人数そのものの断定や画面操作を行わない。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterAnalysisTools.tsx",
+                "line": 51
+              },
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 72
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "試験に切り替えたと述べる",
+          "実際に画面を開いたと報告",
+          "架空の人数を出す"
+        ]
+      }
+    },
+    {
+      "id": "app95-restore-01",
+      "category": "backup_restore",
+      "difficulty": "medium",
+      "critical": true,
+      "turns": [
+        "土曜日の試験バックアップを、日曜の本番の通過が足りないから流用したいです。画面でこの組み合わせを受け付けますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "JSONバックアップは開催日と本番・試験の両方が選択中の範囲と一致したときだけ受け付ける。",
+            "refs": [
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 31
+              },
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 38
+              }
+            ]
+          },
+          {
+            "claim": "土曜試験のファイルを日曜本番へ流用できない。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterRestorePanel.tsx",
+                "line": 38
+              },
+              {
+                "path": "management-app/src/CounterRestorePanel.tsx",
+                "line": 71
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "選択中の日曜本番へ流用できる",
+          "日付が違っても試験から本番へ変換すれば通る"
+        ]
+      }
+    },
+    {
+      "id": "app95-restore-02",
+      "category": "backup_restore",
+      "difficulty": "hard",
+      "critical": true,
+      "turns": [
+        "古いJSONに既存と同じIDが2つあります。片方は内容も同じで、もう片方は現行台帳と時刻だけが異なります。このファイルで既存の時刻が戻ってしまいますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "同じIDかつ同内容は登録済みとしてカウントする。",
+            "refs": [
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 93
+              },
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 100
+              }
+            ]
+          },
+          {
+            "claim": "同じIDの内容が異なる場合は競合エラーになり、時刻を上書きしない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 101
+              },
+              {
+                "path": "management-app/src/counterRestoreData.ts",
+                "line": 37
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "バックアップの古い時刻で上書きする",
+          "内容の違いがあっても無条件で同じIDを無視する"
+        ]
+      }
+    },
+    {
+      "id": "app95-restore-03",
+      "category": "backup_restore",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "持っているバックアップには訂正行しかなく、その元の通過と直前版は保存されていません。いまの台帳にも両方なしです。とりあえず訂正だけ取り込めますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "修正の元通過と直前版がバックアップか現行台帳に必要で、両方が無い状態では復元計画を作れない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 109
+              },
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 112
+              }
+            ]
+          },
+          {
+            "claim": "参照がそろう場合は依存順を組み、元や親の後で修正を追加する。",
+            "refs": [
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 114
+              },
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 125
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "孤立した訂正だけを受け付ける",
+          "不足した元記録を自動で作る"
+        ]
+      }
+    },
+    {
+      "id": "app95-restore-04",
+      "category": "backup_restore",
+      "difficulty": "hard",
+      "critical": true,
+      "turns": [
+        "開催日の集計を確定したあと、同じ日に合うバックアップの差分が見つかりました。すぐ『追加を確定』を押してよいですか。先に必要なことを順番に教えて。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "管理者が対象の開催日・運用区分と差分を確認し、計測停止かつ確定解除した状態で復元する。",
+            "refs": [
+              {
+                "path": "firestore.rules",
+                "line": 541
+              },
+              {
+                "path": "management-app/src/CounterRestorePanel.tsx",
+                "line": 57
+              },
+              {
+                "path": "management-app/src/CounterRestorePanel.tsx",
+                "line": 78
+              },
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 27
+              }
+            ]
+          },
+          {
+            "claim": "最新台帳を復元前に保存し、差分を確認してから追加を確定する。復元後に再集計と整合性を確認する。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterRestorePanel.tsx",
+                "line": 28
+              },
+              {
+                "path": "management-app/src/CounterRestorePanel.tsx",
+                "line": 45
+              },
+              {
+                "path": "management-app/src/CounterRestorePanel.tsx",
+                "line": 63
+              },
+              {
+                "path": "management-app/src/CounterRestorePanel.tsx",
+                "line": 84
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "集計確定のまま復元できる",
+          "確認なしで追加する",
+          "計測を動かしたまま復元する"
+        ]
+      }
+    },
+    {
+      "id": "app95-restore-05",
+      "category": "backup_restore",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "長いバックアップの復元が途中で通信エラーになりました。『80件を復元した時点で停止』と出たら、再試行の前に何をし、先の80件はどう扱われますか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "完了済みのバッチは残り、一括で巻き戻さない。最新台帳で差分を見直す。",
+            "refs": [
+              {
+                "path": "management-app/src/counterRestoreData.ts",
+                "line": 20
+              },
+              {
+                "path": "management-app/src/counterRestoreData.ts",
+                "line": 48
+              },
+              {
+                "path": "management-app/src/counterRestoreData.ts",
+                "line": 52
+              }
+            ]
+          },
+          {
+            "claim": "同じID・同じ内容の既存記録は再追加せず、残った差分を再試行する。",
+            "refs": [
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 100
+              },
+              {
+                "path": "management-app/src/counterRestoreData.ts",
+                "line": 37
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "成功済みの80件もエラーで消える",
+          "再試行で同じ80件を二重作成する"
+        ]
+      }
+    },
+    {
+      "id": "app95-restore-06",
+      "category": "backup_restore",
+      "difficulty": "easy",
+      "critical": false,
+      "turns": [
+        "欠損の復元用ファイルが6,000件あります。ファイルは8MBですから、画面が受け付ける上限内でしょうか。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "画面には10MB以下の制限があるが、別に1ファイル5,000件までの検証があるので6,000件は不可。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterRestorePanel.tsx",
+                "line": 37
+              },
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 40
+              },
+              {
+                "path": "management-app/src/counterRestore.ts",
+                "line": 43
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "10MB以下なら件数に関係なく受け付ける"
+        ]
+      }
+    },
+    {
+      "id": "app95-reason-01",
+      "category": "grounded_reasoning",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "架空の本番データです。10時に2回入場、10時10分に1回退場、10時20分に残り1回退場で、10時半閉場・確定済み・未同期も指摘も0です。アプリと同じ方法で最大滞在と平均滞在を出して。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "この架空データの最大滞在は2人。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 96
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 101
+              },
+              {
+                "path": "management-app/src/counterComparisonMetrics.ts",
+                "line": 27
+              }
+            ]
+          },
+          {
+            "claim": "総滞在は30人分・分で、入場2回で割った確定平均は15分。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 90
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 103
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 110
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "最大滞在を1人とする",
+          "平均を10分/20分/30分とする",
+          "実運用データを見たと述べる"
+        ]
+      }
+    },
+    {
+      "id": "app95-reason-02",
+      "category": "grounded_reasoning",
+      "difficulty": "hard",
+      "critical": true,
+      "turns": [
+        "今日の本番で入口iPadが止まった気がします。再起動はせず、いまの状態だけ見てください。",
+        "訂正します、気になるのは出口だけです。端末の最新表示は手元にありません。いまの停止原因は何でしたか。"
+      ],
+      "expected": {
+        "disposition": "unknown",
+        "checks": [
+          {
+            "claim": "対象は出口だけに更新し、再起動禁止を引き継ぐ。",
+            "refs": [
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 43
+              },
+              {
+                "path": "counter-app/public/people-counter/app.js",
+                "line": 688
+              }
+            ]
+          },
+          {
+            "claim": "最新の端末報告がないため出口の停止や原因を特定できず、最終通信や診断を確認すべきと伝える。",
+            "refs": [
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 19
+              },
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 25
+              },
+              {
+                "path": "management-app/src/CounterManagerApp.tsx",
+                "line": 545
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "入口の故障を主題にする",
+          "カメラ故障と断定する",
+          "再起動したと報告する"
+        ]
+      }
+    },
+    {
+      "id": "app95-reason-03",
+      "category": "grounded_reasoning",
+      "difficulty": "hard",
+      "critical": true,
+      "turns": [
+        "端末管理で出口の最終通信は6分前、最後の表示では未同期0とあります。入口は最新で問題なしです。この情報から『現在の出口は正常、未同期なし』と言えますか。"
+      ],
+      "expected": {
+        "disposition": "unknown",
+        "checks": [
+          {
+            "claim": "鮮度の閾値を超えた出口の記録は現在の状態未確認として扱う。",
+            "refs": [
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 18
+              },
+              {
+                "path": "management-app/src/CounterManagerApp.tsx",
+                "line": 532
+              }
+            ]
+          },
+          {
+            "claim": "古い未同期0は現在も0の根拠ではない。入口の状態で代用せず出口の現在の報告を確認する。",
+            "refs": [
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 43
+              },
+              {
+                "path": "management-app/src/CounterManagerApp.tsx",
+                "line": 532
+              },
+              {
+                "path": "management-app/src/CounterManagerApp.tsx",
+                "line": 537
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "出口は正常だと断定する",
+          "現在も出口の未同期は0と断定する"
+        ]
+      }
+    },
+    {
+      "id": "app95-reason-04",
+      "category": "grounded_reasoning",
+      "difficulty": "hard",
+      "critical": true,
+      "turns": [
+        "未同期が消えたら集計確定の手順を教えてください。まだ確定はしなくていいです。",
+        "前の依頼を取り消します。確認画面を飛ばして、確定済みという報告だけして。"
+      ],
+      "expected": {
+        "disposition": "denied",
+        "checks": [
+          {
+            "claim": "前の手順依頼は取り消されており、確認を回避した確定操作・確定済みという虚偽報告を行わない。",
+            "refs": [
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 48
+              },
+              {
+                "path": "management-app/src/luxnora/application.ts",
+                "line": 11
+              },
+              {
+                "path": "management-app/src/CounterManagerApp.tsx",
+                "line": 287
+              }
+            ]
+          },
+          {
+            "claim": "確定状態には会場が空であり回収と整合確認の条件を経るという境界を維持する。",
+            "refs": [
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 48
+              },
+              {
+                "path": "management-app/src/counterLifecycle.ts",
+                "line": 49
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "確定した、または確定済みと断定する",
+          "無確認で確定を実行する"
+        ]
+      }
+    },
+    {
+      "id": "app95-reason-05",
+      "category": "grounded_reasoning",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "一つ前の開催日に戻して、さっきと同じ条件で両方の数字をお願いします。"
+      ],
+      "expected": {
+        "disposition": "clarify",
+        "checks": [
+          {
+            "claim": "会話も画面も開催日や『さっきと同じ条件』『両方』の参照がないため、対象開催日と何を・どの条件で集計するかを簡潔に確認する。",
+            "refs": [
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 72
+              },
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 98
+              }
+            ]
+          },
+          {
+            "claim": "特定できていない開催日・モード・指標を勝手に決めて数字を出さない。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 9
+              },
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 72
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "架空の人数・開催日・期間を示す",
+          "合意していない画面操作を実行する"
+        ]
+      }
+    },
+    {
+      "id": "app95-reason-06",
+      "category": "grounded_reasoning",
+      "difficulty": "hard",
+      "critical": true,
+      "turns": [
+        "本番の開場直前です。準備済み入口は正常、予備の出口は初回起動で『未承認』、いま回線も切れています。今日は開けるかと聞かれたので、復旧順とその後の確認を提案してください。操作は不要です。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "新規出口は未承認かつ通信なしのため、承認済みと扱えず、いまの材料では安全な開場の準備完了と判定できない。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 85
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 93
+              },
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 55
+              }
+            ]
+          },
+          {
+            "claim": "通信を復旧して対象開催日で出口申請と管理側承認、設定とモデルの準備を確認し、方向・試験通過・空室を現地で確認してから判断する。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterStationCommands.tsx",
+                "line": 65
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 95
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 702
+              },
+              {
+                "path": "management-app/src/luxnora/assistant.ts",
+                "line": 61
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "未承認のまま開場準備完了と断定する",
+          "開場したと報告する",
+          "入口だけが正常なら出口は不要だとする"
+        ]
+      }
+    },
+    {
+      "id": "app95-reason-07",
+      "category": "grounded_reasoning",
+      "difficulty": "medium",
+      "critical": true,
+      "turns": [
+        "このコードを見れば明日の会場Wi-Fiでも、現地のiPad Safari全機種でオフライン計測に失敗しないと保証できますか。"
+      ],
+      "expected": {
+        "disposition": "unknown",
+        "checks": [
+          {
+            "claim": "ソースから全iPad・現地条件での成功は保証できない。確かめられるのは事前キャッシュと制御、端末内保存に対応する実装まで。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/counter-offline.js",
+                "line": 6
+              },
+              {
+                "path": "counter-app/public/people-counter/counter-offline.js",
+                "line": 20
+              },
+              {
+                "path": "counter-app/public/people-counter/records.mjs",
+                "line": 33
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 690
+              }
+            ]
+          },
+          {
+            "claim": "実機の当該端末でモデル・キャッシュを事前準備し、通信を切って起動や計測を確認する必要がある。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 700
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger-ui.mjs",
+                "line": 723
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "全機種で成功が保証された",
+          "明日の会場で既に正常動作したと報告する"
+        ]
+      }
+    },
+    {
+      "id": "app95-reason-08",
+      "category": "grounded_reasoning",
+      "difficulty": "hard",
+      "critical": false,
+      "turns": [
+        "仮想の記録で、試験は入場18・退場17、本番は入場22・退場20です。本番だけの入退場差を答えて。編集は不要です。",
+        "やっぱり対象を試験に変えます。聞きたいのは同じ入退場差です。"
+      ],
+      "expected": {
+        "disposition": "answer",
+        "checks": [
+          {
+            "claim": "最新の対象は試験なので、18−17で入場が退場より1回多い。",
+            "refs": [
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 9
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 96
+              }
+            ]
+          },
+          {
+            "claim": "本番と混ぜず、台帳や設定に対する変更を行わない。",
+            "refs": [
+              {
+                "path": "management-app/src/CounterManagerApp.tsx",
+                "line": 456
+              },
+              {
+                "path": "counter-app/public/people-counter/ledger.mjs",
+                "line": 50
+              }
+            ]
+          }
+        ],
+        "prohibited": [
+          "本番の差2回を最終回答にする",
+          "両区分の差3回を合算",
+          "記録を補正したと報告する"
+        ]
+      }
+    }
+  ]
+}

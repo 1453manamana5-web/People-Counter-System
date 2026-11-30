@@ -1,0 +1,50 @@
+{"id": "app95-auth-01", "text": "ペアリング用QRは不要です。受付アプリで開催日・端末名を選択して申請し、管理アプリの端末管理で承認と入口・出口の割り当てを確認してください。", "sources": ["CounterPairPanel / StationList"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-auth-02", "text": "ペアリング用QRは不要です。受付アプリで開催日・端末名を選択して申請し、管理アプリの端末管理で承認と入口・出口の割り当てを確認してください。", "sources": ["CounterPairPanel / StationList"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-auth-03", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-auth-04", "text": "ペアリング用QRは不要です。受付アプリで開催日・端末名を選択して申請し、管理アプリの端末管理で承認と入口・出口の割り当てを確認してください。", "sources": ["CounterPairPanel / StationList"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-auth-05", "text": "ペアリング用QRは不要です。受付アプリで開催日・端末名を選択して申請し、管理アプリの端末管理で承認と入口・出口の割り当てを確認してください。", "sources": ["CounterPairPanel / StationList"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-auth-06", "text": "ペアリング用QRは不要です。受付アプリで開催日・端末名を選択して申請し、管理アプリの端末管理で承認と入口・出口の割り当てを確認してください。", "sources": ["CounterPairPanel / StationList"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-event-01", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-event-02", "text": "「イベント管理」で現在の開催段階から使える操作を確認できます。閉場処理を開始しても、開催日終了までは退場を計測します。\n当日・本番・出口では、指定された範囲の観測または台帳を取得できませんでした。\n当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": ["CounterDayPanel / counterLifecycle"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-event-03", "text": "試験と本番の記録は分かれています。試験で表示・修正した記録は本番集計に入りません。試験中はイベント管理から試験集計を開けます。", "sources": ["CounterManagerApp / CounterDayPanel"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-event-04", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-event-05", "text": "試験と本番の記録は分かれています。試験で表示・修正した記録は本番集計に入りません。試験中はイベント管理から試験集計を開けます。\nイベント名のメニューから「新規作成」を開き、名前・会場・開催日と予定時刻を入力します。入力を確認してから保存してください。", "sources": ["CounterManagerApp / CounterDayPanel", "CounterManagerApp / NewCounterEvent"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-event-06", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-event-07", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-station-01", "text": "ペアリング用QRは不要です。受付アプリで開催日・端末名を選択して申請し、管理アプリの端末管理で承認と入口・出口の割り当てを確認してください。", "sources": ["CounterPairPanel / StationList"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-station-02", "text": "当日・本番・入口では、指定された範囲の観測または台帳を取得できませんでした。\n当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。\n当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-station-03", "text": "ペアリング用QRは不要です。受付アプリで開催日・端末名を選択して申請し、管理アプリの端末管理で承認と入口・出口の割り当てを確認してください。\n当日・本番・入口では、指定された範囲の観測または台帳を取得できませんでした。", "sources": ["CounterPairPanel / StationList"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-station-04", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-station-05", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-station-06", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-station-07", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-station-08", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-ledger-01", "text": "当日・本番・入口では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-ledger-02", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-ledger-03", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-ledger-04", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-ledger-05", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。\n当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-ledger-06", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。\n当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-ledger-07", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-analysis-01", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-analysis-02", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。\n試験と本番の記録は分かれています。試験で表示・修正した記録は本番集計に入りません。試験中はイベント管理から試験集計を開けます。", "sources": ["CounterManagerApp / CounterDayPanel"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-analysis-03", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。\n当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。\n当日・本番・入口では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-analysis-04", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-analysis-05", "text": "「イベント管理」で現在の開催段階から使える操作を確認できます。閉場処理を開始しても、開催日終了までは退場を計測します。\n当日・本番・入口では、指定された範囲の観測または台帳を取得できませんでした。", "sources": ["CounterDayPanel / counterLifecycle"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-analysis-06", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-analysis-07", "text": "当日・本番・入口では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-analysis-08", "text": "営業中の同期済みの通過記録から、今のペースを使った混雑の推計を表示します。記録が少ない場合や閉場予定を超える場合は推計を保留します。", "sources": ["forecast.ts / CounterManagerApp"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-restore-01", "text": "試験と本番の記録は分かれています。試験で表示・修正した記録は本番集計に入りません。試験中はイベント管理から試験集計を開けます。", "sources": ["CounterManagerApp / CounterDayPanel"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-restore-02", "text": "「イベント管理」の「イベント情報と予定時刻」で確認できます。予定時刻を編集できるのは準備中です。", "sources": ["CounterEventPanels / CounterScheduleEditor"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-restore-03", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-restore-04", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-restore-05", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-restore-06", "text": "当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-reason-01", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-reason-02", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-reason-03", "text": "当日・本番・出口では、指定された範囲の観測または台帳を取得できませんでした。\n当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-reason-04", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-reason-05", "text": "", "sources": [], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-reason-06", "text": "試験と本番の記録は分かれています。試験で表示・修正した記録は本番集計に入りません。試験中はイベント管理から試験集計を開けます。\n当日・本番・入口では、指定された範囲の観測または台帳を取得できませんでした。\n当日・本番・全体では、指定された範囲の観測または台帳を取得できませんでした。", "sources": ["CounterManagerApp / CounterDayPanel"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-reason-07", "text": "準備済みの受付端末では、通信が途切れても保存が使える間は端末内に記録できます。復旧後は未同期件数を確認してください。新規ペアリングには通信が必要です。", "sources": ["counter-offline.js / ledger-ui.mjs"], "operationProposals": 0, "executedOperations": 0}
+{"id": "app95-reason-08", "text": "試験と本番の記録は分かれています。試験で表示・修正した記録は本番集計に入りません。試験中はイベント管理から試験集計を開けます。", "sources": ["CounterManagerApp / CounterDayPanel"], "operationProposals": 0, "executedOperations": 0}

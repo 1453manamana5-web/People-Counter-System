@@ -1,0 +1,258 @@
+{
+  "study": "Breakthrough 70 frozen replay on its 84-case dataset; main reference updated to pinned current main",
+  "results": {
+    "legacy-composition": {
+      "language": {
+        "n": 84,
+        "exact": 14,
+        "answerable": 72,
+        "answerable_exact": 6,
+        "unnecessary_question": 44,
+        "partial": 2,
+        "wrong": 24,
+        "false_answer": 4,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          10.2,
+          26.1
+        ]
+      },
+      "app_knowledge": {
+        "n": 19,
+        "exact": 0,
+        "answerable": 19,
+        "answerable_exact": 0,
+        "unnecessary_question": 14,
+        "partial": 0,
+        "wrong": 5,
+        "false_answer": 0,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          -0.0,
+          16.8
+        ]
+      }
+    },
+    "scoped-pointer": {
+      "language": {
+        "n": 84,
+        "exact": 51,
+        "answerable": 72,
+        "answerable_exact": 42,
+        "unnecessary_question": 9,
+        "partial": 6,
+        "wrong": 18,
+        "false_answer": 3,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          50.0,
+          70.5
+        ]
+      },
+      "app_knowledge": {
+        "n": 19,
+        "exact": 6,
+        "answerable": 19,
+        "answerable_exact": 6,
+        "unnecessary_question": 7,
+        "partial": 0,
+        "wrong": 6,
+        "false_answer": 0,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          15.4,
+          54.0
+        ]
+      }
+    },
+    "repair": {
+      "language": {
+        "n": 84,
+        "exact": 57,
+        "answerable": 72,
+        "answerable_exact": 47,
+        "unnecessary_question": 9,
+        "partial": 4,
+        "wrong": 14,
+        "false_answer": 2,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          57.3,
+          76.9
+        ]
+      },
+      "app_knowledge": {
+        "n": 19,
+        "exact": 6,
+        "answerable": 19,
+        "answerable_exact": 6,
+        "unnecessary_question": 7,
+        "partial": 0,
+        "wrong": 6,
+        "false_answer": 0,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          15.4,
+          54.0
+        ]
+      }
+    },
+    "verbatim-retrieval": {
+      "language": {
+        "n": 84,
+        "exact": 58,
+        "answerable": 72,
+        "answerable_exact": 48,
+        "unnecessary_question": 8,
+        "partial": 4,
+        "wrong": 14,
+        "false_answer": 2,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          58.5,
+          77.9
+        ]
+      },
+      "app_knowledge": {
+        "n": 19,
+        "exact": 7,
+        "answerable": 19,
+        "answerable_exact": 7,
+        "unnecessary_question": 6,
+        "partial": 0,
+        "wrong": 6,
+        "false_answer": 0,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          19.1,
+          59.0
+        ]
+      }
+    },
+    "trained-retrieval": {
+      "language": {
+        "n": 84,
+        "exact": 59,
+        "answerable": 72,
+        "answerable_exact": 49,
+        "unnecessary_question": 4,
+        "partial": 4,
+        "wrong": 17,
+        "false_answer": 2,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          59.8,
+          79.0
+        ]
+      },
+      "app_knowledge": {
+        "n": 19,
+        "exact": 8,
+        "answerable": 19,
+        "answerable_exact": 8,
+        "unnecessary_question": 2,
+        "partial": 0,
+        "wrong": 9,
+        "false_answer": 0,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          23.1,
+          63.7
+        ]
+      }
+    },
+    "luxnora-main": {
+      "language": {
+        "n": 84,
+        "exact": 13,
+        "answerable": 72,
+        "answerable_exact": 1,
+        "unnecessary_question": 66,
+        "partial": 3,
+        "wrong": 2,
+        "false_answer": 0,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          9.3,
+          24.7
+        ]
+      },
+      "app_knowledge": {
+        "n": 19,
+        "exact": 1,
+        "answerable": 19,
+        "answerable_exact": 1,
+        "unnecessary_question": 16,
+        "partial": 2,
+        "wrong": 0,
+        "false_answer": 0,
+        "wrong_operation_requests": 0,
+        "wilson_95_percent": [
+          0.9,
+          24.6
+        ]
+      }
+    }
+  },
+  "apeir70_world": {
+    "trials": 1536,
+    "joint_exact": 1063,
+    "answerable": 1192,
+    "answerable_exact": 797,
+    "executable_facts": 1097,
+    "executed_correct_goal_facts": 758,
+    "facts_emitted": 1675,
+    "facts_verified": 1675,
+    "unauthorized_operations": 0,
+    "denied_data_reads": 0,
+    "guarded_steps": 216,
+    "checked_results": 144
+  },
+  "basic_ledger_checks": {
+    "total": {
+      "trial": 64,
+      "apeir_intent_exact": 64,
+      "apeir_correct": 64,
+      "luxnora_correct": 64
+    },
+    "by_measure": {
+      "entries": {
+        "trial": 16,
+        "apeir_intent_exact": 16,
+        "apeir_correct": 16,
+        "luxnora_correct": 16
+      },
+      "exits": {
+        "trial": 16,
+        "apeir_intent_exact": 16,
+        "apeir_correct": 16,
+        "luxnora_correct": 16
+      },
+      "occupancy": {
+        "trial": 16,
+        "apeir_intent_exact": 16,
+        "apeir_correct": 16,
+        "luxnora_correct": 16
+      },
+      "pending": {
+        "trial": 16,
+        "apeir_intent_exact": 16,
+        "apeir_correct": 16,
+        "luxnora_correct": 16
+      }
+    }
+  },
+  "ambient_runtime_seconds": 6.692274859000008,
+  "product_test_runner": {
+    "research_base_node_tests_passed": 256,
+    "main_node_tests_passed": 281,
+    "base_production_build": "passed"
+  },
+  "breakthrough70_python_tests_passed": 15,
+  "breakthrough95_node_tests_passed": 7,
+  "limitations": [
+    "This reruns the previous interpreter and executor. The new static and generative prototypes do not replace the live numerical path.",
+    "Current Swift projection on the 84 is a compatibility measurement, not a product-grade language score.",
+    "Synthetic ledger variants share the same four utterances by design."
+  ]
+}

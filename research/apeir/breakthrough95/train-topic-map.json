@@ -1,0 +1,21 @@
+{
+  "event.create": ["event-schedule"],
+  "event.schedule": ["event-schedule"],
+  "event.lifecycle": ["event-state", "event-end"],
+  "mode": ["operation-scope"],
+  "station.pair": ["station-enrollment", "station-assignment"],
+  "station.health": ["station-health"],
+  "station.offline": ["capture-offline"],
+  "station.setup": ["detection-settings", "preparation-check"],
+  "station.vision": ["person-detection", "crossing-logic"],
+  "records": ["record-ledger"],
+  "records.edit": ["record-ledger"],
+  "analysis.summary": ["attendance-counts", "period-analysis"],
+  "analysis.range": ["period-analysis"],
+  "analysis.compare": ["event-comparison"],
+  "analysis.forecast": ["crowd-forecast"],
+  "data.export": ["record-exports", "period-analysis"],
+  "data.restore": ["restore-backup"],
+  "access": ["management-screens", "manager-authentication", "manager-approval"],
+  "sync": ["offline-resend"]
+}

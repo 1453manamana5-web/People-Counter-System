@@ -1,0 +1,467 @@
+{
+  "source_commit": "bbe1ffc4f893fff63c62895291f564056657cd52",
+  "inputs_sha256": {
+    "training-data.json.gz": "6b99e44531b8dfb596cdecf36f40d9252b9aa9a26322147d5b56f2b615a5be70",
+    "train-paraphrases.tsv": "caa549015b20db01a322139f7b641a0e665e6519c590066ddd868446a894b312",
+    "train-topic-map.json": "6146a892bd2bcea22746e8a3dc9c612aafb7c919e0bee4652798816f7394609b",
+    "app_knowledge.json": "08d6ddb99f9e10793652802e0c8b3d371591298e1fd306395d9ad9158b47c8fb",
+    "knowledge.mjs": "a26bbbe1676c9252ea838275369d24d78d6b98606036875fc5efcf90fe7ced21",
+    "train_features.mjs": "479ad33db0b9ee4c020fd0a2cee6ecffb07d62e34d4082a3b12ab6d09b842c9c",
+    "train_ruri_scores.py": "1cd303914f407f9f18ee6f2058ff5777b5bfe0116f8adaef027aa48bf5ee8692",
+    "train_retrieval.py": "225b2ba3fccde69361848402eceb94404748e7d7f874d8ca51cfcc23d230e932"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "device": "CPU"
+  },
+  "archive_input_provenance": {
+    "archival_validation:author-dev": 2,
+    "archival_validation:excluded-qr": 2,
+    "archival_validation:luxnora-v52": 36,
+    "train:authored": 5,
+    "train:excluded-qr": 7,
+    "train:luxnora-v50": 48,
+    "train:luxnora-v52": 108
+  },
+  "datasets": {
+    "train": {
+      "unique_utterances": 206,
+      "topic_labels": 36,
+      "annotated_semantic_families": 65,
+      "provenance": {
+        "authored": 5,
+        "luxnora-v50": 47,
+        "luxnora-v52": 102,
+        "source-authored": 52
+      }
+    },
+    "development": {
+      "unique_utterances": 39,
+      "topic_labels": 36,
+      "annotated_semantic_families": 38,
+      "provenance": {
+        "source-paraphrase": 39
+      }
+    },
+    "archival_validation": {
+      "unique_utterances": 36,
+      "topic_labels": 21,
+      "annotated_semantic_families": 18,
+      "provenance": {
+        "author-dev": 2,
+        "luxnora-v52": 34
+      }
+    }
+  },
+  "training": {
+    "parameters": 5,
+    "objective": {
+      "start": 2.5925531630136853,
+      "end": 2.493964949190957,
+      "iterations": 22
+    },
+    "l2_to_fixed": 0.01,
+    "fixed_weights": [
+      1.0,
+      2.0,
+      2.5,
+      1.5,
+      1.0
+    ],
+    "trained_weights": [
+      0.0,
+      2.7260617448308944,
+      0.9011268841848531,
+      1.5579652122967262,
+      2.814846158687526
+    ]
+  },
+  "frozen_ruri_assets_sha256": {
+    "tokenizer.json": "0a94ac9a0a02c067bdef25b72ae9f4ee33f48f552e55988d444f6d25eeb1d062",
+    "model_quantized.onnx": "bd07545fa4eb8e7765939536944da1138a7e61441d81633adfa1faf218df6bb1"
+  },
+  "ruri_fusion_training": {
+    "features": [
+      "title",
+      "aliases",
+      "facts",
+      "exactAlias",
+      "rareOverlap",
+      "ruri_cosine"
+    ],
+    "fixed_weights": [
+      0.5,
+      1.0,
+      1.25,
+      0.75,
+      0.5,
+      4.0
+    ],
+    "weights": [
+      0.0,
+      2.0068593220259605,
+      1.1895949096668535e-17,
+      1.4701850095119833,
+      2.447489948892369,
+      2.0754657195696873
+    ],
+    "objective": {
+      "start": 2.7922451286228673,
+      "end": 2.5944423029654295,
+      "iterations": 19
+    },
+    "assets_sha256": {
+      "tokenizer.json": "0a94ac9a0a02c067bdef25b72ae9f4ee33f48f552e55988d444f6d25eeb1d062",
+      "model_quantized.onnx": "bd07545fa4eb8e7765939536944da1138a7e61441d81633adfa1faf218df6bb1"
+    }
+  },
+  "cpu_wall_seconds": 3.138,
+  "evaluation": {
+    "train": {
+      "fixed_lexical": {
+        "n": 206,
+        "top1": 109,
+        "top3": 164,
+        "mrr": 0.680798,
+        "by_family": {
+          "authored": {
+            "n": 5,
+            "top1": 2,
+            "top3": 3,
+            "mrr": 0.59
+          },
+          "luxnora-v50": {
+            "n": 47,
+            "top1": 16,
+            "top3": 26,
+            "mrr": 0.499884
+          },
+          "luxnora-v52": {
+            "n": 102,
+            "top1": 67,
+            "top3": 99,
+            "mrr": 0.803268
+          },
+          "source-authored": {
+            "n": 52,
+            "top1": 24,
+            "top3": 36,
+            "mrr": 0.612819
+          }
+        }
+      },
+      "trained_lexical": {
+        "n": 206,
+        "top1": 103,
+        "top3": 153,
+        "mrr": 0.651506,
+        "by_family": {
+          "authored": {
+            "n": 5,
+            "top1": 2,
+            "top3": 3,
+            "mrr": 0.59
+          },
+          "luxnora-v50": {
+            "n": 47,
+            "top1": 14,
+            "top3": 21,
+            "mrr": 0.455295
+          },
+          "luxnora-v52": {
+            "n": 102,
+            "top1": 65,
+            "top3": 94,
+            "mrr": 0.780404
+          },
+          "source-authored": {
+            "n": 52,
+            "top1": 22,
+            "top3": 35,
+            "mrr": 0.581926
+          }
+        }
+      },
+      "frozen_ruri": {
+        "n": 206,
+        "top1": 124,
+        "top3": 168,
+        "mrr": 0.726095,
+        "by_family": {
+          "authored": {
+            "n": 5,
+            "top1": 3,
+            "top3": 5,
+            "mrr": 0.8
+          },
+          "luxnora-v50": {
+            "n": 47,
+            "top1": 17,
+            "top3": 30,
+            "mrr": 0.545064
+          },
+          "luxnora-v52": {
+            "n": 102,
+            "top1": 71,
+            "top3": 89,
+            "mrr": 0.792922
+          },
+          "source-authored": {
+            "n": 52,
+            "top1": 33,
+            "top3": 44,
+            "mrr": 0.751526
+          }
+        }
+      },
+      "fixed_fusion": {
+        "n": 206,
+        "top1": 121,
+        "top3": 177,
+        "mrr": 0.736818,
+        "by_family": {
+          "authored": {
+            "n": 5,
+            "top1": 3,
+            "top3": 3,
+            "mrr": 0.7
+          },
+          "luxnora-v50": {
+            "n": 47,
+            "top1": 18,
+            "top3": 35,
+            "mrr": 0.56963
+          },
+          "luxnora-v52": {
+            "n": 102,
+            "top1": 70,
+            "top3": 98,
+            "mrr": 0.827124
+          },
+          "source-authored": {
+            "n": 52,
+            "top1": 30,
+            "top3": 41,
+            "mrr": 0.71433
+          }
+        }
+      },
+      "trained_fusion": {
+        "n": 206,
+        "top1": 104,
+        "top3": 159,
+        "mrr": 0.667757,
+        "by_family": {
+          "authored": {
+            "n": 5,
+            "top1": 3,
+            "top3": 3,
+            "mrr": 0.69
+          },
+          "luxnora-v50": {
+            "n": 47,
+            "top1": 13,
+            "top3": 23,
+            "mrr": 0.452874
+          },
+          "luxnora-v52": {
+            "n": 102,
+            "top1": 64,
+            "top3": 96,
+            "mrr": 0.7875
+          },
+          "source-authored": {
+            "n": 52,
+            "top1": 24,
+            "top3": 37,
+            "mrr": 0.624958
+          }
+        }
+      }
+    },
+    "development": {
+      "fixed_lexical": {
+        "n": 39,
+        "top1": 18,
+        "top3": 21,
+        "mrr": 0.563638,
+        "by_family": {
+          "source-paraphrase": {
+            "n": 39,
+            "top1": 18,
+            "top3": 21,
+            "mrr": 0.563638
+          }
+        }
+      },
+      "trained_lexical": {
+        "n": 39,
+        "top1": 15,
+        "top3": 22,
+        "mrr": 0.519463,
+        "by_family": {
+          "source-paraphrase": {
+            "n": 39,
+            "top1": 15,
+            "top3": 22,
+            "mrr": 0.519463
+          }
+        }
+      },
+      "frozen_ruri": {
+        "n": 39,
+        "top1": 24,
+        "top3": 33,
+        "mrr": 0.735538,
+        "by_family": {
+          "source-paraphrase": {
+            "n": 39,
+            "top1": 24,
+            "top3": 33,
+            "mrr": 0.735538
+          }
+        }
+      },
+      "fixed_fusion": {
+        "n": 39,
+        "top1": 21,
+        "top3": 32,
+        "mrr": 0.70702,
+        "by_family": {
+          "source-paraphrase": {
+            "n": 39,
+            "top1": 21,
+            "top3": 32,
+            "mrr": 0.70702
+          }
+        }
+      },
+      "trained_fusion": {
+        "n": 39,
+        "top1": 17,
+        "top3": 26,
+        "mrr": 0.581133,
+        "by_family": {
+          "source-paraphrase": {
+            "n": 39,
+            "top1": 17,
+            "top3": 26,
+            "mrr": 0.581133
+          }
+        }
+      }
+    },
+    "archival_validation": {
+      "fixed_lexical": {
+        "n": 36,
+        "top1": 25,
+        "top3": 35,
+        "mrr": 0.826389,
+        "by_family": {
+          "author-dev": {
+            "n": 2,
+            "top1": 1,
+            "top3": 2,
+            "mrr": 0.666667
+          },
+          "luxnora-v52": {
+            "n": 34,
+            "top1": 24,
+            "top3": 33,
+            "mrr": 0.835784
+          }
+        }
+      },
+      "trained_lexical": {
+        "n": 36,
+        "top1": 23,
+        "top3": 34,
+        "mrr": 0.783565,
+        "by_family": {
+          "author-dev": {
+            "n": 2,
+            "top1": 1,
+            "top3": 2,
+            "mrr": 0.666667
+          },
+          "luxnora-v52": {
+            "n": 34,
+            "top1": 22,
+            "top3": 32,
+            "mrr": 0.790441
+          }
+        }
+      },
+      "frozen_ruri": {
+        "n": 36,
+        "top1": 27,
+        "top3": 31,
+        "mrr": 0.815926,
+        "by_family": {
+          "author-dev": {
+            "n": 2,
+            "top1": 2,
+            "top3": 2,
+            "mrr": 1.0
+          },
+          "luxnora-v52": {
+            "n": 34,
+            "top1": 25,
+            "top3": 29,
+            "mrr": 0.805099
+          }
+        }
+      },
+      "fixed_fusion": {
+        "n": 36,
+        "top1": 25,
+        "top3": 36,
+        "mrr": 0.837963,
+        "by_family": {
+          "author-dev": {
+            "n": 2,
+            "top1": 2,
+            "top3": 2,
+            "mrr": 1.0
+          },
+          "luxnora-v52": {
+            "n": 34,
+            "top1": 23,
+            "top3": 34,
+            "mrr": 0.828431
+          }
+        }
+      },
+      "trained_fusion": {
+        "n": 36,
+        "top1": 23,
+        "top3": 36,
+        "mrr": 0.787037,
+        "by_family": {
+          "author-dev": {
+            "n": 2,
+            "top1": 1,
+            "top3": 2,
+            "mrr": 0.666667
+          },
+          "luxnora-v52": {
+            "n": 34,
+            "top1": 22,
+            "top3": 34,
+            "mrr": 0.794118
+          }
+        }
+      }
+    }
+  },
+  "development_preference": "fixed_lexical",
+  "selection_rule": "Development top-1, then top-3, then MRR; fixed wins exact ties. Only dependency-free candidates eligible.",
+  "limitations": [
+    "Single-topic retrieval, not answer correctness or deployment performance.",
+    "The newly authored train and development questions are text-disjoint and were authored by one AI from source.",
+    "Archival validation includes generator families also seen in archival training and has no role in selection.",
+    "No independent Breakthrough 95 holdout questions were read by this experiment."
+  ]
+}

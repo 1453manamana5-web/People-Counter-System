@@ -1,0 +1,35 @@
+{
+  "candidate": "qwen2.5-1.5b-instruct-q4_k_m + vertex retrieval + source-grounded synthesis",
+  "reference": "unchanged Ruri + lexical source evidence selection",
+  "source_commit": "bbe1ffc4f893fff63c62895291f564056657cd52",
+  "tests_sha256": {
+    "fixture.json": "0e08e736e3580aab197658c4d69128de6e4ebb5167506b503deee3e1185a241d",
+    "inputs.jsonl": "ed88dce7dbd5bbbc2fe2145ea3675c77c275d6133f2d470bab4ffac789854498",
+    "protocol.md": "47573e9425efb954eccea0d586c1561f3e3251ece1190f934508fbec169897cf"
+  },
+  "files_sha256": {
+    "answer_local_model.py": "b6e947031c74e2d44adaa457fbb3c446cfb786efaafc89d5177afd218c16bdaf",
+    "train_ruri_scores.py": "1cd303914f407f9f18ee6f2058ff5777b5bfe0116f8adaef027aa48bf5ee8692",
+    "app_knowledge.json": "08d6ddb99f9e10793652802e0c8b3d371591298e1fd306395d9ad9158b47c8fb",
+    "evaluation-lock.json": "1c79849daf7116b179c921c08c19b0c482a829060321e3b123014155638813c4",
+    "answer_ruri.py": "2ba63d778062dd9d772b861b6b0fa8b55b00ec380e7adebcbc7b0be7f67a9b20"
+  },
+  "weights": {
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "revision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+  },
+  "llama_cpp": {
+    "tag": "b12859",
+    "commit": "aa631e031e8043809cc9e79ad0a1488dcd80c4db",
+    "archive_sha256": "a004673e64cf0a3233051fecad49189ae41d4448f47d80058aed58a675e63e84"
+  },
+  "parameters": {
+    "max_new_tokens": 300,
+    "source_topics": 9,
+    "cpu_threads": 4,
+    "context": 4096,
+    "temperature": 0,
+    "seed": 95
+  }
+}

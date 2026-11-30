@@ -1,0 +1,25 @@
+{
+  "base": "a51305efefef405cda7589033f8c09580fa20dfa",
+  "product": "bbe1ffc4f893fff63c62895291f564056657cd52",
+  "portable_candidate": "lexical_graph",
+  "research_challenger": "ruri_lexical_graph",
+  "independent_evaluation": {
+    "fixture.json": "7548f16b48b7335e1d8bf442f935ad1288a3813bed74d0c5ed5d9fdee0da5840",
+    "inputs.jsonl": "d237a8e34cb49dd3c9a0dfab1470b382571d6aa6eee97f107cf4ad169f0c6a9b",
+    "protocol.md": "3a24e84bb139c51639786bc53a4693a28e379544a053888b7040ece613a61353"
+  },
+  "files_sha256": {
+    "answer.mjs": "22cec2ff25143b5d6a5f3cadd2e63948664d9c290dd4470eaacbada9d00ce578",
+    "assistant.mjs": "3b0b8b27e293ae12ec7afcbaf2d5b40017e40e8aacdfd667c6bb840561b75109",
+    "knowledge.mjs": "a26bbbe1676c9252ea838275369d24d78d6b98606036875fc5efcf90fe7ced21",
+    "app_knowledge.json": "08d6ddb99f9e10793652802e0c8b3d371591298e1fd306395d9ad9158b47c8fb",
+    "answer_ruri.py": "2ba63d778062dd9d772b861b6b0fa8b55b00ec380e7adebcbc7b0be7f67a9b20",
+    "train_ruri_scores.py": "1cd303914f407f9f18ee6f2058ff5777b5bfe0116f8adaef027aa48bf5ee8692",
+    "baseline-main.mjs": "5ffc3278579bd567e93eeb42d04d21cedeae5ee03d2d1c4c3073c2412ed33c12",
+    "baseline_apeir.py": "0a2b0f72aedd0b400ecc7fc3421df09f1049ed5f575a204cc4743f93b574c8bf"
+  },
+  "assets_sha256": {
+    "tokenizer.json": "0a94ac9a0a02c067bdef25b72ae9f4ee33f48f552e55988d444f6d25eeb1d062",
+    "onnx/model_quantized.onnx": "bd07545fa4eb8e7765939536944da1138a7e61441d81633adfa1faf218df6bb1"
+  }
+}

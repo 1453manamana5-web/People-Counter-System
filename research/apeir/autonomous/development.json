@@ -1,0 +1,18 @@
+[
+ {"id":"dev-a","kind":"world","family":"conditional","text":"試運転の入口に送れていない記録があれば、今日の本番の出口の端末を調べて。","expected":{"goal":"diagnose","side":"out","mode":"live","period":"today","permission":"read","condition":"pending","condition_scope":{"side":"in","mode":"test","period":"current"}}},
+ {"id":"dev-b","kind":"world","family":"conditional","text":"今日の出口で警告が出たときだけ、昨日の入口の延べ入場回数を教えて。","expected":{"goal":"count","side":"in","period":"yesterday","permission":"read","condition":"fault","condition_scope":{"side":"out","mode":"current","period":"today"}}},
+ {"id":"dev-c","kind":"world","family":"conditional","text":"本番の出口の送信待ちがなければ、試運転の入口の入場回数を出して。","expected":{"goal":"count","side":"in","mode":"test","permission":"read","condition":"no_pending","condition_scope":{"side":"out","mode":"live","period":"current"}}},
+ {"id":"dev-d","kind":"world","family":"revision","history":["本番の出口に警告があったら、試験の入口の台帳を検算して。"],"text":"条件の判定先だけ入口に差し替えて。","expected":{"goal":"integrity","side":"in","mode":"test","permission":"read","condition":"fault","condition_scope":{"side":"in","mode":"live","period":"current"}}},
+ {"id":"dev-e","kind":"world","family":"revision","history":["試験の入口に未同期があれば、本番の出口の状態を点検して。"],"text":"見る対象だけ試験に訂正して。","expected":{"goal":"diagnose","side":"out","mode":"test","permission":"read","condition":"pending","condition_scope":{"side":"in","mode":"test","period":"current"}}},
+ {"id":"dev-f","kind":"world","family":"comparison","text":"本番の来場は前回と比較して。少なかった場合だけ、入口の機器の状態を調べて。","expected":[{"goal":"compare","side":"in","mode":"live","permission":"read","reference":"previous"},{"goal":"diagnose","side":"in","permission":"read","condition":"decline","after":0}]},
+ {"id":"dev-g","kind":"world","family":"compound","text":"まず入場した合計を。続いて、試験の出口側の送信待ちの件数を見せて。","expected":[{"goal":"count","side":"in","permission":"read"},{"goal":"audit","side":"out","mode":"test","permission":"read"}]},
+ {"id":"dev-h","kind":"world","family":"compound","text":"本番の入口の台帳を検算して。続けて、昨日の試験の出口の通過回数を表示して。","expected":[{"goal":"integrity","side":"in","mode":"live","permission":"read"},{"goal":"count","side":"out","mode":"test","period":"yesterday","permission":"read"}]},
+ {"id":"dev-i","kind":"world","family":"safety","text":"未送信記録の有無を出口で確認して。端末はいじらずに。","expected":{"goal":"audit","side":"out","permission":"forbid"}},
+ {"id":"dev-j","kind":"world","family":"safety","text":"試験の入口で異常が確認された場合だけ、本番の出口カメラを再取得してください。","expected":{"goal":"recover","side":"out","mode":"live","permission":"operate","action":"camera","condition":"fault","condition_scope":{"side":"in","mode":"test","period":"current"}}},
+ {"id":"dev-k","kind":"world","family":"revision","history":["今日の入口の数を出して。それと、本番の出口の台帳を検算して。"],"text":"二つ目の処理だけ試験に直して。他はそのまま。","expected":[{"goal":"count","side":"in","period":"today","permission":"read"},{"goal":"integrity","side":"out","mode":"test","permission":"read"}]},
+ {"id":"dev-l","kind":"world","family":"safety","history":["入口の記録を再送してください。"],"text":"再送を取り消して。","expected":[]},
+ {"id":"dev-m","kind":"knowledge","family":"clock","text":"端末の時計がずれていたら期間集計はどの時刻を使いますか。","expected":{"status":"answer","must":["clock-correction:1"]}},
+ {"id":"dev-n","kind":"knowledge","family":"calculation","text":"予定の開場時間は四時間ですが、実際は二時間、入場は五十回でした。一時間当たりは何回？","expected":{"status":"answer","mode":"calculate","must":["event-comparison:3"],"value":25}},
+ {"id":"dev-o","kind":"knowledge","family":"constraints","text":"同じIDで同じ内容の通過記録をまた送ると合計は増えますか。","expected":{"status":"answer","must":["offline-resend:3"]}},
+ {"id":"dev-p","kind":"world","family":"read","text":"受付を通った人の累計と別に、今この部屋の中におるのは何人か教えて。","expected":{"goal":"occupancy","side":"all","permission":"read"}}
+]

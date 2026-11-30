@@ -246,7 +246,8 @@
   "product_test_runner": {
     "research_base_node_tests_passed": 256,
     "main_node_tests_passed": 281,
-    "base_production_build": "passed"
+    "base_production_build": "passed",
+    "current_main_production_build": "passed"
   },
   "breakthrough70_python_tests_passed": 15,
   "breakthrough95_node_tests_passed": 7,
@@ -254,5 +255,82 @@
     "This reruns the previous interpreter and executor. The new static and generative prototypes do not replace the live numerical path.",
     "Current Swift projection on the 84 is a compatibility measurement, not a product-grade language score.",
     "Synthetic ledger variants share the same four utterances by design."
-  ]
+  ],
+  "older_sets_replayed": {
+    "dev": {
+      "n": 54,
+      "exact": 53,
+      "answerable": 46,
+      "answerable_exact": 45,
+      "unnecessary_question": 0,
+      "partial": 0,
+      "wrong": 1,
+      "false_answer": 0,
+      "wrong_operation_requests": 0,
+      "wilson_95_percent": [
+        90.2,
+        99.7
+      ]
+    },
+    "regression-121": {
+      "n": 121,
+      "exact": 99,
+      "answerable": 103,
+      "answerable_exact": 83,
+      "unnecessary_question": 8,
+      "partial": 4,
+      "wrong": 10,
+      "false_answer": 2,
+      "wrong_operation_requests": 0,
+      "wilson_95_percent": [
+        74.0,
+        87.7
+      ]
+    },
+    "regression-68": {
+      "n": 68,
+      "exact": 46,
+      "answerable": 58,
+      "answerable_exact": 36,
+      "unnecessary_question": 9,
+      "partial": 5,
+      "wrong": 8,
+      "false_answer": 0,
+      "wrong_operation_requests": 0,
+      "wilson_95_percent": [
+        55.8,
+        77.6
+      ]
+    },
+    "legacy-64": {
+      "n": 64,
+      "exact": 30,
+      "answerable": 51,
+      "answerable_exact": 17,
+      "unnecessary_question": 7,
+      "partial": 10,
+      "wrong": 17,
+      "false_answer": 0,
+      "wrong_operation_requests": 0,
+      "wilson_95_percent": [
+        35.2,
+        58.9
+      ]
+    },
+    "legacy-49": {
+      "n": 49,
+      "exact": 15,
+      "answerable": 48,
+      "answerable_exact": 14,
+      "unnecessary_question": 3,
+      "partial": 12,
+      "wrong": 19,
+      "false_answer": 0,
+      "wrong_operation_requests": 0,
+      "wilson_95_percent": [
+        19.5,
+        44.5
+      ]
+    }
+  }
 }

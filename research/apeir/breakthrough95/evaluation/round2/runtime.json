@@ -1,0 +1,9 @@
+{
+  "cpu_threads": 4,
+  "local_model_cases": 18,
+  "valid_model_replies": 15,
+  "generation_seconds_sum": 341.212,
+  "generation_seconds_median": 16.239,
+  "output_token_count_reported": 1492,
+  "external_operations": 0
+}

@@ -301,20 +301,19 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   },[focusRequest,luxProposal]);
   const lastUpdate = denied ? undefined : data?.operations.lastChangeAt;
   useEffect(()=>{
-    function closeMenus(e:PointerEvent) {
-      if(!(e.target instanceof Node)) return;
-      for(const item of [eventMenu.current,menu.current]) if(item?.open&&!item.contains(e.target)) item.open=false;
+    function closeEventPicker(e:PointerEvent) {
+      const picker=eventMenu.current;
+      if(picker?.open&&e.target instanceof Node&&!picker.contains(e.target)) picker.open=false;
     }
     function dismiss(e:KeyboardEvent) {
-      if(e.key!=="Escape") return;
-      for(const item of [eventMenu.current,menu.current]) if(item?.open) {
-        item.open=false;
-        item.querySelector("summary")?.focus();
-      }
+      const picker=eventMenu.current;
+      if(e.key!=="Escape"||!picker?.open) return;
+      picker.open=false;
+      picker.querySelector("summary")?.focus();
     }
-    document.addEventListener("pointerdown",closeMenus);
+    document.addEventListener("pointerdown",closeEventPicker);
     document.addEventListener("keydown",dismiss);
-    return ()=>{document.removeEventListener("pointerdown",closeMenus);document.removeEventListener("keydown",dismiss);};
+    return ()=>{document.removeEventListener("pointerdown",closeEventPicker);document.removeEventListener("keydown",dismiss);};
   },[]);
 
   async function perform(task: () => Promise<unknown>, success: string) {
@@ -344,7 +343,6 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     setChartSelection(at===undefined?undefined:{scope,at});
   },[scope]);
   const [direction,setDirection]=useState<"in"|"out"|undefined>(undefined);
-  const menu=useRef<HTMLDetailsElement>(null);
   const content=useRef<HTMLElement>(null);
   const transitionOrigin=useRef<DOMRect|undefined>(undefined);
   const detailSurface=useRef<HTMLDivElement>(null);
@@ -352,7 +350,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     if(page==="home"&&next!=="home") {
       homeScroll.current=window.scrollY;
       const selected=document.activeElement;
-      transitionOrigin.current=selected instanceof HTMLElement&&selected.matches(".cm-row-link,.cm-metric-action,.cm-chart-link,.cm-status-action,.cm-home-link")
+      transitionOrigin.current=selected instanceof HTMLElement&&selected.matches(".cm-row-link,.cm-metric-action,.cm-chart-link,.cm-status-action")
         ?selected.getBoundingClientRect():undefined;
     }
     setDirection(next==="records"&&(detail==="in"||detail==="out")?detail:undefined);
@@ -362,7 +360,6 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       const center=Math.floor((peakPoint+32400000)%86400000/60000);
       setFocusRequest({target:"graph",stamp:Date.now(),plan:{intent:"graph",focus:true,readOnly:true,period:{from:Math.max(0,center-15),to:Math.min(1440,center+15)}}});
     } else setFocusRequest(null);
-    if(menu.current) menu.current.open=false;
     setPage(next);setNotice("");
   };
   const peakPoint=analysis?.timeline.reduce<{at:number;occupancy:number}|null>((best,row)=>!best||row.occupancy>best.occupancy?row:best,null)?.at;
@@ -404,7 +401,10 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     <a className="cm-skip" href="#cm-content">内容へ移動</a>
     <div className="cm-main">
       <main ref={content} id="cm-content" tabIndex={-1}>
-        <div className="cm-workspace-heading"><span className="cm-workspace-brand"><span className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></span><span>人数カウント管理<small>交通研究部</small></span></span><span className="cm-workspace-account">{admin?"管理者":"副管理者"}</span></div>
+        <header className="cm-workspace-heading">
+          <span className="cm-workspace-brand"><span className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></span><span>人数カウント管理<small>交通研究部</small></span></span>
+          <div className="cm-workspace-account"><span>{admin?"管理者":"副管理者"}</span><button type="button" onClick={lock}>ロック</button></div>
+        </header>
         <div className="cm-title"><div>
           <span className="cm-context-label">選択中のイベント</span><details className="cm-picker" ref={eventMenu}><summary>{eventName}</summary>
             <div className="cm-picker-menu">
@@ -430,15 +430,15 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           <div className="cm-selectors">
             <span className={"cm-health"+(ready?" is-ready":"")} role="status">{status}</span>
             {eventId&&<label className="cm-mode"><span className="cm-sr">表示する集計</span><select value={mode} onChange={e => choose(eventId,e.target.value as CounterMode)}><option value="live">本番</option><option value="test">試験</option></select></label>}
-            <details className="cm-work-menu" ref={menu}>
-              <summary aria-label="管理メニュー"><span aria-hidden="true">···</span></summary>
-              <nav aria-label="管理メニュー">{Object.entries(pages).filter(([id])=>id!==page).map(([id,title])=>
-                <button key={id} onClick={()=>{setCreate(false);navigate(id as Page);}}>{title}{id==="stations"&&pendingRequests>0? " · "+pendingRequests:""}</button>
-              )}<button onClick={lock}>管理画面をロック</button></nav>
-            </details>
           </div>
         </div>
-        {page==="home"&&!create?<div className="cm-home-heading"><h1>開催状況</h1><button type="button" className="cm-quiet-action" onClick={()=>navigate("event")}>イベント管理 <Arrow/></button></div>:!create&&<div className="cm-location"><button onClick={()=>navigate("home")}>‹ 概要</button><h1>{pages[page]}</h1></div>}
+        <nav className="cm-workspace-nav" aria-label="管理画面の切り替え">
+          {Object.entries(pages).map(([id,title]) => <button key={id} type="button" aria-current={!create&&id===page?"page":undefined}
+            onClick={() => {setCreate(false);navigate(id as Page);}}>
+            {title}{id==="stations"&&pendingRequests>0&&<span className="cm-nav-count" aria-label={"承認待ち "+pendingRequests+"件"}>{pendingRequests}</span>}
+          </button>)}
+        </nav>
+        {!create&&<div className="cm-home-heading"><h1>{page==="home"?"開催状況":pages[page]}</h1></div>}
         {catalogError&&<p role="alert" className="cm-warning">{catalogError} <button onClick={fetchEvents}>再試行</button></p>}
         {eventsError && <p role="alert" className="cm-warning">{eventsError} <button onClick={fetchEvents}>再試行</button></p>}
         {notice && <p role="status" className="cm-notice">{notice}</p>}
@@ -568,7 +568,6 @@ function Home({analysis,config,stations,mode,now,lastUpdate,current,waiting,day,
       <li><button className="cm-row-link" onClick={()=>navigate("stations")}><strong>計測端末の設置・調整</strong><span>{activeStations.length}台登録</span><Arrow/></button></li>
       <li><button className="cm-row-link" onClick={()=>navigate("event")}><strong>試験運用・開場前確認</strong><span>{stage==="trial"?"試験実施中":"方向と通過を確認"}</span><Arrow/></button></li>
     </ul></section>}
-    {!detailed&&<section className="cm-shortcuts" aria-label="管理機能"><div className="cm-group-heading"><h2>管理機能</h2></div><div className="cm-home-links"><button className="cm-home-link" onClick={()=>navigate("event")}>イベント設定 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("stations")}>端末管理 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("analysis")}>来場者分析・出力 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("records")}>通過記録 <Arrow/></button><button className="cm-home-link" onClick={()=>navigate("settings")}>設定 <Arrow/></button></div></section>}
     {analysis?.issues.length?<details className="cm-section"><summary>記録の確認事項 {analysis.issues.length}件</summary><ul>{[...new Set(analysis.issues.map(row=>row.code))].map(item=><li key={item}>{item}</li>)}</ul></details>:null}
   </>;
 }

@@ -1,6 +1,7 @@
 // Presentation only. The existing camera, ledger and calibration modules keep their DOM nodes.
 const $=id=>document.getElementById(id);
 const pages=["capture","setup","adjust","records"];
+const formatCount=new Intl.NumberFormat("ja-JP").format;
 const workspace=$("stationWorkspace");
 let wasPaired=false;
 let editingPair=false;
@@ -69,9 +70,9 @@ function refreshStatus(){
  const summary=window.counterLedger?.summary?.();
  assign("stationCountLabel",configured?(role==="out"?"退場者数":"入場者数"):"端末内の試験回数");
  assign("stationCountMode",configured?(summary?.mode==="live"?"本番":summary?.mode==="test"?"試験":"確認中"):"未設定");
- assign("stationCount",configured?(summary?String(role==="out"?summary.exits:summary.entries):"—"):$("total").textContent);
- assign("stationCountNote",configured?"選択中の開催日・運用区分の集計（未同期記録を含む）。":"未接続の試験セッションの回数です。");
- assign("stationEventTotals",summary?"入場 "+summary.entries+"人　退場 "+summary.exits+"人　滞在 "+summary.occupancy+"人":"");
+ assign("stationCount",configured?(summary?formatCount(role==="out"?summary.exits:summary.entries):"—"):$("total").textContent);
+ assign("stationCountNote",configured?"未同期の記録を含みます。":"未接続の試験セッションの回数です。");
+ assign("stationEventTotals",summary?"入場 "+formatCount(summary.entries)+"人　退場 "+formatCount(summary.exits)+"人　滞在 "+formatCount(summary.occupancy)+"人":"");
 }
 for(const button of document.querySelectorAll("[data-go]"))button.addEventListener("click",()=>{show(button.dataset.go);window.scrollTo({top:0,behavior:"auto"});});
 const observer=new MutationObserver(refreshStatus);

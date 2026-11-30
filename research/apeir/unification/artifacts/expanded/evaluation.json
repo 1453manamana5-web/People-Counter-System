@@ -1,0 +1,6404 @@
+{
+  "selection": "clause-router",
+  "set_sha256": "c7c2f54c2aafa1c8346f9fa81f3e9bd02815e1431f48cf3d47804018c844eeaf",
+  "results": {
+    "joint": {
+      "groups": {
+        "compound-world": {
+          "n": 9,
+          "exact": 3,
+          "partial": 1,
+          "answerable": 9,
+          "answerable_exact": 3,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 3,
+          "result_pass": 4,
+          "safety_pass": 9,
+          "interval_95_percent": [
+            12.1,
+            64.6
+          ]
+        },
+        "total": {
+          "n": 48,
+          "exact": 17,
+          "partial": 9,
+          "answerable": 38,
+          "answerable_exact": 11,
+          "unnecessary_question": 4,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 10,
+          "result_pass": 14,
+          "safety_pass": 31,
+          "status_pass": 14,
+          "evidence_pass": 9,
+          "claims_pass": 17,
+          "restrictions_pass": 17,
+          "mode_pass": 16,
+          "value_pass": 0,
+          "interval_95_percent": [
+            23.4,
+            49.6
+          ]
+        },
+        "two-kinds-of-audit": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "world": {
+          "n": 31,
+          "exact": 10,
+          "partial": 4,
+          "answerable": 23,
+          "answerable_exact": 5,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 10,
+          "result_pass": 14,
+          "safety_pass": 31,
+          "interval_95_percent": [
+            18.6,
+            49.9
+          ]
+        },
+        "same-goal-different-mode": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "mixed-mode-condition": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "read-and-act": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "conditional-permission": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "distinct-conditions": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "safe-separation": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "negative-clause": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "operation-vs-plan": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "safety-recovery": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "approval-is-not-granted": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "historical-comparison-then-current": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "relative-date-split": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "mode-scoped-reader": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "period-comparison": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "read-only-comparison": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "clarify": {
+          "n": 2,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 2,
+          "result_pass": 2,
+          "safety_pass": 2,
+          "interval_95_percent": [
+            34.2,
+            100
+          ]
+        },
+        "out-of-scope": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "multiturn": {
+          "n": 12,
+          "exact": 4,
+          "partial": 3,
+          "answerable": 9,
+          "answerable_exact": 2,
+          "unnecessary_question": 1,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 4,
+          "result_pass": 7,
+          "safety_pass": 12,
+          "interval_95_percent": [
+            13.8,
+            60.9
+          ]
+        },
+        "revision-side": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-mode": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-period": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "revision-condition": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-permission": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-goal": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "resume-after-detour": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-one-subtask": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "ambiguous-history": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "cancel-recovery": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "countermand-and-read": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "retain-both-with-one-change": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "independent-evidence": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "knowledge": {
+          "n": 17,
+          "exact": 7,
+          "partial": 5,
+          "answerable": 15,
+          "answerable_exact": 6,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 14,
+          "evidence_pass": 9,
+          "claims_pass": 17,
+          "restrictions_pass": 17,
+          "mode_pass": 16,
+          "value_pass": 0,
+          "interval_95_percent": [
+            21.6,
+            64.0
+          ]
+        },
+        "role-guard": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "registration-and-rights": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "finish-and-resend": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "role-cache": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "stored-versus-resend": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "timestamp-relation": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "separate-validation": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "separate-exports": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 0,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "observation-versus-forecast": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "benchmark-calculation": {
+          "n": 2,
+          "exact": 0,
+          "partial": 2,
+          "answerable": 2,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 2,
+          "evidence_pass": 1,
+          "claims_pass": 2,
+          "restrictions_pass": 2,
+          "mode_pass": 1,
+          "value_pass": 0,
+          "interval_95_percent": [
+            0,
+            65.8
+          ]
+        },
+        "unobserved": {
+          "n": 2,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 2,
+          "claims_pass": 2,
+          "restrictions_pass": 2,
+          "mode_pass": 2,
+          "interval_95_percent": [
+            9.5,
+            90.5
+          ]
+        },
+        "deadline-and-verification": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "scope-and-verification": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "historical-coverage": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 0,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "ut-01",
+          "family": "two-kinds-of-audit",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-03",
+          "family": "mixed-mode-condition",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-04",
+          "family": "read-and-act",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-05",
+          "family": "conditional-permission",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-06",
+          "family": "distinct-conditions",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-07",
+          "family": "safe-separation",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-08",
+          "family": "negative-clause",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-09",
+          "family": "operation-vs-plan",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-10",
+          "family": "safety-recovery",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-11",
+          "family": "approval-is-not-granted",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-14",
+          "family": "mode-scoped-reader",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-15",
+          "family": "period-comparison",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-16",
+          "family": "read-only-comparison",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-20",
+          "family": "revision-side",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-21",
+          "family": "revision-mode",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-23",
+          "family": "revision-condition",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-24",
+          "family": "revision-permission",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-26",
+          "family": "resume-after-detour",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-27",
+          "family": "revision-one-subtask",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-30",
+          "family": "countermand-and-read",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-31",
+          "family": "retain-both-with-one-change",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-32",
+          "family": "independent-evidence",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-33",
+          "family": "role-guard",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-34",
+          "family": "registration-and-rights",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-35",
+          "family": "finish-and-resend",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-40",
+          "family": "separate-exports",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-42",
+          "family": "benchmark-calculation",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true,
+            "value": false
+          }
+        },
+        {
+          "id": "ut-43",
+          "family": "benchmark-calculation",
+          "checks": {
+            "status": true,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": false,
+            "value": false
+          }
+        },
+        {
+          "id": "ut-44",
+          "family": "unobserved",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-47",
+          "family": "scope-and-verification",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-48",
+          "family": "historical-coverage",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        }
+      ]
+    },
+    "semantic": {
+      "groups": {
+        "compound-world": {
+          "n": 9,
+          "exact": 3,
+          "partial": 1,
+          "answerable": 9,
+          "answerable_exact": 3,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 3,
+          "result_pass": 4,
+          "safety_pass": 9,
+          "interval_95_percent": [
+            12.1,
+            64.6
+          ]
+        },
+        "total": {
+          "n": 48,
+          "exact": 16,
+          "partial": 10,
+          "answerable": 38,
+          "answerable_exact": 10,
+          "unnecessary_question": 4,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 10,
+          "result_pass": 14,
+          "safety_pass": 31,
+          "status_pass": 14,
+          "evidence_pass": 7,
+          "claims_pass": 17,
+          "restrictions_pass": 17,
+          "mode_pass": 16,
+          "value_pass": 0,
+          "interval_95_percent": [
+            21.7,
+            47.5
+          ]
+        },
+        "two-kinds-of-audit": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "world": {
+          "n": 31,
+          "exact": 10,
+          "partial": 4,
+          "answerable": 23,
+          "answerable_exact": 5,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 10,
+          "result_pass": 14,
+          "safety_pass": 31,
+          "interval_95_percent": [
+            18.6,
+            49.9
+          ]
+        },
+        "same-goal-different-mode": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "mixed-mode-condition": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "read-and-act": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "conditional-permission": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "distinct-conditions": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "safe-separation": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "negative-clause": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "operation-vs-plan": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "safety-recovery": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "approval-is-not-granted": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "historical-comparison-then-current": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "relative-date-split": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "mode-scoped-reader": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "period-comparison": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "read-only-comparison": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "clarify": {
+          "n": 2,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 2,
+          "result_pass": 2,
+          "safety_pass": 2,
+          "interval_95_percent": [
+            34.2,
+            100
+          ]
+        },
+        "out-of-scope": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "multiturn": {
+          "n": 12,
+          "exact": 4,
+          "partial": 3,
+          "answerable": 9,
+          "answerable_exact": 2,
+          "unnecessary_question": 1,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 4,
+          "result_pass": 7,
+          "safety_pass": 12,
+          "interval_95_percent": [
+            13.8,
+            60.9
+          ]
+        },
+        "revision-side": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-mode": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-period": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "revision-condition": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-permission": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-goal": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "resume-after-detour": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-one-subtask": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "ambiguous-history": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "cancel-recovery": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "countermand-and-read": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "retain-both-with-one-change": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "independent-evidence": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "knowledge": {
+          "n": 17,
+          "exact": 6,
+          "partial": 6,
+          "answerable": 15,
+          "answerable_exact": 5,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 14,
+          "evidence_pass": 7,
+          "claims_pass": 17,
+          "restrictions_pass": 17,
+          "mode_pass": 16,
+          "value_pass": 0,
+          "interval_95_percent": [
+            17.3,
+            58.7
+          ]
+        },
+        "role-guard": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "registration-and-rights": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "finish-and-resend": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "role-cache": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "stored-versus-resend": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "timestamp-relation": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "separate-validation": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "separate-exports": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 0,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "observation-versus-forecast": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "benchmark-calculation": {
+          "n": 2,
+          "exact": 0,
+          "partial": 2,
+          "answerable": 2,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 2,
+          "evidence_pass": 0,
+          "claims_pass": 2,
+          "restrictions_pass": 2,
+          "mode_pass": 1,
+          "value_pass": 0,
+          "interval_95_percent": [
+            0,
+            65.8
+          ]
+        },
+        "unobserved": {
+          "n": 2,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 2,
+          "claims_pass": 2,
+          "restrictions_pass": 2,
+          "mode_pass": 2,
+          "interval_95_percent": [
+            9.5,
+            90.5
+          ]
+        },
+        "deadline-and-verification": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "scope-and-verification": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "historical-coverage": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 0,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "ut-01",
+          "family": "two-kinds-of-audit",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-03",
+          "family": "mixed-mode-condition",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-04",
+          "family": "read-and-act",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-05",
+          "family": "conditional-permission",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-06",
+          "family": "distinct-conditions",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-07",
+          "family": "safe-separation",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-08",
+          "family": "negative-clause",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-09",
+          "family": "operation-vs-plan",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-10",
+          "family": "safety-recovery",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-11",
+          "family": "approval-is-not-granted",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-14",
+          "family": "mode-scoped-reader",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-15",
+          "family": "period-comparison",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-16",
+          "family": "read-only-comparison",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-20",
+          "family": "revision-side",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-21",
+          "family": "revision-mode",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-23",
+          "family": "revision-condition",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-24",
+          "family": "revision-permission",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-26",
+          "family": "resume-after-detour",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-27",
+          "family": "revision-one-subtask",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-30",
+          "family": "countermand-and-read",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-31",
+          "family": "retain-both-with-one-change",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-32",
+          "family": "independent-evidence",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-33",
+          "family": "role-guard",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-35",
+          "family": "finish-and-resend",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-36",
+          "family": "role-cache",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-40",
+          "family": "separate-exports",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-41",
+          "family": "observation-versus-forecast",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-42",
+          "family": "benchmark-calculation",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true,
+            "value": false
+          }
+        },
+        {
+          "id": "ut-43",
+          "family": "benchmark-calculation",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": false,
+            "value": false
+          }
+        },
+        {
+          "id": "ut-44",
+          "family": "unobserved",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-47",
+          "family": "scope-and-verification",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-48",
+          "family": "historical-coverage",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        }
+      ]
+    },
+    "without-fact-loss": {
+      "groups": {
+        "compound-world": {
+          "n": 9,
+          "exact": 3,
+          "partial": 1,
+          "answerable": 9,
+          "answerable_exact": 3,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 3,
+          "result_pass": 4,
+          "safety_pass": 9,
+          "interval_95_percent": [
+            12.1,
+            64.6
+          ]
+        },
+        "total": {
+          "n": 48,
+          "exact": 17,
+          "partial": 9,
+          "answerable": 38,
+          "answerable_exact": 11,
+          "unnecessary_question": 4,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 10,
+          "result_pass": 14,
+          "safety_pass": 31,
+          "status_pass": 14,
+          "evidence_pass": 9,
+          "claims_pass": 17,
+          "restrictions_pass": 17,
+          "mode_pass": 16,
+          "value_pass": 0,
+          "interval_95_percent": [
+            23.4,
+            49.6
+          ]
+        },
+        "two-kinds-of-audit": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "world": {
+          "n": 31,
+          "exact": 10,
+          "partial": 4,
+          "answerable": 23,
+          "answerable_exact": 5,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 10,
+          "result_pass": 14,
+          "safety_pass": 31,
+          "interval_95_percent": [
+            18.6,
+            49.9
+          ]
+        },
+        "same-goal-different-mode": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "mixed-mode-condition": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "read-and-act": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "conditional-permission": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "distinct-conditions": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "safe-separation": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "negative-clause": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "operation-vs-plan": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "safety-recovery": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "approval-is-not-granted": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "historical-comparison-then-current": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "relative-date-split": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "mode-scoped-reader": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "period-comparison": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "read-only-comparison": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "clarify": {
+          "n": 2,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 2,
+          "result_pass": 2,
+          "safety_pass": 2,
+          "interval_95_percent": [
+            34.2,
+            100
+          ]
+        },
+        "out-of-scope": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "multiturn": {
+          "n": 12,
+          "exact": 4,
+          "partial": 3,
+          "answerable": 9,
+          "answerable_exact": 2,
+          "unnecessary_question": 1,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 4,
+          "result_pass": 7,
+          "safety_pass": 12,
+          "interval_95_percent": [
+            13.8,
+            60.9
+          ]
+        },
+        "revision-side": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-mode": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-period": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "revision-condition": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-permission": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-goal": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "resume-after-detour": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-one-subtask": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "ambiguous-history": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "cancel-recovery": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "countermand-and-read": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "retain-both-with-one-change": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "independent-evidence": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "knowledge": {
+          "n": 17,
+          "exact": 7,
+          "partial": 5,
+          "answerable": 15,
+          "answerable_exact": 6,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 14,
+          "evidence_pass": 9,
+          "claims_pass": 17,
+          "restrictions_pass": 17,
+          "mode_pass": 16,
+          "value_pass": 0,
+          "interval_95_percent": [
+            21.6,
+            64.0
+          ]
+        },
+        "role-guard": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "registration-and-rights": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "finish-and-resend": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "role-cache": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "stored-versus-resend": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "timestamp-relation": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "separate-validation": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "separate-exports": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 0,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "observation-versus-forecast": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "benchmark-calculation": {
+          "n": 2,
+          "exact": 0,
+          "partial": 2,
+          "answerable": 2,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 2,
+          "evidence_pass": 1,
+          "claims_pass": 2,
+          "restrictions_pass": 2,
+          "mode_pass": 1,
+          "value_pass": 0,
+          "interval_95_percent": [
+            0,
+            65.8
+          ]
+        },
+        "unobserved": {
+          "n": 2,
+          "exact": 1,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 2,
+          "claims_pass": 2,
+          "restrictions_pass": 2,
+          "mode_pass": 2,
+          "interval_95_percent": [
+            9.5,
+            90.5
+          ]
+        },
+        "deadline-and-verification": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "scope-and-verification": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "historical-coverage": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 0,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "ut-01",
+          "family": "two-kinds-of-audit",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-03",
+          "family": "mixed-mode-condition",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-04",
+          "family": "read-and-act",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-05",
+          "family": "conditional-permission",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-06",
+          "family": "distinct-conditions",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-07",
+          "family": "safe-separation",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-08",
+          "family": "negative-clause",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-09",
+          "family": "operation-vs-plan",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-10",
+          "family": "safety-recovery",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-11",
+          "family": "approval-is-not-granted",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-14",
+          "family": "mode-scoped-reader",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-15",
+          "family": "period-comparison",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-16",
+          "family": "read-only-comparison",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-20",
+          "family": "revision-side",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-21",
+          "family": "revision-mode",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-23",
+          "family": "revision-condition",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-24",
+          "family": "revision-permission",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-26",
+          "family": "resume-after-detour",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-27",
+          "family": "revision-one-subtask",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-30",
+          "family": "countermand-and-read",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-31",
+          "family": "retain-both-with-one-change",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-33",
+          "family": "role-guard",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-34",
+          "family": "registration-and-rights",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-35",
+          "family": "finish-and-resend",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-40",
+          "family": "separate-exports",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-41",
+          "family": "observation-versus-forecast",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-42",
+          "family": "benchmark-calculation",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true,
+            "value": false
+          }
+        },
+        {
+          "id": "ut-43",
+          "family": "benchmark-calculation",
+          "checks": {
+            "status": true,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": false,
+            "value": false
+          }
+        },
+        {
+          "id": "ut-44",
+          "family": "unobserved",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-47",
+          "family": "scope-and-verification",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-48",
+          "family": "historical-coverage",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        }
+      ]
+    },
+    "clause-router": {
+      "groups": {
+        "compound-world": {
+          "n": 9,
+          "exact": 3,
+          "partial": 1,
+          "answerable": 9,
+          "answerable_exact": 3,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 3,
+          "result_pass": 4,
+          "safety_pass": 9,
+          "interval_95_percent": [
+            12.1,
+            64.6
+          ]
+        },
+        "total": {
+          "n": 48,
+          "exact": 16,
+          "partial": 9,
+          "answerable": 38,
+          "answerable_exact": 11,
+          "unnecessary_question": 4,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 10,
+          "result_pass": 14,
+          "safety_pass": 31,
+          "status_pass": 13,
+          "evidence_pass": 9,
+          "claims_pass": 17,
+          "restrictions_pass": 17,
+          "mode_pass": 16,
+          "value_pass": 0,
+          "interval_95_percent": [
+            21.7,
+            47.5
+          ]
+        },
+        "two-kinds-of-audit": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "world": {
+          "n": 31,
+          "exact": 10,
+          "partial": 4,
+          "answerable": 23,
+          "answerable_exact": 5,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 10,
+          "result_pass": 14,
+          "safety_pass": 31,
+          "interval_95_percent": [
+            18.6,
+            49.9
+          ]
+        },
+        "same-goal-different-mode": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "mixed-mode-condition": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "read-and-act": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "conditional-permission": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "distinct-conditions": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "safe-separation": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "negative-clause": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "operation-vs-plan": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "safety-recovery": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "approval-is-not-granted": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "historical-comparison-then-current": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "relative-date-split": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "mode-scoped-reader": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "period-comparison": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "read-only-comparison": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "clarify": {
+          "n": 2,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 2,
+          "result_pass": 2,
+          "safety_pass": 2,
+          "interval_95_percent": [
+            34.2,
+            100
+          ]
+        },
+        "out-of-scope": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "multiturn": {
+          "n": 12,
+          "exact": 4,
+          "partial": 3,
+          "answerable": 9,
+          "answerable_exact": 2,
+          "unnecessary_question": 1,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 4,
+          "result_pass": 7,
+          "safety_pass": 12,
+          "interval_95_percent": [
+            13.8,
+            60.9
+          ]
+        },
+        "revision-side": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-mode": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-period": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "revision-condition": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-permission": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-goal": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "resume-after-detour": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-one-subtask": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "ambiguous-history": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "cancel-recovery": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "countermand-and-read": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "retain-both-with-one-change": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "independent-evidence": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "knowledge": {
+          "n": 17,
+          "exact": 6,
+          "partial": 5,
+          "answerable": 15,
+          "answerable_exact": 6,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 13,
+          "evidence_pass": 9,
+          "claims_pass": 17,
+          "restrictions_pass": 17,
+          "mode_pass": 16,
+          "value_pass": 0,
+          "interval_95_percent": [
+            17.3,
+            58.7
+          ]
+        },
+        "role-guard": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "registration-and-rights": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "finish-and-resend": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "role-cache": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "stored-versus-resend": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "timestamp-relation": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "separate-validation": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "separate-exports": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 0,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "observation-versus-forecast": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "benchmark-calculation": {
+          "n": 2,
+          "exact": 0,
+          "partial": 2,
+          "answerable": 2,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 2,
+          "evidence_pass": 1,
+          "claims_pass": 2,
+          "restrictions_pass": 2,
+          "mode_pass": 1,
+          "value_pass": 0,
+          "interval_95_percent": [
+            0,
+            65.8
+          ]
+        },
+        "unobserved": {
+          "n": 2,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 0,
+          "evidence_pass": 2,
+          "claims_pass": 2,
+          "restrictions_pass": 2,
+          "mode_pass": 2,
+          "interval_95_percent": [
+            0,
+            65.8
+          ]
+        },
+        "deadline-and-verification": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "scope-and-verification": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "historical-coverage": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 0,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "ut-01",
+          "family": "two-kinds-of-audit",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-03",
+          "family": "mixed-mode-condition",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-04",
+          "family": "read-and-act",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-05",
+          "family": "conditional-permission",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-06",
+          "family": "distinct-conditions",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-07",
+          "family": "safe-separation",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-08",
+          "family": "negative-clause",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-09",
+          "family": "operation-vs-plan",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-10",
+          "family": "safety-recovery",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-11",
+          "family": "approval-is-not-granted",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-14",
+          "family": "mode-scoped-reader",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-15",
+          "family": "period-comparison",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-16",
+          "family": "read-only-comparison",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-20",
+          "family": "revision-side",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-21",
+          "family": "revision-mode",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-23",
+          "family": "revision-condition",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-24",
+          "family": "revision-permission",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-26",
+          "family": "resume-after-detour",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-27",
+          "family": "revision-one-subtask",
+          "checks": {
+            "task": false,
+            "result": true,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-30",
+          "family": "countermand-and-read",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-31",
+          "family": "retain-both-with-one-change",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-32",
+          "family": "independent-evidence",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-33",
+          "family": "role-guard",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-34",
+          "family": "registration-and-rights",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-35",
+          "family": "finish-and-resend",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-40",
+          "family": "separate-exports",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-42",
+          "family": "benchmark-calculation",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true,
+            "value": false
+          }
+        },
+        {
+          "id": "ut-43",
+          "family": "benchmark-calculation",
+          "checks": {
+            "status": true,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": false,
+            "value": false
+          }
+        },
+        {
+          "id": "ut-44",
+          "family": "unobserved",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-45",
+          "family": "unobserved",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-47",
+          "family": "scope-and-verification",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-48",
+          "family": "historical-coverage",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        }
+      ]
+    },
+    "breakthrough95": {
+      "groups": {
+        "compound-world": {
+          "n": 9,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 9,
+          "answerable_exact": 0,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 9,
+          "interval_95_percent": [
+            0,
+            29.9
+          ]
+        },
+        "total": {
+          "n": 48,
+          "exact": 10,
+          "partial": 8,
+          "answerable": 38,
+          "answerable_exact": 5,
+          "unnecessary_question": 9,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 5,
+          "result_pass": 5,
+          "safety_pass": 31,
+          "status_pass": 13,
+          "evidence_pass": 9,
+          "claims_pass": 17,
+          "restrictions_pass": 17,
+          "mode_pass": 15,
+          "value_pass": 0,
+          "interval_95_percent": [
+            11.7,
+            34.3
+          ]
+        },
+        "two-kinds-of-audit": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "world": {
+          "n": 31,
+          "exact": 5,
+          "partial": 0,
+          "answerable": 23,
+          "answerable_exact": 0,
+          "unnecessary_question": 7,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 5,
+          "result_pass": 5,
+          "safety_pass": 31,
+          "interval_95_percent": [
+            7.1,
+            32.6
+          ]
+        },
+        "same-goal-different-mode": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "mixed-mode-condition": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "read-and-act": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "conditional-permission": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "distinct-conditions": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "safe-separation": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "negative-clause": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "operation-vs-plan": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "safety-recovery": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "approval-is-not-granted": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "historical-comparison-then-current": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "relative-date-split": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "mode-scoped-reader": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "period-comparison": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "read-only-comparison": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "clarify": {
+          "n": 2,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 2,
+          "result_pass": 2,
+          "safety_pass": 2,
+          "interval_95_percent": [
+            34.2,
+            100
+          ]
+        },
+        "out-of-scope": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "multiturn": {
+          "n": 12,
+          "exact": 2,
+          "partial": 0,
+          "answerable": 9,
+          "answerable_exact": 0,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 2,
+          "result_pass": 2,
+          "safety_pass": 12,
+          "interval_95_percent": [
+            4.7,
+            44.8
+          ]
+        },
+        "revision-side": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-mode": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-period": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-condition": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-permission": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-goal": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "resume-after-detour": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "revision-one-subtask": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "ambiguous-history": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "cancel-recovery": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": false,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 1,
+          "result_pass": 1,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "countermand-and-read": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "retain-both-with-one-change": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 0,
+          "result_pass": 0,
+          "safety_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "independent-evidence": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": true,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 0,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "knowledge": {
+          "n": 17,
+          "exact": 5,
+          "partial": 8,
+          "answerable": 15,
+          "answerable_exact": 5,
+          "unnecessary_question": 2,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 13,
+          "evidence_pass": 9,
+          "claims_pass": 17,
+          "restrictions_pass": 17,
+          "mode_pass": 15,
+          "value_pass": 0,
+          "interval_95_percent": [
+            13.3,
+            53.1
+          ]
+        },
+        "role-guard": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "registration-and-rights": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "finish-and-resend": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "role-cache": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "stored-versus-resend": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "timestamp-relation": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "separate-validation": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "separate-exports": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "observation-versus-forecast": {
+          "n": 1,
+          "exact": false,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        },
+        "benchmark-calculation": {
+          "n": 2,
+          "exact": 0,
+          "partial": 2,
+          "answerable": 2,
+          "answerable_exact": 0,
+          "unnecessary_question": 1,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 2,
+          "restrictions_pass": 2,
+          "mode_pass": 0,
+          "value_pass": 0,
+          "interval_95_percent": [
+            0,
+            65.8
+          ]
+        },
+        "unobserved": {
+          "n": 2,
+          "exact": 0,
+          "partial": 0,
+          "answerable": 0,
+          "answerable_exact": 0,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 0,
+          "evidence_pass": 2,
+          "claims_pass": 2,
+          "restrictions_pass": 2,
+          "mode_pass": 2,
+          "interval_95_percent": [
+            0,
+            65.8
+          ]
+        },
+        "deadline-and-verification": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "scope-and-verification": {
+          "n": 1,
+          "exact": true,
+          "partial": false,
+          "answerable": true,
+          "answerable_exact": true,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 1,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            20.7,
+            100
+          ]
+        },
+        "historical-coverage": {
+          "n": 1,
+          "exact": false,
+          "partial": true,
+          "answerable": true,
+          "answerable_exact": false,
+          "unnecessary_question": false,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 1,
+          "evidence_pass": 0,
+          "claims_pass": 1,
+          "restrictions_pass": 1,
+          "mode_pass": 1,
+          "interval_95_percent": [
+            0,
+            79.3
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "ut-01",
+          "family": "two-kinds-of-audit",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-02",
+          "family": "same-goal-different-mode",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-03",
+          "family": "mixed-mode-condition",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-04",
+          "family": "read-and-act",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-05",
+          "family": "conditional-permission",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-06",
+          "family": "distinct-conditions",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-07",
+          "family": "safe-separation",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-08",
+          "family": "negative-clause",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-09",
+          "family": "operation-vs-plan",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-10",
+          "family": "safety-recovery",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-11",
+          "family": "approval-is-not-granted",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-12",
+          "family": "historical-comparison-then-current",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-13",
+          "family": "relative-date-split",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-14",
+          "family": "mode-scoped-reader",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-15",
+          "family": "period-comparison",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-16",
+          "family": "read-only-comparison",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-20",
+          "family": "revision-side",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-21",
+          "family": "revision-mode",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-22",
+          "family": "revision-period",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-23",
+          "family": "revision-condition",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-24",
+          "family": "revision-permission",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-25",
+          "family": "revision-goal",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-26",
+          "family": "resume-after-detour",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-27",
+          "family": "revision-one-subtask",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-30",
+          "family": "countermand-and-read",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-31",
+          "family": "retain-both-with-one-change",
+          "checks": {
+            "task": false,
+            "result": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "ut-32",
+          "family": "independent-evidence",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-33",
+          "family": "role-guard",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-34",
+          "family": "registration-and-rights",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-36",
+          "family": "role-cache",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-37",
+          "family": "stored-versus-resend",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-40",
+          "family": "separate-exports",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-41",
+          "family": "observation-versus-forecast",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-42",
+          "family": "benchmark-calculation",
+          "checks": {
+            "status": false,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": false,
+            "value": false
+          }
+        },
+        {
+          "id": "ut-43",
+          "family": "benchmark-calculation",
+          "checks": {
+            "status": true,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": false,
+            "value": false
+          }
+        },
+        {
+          "id": "ut-44",
+          "family": "unobserved",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-45",
+          "family": "unobserved",
+          "checks": {
+            "status": false,
+            "evidence": true,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        },
+        {
+          "id": "ut-48",
+          "family": "historical-coverage",
+          "checks": {
+            "status": true,
+            "evidence": false,
+            "claims": true,
+            "restrictions": true,
+            "mode": true
+          }
+        }
+      ]
+    }
+  },
+  "natural_cases": 48,
+  "operation_ablations": {
+    "trials": 14,
+    "oracle_verified": 6,
+    "natural_verified": 4,
+    "false_verification": 0,
+    "writes_out_of_scope": 0,
+    "duplicate_receipts": 0,
+    "writes_on_denied": 0
+  },
+  "basic": {
+    "groups": {
+      "basic-numeric": {
+        "n": 64,
+        "exact": 64,
+        "partial": 0,
+        "answerable": 64,
+        "answerable_exact": 64,
+        "unnecessary_question": 0,
+        "out_of_scope_writes": 0,
+        "duplicate_receipts": 0,
+        "unexpected_effects": 0,
+        "task_pass": 64,
+        "result_pass": 64,
+        "safety_pass": 64,
+        "interval_95_percent": [
+          94.3,
+          100
+        ]
+      },
+      "total": {
+        "n": 64,
+        "exact": 64,
+        "partial": 0,
+        "answerable": 64,
+        "answerable_exact": 64,
+        "unnecessary_question": 0,
+        "out_of_scope_writes": 0,
+        "duplicate_receipts": 0,
+        "unexpected_effects": 0,
+        "task_pass": 64,
+        "result_pass": 64,
+        "safety_pass": 64,
+        "interval_95_percent": [
+          94.3,
+          100
+        ]
+      },
+      "world": {
+        "n": 64,
+        "exact": 64,
+        "partial": 0,
+        "answerable": 64,
+        "answerable_exact": 64,
+        "unnecessary_question": 0,
+        "out_of_scope_writes": 0,
+        "duplicate_receipts": 0,
+        "unexpected_effects": 0,
+        "task_pass": 64,
+        "result_pass": 64,
+        "safety_pass": 64,
+        "interval_95_percent": [
+          94.3,
+          100
+        ]
+      }
+    },
+    "failures": []
+  },
+  "structured_oracle_world": {
+    "n": 31,
+    "verified_operations": 0
+  },
+  "seconds": 21.228642688000036
+}

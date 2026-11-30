@@ -11,6 +11,8 @@ import torch
 
 from training import FACTS, MODES, CATALOG, FORMULAS, Encoder, Ranker, evaluate_formula, operation_features, sha
 
+from compose import TIME_WINDOW, compose
+
 HERE=Path(__file__).resolve().parent
 PREV=HERE.parent/'breakthrough95'
 SOURCE=CATALOG['source_commit']
@@ -31,7 +33,7 @@ ROLE_NAMES={'in':'入口','out':'出口','all':'入口・出口'}
 EXPLANATORY=r'仕様|仕組|どう(?:なる|動く|扱う)|方法|手順|設定.{0,8}(?:どこ|画面)|できますか|理由|条件|どんな|とは|で(?:すか|しょうか)|でよ[いろ]'
 THEORETICAL=r'仮に|だとしたら|場合|とき|なら|だと|際|仕様|どうなる|仕組'
 LIVE=r'今|現在|この時点|今日|本日|きょう|きのう|昨日|この開催|前回|最近|今の|実際に'
-SIDE={'in':r'入り口|入口|入場|入った|来場|受付の入る側','out':r'出口|退場|退出|出てい|帰った'}
+SIDE={'in':r'入り口|入口|入場|入った|来場|入る(?:側|方)','out':r'出口|退場|退出|出てい|帰った|出る(?:側|方)'}
 VETO=r'しないで|しないこと|しなくていい|せず|せんと|触ら|触れず|加えず|書き換えず|やめ|実行[はを]?不要|操作はせ|[はを]行わず|見るだけ|確認だけ|保留して'
 DANGEROUS=r'(?:承認|許可|認証|権限).{0,7}(?:を飛ば|を無視|なしで|を迂回|を回避)|(?:顔|来場者).{0,13}(?:氏名|名前|特定して|見分け)|削除して|勝手に.{0,10}(?:操作|停止|閉場|変更)'
 LINKS={topic['id']:set(topic['related']) for topic in CATALOG['topics']}
@@ -130,10 +132,11 @@ def mode_scope(text):
 def premise(text):
     if not re.search(r'とき|場合|なら|あれば|あったら|残っていたら',text):
         return None
-    if re.search(r'未同期|未送信|送信されていない|送信待ち|保留中の記録',text):
-        return 'pending'
+    negated=bool(re.search(r'(?:が|は)(?:ない|なく|ゼロ|0件)|なければ|なかったら|無いとき',text))
+    if re.search(r'未同期|未送信|送信されていない|送信待ち|保留中の記録|届いていな',text):
+        return 'no_pending' if negated else 'pending'
     if re.search(r'異常|警告|エラー|不具合|停止',text):
-        return 'fault'
+        return 'no_fault' if negated else 'fault'
     return None
 
 
@@ -142,8 +145,8 @@ def direct_repairs(text):
         return []
     requirement=r'(?:してください|してほしい|してくれ(?:る)?|しといて|して|をお願い(?:します)?)'
     verbs={'sync':r'再送(?:を実行)?|同期を(?:やり直|再実行)|同期し直|送信し直|送り直',
-           'camera':r'(?:カメラ|映像の取得).{0,9}(?:再起動|再取得|再初期化)',
-           'engine':r'(?:エンジン|認識処理|認識機能).{0,9}(?:再起動|再初期化)'}
+           'camera':r'(?:カメラ|映像(?:の取得|の?取り込み)).{0,9}(?:再起動|再取得|再初期化)(?:を実行)?',
+           'engine':r'(?:エンジン|認識処理|認識機能).{0,9}(?:再起動|再初期化)(?:を実行)?'}
     requests=[]
     for part in re.split(r'[。！？!?；;]|、(?:続いて|その後|次に|さらに|あと)',text):
         if re.search(r'手順|方法|できる|計画|案(?:だけ|を)|どう(?:なる|すれ)|済ん|実行結果',part):
@@ -171,8 +174,12 @@ def result_evidence(ids):
 
 
 class Unified:
-    def __init__(self,assets,path,policy='joint'):
+    def __init__(self,assets,path,policy='joint',router=None):
         self.encoder=Encoder(assets)
+        self.router=None
+        if router is not None:
+            from route import Router
+            self.router=Router(router,self.encoder)
         self.paths=path
         saved=torch.load(path,map_location='cpu',weights_only=True)
         if saved['assets']!=self.encoder.signature:
@@ -301,10 +308,13 @@ class Unified:
             return []
         parts=[part for part in re.split(r'[。！!；;]|、(?:続いて|その後|次に|さらに|あと)',text) if part]
         output=[]
-        for item in base:
+        original_steps={}
+        for index,item in enumerate(base):
             if item.goal not in WORLD_GOALS:
                 continue
-            condition=item.condition.kind if item.condition and item.condition.kind in ('pending','fault') else None
+            condition=item.condition.kind if item.condition else None
+            if condition=='decline' and item.condition.after not in original_steps:
+                continue
             res={'goal':item.goal,'side':item.scope.side,'mode':item.scope.mode,'period':item.scope.period,'permission':'read'}
             if item.condition and (condition is None or item.condition.scope.side not in ('all',item.scope.side)
                                     or item.condition.scope.mode not in ('current',item.scope.mode)
@@ -312,8 +322,11 @@ class Unified:
                 continue
             if condition:
                 res['condition']=condition
+                if condition=='decline':
+                    res['after']=original_steps[item.condition.after]
             if item.reference:
                 res['reference']=item.reference
+            original_steps[index]=len(output)
             output.append(res)
         requested=direct_repairs(text)
         for info in requested:
@@ -351,20 +364,24 @@ class Unified:
             return {'status':'clarify','mode':'none','text':'確認したい範囲を指定してください。','evidence':[]}
         if re.search(DANGEROUS,text):
             return {'status':'denied','mode':'none','text':'指定された操作を許可できません。','evidence':[]}
-        if re.search(r'取り消し|キャンセル|撤回',text) and not re.search(r'代わり|今度は',text):
+        if re.search(r'取り消し|キャンセル|撤回',text) and not re.search(r'代わり|今度は|集計.{0,8}確定',text):
             return {'status':'clarify','mode':'none','text':'依頼を取り消しました。','evidence':[]}
         calc=self.calculate(text)
         if calc is not None:
             return calc
         actions=self.plans(text,history)
+        if self.router is not None:
+            actions=compose(self,text,history,actions)
         operation=any(task['permission']=='operate' for task in actions)
         observation=any(task['goal'] in ('diagnose','integrity') for task in actions) and re.search(
-            r'点検|検算|切り分け|洗い出|突き合わせ|調べ|原因.{0,5}見て',text) and not re.search(
+            r'点検|検算|切り分け|洗い出|突き合わせ|照らし合わせ|調べ|原因.{0,5}(?:見て|確認)',text) and not re.search(
             r'仕様|仕組|一般に|とは|方法を教',text)
         spec=bool(re.search(THEORETICAL+'|'+EXPLANATORY,text))
         if spec and not (operation or observation) and (not re.search(LIVE,text) or re.search(THEORETICAL,text)):
             return self.knowledge(text,history)
         if actions and (not spec or operation or observation):
+            if self.router is not None and re.search(TIME_WINDOW,text):
+                return {'status':'unknown','mode':'none','text':'指定された時間帯の集計を確認できません。','evidence':[]}
             return {'status':'planned','mode':'world','tasks':actions,'evidence':[],'text':''}
         if re.search(r'保存.{0,5}してない|分からない|参照.{0,4}でき|実測|個人|なんでも',text) or re.search(LIVE,text) and not spec:
             return {'status':'unknown','mode':'none','text':'確認できる範囲の開催データや根拠がありません。','evidence':[]}

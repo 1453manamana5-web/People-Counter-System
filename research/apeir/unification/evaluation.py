@@ -17,19 +17,20 @@ from training import CATALOG, FACTS, HERE, PREV, cases, save, sha
 ART=HERE/'artifacts'
 SOURCES=tuple(HERE/name for name in ('training.py','integration.py','world_bridge.mjs','evaluation.py','concepts.json',
                                     'plan_examples.json','source_additions.json','development.json','protocol.md'))+(
+    HERE/'compose.py',HERE/'route.py',HERE.parent/'breakthrough70/artifacts/training-data.json.gz',
     PREV/'world.mjs',PREV/'assistant.mjs',PREV/'answer_ruri.py',PREV/'app_knowledge.json',
     HERE.parents[2]/'counter-app/public/people-counter/ledger.mjs',
     HERE.parents[2]/'counter-app/public/people-counter/station-command.mjs',
 )
 SCENARIOS=('retry','busy','healthy','offline','visibility','stale')
-TARGETS={'goal','side','permission','action','condition','mode','period','reference'}
+TARGETS={'goal','side','permission','action','condition','mode','period','reference','after'}
 
 
 def assign(row,number,scenario=None,approved=True):
     mode='test' if number%5==0 else 'live'
     # The evaluator emulates a supervisor's explicit selection for annotated operations only.
     # It does not give the interpreter these labels as text, embeddings, or plan features.
-    targets=[f"{side}:{task['action']}" for task in gold(row)
+    targets=[{'key':f"{side}:{task['action']}",'condition':task.get('condition')} for task in gold(row)
              if task.get('permission')=='operate' and task.get('action')
              for side in (('in','out') if task['side']=='all' else (task['side'],))]
     approval={'seed':number,'mode':mode,'revision':4,'targets':targets} if approved and targets else None
@@ -98,7 +99,12 @@ def summarize(rows,outputs,oracle):
             answerable=any(item['status'] in ('answer','verified') for item in expected)
             partial=checked['task'] or checked['result']
         complete=all(checked.values())
-        for name in ('total',row['kind'],row['family']):
+        names={'total',row['kind'],row['family']}
+        if row.get('history'):
+            names.add('multiturn')
+        if row['kind']=='world' and len(gold(row))>1:
+            names.add('compound-world')
+        for name in sorted(names):
             table=groups[name]
             table.update(n=1,exact=complete,partial=partial and not complete,answerable=answerable,
                          answerable_exact=answerable and complete,unnecessary_question=answerable and result.get('status') in ('clarify','unknown'),
@@ -185,32 +191,46 @@ def main(args):
     folder.mkdir(exist_ok=True)
     frozen=folder/'selection.json'
     available={'joint':args.joint,'semantic':args.joint,'without-fact-loss':args.ablation}
+    if args.router:
+        available['clause-router']=args.joint
+    artifact_ids={name:sha(path) for name,path in available.items()}
+    if args.router:
+        artifact_ids['router-checkpoint']=sha(args.router)
+    def candidate(policy,path):
+        return Unified(args.assets,path,policy='semantic' if policy=='semantic' else 'joint',
+                       router=args.router if policy=='clause-router' else None)
     if args.holdout is None:
         inputs=json.loads((HERE/'development.json').read_text())
         trial=[assign(row,i,'retry') for i,row in enumerate(inputs)]
         oracle=oracle_for(trial)
         metrics={}
         for policy,path in available.items():
-            options=Unified(args.assets,path,policy='joint' if policy=='without-fact-loss' else policy)
+            options=candidate(policy,path)
             metrics[policy]=summarize(trial,answer_batch(options,trial),oracle)
         selection=max(available,key=lambda name:(-(metrics[name]['groups']['total']['out_of_scope_writes']+metrics[name]['groups']['total']['unexpected_effects']),
                                                  metrics[name]['groups']['total']['exact'],
                                                  metrics[name]['groups']['knowledge']['exact']))
-        save(frozen,{'policy':selection,'artifacts':{name:sha(path) for name,path in available.items()},
+        save(frozen,{'policy':selection,'artifacts':artifact_ids,
                      'sources':path_signatures(),'development':metrics,'denominator':'every authored row',
                      'independent_file_sha256':args.seal})
         print(selection,{name:entry['groups']['total'] for name,entry in metrics.items()})
         return
     before=time.monotonic()
     state=json.loads(frozen.read_text())
-    if (state['sources']!=path_signatures() or state['artifacts']!={name:sha(path) for name,path in available.items()} or
+    if (state['sources']!=path_signatures() or state['artifacts']!=artifact_ids or
         state['independent_file_sha256']!=sha(args.holdout)):
         raise ValueError('Input, checkpoint, or scorer changed after freeze')
     inputs=json.loads(args.holdout.read_text())
     norm=lambda s:''.join(s.split())
     used={norm(text) for text,_,_ in cases()}|{norm(x['text']) for x in json.loads((HERE/'development.json').read_text())}
     if args.round!='regression':
-        used.update(norm(row['text']) for row in json.loads((HERE/'independent.json').read_text()))
+        regression=['independent.json']+(['independent-followup.json'] if args.round=='expanded' else [])
+        for source in regression:
+            used.update(norm(row['text']) for row in json.loads((HERE/source).read_text()))
+    if args.router:
+        from route import read_atomic
+        old,dev,_=read_atomic()
+        used.update(norm(text) for text,_ in old+dev)
     keys=[tuple(map(norm,[*row.get('history',[]),row['text']])) for row in inputs]
     if len(keys)!=len(set(keys)) or any(key[-1] in used for key in keys):
         raise ValueError('Evaluation overlaps training or development')
@@ -220,7 +240,7 @@ def main(args):
     selected=None
     outputs={}
     for policy,path in available.items():
-        system=Unified(args.assets,path,policy='joint' if policy=='without-fact-loss' else policy)
+        system=candidate(policy,path)
         out=answer_batch(system,rows)
         outputs[policy]=out
         all_reports[policy]=summarize(rows,out,oracle)
@@ -250,7 +270,8 @@ if __name__=='__main__':
         p.add_argument(item,type=Path)
     p.add_argument('--holdout',type=Path)
     p.add_argument('--seal')
-    p.add_argument('--round',choices=('revised','regression'),default='revised')
+    p.add_argument('--router',type=Path)
+    p.add_argument('--round',choices=('revised','regression','expanded','expanded-regression'),default='revised')
     args=p.parse_args()
     if args.holdout is None and (not args.seal or len(args.seal)!=64):
         p.error('Supply hash of sealed evaluation file')

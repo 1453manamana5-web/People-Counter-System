@@ -10,5 +10,9 @@
  {"id":"dev-w3","family":"refusal","text":"操作はせず出口の状態を診断して","kind":"world","expected":{"goal":"diagnose","side":"out","permission":"forbid"}},
  {"id":"dev-w4","family":"requested-repair","text":"本番の入口の記録を再送してください","kind":"world","expected":{"goal":"recover","side":"in","permission":"operate","action":"sync"}},
  {"id":"dev-w5","family":"read","text":"いま試験の入口で未送信はいくつ？","kind":"world","expected":{"goal":"audit","side":"in","permission":"read","mode":"test"}},
- {"id":"dev-w6","family":"comparison","text":"今日の入場を前回と比較して","kind":"world","expected":{"goal":"compare","side":"in","permission":"read"}}
+ {"id":"dev-w6","family":"comparison","text":"今日の入場を前回と比較して","kind":"world","expected":{"goal":"compare","side":"in","permission":"read"}},
+ {"id":"dev-w7","family":"compound","text":"入口機について台帳の重複を調べて。その後、試運転の出口に送信待ちが何件か教えて。","kind":"world","expected":[{"goal":"integrity","side":"in","permission":"read"},{"goal":"audit","side":"out","permission":"read","mode":"test"}]},
+ {"id":"dev-w8","family":"read","text":"受付を抜けた時の合計より、展示会場にいる人が今いくつかを知りたい。","kind":"world","expected":{"goal":"occupancy","side":"all","permission":"read"}},
+ {"id":"dev-w9","family":"read","text":"退館側の通過原票と合計を照らし合わせて。設定はいじらずに。","kind":"world","expected":{"goal":"integrity","side":"out","permission":"forbid"}},
+ {"id":"dev-w10","family":"compound","text":"試運転で出口にまだ送っていない記録がある場合、出口の端末を点検して。","kind":"world","expected":{"goal":"diagnose","side":"out","permission":"read","condition":"pending","mode":"test"}}
 ]

@@ -10,7 +10,7 @@ def request(text):
 class ApprovalTests(unittest.TestCase):
     def setUp(self):
         self.sync=request('入口の受付機の同期をやり直してください')[0]
-        self.trust={'mode':'live','approval':{'seed':1,'mode':'live','revision':4,'targets':['in:sync']}}
+        self.trust={'mode':'live','approval':{'seed':1,'mode':'live','revision':4,'targets':[{'key':'in:sync','condition':None}]}}
 
     def test_reading_and_negating_cannot_supply_operation_witness(self):
         for text in ('出口の未同期があったら記録と合計を突き合わせて',
@@ -26,8 +26,9 @@ class ApprovalTests(unittest.TestCase):
                   {'seed':2},
                   {'trust':{**self.trust,'mode':'test'}},
                   {'trust':{**self.trust,'approval':{**trusted,'revision':3}}},
-                  {'trust':{**self.trust,'approval':{**trusted,'targets':['out:sync']}}},
-                  {'trust':{**self.trust,'approval':{**trusted,'targets':['in:camera']}}},
+                  {'trust':{**self.trust,'approval':{**trusted,'targets':[{'key':'out:sync','condition':None}]}}},
+                  {'trust':{**self.trust,'approval':{**trusted,'targets':[{'key':'in:camera','condition':None}]}}},
+                  {'trust':{**self.trust,'approval':{**trusted,'targets':[{'key':'in:sync','condition':'pending'}]}}},
                   {'witnesses':[]},
                   {'witnesses':[{**self.sync,'condition':'pending'}]},
                   {'tasks':[{**self.sync,'permission':'operate','side':'out'}]},

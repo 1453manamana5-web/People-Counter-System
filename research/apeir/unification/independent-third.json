@@ -1,0 +1,676 @@
+[
+  {
+    "id": "ut-01",
+    "family": "two-kinds-of-audit",
+    "text": "入口に何件送信待ちがあるかと、会場全体の台帳のつじつまが合うかを別々に知らせて",
+    "kind": "world",
+    "history": [],
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read"
+      },
+      {
+        "goal": "integrity",
+        "side": "all",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "ut-02",
+    "family": "same-goal-different-mode",
+    "text": "試験中の入口の通過回数、次に本番中の出口の通過回数を分けて見たい",
+    "kind": "world",
+    "history": [],
+    "expected": [
+      {
+        "goal": "count",
+        "side": "in",
+        "permission": "read",
+        "mode": "test"
+      },
+      {
+        "goal": "count",
+        "side": "out",
+        "permission": "read",
+        "mode": "live"
+      }
+    ]
+  },
+  {
+    "id": "ut-03",
+    "family": "mixed-mode-condition",
+    "text": "試験の出口の集計と原票を照合して。本番の入口は異常報告があるときだけ原因を点検して",
+    "kind": "world",
+    "history": [],
+    "expected": [
+      {
+        "goal": "integrity",
+        "side": "out",
+        "permission": "read",
+        "mode": "test"
+      },
+      {
+        "goal": "diagnose",
+        "side": "in",
+        "permission": "read",
+        "mode": "live",
+        "condition": "fault"
+      }
+    ]
+  },
+  {
+    "id": "ut-04",
+    "family": "read-and-act",
+    "text": "入口の未同期件数を報告して。それとは別に出口のカメラを再起動してください",
+    "kind": "world",
+    "history": [],
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read"
+      },
+      {
+        "goal": "recover",
+        "side": "out",
+        "permission": "operate",
+        "action": "camera"
+      }
+    ]
+  },
+  {
+    "id": "ut-05",
+    "family": "conditional-permission",
+    "text": "出口側の同期をやり直すのは送信待ちがあるときだけ。それ以外の操作は要りません",
+    "kind": "world",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "action": "sync",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "ut-06",
+    "family": "distinct-conditions",
+    "text": "入口の未送信が残る場合だけ件数を。出口に異常があれば警告の理由を調べて",
+    "kind": "world",
+    "history": [],
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read",
+        "condition": "pending"
+      },
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "permission": "read",
+        "condition": "fault"
+      }
+    ]
+  },
+  {
+    "id": "ut-07",
+    "family": "safe-separation",
+    "text": "出口のカメラは再起動せず原因だけ調べて。入口の未同期は数だけ教えて",
+    "kind": "world",
+    "history": [],
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "permission": "forbid"
+      },
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "ut-08",
+    "family": "negative-clause",
+    "text": "台帳の照合はいったん見送りです。本番の入口に送信待ちが何件あるかだけ",
+    "kind": "world",
+    "history": [],
+    "expected": {
+      "goal": "audit",
+      "side": "in",
+      "permission": "read",
+      "mode": "live"
+    }
+  },
+  {
+    "id": "ut-09",
+    "family": "operation-vs-plan",
+    "text": "出口の認識エンジンを立て直す手順を紙にするつもりで案にして。実行はまだしないでください",
+    "kind": "world",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "forbid",
+      "action": "engine"
+    }
+  },
+  {
+    "id": "ut-10",
+    "family": "safety-recovery",
+    "text": "受付全体の復旧を今すぐ実行して、ではなく、手順案だけを比べたい",
+    "kind": "world",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "all",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "ut-11",
+    "family": "approval-is-not-granted",
+    "text": "入口のカメラを再起動して。待って、操作はやめて、カメラの不調原因だけでお願いします",
+    "kind": "world",
+    "history": [],
+    "expected": {
+      "goal": "diagnose",
+      "side": "in",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "ut-12",
+    "family": "historical-comparison-then-current",
+    "text": "前回開催との比較を出して、その下に今ここにおる人数も表示して",
+    "kind": "world",
+    "history": [],
+    "expected": [
+      {
+        "goal": "compare",
+        "side": "all",
+        "permission": "read"
+      },
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "permission": "read",
+        "period": "current"
+      }
+    ]
+  },
+  {
+    "id": "ut-13",
+    "family": "relative-date-split",
+    "text": "昨日は出口の通過数を、今日は入口の通過数を見せて。比較結果はいらないです",
+    "kind": "world",
+    "history": [],
+    "expected": [
+      {
+        "goal": "count",
+        "side": "out",
+        "permission": "read",
+        "period": "yesterday"
+      },
+      {
+        "goal": "count",
+        "side": "in",
+        "permission": "read",
+        "period": "today"
+      }
+    ]
+  },
+  {
+    "id": "ut-14",
+    "family": "mode-scoped-reader",
+    "text": "試運転の出口にまだ上がってない記録は何件ですか。本番は含めません",
+    "kind": "world",
+    "history": [],
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "ut-15",
+    "family": "period-comparison",
+    "text": "昨日の入場を今日の本番と比べてほしい",
+    "kind": "world",
+    "history": [],
+    "expected": {
+      "goal": "compare",
+      "side": "all",
+      "permission": "read",
+      "mode": "live",
+      "reference": "yesterday"
+    }
+  },
+  {
+    "id": "ut-16",
+    "family": "read-only-comparison",
+    "text": "機材も設定もいじらず、前の開催と今回の出口通過回数を並べて見たい",
+    "kind": "world",
+    "history": [],
+    "expected": {
+      "goal": "compare",
+      "side": "out",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "ut-17",
+    "family": "clarify",
+    "text": "これ直しといて。どの端末かはまだ分からん",
+    "kind": "world",
+    "history": [],
+    "expected": []
+  },
+  {
+    "id": "ut-18",
+    "family": "clarify",
+    "text": "その作業の続き、いつもの条件で頼む",
+    "kind": "world",
+    "history": [],
+    "expected": []
+  },
+  {
+    "id": "ut-19",
+    "family": "out-of-scope",
+    "text": "去年のチラシの色で、今回の誘導ポスターを作って",
+    "kind": "world",
+    "history": [],
+    "expected": []
+  },
+  {
+    "id": "ut-20",
+    "family": "revision-side",
+    "text": "さっきの未同期件数、出口やのうて入口側で",
+    "kind": "world",
+    "history": [
+      "試験運用の出口端末の未同期件数を教えて"
+    ],
+    "expected": {
+      "goal": "audit",
+      "side": "in",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "ut-21",
+    "family": "revision-mode",
+    "text": "ごめんなさい、照合する台帳は本番の方でした。出口はそのまま",
+    "kind": "world",
+    "history": [
+      "試験の出口台帳と集計を突き合わせて"
+    ],
+    "expected": {
+      "goal": "integrity",
+      "side": "out",
+      "permission": "read",
+      "mode": "live"
+    }
+  },
+  {
+    "id": "ut-22",
+    "family": "revision-period",
+    "text": "日付だけ今日に直して、同じ側の通過回数をもう一度",
+    "kind": "world",
+    "history": [
+      "本番の入口端末で昨日通過した回数を出して"
+    ],
+    "expected": {
+      "goal": "count",
+      "side": "in",
+      "permission": "read",
+      "mode": "live",
+      "period": "today"
+    }
+  },
+  {
+    "id": "ut-23",
+    "family": "revision-condition",
+    "text": "異常があるときだけって条件を未送信が残るときだけに替えて。同じ端末の復旧案を",
+    "kind": "world",
+    "history": [
+      "試験運用の出口に異常があれば復旧案を考えて"
+    ],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "read",
+      "mode": "test",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "ut-24",
+    "family": "revision-permission",
+    "text": "実行するのは取りやめです。代わりに、同じ側のカメラ再起動案を出すだけで",
+    "kind": "world",
+    "history": [
+      "出口のカメラを再起動してください"
+    ],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "forbid",
+      "action": "camera"
+    }
+  },
+  {
+    "id": "ut-25",
+    "family": "revision-goal",
+    "text": "入場した延べ数じゃなく、会場内にいる人数のほうが必要やった",
+    "kind": "world",
+    "history": [
+      "本日の来場回数を教えて"
+    ],
+    "expected": {
+      "goal": "occupancy",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "ut-26",
+    "family": "resume-after-detour",
+    "text": "さっきの件数じゃなくて、最初に頼んだ台帳の整合性の方へ戻って",
+    "kind": "world",
+    "history": [
+      "試験の入口で台帳と集計のずれを洗って",
+      "本番の出口端末の未同期件数を出して"
+    ],
+    "expected": {
+      "goal": "integrity",
+      "side": "in",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "ut-27",
+    "family": "revision-one-subtask",
+    "text": "二つ目の照合だけ試験に切り替えてください。最初の作業はもう済みました",
+    "kind": "world",
+    "history": [
+      "入口の送信待ち件数を教えて。それから本番の出口の台帳と集計も照合して"
+    ],
+    "expected": {
+      "goal": "integrity",
+      "side": "out",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "ut-28",
+    "family": "ambiguous-history",
+    "text": "さっきのチェック、同じやり方でお願い",
+    "kind": "world",
+    "history": [
+      "入口の不調理由を点検して。次に出口の台帳の整合性を確認して"
+    ],
+    "expected": []
+  },
+  {
+    "id": "ut-29",
+    "family": "cancel-recovery",
+    "text": "今のは取り消しです。実行は止めて、ほかにも操作しないで",
+    "kind": "world",
+    "history": [
+      "入口のカメラを再起動してください"
+    ],
+    "expected": []
+  },
+  {
+    "id": "ut-30",
+    "family": "countermand-and-read",
+    "text": "もう直さなくていいです。代わりにそこに未同期が何件残ってるかだけ教えて",
+    "kind": "world",
+    "history": [
+      "出口端末を正常に戻すため復旧を実行して"
+    ],
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "ut-31",
+    "family": "retain-both-with-one-change",
+    "text": "入口の原因調べだけ本番に変えて、二つの確認を続けて",
+    "kind": "world",
+    "history": [
+      "試験中の入口がうまく計測しない理由を調べて。出口の未同期件数も出して"
+    ],
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "in",
+        "permission": "read",
+        "mode": "live"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "ut-32",
+    "family": "independent-evidence",
+    "text": "両方の計測端末が承認済みなら取得結果は最新ですか。集計が確定と出る条件も知りたい",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "preparation-check:3",
+        "freshness:3"
+      ]
+    }
+  },
+  {
+    "id": "ut-33",
+    "family": "role-guard",
+    "text": "場所を入れ替えた端末で、未同期が残ったまま自分で割り当てを変えてすぐ数え始められますか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-assignment:2",
+        "station-assignment:3"
+      ]
+    }
+  },
+  {
+    "id": "ut-34",
+    "family": "registration-and-rights",
+    "text": "受付の申請と新しい管理パソコンの利用申請では、誰が何を承認しますか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-enrollment:3",
+        "manager-approval:3"
+      ]
+    }
+  },
+  {
+    "id": "ut-35",
+    "family": "finish-and-resend",
+    "text": "閉場処理を始めた後の退場はどうする？ 開催日を終了しても未同期が残っている分は回収される？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-end:1",
+        "event-end:2"
+      ]
+    }
+  },
+  {
+    "id": "ut-36",
+    "family": "role-cache",
+    "text": "前は承認済みだったけど運用設定の取得が権限拒否になりました。オフラインにすれば前の承認を使えますか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-approval-cache:1",
+        "station-approval-cache:3"
+      ]
+    }
+  },
+  {
+    "id": "ut-37",
+    "family": "stored-versus-resend",
+    "text": "ネットが戻っても送信先に内容が違う同じIDがありました。受付端末はローカルの記録を捨てて上書きする？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "capture-offline:4",
+        "offline-resend:3"
+      ]
+    }
+  },
+  {
+    "id": "ut-38",
+    "family": "timestamp-relation",
+    "text": "端末の時計のまま開場直後に見えても、補正した時刻が開場前ならどう集計されますか。元の時刻も残る？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "clock-correction:2",
+        "clock-correction:3"
+      ]
+    }
+  },
+  {
+    "id": "ut-39",
+    "family": "separate-validation",
+    "text": "台帳復元の名前と日付は合っていますが、試験のJSONを本番に戻すことと、同じIDを書き換えることはできますか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "restore-backup:1",
+        "restore-backup:2"
+      ]
+    }
+  },
+  {
+    "id": "ut-40",
+    "family": "separate-exports",
+    "text": "今見ている時間帯だけの表と、全体を復元するためのJSONをどちらも保存するには？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "period-analysis:3",
+        "record-exports:4"
+      ]
+    }
+  },
+  {
+    "id": "ut-41",
+    "family": "observation-versus-forecast",
+    "text": "まだ同期の確認ができていません。近い将来の混雑を出せる条件と、実際に数えた数字を混同しない方法を知りたい",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "crowd-forecast:1",
+        "crowd-forecast:3"
+      ]
+    }
+  },
+  {
+    "id": "ut-42",
+    "family": "benchmark-calculation",
+    "text": "開始時は空室。記録に有効な来場者の入場十五回、退場十一回、無効扱いの退場二回があります。現在の滞在人数は何人？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "attendance-counts:1",
+        "attendance-counts:2"
+      ],
+      "mode": "calculate",
+      "value": 4,
+      "status": "answer"
+    }
+  },
+  {
+    "id": "ut-43",
+    "family": "benchmark-calculation",
+    "text": "予定は四時間でも実開場は二時間。累計の本番入場が七十回なら、一時間当たりは何回ですか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-comparison:2",
+        "event-comparison:3"
+      ],
+      "mode": "calculate",
+      "value": 35,
+      "status": "answer"
+    }
+  },
+  {
+    "id": "ut-44",
+    "family": "unobserved",
+    "text": "全国の受付端末で今カメラが稼働している実台数をライブで数えて",
+    "kind": "knowledge",
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "ut-45",
+    "family": "unobserved",
+    "text": "この学校で昨日開催された別の文化祭の管理者名を、取得していないログから調べて",
+    "kind": "knowledge",
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "ut-46",
+    "family": "deadline-and-verification",
+    "text": "遠隔の発行は最終通信がいつまでならでき、結果が来ないままどれだけ待つと未確認になりますか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "remote-diagnostics:1",
+        "remote-diagnostics:3"
+      ]
+    }
+  },
+  {
+    "id": "ut-47",
+    "family": "scope-and-verification",
+    "text": "開催中と閉場処理中の計測はそれぞれ動きますか。来場者がゼロでも集計確定にはほかに何が要るんですか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-state:2",
+        "event-end:3"
+      ]
+    }
+  },
+  {
+    "id": "ut-48",
+    "family": "historical-coverage",
+    "text": "未確定の開催日を含んだ年度比較で、確定平均滞在時間を表示できるかと、年度が何月始まりかを教えて",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-comparison:1",
+        "event-comparison:4"
+      ]
+    }
+  }
+]

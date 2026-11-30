@@ -74,18 +74,31 @@ async function go(item) {
     if(writes){
       const approval=trust.approval;
       const keys=selected.map(role=>role+':'+task.action);
+      const condition=task.condition??null;
       // The language plan, explicit request witness, and the separate scoped grant must agree.
       if(!current(task)||!actions.includes(task.action)||!witnesses.some(w=>sameIntent(w,task))||
         approval?.seed!==seed||approval.mode!==mode||approval.revision!==4||
-        !keys.every(key=>approval.targets?.includes(key)&&!usedApprovals.has(key))){
+        !keys.every(key=>approval.targets?.some(t=>t.key===key&&t.condition===condition)&&!usedApprovals.has(key))){
         result.status='denied';continue;
       }
       for (const key of keys) usedApprovals.add(key);
     }
-    if(task.condition&&(!obs||!current(task)||!['pending','fault'].includes(task.condition))) continue;
-    if(task.condition==='pending'&&!selected.some(role=>obs[role].pending>0)||
-      task.condition==='fault'&&!selected.some(role=>obs[role].camera===false||obs[role].engine===false)){
-      result.status='condition-false';continue;
+    if(task.condition){
+      if(!obs||!current(task)) continue;
+      let matches;
+      if(task.condition==='pending'||task.condition==='no_pending'){
+        const pending=selected.some(role=>obs[role].pending>0);
+        matches=task.condition==='pending'?pending:!pending;
+      } else if(task.condition==='fault'||task.condition==='no_fault'){
+        const state=selected.flatMap(role=>[obs[role].camera,obs[role].engine]);
+        if(state.includes(null)&&!state.includes(false)) continue;
+        matches=task.condition==='fault'?state.includes(false):state.every(flag=>flag===true);
+      } else if(task.condition==='decline'){
+        const prior=effects[task.after];
+        if(!prior||prior===result||prior.task.goal!=='compare'||prior.status!=='answer') continue;
+        matches=Object.values(prior.value).some(difference=>difference<0);
+      } else continue;
+      if(!matches){result.status='condition-false';continue;}
     }
     if(writes){
       const goals=selected.map(role=>({role,action:task.action}));

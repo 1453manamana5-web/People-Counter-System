@@ -1,0 +1,12 @@
+{
+  "epochs": 21,
+  "continued_from": 20,
+  "same_weights": true,
+  "same_history": true,
+  "same_rng": true,
+  "last_epoch": {
+    "epoch": 21,
+    "mean_loss": 0.008503821495248646,
+    "dev_correct": 86
+  }
+}

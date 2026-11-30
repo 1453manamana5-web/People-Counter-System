@@ -1,0 +1,125 @@
+{
+  "training_n": 732,
+  "training_counts": {
+    "compare": 122,
+    "count": 99,
+    "knowledge": 161,
+    "dwell": 22,
+    "outside": 89,
+    "occupancy": 28,
+    "count_out": 50,
+    "count_in": 25,
+    "integrity": 24,
+    "operate": 14,
+    "audit": 15,
+    "recover": 22,
+    "diagnose": 61
+  },
+  "development_n": 106,
+  "best_development_correct": 89,
+  "epochs": [
+    {
+      "epoch": 1,
+      "mean_loss": 2.1270996618792006,
+      "dev_correct": 59
+    },
+    {
+      "epoch": 2,
+      "mean_loss": 0.9970033768096257,
+      "dev_correct": 74
+    },
+    {
+      "epoch": 3,
+      "mean_loss": 0.47676081523869207,
+      "dev_correct": 74
+    },
+    {
+      "epoch": 4,
+      "mean_loss": 0.30262625917710895,
+      "dev_correct": 81
+    },
+    {
+      "epoch": 5,
+      "mean_loss": 0.20166973749307987,
+      "dev_correct": 85
+    },
+    {
+      "epoch": 6,
+      "mean_loss": 0.14060747387304984,
+      "dev_correct": 86
+    },
+    {
+      "epoch": 7,
+      "mean_loss": 0.1000904812187445,
+      "dev_correct": 85
+    },
+    {
+      "epoch": 8,
+      "mean_loss": 0.07923930901728693,
+      "dev_correct": 85
+    },
+    {
+      "epoch": 9,
+      "mean_loss": 0.06236926238230669,
+      "dev_correct": 85
+    },
+    {
+      "epoch": 10,
+      "mean_loss": 0.04969277336704926,
+      "dev_correct": 83
+    },
+    {
+      "epoch": 11,
+      "mean_loss": 0.039084811547333426,
+      "dev_correct": 87
+    },
+    {
+      "epoch": 12,
+      "mean_loss": 0.03046504511431755,
+      "dev_correct": 86
+    },
+    {
+      "epoch": 13,
+      "mean_loss": 0.02546033236742671,
+      "dev_correct": 89
+    },
+    {
+      "epoch": 14,
+      "mean_loss": 0.020618168392875155,
+      "dev_correct": 84
+    },
+    {
+      "epoch": 15,
+      "mean_loss": 0.018590400850430865,
+      "dev_correct": 86
+    },
+    {
+      "epoch": 16,
+      "mean_loss": 0.015398702070198424,
+      "dev_correct": 85
+    },
+    {
+      "epoch": 17,
+      "mean_loss": 0.014558358776988717,
+      "dev_correct": 87
+    },
+    {
+      "epoch": 18,
+      "mean_loss": 0.012845869659563231,
+      "dev_correct": 89
+    },
+    {
+      "epoch": 19,
+      "mean_loss": 0.010560304791630943,
+      "dev_correct": 85
+    },
+    {
+      "epoch": 20,
+      "mean_loss": 0.009077091431601451,
+      "dev_correct": 84
+    }
+  ],
+  "seconds": 5.040153325999995,
+  "parameters": 21613,
+  "checkpoint_sha256": "fa95a81da4334dd3e9194faefc914e371b85ff2f1b899b85f3414b4906b7068c"
+}

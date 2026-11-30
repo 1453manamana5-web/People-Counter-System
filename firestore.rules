@@ -20,11 +20,49 @@ service cloud.firestore {
     function counterAdministrator() {
       return counterOperator() && get(counterManagerPath()).data.role == "admin";
     }
-    // First administrator and subsequent account grants must be provisioned by a trusted backend/console.
+    function managerRequestPath(uid) {
+      return /databases/$(database)/documents/counterManagerRequests/$(uid);
+    }
+    function managerGrantPath(uid) {
+      return /databases/$(database)/documents/counterManagers/$(uid);
+    }
+    function validDeputyGrant(data, name) {
+      return data.keys().hasOnly(["name", "role", "enabled"])
+        && data.name == name && data.role == "subAdmin" && data.enabled == true;
+    }
+    // The first administrator and any additional admin grants are console-managed.
     match /counterManagers/{uid} {
       allow get: if anonymousManagerSession() && request.auth.uid == uid;
       allow list: if counterAdministrator();
-      allow write: if false;
+      allow create: if counterAdministrator() && request.auth.uid != uid
+        && get(managerRequestPath(uid)).data.status == "pending"
+        && getAfter(managerRequestPath(uid)).data.status == "approved"
+        && getAfter(managerRequestPath(uid)).data.decidedAt == request.time
+        && getAfter(managerRequestPath(uid)).data.decidedBy == request.auth.uid
+        && validDeputyGrant(request.resource.data, get(managerRequestPath(uid)).data.name);
+    }
+    match /counterManagerRequests/{uid} {
+      function ownRequest() {
+        return anonymousManagerSession() && request.auth.uid == uid;
+      }
+      function validPending(data) {
+        return data.keys().hasOnly(["name", "status", "requestedAt"])
+          && data.name is string && data.name.size() > 0 && data.name.size() <= 40
+          && data.requestedAt == request.time && data.status == "pending"
+          && !exists(managerGrantPath(uid));
+      }
+      function validDecision(data) {
+        return counterAdministrator() && request.auth.uid != uid && resource.data.status == "pending"
+          && data.diff(resource.data).affectedKeys().hasOnly(["status", "decidedAt", "decidedBy"])
+          && data.decidedAt == request.time && data.decidedBy == request.auth.uid
+          && (data.status == "rejected" || (data.status == "approved" && !exists(managerGrantPath(uid))
+            && validDeputyGrant(getAfter(managerGrantPath(uid)).data, resource.data.name)));
+      }
+      allow get: if ownRequest() || counterAdministrator();
+      allow list: if counterAdministrator();
+      allow create: if ownRequest() && validPending(request.resource.data);
+      allow update: if (ownRequest() && resource.data.status == "rejected" && validPending(request.resource.data))
+        || validDecision(request.resource.data);
     }
     function counterDevicePath(eventId) {
       return /databases/$(database)/documents/events/$(eventId)/counterDevices/$(request.auth.uid);
@@ -439,7 +477,10 @@ service cloud.firestore {
             && request.resource.data.role != resource.data.role && validCounterDeviceDecision(request.resource.data)
             && assignmentMatches(request.resource.data))
           || (ownCounterDevice() && counterDayAcceptsPairing(eventId) && resource.data.status in ["pending","rejected","revoked"] && request.resource.data.status == "pending"
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["pairingIssuedAt","pairingConfirmed","status"])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["pairingIssuedAt","pairingConfirmed","status","name","requestedAt"])
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["name","requestedAt"])
+              || (resource.data.status in ["rejected","revoked"]
+                && validCounterDeviceName(request.resource.data.name) && request.resource.data.requestedAt == request.time))
             && !("pairingConfirmed" in request.resource.data)
             && request.resource.data.pairingIssuedAt == request.time
             && resource.data.get("pairingIssuedAt", timestamp.date(1970,1,1)) + duration.value(30,"s") <= request.time)
@@ -452,7 +493,7 @@ service cloud.firestore {
                && get(counterDayPath(eventId)).data.get("finalized",null) == null && getAfter(counterDayPath(eventId)).data.finalized != null)
                || (resource.data.status in ["pending","approved"]
               && request.resource.data.status in ["pending","approved","rejected"]
-              && (resource.data.status != "approved" || request.resource.data.status == "approved"))));
+              && (resource.data.status == "approved") == (request.resource.data.status == "approved"))));
 
       }
 

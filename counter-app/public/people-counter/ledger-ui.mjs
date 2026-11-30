@@ -114,7 +114,7 @@ function renderStation() {
   $('counterRemoteControl').textContent = captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
-  return remoteModule ??= await import('./counter-sync.js?v=17&try=' + remoteAttempts++);
+  return remoteModule ??= await import('./counter-sync.js?v=18&try=' + remoteAttempts++);
 }
 function storeControl(config, next) {
   if (settings !== config || (!next && (control?.paused || control?.closed != null))) return;
@@ -632,14 +632,19 @@ async function requestPairing() {
   $('pairSubmit').disabled=true;
   try {
     const remote = await deadline(remoteApi());
-    // Check existing approval before issuing a new code; never silently change a registered role.
+    // Keep the name already shown to the manager if this request is pending.
     const existing=await deadline(remote.readCounterStation(config.eventId));
     if(settings!==config)return;
-    localStorage.setItem(pairingNameKey(config),JSON.stringify(name));
     if(existing?.status==='approved'){await checkStation(config,remote);return;}
-    if(existing?.status==='pending'){await checkStation(config,remote);return;}
+    if(existing?.status==='pending'){
+      $('counterStationName').value=existing.name;
+      localStorage.setItem(pairingNameKey(config),JSON.stringify(existing.name));
+      await checkStation(config,remote);
+      return;
+    }
     await deadline(remote.requestCounterStation(config.eventId,{name,device,role:config.role}));
     if (settings === config) {
+      localStorage.setItem(pairingNameKey(config),JSON.stringify(name));
       error('');
       await checkStation(config,remote);
       schedule(0);
@@ -687,7 +692,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v31') &&
+      ready = (await caches.keys()).includes('pcs-counter-v32') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

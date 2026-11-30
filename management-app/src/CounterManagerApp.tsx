@@ -6,6 +6,7 @@ import {diagnose,type Target} from "./luxnora/assistant";
 import {forecast,type Forecast} from "./luxnora/forecast";
 import {useCallback, useEffect, useMemo, useRef, useState, type FormEvent} from "react";
 import {bounded, counterEvents, authCode, permissionDenied, verifyManager, watchCounterAuth, type CounterEvent, type CounterManager} from "./counterAuth";
+import {ManagerEnrollment, ManagerRequestList, useManagerInbox} from "./CounterManagerEnrollment";
 import {
   addCounterPassage, analyze, csv, pauseCounterEvent, reviseCounterPassage, saveCounterConfig, saveCounterStation,
   subscribeCounterEvent, type CounterConfig, type CounterMode, type CounterOperation, type CounterSnapshot, type CounterStation,
@@ -33,7 +34,7 @@ const roleTitle = {in:"入口",out:"出口"};
 const statusTitle = {pending:"承認待ち",approved:"承認済み",rejected:"拒否",revoked:"解除済み"};
 const alertTitle: Record<string,string> = {paused:"停止指示あり",setup:"設置設定を確認",recalibrate:"再キャリブレーション",camera:"カメラ要確認",storage:"保存エラー",network:"通信要確認"};
 const modeLabels: Record<string,string> = {baseline:"無補正",detail:"細部優先",lighting:"暗部補助",unknown:"未確認"};
-const pages = {home:"ホーム",analysis:"来場者分析",stations:"受付端末",records:"通過記録",event:"イベント管理",settings:"設定"} as const;
+const pages = {home:"ホーム",analysis:"来場者分析",stations:"端末管理",records:"通過記録",event:"イベント管理",settings:"設定"} as const;
 type Page = keyof typeof pages;
 type AuthState = {kind:"loading"|"ready"|"stale"|"denied"|"error"; manager?:CounterManager; message?:string; code?:string};
 type DataState = {config:CounterSnapshot<CounterConfig|null>; stations:CounterSnapshot<CounterStation[]>; operations:CounterSnapshot<CounterOperation[]>};
@@ -81,14 +82,13 @@ function useManager(locked: boolean) {
       window.removeEventListener("offline",offline);
     };
   },[locked,request]);
-  return {state,uid,retry:() => refresh(n => n + 1),clear:() => setState({kind:"loading"})};
+  const retry = useCallback(() => refresh(n => n + 1), []);
+  return {state,uid,retry,clear:() => setState({kind:"loading"})};
 }
 
 export function CounterManagerApp({suggest}: {suggest?:LuxnoraEventProvider} = {}) {
   const [locked,setLocked] = useState(() => {try {return sessionStorage.getItem("pcs-counter-manager-lock") === "1";} catch {return false;}});
   const {state,uid,retry,clear} = useManager(locked);
-  const [copyNotice,setCopyNotice]=useState("");
-  async function copyUid(){if(!uid)return;try{await navigator.clipboard.writeText(uid);setCopyNotice("端末UIDをコピーしました。");}catch{setCopyNotice("端末UIDを選択してコピーしてください。");}}
   function lock(value: boolean) {
     clear(); setLocked(value);
     try {sessionStorage.setItem("pcs-counter-manager-lock",value ? "1" : "0");} catch { /* browser-only lock */ }
@@ -102,9 +102,10 @@ export function CounterManagerApp({suggest}: {suggest?:LuxnoraEventProvider} = {
       <p className="cm-gate-copy">入退場の集計と、入口・出口に設置する端末を管理します。</p>
       {locked ? <div className="cm-gate-state"><strong>管理画面はロックされています</strong><p>再接続時にこの端末の権限を確認します。</p><button className="cm-primary" onClick={() => lock(false)}>管理画面を開く</button></div>
       : state.kind === "loading" ? <div className="cm-gate-state" role="status"><strong>管理端末の権限を確認しています</strong><p>初回はインターネット接続が必要です。</p></div>
+      : state.code === "manager/grant-missing" && uid ? <ManagerEnrollment key={uid} uid={uid} recheck={retry}/>
       : <div className="cm-gate-state" role="status"><strong>{state.kind==="denied"?"管理端末の承認":"サーバーに接続できません"}</strong>
         <p>{state.message || "Firebaseで承認された管理端末のみ利用できます。"}</p>
-        {uid&&<><label htmlFor="cm-device-uid">端末UID</label><input id="cm-device-uid" readOnly value={uid} onFocus={e=>e.currentTarget.select()} style={{width:"100%",boxSizing:"border-box",fontFamily:"monospace"}}/><button onClick={()=>void copyUid()}>UIDをコピー</button>{copyNotice&&<p role="status">{copyNotice}</p>}<p className="cm-caption">Firebaseの counterManagers にこのUIDを登録してください。メールアドレス・パスワードは不要です。</p></>}
+        {uid&&<><label htmlFor="cm-device-uid">端末UID</label><input className="cm-device-uid" id="cm-device-uid" readOnly value={uid} onFocus={event=>event.currentTarget.select()}/></>}
         <button className="cm-primary" onClick={()=>{clear();retry();}}>承認状況を再確認</button></div>}
       <div className="cm-gate-links"><a href={base + "people-counter/"}>計測端末を開く</a></div>
     </main>
@@ -135,6 +136,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   activeScope.current = scope;
   const submitting = useRef(false);
   const admin = manager.role === "admin";
+  const managerInbox = useManagerInbox(admin && authReady);
   const day = activeDay?.id===eventId ? activeDay.row : catalog?.days.find(item=>item.id===eventId);
   const event = events?.find(item => item.id === eventId);
   const series = catalog?.series.find(item=>item.id===day?.eventId);
@@ -393,7 +395,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     } finally {creating.current=false;setCreateBusy(false);}
   }
   const eventSuggestions:LuxnoraEventProvider=async draft=>previousOperation(catalog,draft);
-  const pendingRequests = stations.filter(row => row.status === "pending").length;
+  const pendingRequests = stations.filter(row => row.status === "pending").length + (managerInbox.requests?.length ?? 0);
   const updating = Object.values(data ?? initialData()).some(part => part.source === "pending");
   const status = denied ? "権限を再確認中" : ready ? "接続済み" : updating ? "同期を確認中" : "現在の同期を確認できません";
 
@@ -443,9 +445,11 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         {eventsError && <p role="alert" className="cm-warning">{eventsError} <button onClick={fetchEvents}>再試行</button></p>}
         {notice && <p role="status" className="cm-notice">{notice}</p>}
         {!authReady && <p className="cm-warning" role="status">管理端末の権限を現在確認できません。表示済みの情報は古い可能性があります。 <button onClick={recheck}>再確認</button></p>}
-        <div ref={detailSurface} className={"cm-detail-surface"+(page==="home"&&!create?" cm-home-surface":"")}>{create ? <NewCounterEvent owner={manager.uid} busy={createBusy} onSave={saveNew} onClose={()=>setCreate(false)} provider={suggest??eventSuggestions}/>
+        <div ref={detailSurface} className={"cm-detail-surface"+(page==="home"&&!create?" cm-home-surface":"")}>
+        {page==="stations"&&!create&&admin&&<ManagerRequestList {...managerInbox} enabled={authReady}/>}
+        {create ? <NewCounterEvent owner={manager.uid} busy={createBusy} onSave={saveNew} onClose={()=>setCreate(false)} provider={suggest??eventSuggestions}/>
         : page === "settings" ? <section className="cm-section"><h2>この管理端末</h2><dl className="cm-definition"><dt>名称</dt><dd>{manager.name}</dd><dt>権限</dt><dd>{admin ? "管理者" : "副管理者"}</dd><dt>承認先</dt><dd>人数カウント専用認証</dd></dl>
-          <p>管理者・副管理者はFirebaseで端末UIDを承認して登録します。</p><p>端末UID：<code>{manager.uid}</code></p></section>
+          <p>新しい管理端末の利用申請は、管理者が「端末管理」で承認します。</p><p>端末UID：<code>{manager.uid}</code></p></section>
         : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>新規イベントを作成</button></>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
         : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();fetchEvents();}}>再確認</button></p>
         : <>
@@ -618,7 +622,7 @@ function DeviceSignal({station,now}:{station:CounterStation;now:number}) {
 function StationList({stations,mode,now,admin,dedicated,finished,enabled,loading,perform,eventId,version}: {
   stations:CounterStation[];mode:CounterMode;now:number;admin:boolean;dedicated:boolean;finished:boolean;enabled:boolean;loading:boolean;perform:Mutation;eventId:string;version?:number;
 }) {
-  return <section className="cm-section" data-lux-focus="stations"><h2>端末管理{stations.some(row=>row.status==="pending")?` · 承認待ち ${stations.filter(row=>row.status==="pending").length}件`:""}</h2><p className="cm-caption">現地の受付端末から届いた申請だけを許可してください。</p>
+  return <section className="cm-section" data-lux-focus="stations"><h2>受付端末の一覧{stations.some(row=>row.status==="pending")?` · 承認待ち ${stations.filter(row=>row.status==="pending").length}件`:""}</h2><p className="cm-caption">現地の受付端末の名前を確認し、入口・出口を割り当てて承認してください。</p>
     {loading ? <p className="cm-empty">端末を読み込んでいます。</p> : stations.length === 0 ? <p className="cm-empty">申請された端末がありません。</p> :
       <ul className="cm-stations">{[...stations].sort((a,b) => Number(b.status==="pending")-Number(a.status==="pending") || a.name.localeCompare(b.name,"ja")).map(station =>
         <li key={station.uid} data-lux-focus={station.status==="approved"?station.role:undefined}><div className="cm-device-title">{station.status==="approved"&&<StationBadge role={station.role}/>}<h3>{station.name}</h3><span>{statusTitle[station.status]}</span></div>
@@ -638,7 +642,7 @@ function StationList({stations,mode,now,admin,dedicated,finished,enabled,loading
               {({recovering:"復旧開始",verified:"復旧確認",failed:"現地確認待ち"})[station.lux.activity.state as "recovering"|"verified"|"failed"]??"結果未確認"}</p>}
           </details>}
           {dedicated&&station.status==="approved"&&<CounterRemotePanel day={eventId} station={station} enabled={enabled} now={now}/>}
-          {dedicated&&station.status==="pending"&&<p className="cm-caption">申請元の端末名を確認し、入口または出口を割り当ててください。{!admin&&" 許可は管理者が行います。"}</p>}
+          {dedicated&&station.status==="pending"&&!admin&&<p className="cm-caption">受付端末の承認は管理者が行います。</p>}
           {((!dedicated&&admin)||(dedicated&&(station.status==="approved"||station.status==="pending"&&!finished))) && <form className="cm-inline-form" key={station.uid+":"+station.name+":"+station.role+":"+station.status} onSubmit={event => {
             event.preventDefault();
             const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
@@ -657,7 +661,7 @@ function StationList({stations,mode,now,admin,dedicated,finished,enabled,loading
             void perform(() => saveCounterStation(eventId,station.uid,{name,role,...(status ? {status}:{})}),"端末情報を更新しました。");
           }}><label>端末名<input name="name" defaultValue={station.name} maxLength={60} required disabled={!enabled}/></label>
             <label>役割<select name="role" key={station.status==="pending"?stations.filter(row=>row.status==="approved").map(row=>row.role).sort().join(","):station.role} defaultValue={station.status==="pending"?(stations.some(row=>row.status==="approved"&&row.role==="in")?"out":"in"):station.role} disabled={!enabled||finished}><option value="in">入口</option><option value="out">出口</option></select></label>
-            {station.status === "pending" ? <><button className="cm-primary" disabled={!enabled||finished||!admin||dedicated&&stations.filter(row=>row.status==="approved").length>=2} value="approved">許可</button><button disabled={!enabled} value="rejected">拒否</button></>
+            {station.status === "pending" ? <><button className="cm-primary" disabled={!enabled||finished||!admin||dedicated&&stations.filter(row=>row.status==="approved").length>=2} value="approved">承認</button><button disabled={!enabled} value="rejected">却下</button></>
               : station.status === "approved" ? <><button disabled={!enabled}>変更を保存</button>{admin&&<button disabled={!enabled} value="revoked">承認を解除</button>}</>
               : <button disabled={!enabled} value="approved">再承認</button>}
           </form>}

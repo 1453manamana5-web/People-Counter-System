@@ -56,14 +56,15 @@ export function CounterPairPanel({day,enabled,eventName}:{day:string;enabled:boo
     void publishCounterEnrollment(day).then(()=>{if(active)setState("ready");},()=>{if(active)setState("error");});
     return()=>{active=false;};
   },[day,enabled,eventName,retry]);
-  const url=new URL("../people-counter/",window.location.href).href;
+  const url=new URL("../people-counter/",window.location.href);
+  url.searchParams.set("day", day);
   return <section className="cm-section">
-    <h2>受付端末の申請</h2>
+    <h2>受付端末の接続先</h2>
     <p className="cm-caption">{eventName||"選択中のイベント"} · {day.slice(-10)}</p>
     {!enabled?<p>現在は新規申請を受け付けていません。</p>:<>
       <p role="status">{state==="ready"?"申請受付中":state==="error"?"申請受付を開始できませんでした。": "申請受付を確認中…"}</p>
-      <p>受付用iPadで受付アプリを開き、「申請」を押してください。このページに申請が届いたら、端末名を確認して許可します。</p>
-      <div className="cm-form"><a href={url} target="_blank" rel="noopener noreferrer">受付アプリを開く</a>{state==="error"&&<button type="button" onClick={()=>setRetry(v=>v+1)}>再試行</button>}</div>
+      <p>受付端末で「申請する」を押すと、下の一覧に届きます。承認すると端末の計測画面が自動で開きます。</p>
+      <div className="cm-form">{state==="ready"&&<a href={url.href} target="_blank" rel="noopener noreferrer">この開催日の受付アプリを開く</a>}{state==="error"&&<button type="button" onClick={()=>setRetry(v=>v+1)}>再試行</button>}</div>
     </>}
   </section>;
 }

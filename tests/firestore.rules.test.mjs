@@ -36,6 +36,10 @@ test("pending station cannot approve itself; a manager can grant a listed reques
  const db=anon(),ref=doc(db,"events",day,"counterDevices","station");
  await assertSucceeds(getDoc(ref));
  await assertFails(updateDoc(ref,{status:"approved"}));
+ const deputy=manager("deputy"),unprivileged=writeBatch(deputy), deputyAudit={updatedAt:serverTimestamp(),updatedByUid:"deputy"};
+ unprivileged.update(doc(deputy,"events",day,"counterDevices","station"),{status:"approved",...deputyAudit});
+ unprivileged.set(doc(deputy,"events",day,"counterAssignments","in"),{uid:"station",...deputyAudit});
+ await assertFails(unprivileged.commit());
  const admin=manager(),batch=writeBatch(admin),audit={updatedAt:serverTimestamp(),updatedByUid:"admin"};
  batch.update(doc(admin,"events",day,"counterDevices","station"),{status:"approved",...audit});
  batch.set(doc(admin,"events",day,"counterAssignments","in"),{uid:"station",...audit});
@@ -68,4 +72,52 @@ test("console approval and revocation take effect on an existing anonymous ident
  await assertSucceeds(getDocs(collection(db,"counterEvents")));
  await env.withSecurityRulesDisabled(async ctx=>updateDoc(doc(ctx.firestore(),"counterManagers",grant),{enabled:false}));
  await assertFails(getDocs(collection(db,"counterEvents")));
+});
+
+test("manager requests are private and only an admin can approve a pending request as a deputy atomically",async()=>{
+ const applicant=anon("newManager"), requestRef=db=>doc(db,"counterManagerRequests","newManager");
+ const grantRef=db=>doc(db,"counterManagers","newManager");
+ const pending={name:"本部iPad",status:"pending",requestedAt:serverTimestamp()};
+ await assertFails(setDoc(requestRef(env.unauthenticatedContext().firestore()),pending));
+ await assertFails(setDoc(requestRef(anon("other")),pending));
+ await assertFails(setDoc(requestRef(applicant),{...pending,role:"admin"}));
+ await assertSucceeds(setDoc(requestRef(applicant),pending));
+ await assertFails(getDoc(requestRef(anon("other"))));
+ await assertFails(getDocs(collection(applicant,"counterManagerRequests")));
+ await assertFails(getDocs(collection(manager("deputy"),"counterManagerRequests")));
+ await assertSucceeds(getDocs(collection(manager(),"counterManagerRequests")));
+ await assertFails(updateDoc(requestRef(applicant),{name:"すり替え"}));
+ await assertFails(getDocs(collection(applicant,"counterDays")));
+
+ const decision=(uid,status="approved")=>({status,decidedAt:serverTimestamp(),decidedBy:uid});
+ const grant={name:pending.name,role:"subAdmin",enabled:true};
+ function resolve(db,uid,fields=grant){
+  const batch=writeBatch(db);
+  batch.update(requestRef(db),decision(uid));
+  batch.set(grantRef(db),fields);
+  return batch.commit();
+ }
+ await assertFails(resolve(applicant,"newManager"));
+ await assertFails(resolve(manager("deputy"),"deputy"));
+ await assertFails(resolve(manager("revoked"),"revoked"));
+ await assertFails(setDoc(grantRef(manager()),grant));
+ await assertFails(updateDoc(requestRef(manager()),decision("admin")));
+ await assertFails(resolve(manager(),"admin",{...grant,role:"admin"}));
+ await assertFails(resolve(manager(),"admin",{...grant,name:"別の端末"}));
+ await assertSucceeds(resolve(manager(),"admin"));
+ await assertSucceeds(getDocs(collection(applicant,"counterDays")));
+ await assertFails(getDocs(collection(applicant,"counterManagerRequests")));
+ await assertFails(setDoc(requestRef(applicant),pending));
+});
+
+test("an applicant may retry a rejected request, but existing or disabled managers cannot reapply",async()=>{
+ const user=anon("retryManager"), admin=manager();
+ const ref=(db,id="retryManager")=>doc(db,"counterManagerRequests",id);
+ const pending=name=>({name,status:"pending",requestedAt:serverTimestamp()});
+ await assertSucceeds(setDoc(ref(user),pending("最初の名前")));
+ await assertSucceeds(updateDoc(ref(admin),{status:"rejected",decidedAt:serverTimestamp(),decidedBy:"admin"}));
+ await assertFails(getDocs(collection(user,"counterDays")));
+ await assertSucceeds(setDoc(ref(user),pending("変更後の名前")));
+ await assertFails(setDoc(ref(manager("revoked"),"revoked"),pending("無効端末")));
+ await assertFails(setDoc(ref(manager("deputy"),"deputy"),pending("既存端末")));
 });

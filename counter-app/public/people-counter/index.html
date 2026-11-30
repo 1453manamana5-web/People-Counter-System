@@ -19,7 +19,7 @@
 </nav>
 <main class="station-main">
 <div id="stationStatus" class="station-status" aria-label="端末の状態"><p id="ledgerState" role="status" hidden></p><p id="stationCameraState" hidden></p><p id="message" hidden class="message" role="alert">初回はAIモデルの読込にインターネット接続が必要です。Safariでカメラの使用を許可してください。</p><p id="ledgerError" role="alert" class="message error"></p></div>
-<section id="pairingIntro" class="pairing-intro"><h1 id="pairingTitle">受付端末を接続</h1><p id="pairingHint">申請すると管理者の許可を待ちます。</p></section>
+<section id="pairingIntro" class="pairing-intro"><h1 id="pairingTitle">受付端末を接続</h1><p id="pairingHint" role="status">開催日と端末名を確認して申請してください。</p></section>
 <div class="station-workspace" id="stationWorkspace">
 <section class="card count-card" data-screen="capture" hidden>
   <div class="section-head"><h1 id="stationCountLabel">端末内の試験回数</h1><span class="local-pill" id="stationCountMode">未設定</span></div>
@@ -67,7 +67,7 @@
           <label hidden>開場日時 <input id="ledgerOpen" type="datetime-local"></label>
           <label hidden>閉場日時 <input id="ledgerClose" type="datetime-local"></label>
           <label hidden><input id="ledgerVerified" type="checkbox"> 開閉場時は0人で、入口・出口とも同期完了・記録確認済み</label>
-          <label id="pairNameField">端末名 <input id="counterStationName" maxlength="40" placeholder="例：受付用iPad" autocomplete="off"></label><button id="pairSubmit" class="button primary" disabled>申請</button><button id="pairReload" type="button" class="button secondary">開催日を再確認</button>
+          <label id="pairNameField">端末名 <input id="counterStationName" maxlength="40" placeholder="例：受付用iPad" autocomplete="off"></label><button id="pairSubmit" class="button primary" disabled>申請する</button><button id="pairReload" type="button" class="button secondary">開催日を再確認</button>
         </form></section>
 <section id="pairWaitCard" class="card config-card" hidden><h2 id="pairWaitTitle">管理アプリで接続を承認</h2><fieldset class="area-controls">
           <legend>接続状況</legend>
@@ -241,9 +241,9 @@
 <footer>人数計測 · 映像は保存しません</footer>
 </main>
 </div>
-<script type="module" src="./ledger-ui.mjs?v=29"></script>
+<script type="module" src="./ledger-ui.mjs?v=30"></script>
 <script type="module" src="./adaptive-ui.mjs?v=17"></script>
 <script type="module" src="./app.js?v=20"></script>
-<script type="module" src="./station-ui.mjs?v=10"></script>
+<script type="module" src="./station-ui.mjs?v=11"></script>
 </body>
 </html>

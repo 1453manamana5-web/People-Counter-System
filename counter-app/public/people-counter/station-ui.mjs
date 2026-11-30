@@ -12,6 +12,7 @@ let directory=[];
 let directoryLoading=false;
 let directoryLoaded=false;
 const paired=()=>window.counterLedger?.paired?.()===true;
+const assign=(target,value)=>{if($(target).textContent!==value)$(target).textContent=value;};
 function show(page){
  if(!paired())page="setup";
  if(!pages.includes(page))page="capture";
@@ -28,23 +29,27 @@ function refreshStatus(){
  for(const id of ["stationNav","stationSetupHeading","stationOfflineCard","ledgerState","stationCameraState","message","counterRemoteControl","syncLedger","clockState"])$(id).hidden=!approved;
  $("pairingIntro").hidden=approved;
  const ended=window.counterLedger?.ended?.()===true;
- $("pairingTitle").textContent=ended?"開催日が終了しました":"受付端末を接続";
- $("pairingHint").textContent=ended?"受付は解除されました。未同期記録は保持します。次の開催日へ接続してください。":"申請を押し、管理者の許可を待ってください。";
  const state=window.counterLedger?.pairingStatus?.();
- const pending=state==='pending'&&!ended;
- const savedDayPlaceholder=()=>state==="unchecked"&&!!window.counterLedger?.day?.()&&!ended;
- if(!approved&&(!pending||editingPair)&&(!savedDayPlaceholder())&&!directoryLoaded&&!directoryLoading)void loadDirectory();
+ const checking=state==="unchecked"&&!!window.counterLedger?.day?.();
+ const wait=!approved&&!ended&&!editingPair&&(state==="pending"||state==="approved"||checking);
+ if(!approved&&!wait&&!directoryLoaded&&!directoryLoading)void loadDirectory();
 
- const wait=!approved&&!ended&&state==="pending"&&!editingPair;
+ assign("pairingTitle",ended?"開催日が終了しました":wait&&state==="pending"?"承認をお待ちください":"受付端末を接続");
+ const hint=ended?"未同期の記録は保持しています。次の開催日へ接続してください。":
+  wait?state==="pending"?"管理者が承認すると、計測画面が自動で開きます。":"端末の承認と開催日の設定を確認しています。":
+  state==="rejected"?"申請は却下されました。端末名と開催日を確認して再申請してください。":
+  state==="revoked"?"端末の承認が解除されました。再登録が必要な場合は申請してください。":
+  "開催日と端末名を確認して申請してください。";
+ assign("pairingHint",hint);
  $("pairFormCard").hidden=wait;
  $("pairWaitCard").hidden=!approved&&!wait;
- $("pairWaitTitle").textContent=approved?"接続状態":"管理アプリで接続を承認";
+ assign("pairWaitTitle",approved?"接続状態":"申請状況");
  $("pairFormTitle").textContent=approved?"開催日・運用設定":"接続先を設定";
- $("pairSubmit").textContent=approved?"設定を保存":"申請";
+ assign("pairSubmit",approved?"設定を保存":state==="rejected"||state==="revoked"?"再申請":"申請する");
  $("pairNameField").hidden=approved;
  $("pairRoleField").hidden=!approved;
  $("roleDirectionNotice").hidden=window.counterLedger?.directionCheck?.()!==true;
- $("pairCodeGuide").hidden=approved;
+ $("pairCodeGuide").hidden=approved||state!=="pending";
  $("pairEdit").hidden=approved||!wait;
  $("pairRefresh").hidden=approved;
  $("pairDayField").hidden=approved||directory.length===1;
@@ -55,15 +60,14 @@ function refreshStatus(){
  const selected=directory.find(row=>row.id===$("ledgerEvent").value);
  $("pairLinkSummary").hidden=approved||!selected;
  $("pairLinkSummary").textContent=selected?selected.name+" · "+selected.date:"";
- if(wait){$("pairingHint").textContent="申請済みです。管理者が端末管理で許可するまでお待ちください。";$("pairCodeGuide").textContent="端末名："+$("counterStationName").value+"。管理者にこの名前を伝えてください。";}
- if(approved!==wasPaired){wasPaired=approved;show(approved?"capture":"setup");return;}
+ if(wait&&state==="pending")assign("pairCodeGuide","管理者に「"+$("counterStationName").value+"」と伝えてください。");
+ if(approved!==wasPaired){wasPaired=approved;show(approved?"capture":"setup");window.scrollTo({top:0,behavior:"auto"});return;}
  if(!approved&&workspace.dataset.page!=="setup"){show("setup");return;}
 
  const configured=window.counterLedger?.configured?.()===true;
  const role=window.counterLedger?.role?.();
  const badge=$("stationRoleBadge");badge.textContent=!approved?"未接続":role==="out"?"出口":role==="in"?"入口":"未設定";badge.dataset.role=approved?role||"":"";
 
- const assign=(target,value)=>{if($(target).textContent!==value)$(target).textContent=value;};
  assign("stationApproval",$("counterStationState").textContent||"未設定");
  assign("stationControl",$("counterRemoteControl").textContent||"");
  assign("stationCameraState","カメラ："+$("status").textContent);
@@ -88,7 +92,7 @@ async function loadDirectory(){
   const select=$("pairDaySelect"),current=$("ledgerEvent").value;
   select.replaceChildren();
   for(const row of directory){const option=document.createElement("option");option.value=row.id;option.textContent=row.name+" · "+row.date;select.append(option);}
-  const preferred=directory.find(row=>row.id===current)||directory.find(row=>row.id===incomingDay)||(directory.length===1?directory[0]:null);
+  const preferred=directory.find(row=>row.id===current)||(validIncoming?directory.find(row=>row.id===incomingDay):null)||(directory.length===1?directory[0]:null);
   if(!preferred){const option=document.createElement("option");option.value="";option.textContent="開催日を選択";select.prepend(option);}
   select.value=preferred?.id||"";$("ledgerEvent").value=select.value;
   if(!$("counterStationName").value)$("counterStationName").value=window.counterLedger?.defaultName?.()||"受付端末";

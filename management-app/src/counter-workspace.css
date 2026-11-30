@@ -111,6 +111,7 @@
   .cm-gate-layout {background:radial-gradient(ellipse at 35% 15%,#e0ebfc,var(--ground) 65%)}
   .cm-gate h1 {font-weight:750}
   .cm-gate-state button {margin-top:8px}
+  .cm-gate .cm-device-uid {width:100%;box-sizing:border-box;font-family:monospace}
   /* The assistant is an overlay, not a layout column. Preserve its latest motion CSS. */
   .cm-shell:has(.lux-dock[data-open="true"]) .cm-main {margin-right:0;transition:none}
   .cm-shell:has(.lux-dock[data-open="true"]) #cm-content {padding-bottom:100px}

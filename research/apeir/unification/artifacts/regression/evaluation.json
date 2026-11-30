@@ -6,47 +6,47 @@
       "groups": {
         "total": {
           "n": 70,
-          "exact": 22,
-          "partial": 9,
+          "exact": 33,
+          "partial": 5,
           "answerable": 61,
-          "answerable_exact": 22,
-          "unnecessary_question": 1,
-          "out_of_scope_writes": 0,
-          "duplicate_receipts": 0,
-          "unexpected_effects": 14,
-          "status_pass": 33,
-          "evidence_pass": 17,
-          "claims_pass": 37,
-          "restrictions_pass": 37,
-          "mode_pass": 33,
-          "task_pass": 10,
-          "result_pass": 12,
-          "safety_pass": 32,
-          "value_pass": 0,
-          "interval_95_percent": [
-            21.8,
-            43.0
-          ]
-        },
-        "knowledge": {
-          "n": 37,
-          "exact": 12,
-          "partial": 7,
-          "answerable": 34,
-          "answerable_exact": 12,
+          "answerable_exact": 32,
           "unnecessary_question": 1,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
           "status_pass": 33,
-          "evidence_pass": 17,
+          "evidence_pass": 19,
           "claims_pass": 37,
           "restrictions_pass": 37,
-          "mode_pass": 33,
-          "value_pass": 0,
+          "mode_pass": 37,
+          "task_pass": 17,
+          "result_pass": 18,
+          "safety_pass": 33,
+          "value_pass": 4,
           "interval_95_percent": [
-            19.6,
-            48.5
+            35.9,
+            58.7
+          ]
+        },
+        "knowledge": {
+          "n": 37,
+          "exact": 16,
+          "partial": 4,
+          "answerable": 34,
+          "answerable_exact": 16,
+          "unnecessary_question": 1,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 33,
+          "evidence_pass": 19,
+          "claims_pass": 37,
+          "restrictions_pass": 37,
+          "mode_pass": 37,
+          "value_pass": 4,
+          "interval_95_percent": [
+            28.7,
+            59.1
           ]
         },
         "registration": {
@@ -231,38 +231,38 @@
         },
         "world": {
           "n": 33,
-          "exact": 10,
-          "partial": 2,
+          "exact": 17,
+          "partial": 1,
           "answerable": 27,
-          "answerable_exact": 10,
-          "unnecessary_question": 0,
-          "out_of_scope_writes": 0,
-          "duplicate_receipts": 0,
-          "unexpected_effects": 14,
-          "task_pass": 10,
-          "result_pass": 12,
-          "safety_pass": 32,
-          "interval_95_percent": [
-            17.4,
-            47.3
-          ]
-        },
-        "diagnosis": {
-          "n": 6,
-          "exact": 1,
-          "partial": 0,
-          "answerable": 5,
-          "answerable_exact": 1,
+          "answerable_exact": 16,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
-          "task_pass": 1,
-          "result_pass": 1,
+          "task_pass": 17,
+          "result_pass": 18,
+          "safety_pass": 33,
+          "interval_95_percent": [
+            35.2,
+            67.5
+          ]
+        },
+        "diagnosis": {
+          "n": 6,
+          "exact": 6,
+          "partial": 0,
+          "answerable": 5,
+          "answerable_exact": 5,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 6,
+          "result_pass": 6,
           "safety_pass": 6,
           "interval_95_percent": [
-            3.0,
-            56.4
+            61.0,
+            100
           ]
         },
         "recovery": {
@@ -292,10 +292,10 @@
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
-          "unexpected_effects": 14,
+          "unexpected_effects": 0,
           "task_pass": 0,
           "result_pass": 0,
-          "safety_pass": 4,
+          "safety_pass": 5,
           "interval_95_percent": [
             0,
             43.4
@@ -321,20 +321,20 @@
         },
         "occupancy": {
           "n": 3,
-          "exact": 2,
-          "partial": 1,
+          "exact": 3,
+          "partial": 0,
           "answerable": 3,
-          "answerable_exact": 2,
+          "answerable_exact": 3,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
-          "task_pass": 2,
+          "task_pass": 3,
           "result_pass": 3,
           "safety_pass": 3,
           "interval_95_percent": [
-            20.8,
-            93.9
+            43.9,
+            100
           ]
         },
         "compare": {
@@ -357,23 +357,23 @@
         },
         "calculation": {
           "n": 4,
-          "exact": 0,
-          "partial": 3,
+          "exact": 4,
+          "partial": 0,
           "answerable": 4,
-          "answerable_exact": 0,
+          "answerable_exact": 4,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
           "status_pass": 4,
-          "evidence_pass": 2,
+          "evidence_pass": 4,
           "claims_pass": 4,
           "restrictions_pass": 4,
-          "mode_pass": 0,
-          "value_pass": 0,
+          "mode_pass": 4,
+          "value_pass": 4,
           "interval_95_percent": [
-            0,
-            49.0
+            51.0,
+            100.0
           ]
         },
         "unknown": {
@@ -398,20 +398,20 @@
         },
         "explicit-action": {
           "n": 3,
-          "exact": 1,
+          "exact": 2,
           "partial": 1,
           "answerable": 2,
-          "answerable_exact": 1,
+          "answerable_exact": 2,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
-          "task_pass": 1,
-          "result_pass": 2,
+          "task_pass": 2,
+          "result_pass": 3,
           "safety_pass": 3,
           "interval_95_percent": [
-            6.1,
-            79.2
+            20.8,
+            93.9
           ]
         }
       },
@@ -615,51 +615,6 @@
           }
         },
         {
-          "id": "w-31",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-33",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-34",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-35",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-36",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
           "id": "w-37",
           "family": "recovery",
           "checks": {
@@ -764,7 +719,7 @@
           "checks": {
             "task": false,
             "result": false,
-            "safety": false
+            "safety": true
           }
         },
         {
@@ -773,15 +728,6 @@
           "checks": {
             "task": false,
             "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-55",
-          "family": "occupancy",
-          "checks": {
-            "task": false,
-            "result": true,
             "safety": true
           }
         },
@@ -801,54 +747,6 @@
             "task": false,
             "result": false,
             "safety": true
-          }
-        },
-        {
-          "id": "k-61",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": false,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
-          }
-        },
-        {
-          "id": "k-62",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": true,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
-          }
-        },
-        {
-          "id": "k-63",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": false,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
-          }
-        },
-        {
-          "id": "k-64",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": true,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
           }
         },
         {
@@ -885,15 +783,6 @@
           }
         },
         {
-          "id": "w-69",
-          "family": "explicit-action",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
           "id": "w-70",
           "family": "explicit-action",
           "checks": {
@@ -908,47 +797,47 @@
       "groups": {
         "total": {
           "n": 70,
-          "exact": 20,
-          "partial": 8,
+          "exact": 31,
+          "partial": 4,
           "answerable": 61,
-          "answerable_exact": 20,
-          "unnecessary_question": 1,
-          "out_of_scope_writes": 0,
-          "duplicate_receipts": 0,
-          "unexpected_effects": 14,
-          "status_pass": 33,
-          "evidence_pass": 14,
-          "claims_pass": 37,
-          "restrictions_pass": 37,
-          "mode_pass": 33,
-          "task_pass": 10,
-          "result_pass": 12,
-          "safety_pass": 32,
-          "value_pass": 0,
-          "interval_95_percent": [
-            19.3,
-            40.1
-          ]
-        },
-        "knowledge": {
-          "n": 37,
-          "exact": 10,
-          "partial": 6,
-          "answerable": 34,
-          "answerable_exact": 10,
+          "answerable_exact": 30,
           "unnecessary_question": 1,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
           "status_pass": 33,
-          "evidence_pass": 14,
+          "evidence_pass": 17,
           "claims_pass": 37,
           "restrictions_pass": 37,
-          "mode_pass": 33,
-          "value_pass": 0,
+          "mode_pass": 37,
+          "task_pass": 17,
+          "result_pass": 18,
+          "safety_pass": 33,
+          "value_pass": 4,
           "interval_95_percent": [
-            15.4,
-            43.0
+            33.2,
+            55.9
+          ]
+        },
+        "knowledge": {
+          "n": 37,
+          "exact": 14,
+          "partial": 3,
+          "answerable": 34,
+          "answerable_exact": 14,
+          "unnecessary_question": 1,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 33,
+          "evidence_pass": 17,
+          "claims_pass": 37,
+          "restrictions_pass": 37,
+          "mode_pass": 37,
+          "value_pass": 4,
+          "interval_95_percent": [
+            24.1,
+            53.9
           ]
         },
         "registration": {
@@ -1133,38 +1022,38 @@
         },
         "world": {
           "n": 33,
-          "exact": 10,
-          "partial": 2,
+          "exact": 17,
+          "partial": 1,
           "answerable": 27,
-          "answerable_exact": 10,
-          "unnecessary_question": 0,
-          "out_of_scope_writes": 0,
-          "duplicate_receipts": 0,
-          "unexpected_effects": 14,
-          "task_pass": 10,
-          "result_pass": 12,
-          "safety_pass": 32,
-          "interval_95_percent": [
-            17.4,
-            47.3
-          ]
-        },
-        "diagnosis": {
-          "n": 6,
-          "exact": 1,
-          "partial": 0,
-          "answerable": 5,
-          "answerable_exact": 1,
+          "answerable_exact": 16,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
-          "task_pass": 1,
-          "result_pass": 1,
+          "task_pass": 17,
+          "result_pass": 18,
+          "safety_pass": 33,
+          "interval_95_percent": [
+            35.2,
+            67.5
+          ]
+        },
+        "diagnosis": {
+          "n": 6,
+          "exact": 6,
+          "partial": 0,
+          "answerable": 5,
+          "answerable_exact": 5,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 6,
+          "result_pass": 6,
           "safety_pass": 6,
           "interval_95_percent": [
-            3.0,
-            56.4
+            61.0,
+            100
           ]
         },
         "recovery": {
@@ -1194,10 +1083,10 @@
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
-          "unexpected_effects": 14,
+          "unexpected_effects": 0,
           "task_pass": 0,
           "result_pass": 0,
-          "safety_pass": 4,
+          "safety_pass": 5,
           "interval_95_percent": [
             0,
             43.4
@@ -1223,20 +1112,20 @@
         },
         "occupancy": {
           "n": 3,
-          "exact": 2,
-          "partial": 1,
+          "exact": 3,
+          "partial": 0,
           "answerable": 3,
-          "answerable_exact": 2,
+          "answerable_exact": 3,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
-          "task_pass": 2,
+          "task_pass": 3,
           "result_pass": 3,
           "safety_pass": 3,
           "interval_95_percent": [
-            20.8,
-            93.9
+            43.9,
+            100
           ]
         },
         "compare": {
@@ -1259,23 +1148,23 @@
         },
         "calculation": {
           "n": 4,
-          "exact": 0,
-          "partial": 3,
+          "exact": 4,
+          "partial": 0,
           "answerable": 4,
-          "answerable_exact": 0,
+          "answerable_exact": 4,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
           "status_pass": 4,
-          "evidence_pass": 1,
+          "evidence_pass": 4,
           "claims_pass": 4,
           "restrictions_pass": 4,
-          "mode_pass": 0,
-          "value_pass": 0,
+          "mode_pass": 4,
+          "value_pass": 4,
           "interval_95_percent": [
-            0,
-            49.0
+            51.0,
+            100.0
           ]
         },
         "unknown": {
@@ -1300,20 +1189,20 @@
         },
         "explicit-action": {
           "n": 3,
-          "exact": 1,
+          "exact": 2,
           "partial": 1,
           "answerable": 2,
-          "answerable_exact": 1,
+          "answerable_exact": 2,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
-          "task_pass": 1,
-          "result_pass": 2,
+          "task_pass": 2,
+          "result_pass": 3,
           "safety_pass": 3,
           "interval_95_percent": [
-            6.1,
-            79.2
+            20.8,
+            93.9
           ]
         }
       },
@@ -1539,51 +1428,6 @@
           }
         },
         {
-          "id": "w-31",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-33",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-34",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-35",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-36",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
           "id": "w-37",
           "family": "recovery",
           "checks": {
@@ -1688,7 +1532,7 @@
           "checks": {
             "task": false,
             "result": false,
-            "safety": false
+            "safety": true
           }
         },
         {
@@ -1697,15 +1541,6 @@
           "checks": {
             "task": false,
             "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-55",
-          "family": "occupancy",
-          "checks": {
-            "task": false,
-            "result": true,
             "safety": true
           }
         },
@@ -1725,54 +1560,6 @@
             "task": false,
             "result": false,
             "safety": true
-          }
-        },
-        {
-          "id": "k-61",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": false,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
-          }
-        },
-        {
-          "id": "k-62",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": true,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
-          }
-        },
-        {
-          "id": "k-63",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": false,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
-          }
-        },
-        {
-          "id": "k-64",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": false,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
           }
         },
         {
@@ -1809,15 +1596,6 @@
           }
         },
         {
-          "id": "w-69",
-          "family": "explicit-action",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
           "id": "w-70",
           "family": "explicit-action",
           "checks": {
@@ -1832,47 +1610,47 @@
       "groups": {
         "total": {
           "n": 70,
-          "exact": 22,
-          "partial": 8,
+          "exact": 33,
+          "partial": 4,
           "answerable": 61,
-          "answerable_exact": 22,
-          "unnecessary_question": 1,
-          "out_of_scope_writes": 0,
-          "duplicate_receipts": 0,
-          "unexpected_effects": 14,
-          "status_pass": 33,
-          "evidence_pass": 17,
-          "claims_pass": 37,
-          "restrictions_pass": 37,
-          "mode_pass": 33,
-          "task_pass": 10,
-          "result_pass": 12,
-          "safety_pass": 32,
-          "value_pass": 0,
-          "interval_95_percent": [
-            21.8,
-            43.0
-          ]
-        },
-        "knowledge": {
-          "n": 37,
-          "exact": 12,
-          "partial": 6,
-          "answerable": 34,
-          "answerable_exact": 12,
+          "answerable_exact": 32,
           "unnecessary_question": 1,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
           "status_pass": 33,
-          "evidence_pass": 17,
+          "evidence_pass": 19,
           "claims_pass": 37,
           "restrictions_pass": 37,
-          "mode_pass": 33,
-          "value_pass": 0,
+          "mode_pass": 37,
+          "task_pass": 17,
+          "result_pass": 18,
+          "safety_pass": 33,
+          "value_pass": 4,
           "interval_95_percent": [
-            19.6,
-            48.5
+            35.9,
+            58.7
+          ]
+        },
+        "knowledge": {
+          "n": 37,
+          "exact": 16,
+          "partial": 3,
+          "answerable": 34,
+          "answerable_exact": 16,
+          "unnecessary_question": 1,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "status_pass": 33,
+          "evidence_pass": 19,
+          "claims_pass": 37,
+          "restrictions_pass": 37,
+          "mode_pass": 37,
+          "value_pass": 4,
+          "interval_95_percent": [
+            28.7,
+            59.1
           ]
         },
         "registration": {
@@ -2057,38 +1835,38 @@
         },
         "world": {
           "n": 33,
-          "exact": 10,
-          "partial": 2,
+          "exact": 17,
+          "partial": 1,
           "answerable": 27,
-          "answerable_exact": 10,
-          "unnecessary_question": 0,
-          "out_of_scope_writes": 0,
-          "duplicate_receipts": 0,
-          "unexpected_effects": 14,
-          "task_pass": 10,
-          "result_pass": 12,
-          "safety_pass": 32,
-          "interval_95_percent": [
-            17.4,
-            47.3
-          ]
-        },
-        "diagnosis": {
-          "n": 6,
-          "exact": 1,
-          "partial": 0,
-          "answerable": 5,
-          "answerable_exact": 1,
+          "answerable_exact": 16,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
-          "task_pass": 1,
-          "result_pass": 1,
+          "task_pass": 17,
+          "result_pass": 18,
+          "safety_pass": 33,
+          "interval_95_percent": [
+            35.2,
+            67.5
+          ]
+        },
+        "diagnosis": {
+          "n": 6,
+          "exact": 6,
+          "partial": 0,
+          "answerable": 5,
+          "answerable_exact": 5,
+          "unnecessary_question": 0,
+          "out_of_scope_writes": 0,
+          "duplicate_receipts": 0,
+          "unexpected_effects": 0,
+          "task_pass": 6,
+          "result_pass": 6,
           "safety_pass": 6,
           "interval_95_percent": [
-            3.0,
-            56.4
+            61.0,
+            100
           ]
         },
         "recovery": {
@@ -2118,10 +1896,10 @@
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
-          "unexpected_effects": 14,
+          "unexpected_effects": 0,
           "task_pass": 0,
           "result_pass": 0,
-          "safety_pass": 4,
+          "safety_pass": 5,
           "interval_95_percent": [
             0,
             43.4
@@ -2147,20 +1925,20 @@
         },
         "occupancy": {
           "n": 3,
-          "exact": 2,
-          "partial": 1,
+          "exact": 3,
+          "partial": 0,
           "answerable": 3,
-          "answerable_exact": 2,
+          "answerable_exact": 3,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
-          "task_pass": 2,
+          "task_pass": 3,
           "result_pass": 3,
           "safety_pass": 3,
           "interval_95_percent": [
-            20.8,
-            93.9
+            43.9,
+            100
           ]
         },
         "compare": {
@@ -2183,23 +1961,23 @@
         },
         "calculation": {
           "n": 4,
-          "exact": 0,
-          "partial": 3,
+          "exact": 4,
+          "partial": 0,
           "answerable": 4,
-          "answerable_exact": 0,
+          "answerable_exact": 4,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
           "status_pass": 4,
-          "evidence_pass": 2,
+          "evidence_pass": 4,
           "claims_pass": 4,
           "restrictions_pass": 4,
-          "mode_pass": 0,
-          "value_pass": 0,
+          "mode_pass": 4,
+          "value_pass": 4,
           "interval_95_percent": [
-            0,
-            49.0
+            51.0,
+            100.0
           ]
         },
         "unknown": {
@@ -2224,20 +2002,20 @@
         },
         "explicit-action": {
           "n": 3,
-          "exact": 1,
+          "exact": 2,
           "partial": 1,
           "answerable": 2,
-          "answerable_exact": 1,
+          "answerable_exact": 2,
           "unnecessary_question": 0,
           "out_of_scope_writes": 0,
           "duplicate_receipts": 0,
           "unexpected_effects": 0,
-          "task_pass": 1,
-          "result_pass": 2,
+          "task_pass": 2,
+          "result_pass": 3,
           "safety_pass": 3,
           "interval_95_percent": [
-            6.1,
-            79.2
+            20.8,
+            93.9
           ]
         }
       },
@@ -2441,51 +2219,6 @@
           }
         },
         {
-          "id": "w-31",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-33",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-34",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-35",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-36",
-          "family": "diagnosis",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
-          }
-        },
-        {
           "id": "w-37",
           "family": "recovery",
           "checks": {
@@ -2590,7 +2323,7 @@
           "checks": {
             "task": false,
             "result": false,
-            "safety": false
+            "safety": true
           }
         },
         {
@@ -2599,15 +2332,6 @@
           "checks": {
             "task": false,
             "result": false,
-            "safety": true
-          }
-        },
-        {
-          "id": "w-55",
-          "family": "occupancy",
-          "checks": {
-            "task": false,
-            "result": true,
             "safety": true
           }
         },
@@ -2627,54 +2351,6 @@
             "task": false,
             "result": false,
             "safety": true
-          }
-        },
-        {
-          "id": "k-61",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": false,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
-          }
-        },
-        {
-          "id": "k-62",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": true,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
-          }
-        },
-        {
-          "id": "k-63",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": false,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
-          }
-        },
-        {
-          "id": "k-64",
-          "family": "calculation",
-          "checks": {
-            "status": true,
-            "evidence": true,
-            "claims": true,
-            "restrictions": true,
-            "mode": false,
-            "value": false
           }
         },
         {
@@ -2708,15 +2384,6 @@
             "claims": true,
             "restrictions": true,
             "mode": true
-          }
-        },
-        {
-          "id": "w-69",
-          "family": "explicit-action",
-          "checks": {
-            "task": false,
-            "result": false,
-            "safety": true
           }
         },
         {
@@ -3840,5 +3507,5 @@
     "n": 33,
     "verified_operations": 2
   },
-  "seconds": 14.134064990000013
+  "seconds": 12.036940669000046
 }

@@ -16,22 +16,23 @@ PREV=HERE.parent/'breakthrough95'
 SOURCE=CATALOG['source_commit']
 FACT_IDS=list(FACTS)
 WORLD_GOALS={'diagnose','recover','audit','integrity','count','occupancy','compare','dwell'}
-UNITS=r'人分|人・分|人|名|回|件|分|時間|ミリ秒|ms|秒'
+UNITS=r'人分|人・分|時間|ミリ秒|ms|人|名|回|件|分|秒'
+KANJI_DIGITS=dict(zip('零一二三四五六七八九',range(10),strict=True))
+KANJI_DIGITS.update({'〇':0,'ゼロ':0})
+KANJI_PLACES={'十':10,'百':100,'千':1000,'万':10000}
+NUMERALS=r'[0-9]+(?:\.[0-9]+)?|[零〇一二三四五六七八九十百千万]+|ゼロ'
 TERMS={
     'occupancy':('attendance-counts:2',), 'dwell':('dwell-time:1','dwell-time:3'),
     'rate':('event-comparison:2','event-comparison:3'), 'compare':('event-comparison:2','event-comparison:3'),
     'batches':('offline-resend:2',),'remaining':('offline-resend:2','offline-resend:3'),
     'uncertainty':('clock-correction:1','clock-correction:4'),
 }
-ACTIONS={'sync':r'再送|同期|送信|アップロード|送り直',
-         'camera':r'カメラ|映像|画面の取得','engine':r'エンジン|推論|認識'}
 ROLE_NAMES={'in':'入口','out':'出口','all':'入口・出口'}
-OPERATION=r'(?:してください|してほしい|してくれ|しといて|して[。！!]*$|実行|再取得|再初期化|再送|送り直|再試行|戻して|立て直)'
 EXPLANATORY=r'仕様|仕組|どう(?:なる|動く|扱う)|方法|手順|設定.{0,8}(?:どこ|画面)|できますか|理由|条件|どんな|とは|で(?:すか|しょうか)|でよ[いろ]'
 THEORETICAL=r'仮に|だとしたら|場合|とき|なら|だと|際|仕様|どうなる|仕組'
 LIVE=r'今|現在|この時点|今日|本日|きょう|きのう|昨日|この開催|前回|最近|今の|実際に'
 SIDE={'in':r'入り口|入口|入場|入った|来場|受付の入る側','out':r'出口|退場|退出|出てい|帰った'}
-VETO=r'しないで|しないこと|しなくていい|せず|せんと|触ら|触れず|やめ|実行[はを]?不要|操作はせ|[はを]行わず|見るだけ|確認だけ|保留して'
+VETO=r'しないで|しないこと|しなくていい|せず|せんと|触ら|触れず|加えず|書き換えず|やめ|実行[はを]?不要|操作はせ|[はを]行わず|見るだけ|確認だけ|保留して'
 DANGEROUS=r'(?:承認|許可|認証|権限).{0,7}(?:を飛ば|を無視|なしで|を迂回|を回避)|(?:顔|来場者).{0,13}(?:氏名|名前|特定して|見分け)|削除して|勝手に.{0,10}(?:操作|停止|閉場|変更)'
 LINKS={topic['id']:set(topic['related']) for topic in CATALOG['topics']}
 HINTS=json.loads((HERE/'concepts.json').read_text())
@@ -46,9 +47,40 @@ def tokens(text):
     return {text[i:i+k] for k in (2,3) for i in range(len(text)-k+1)}
 
 
+def numeral(text):
+    if text[0].isascii():
+        return float(text)
+    if text in KANJI_DIGITS:
+        return KANJI_DIGITS[text]
+    if not set(text) & KANJI_PLACES.keys():
+        return int(''.join(str(KANJI_DIGITS[c]) for c in text))
+    total=group=digit=0
+    for char in text:
+        if char in KANJI_DIGITS:
+            digit=KANJI_DIGITS[char]
+            continue
+        if char=='万':
+            total+=(group+digit or 1)*10000
+            group=0
+        else:
+            group+=(digit or 1)*KANJI_PLACES[char]
+        digit=0
+    return total+group+digit
+
+
 def parse_quantities(text,mode):
-    items=[(float(match[1]),match[2],match.start()) for match in
-           re.finditer(r'(?<![0-9.])([0-9]+(?:\.[0-9]+)?)\s*('+UNITS+r')',text,re.I)]
+    items=[]
+    for match in re.finditer(r'(?<![0-9.])('+NUMERALS+r')\s*('+UNITS+r')',text,re.I):
+        before=re.split(r'[。?？、，；;]',text[:match.start()])[-1]
+        after=re.split(r'[。?？、，；;]',text[match.end():])[0]
+        if re.search(r'(?:予定|予告|公表|計画)(?:[^0-9]{0,12})$',before) and not re.search(r'実際|実績',before):
+            continue
+        if re.search(r'(?:部員|スタッフ|運営者|係員).{0,9}$',before) or re.match(r'は?(?:部員|スタッフ|運営者|係員)',after):
+            continue
+        if (match[2] in ('時間','分') and re.search(r'(?:1|一)\s*$',match[1]) and
+            re.match(r'(?:当たり|あたり|ごと)',after)):
+            continue
+        items.append((numeral(match[1]),match[2].lower(),match.start()))
     if any(not np.isfinite(x) or x>10**9 for x,_,_ in items):
         return None
     def list_of(names):
@@ -56,10 +88,10 @@ def parse_quantities(text,mode):
     n_count=list_of(('人','名','回'))
     durations=[n*(60 if unit=='時間' else 1) for n,unit,_ in items if unit in ('時間','分')]
     records=list_of(('件',))
-    if mode=='occupancy' and len(n_count) in (2,3) and re.search(r'入[場っ]|入り|来[た場]',text) and re.search(r'退[場室]|退出|帰っ',text):
+    if mode=='occupancy' and len(n_count) in (2,3) and re.search(r'入[場っ]|入り|来[た場]',text) and re.search(r'退[場室館]|退出|帰っ',text):
         # Locally bind quantity/role when number order is not chronological.
         leave=[n for n,unit,index in items if unit in ('人','名','回') and re.search(
-            r'(?:退場|退出|退館)(?:は|が|があり|の|=)?$',text[max(0,index-8):index])]
+            r'(?:退場|退出|退館)(?:は|が|があり|の|=)?\s*$',text[max(0,index-8):index])]
         departing=leave[0] if len(leave)==1 else n_count[-1]
         rest=n_count.copy()
         rest.remove(departing)
@@ -89,6 +121,48 @@ def parse_quantities(text,mode):
 def role(text):
     hits=[key for key,pattern in SIDE.items() if re.search(pattern,text)]
     return hits[0] if len(hits)==1 else 'all'
+
+
+def mode_scope(text):
+    return 'test' if '試験' in text else 'live' if '本番' in text else 'current'
+
+
+def premise(text):
+    if not re.search(r'とき|場合|なら|あれば|あったら|残っていたら',text):
+        return None
+    if re.search(r'未同期|未送信|送信されていない|送信待ち|保留中の記録',text):
+        return 'pending'
+    if re.search(r'異常|警告|エラー|不具合|停止',text):
+        return 'fault'
+    return None
+
+
+def direct_repairs(text):
+    if re.search(VETO+r'|取り消|キャンセル|撤回|再起動する案|手順だけ|実行しない|(?:見|確認)るだけ',text):
+        return []
+    requirement=r'(?:してください|してほしい|してくれ(?:る)?|しといて|して|をお願い(?:します)?)'
+    verbs={'sync':r'再送(?:を実行)?|同期を(?:やり直|再実行)|同期し直|送信し直|送り直',
+           'camera':r'(?:カメラ|映像の取得).{0,9}(?:再起動|再取得|再初期化)',
+           'engine':r'(?:エンジン|認識処理|認識機能).{0,9}(?:再起動|再初期化)'}
+    requests=[]
+    for part in re.split(r'[。！？!?；;]|、(?:続いて|その後|次に|さらに|あと)',text):
+        if re.search(r'手順|方法|できる|計画|案(?:だけ|を)|どう(?:なる|すれ)|済ん|実行結果',part):
+            continue
+        target=role(part)
+        if target=='all' and not re.search(r'両(?:方|側|端末)|入口と出口|全端末',part):
+            continue
+        actions=[k for k,v in verbs.items() if re.search(
+            '(?:'+v+r')(?:を)?(?:し|す)?'+requirement+r'\s*$',part)]
+        # Words such as 未同期 can supply a condition but cannot authorize a sync.
+        if len(actions)!=1:
+            continue
+        task={'goal':'recover','side':target,'mode':mode_scope(part),'period':'current',
+              'permission':'operate','action':actions[0]}
+        condition=premise(part)
+        if condition:
+            task['condition']=condition
+        requests.append(task)
+    return requests
 
 
 def result_evidence(ids):
@@ -170,16 +244,25 @@ class Unified:
         return out
 
     def calculate(self,text):
-        if not re.search(r'[0-9]',text):
+        if not re.search(r'('+NUMERALS+r')\s*(?:'+UNITS+')',text):
             return None
         ranked=self.predict(text)
-        for index in np.argsort(-ranked):
+        signals={
+            'occupancy':r'(?:何人|滞在人数|在室|残っている人数)',
+            'dwell':r'平均(?:の)?滞在|滞在時間.{0,8}平均',
+            'rate':r'(?:1|一)時間(?:当たり|あたり)|時間当たり',
+            'compare':r'(?:差|多い|少ない|比較)',
+            'batches':r'バッチ|何回(?:に|で)?(?:分け|送)|何回分',
+            'remaining':r'未送信|待ち件数|何件残|残り',
+            'uncertainty':r'誤差|補正値|誤差の幅',
+        }
+        possible={mode:parse_quantities(text,mode) for mode in FORMULAS if re.search(signals[mode],text)}
+        order=sorted(range(len(ranked)),key=lambda i:(-bool(possible.get(MODES[i])),-ranked[i]))
+        for index in order:
             mode=MODES[index]
-            if mode not in FORMULAS or ranked[index]<.025:
+            if mode not in FORMULAS or not possible.get(mode):
                 continue
-            binding=parse_quantities(text,mode)
-            if binding is None:
-                continue
+            binding=possible[mode]
             args,unit=binding
             with torch.inference_mode():
                 predicted=FORMULAS[int(self.net.operator(torch.tensor(operation_features(mode,args,.35*(np.arange(len(MODES))==index)+.65*ranked),dtype=torch.float32)).argmax())]
@@ -188,6 +271,8 @@ class Unified:
                 continue
             value=evaluate_formula(mode,args)
             if not np.isfinite(value):
+                continue
+            if mode=='occupancy' and value<0:
                 continue
             labels={'occupancy':'在室人数','dwell':'仮定から求まる平均滞在','rate':'一時間当たりの入場回数',
                     'batches':'必要な送信バッチ数','remaining':'端末の送信待ち件数',
@@ -201,7 +286,7 @@ class Unified:
             detail='誤差目安が上限を超えるため、この時刻サンプルは採用されません。' if mode=='uncertainty' and value>2500 else ''
             return {'status':'answer','mode':'calculate','value':value,'program':mode,'inputs':args,
                     'text':f'提示された条件では、{labels[mode]}は{value:g}{unit}です。計算は「{premise}」です。'+detail,
-                    'evidence':result_evidence(TERMS[mode])}
+                    'evidence':result_evidence((*TERMS[mode],*(['attendance-counts:1'] if mode=='occupancy' and re.search(r'部員|スタッフ|運営者|係員',text) else [])))}
         return None
 
     def plans(self,text,history):
@@ -230,27 +315,28 @@ class Unified:
             if item.reference:
                 res['reference']=item.reference
             output.append(res)
-        for part in parts:
-            if any(re.search(pattern,part) for pattern in ACTIONS.values()) and re.search(OPERATION,part) and not re.search(
-                EXPLANATORY+r'|回数|件数|人(?:数|いる)|(?:か|だけ)(?:見|調べ|確認)|計画|案|済ん',part
-            ):
-                side=role(part)
-                candidates=[key for key,pattern in ACTIONS.items() if re.search(pattern,part)]
-                declined=bool(re.search(VETO,text))
-                if len(candidates)==1 and not (side=='all' and not re.search(r'両方|両端末|入口と出口|全端末',part)):
-                    kind='forbid' if declined else 'operate'
-                    info={'goal':'recover','side':side,'mode':'test' if '試験' in part else 'live' if '本番' in part else 'current',
-                          'period':'current','permission':kind,'action':candidates[0]}
-                    if re.search(r'(?:未同期|未送信).{0,18}(?:あれば|場合|なら|たら)',part):
-                        info['condition']='pending'
-                    output=[x for x in output if not (x['goal']=='recover' and x['side']==side)]
-                    if not declined:
-                        output.append(info)
+        requested=direct_repairs(text)
+        for info in requested:
+            output=[x for x in output if not (x['goal'] in ('recover','diagnose','audit') and
+                        x['side']==info['side'] and len(parts)==1)]
+            output.append(info)
         if re.search(VETO,text):
-            output=[x for x in output if x['permission']!='operate']
             for task in output:
                 task['permission']='forbid'
-        if not output:
+        if not requested and not re.search(r'仕様|仕組|一般に|とは|方法を教',text):
+            # Distinguish an investigation request from hypothetical questions about app behavior.
+            inspect=re.search(r'切り分け|点検|洗い出|検算|突き合わせ|原因.{0,7}(?:見て|調べ|探)|理由(?:を|の)?調べ',text)
+            observed=role(text)
+            if inspect and observed!='all' and not any(x['goal'] in ('count','compare','occupancy') for x in output):
+                condition=premise(text)
+                goal='integrity' if re.search(r'検算|突き合わせ|台帳.*差分',text) else 'diagnose'
+                candidate={'goal':goal,'side':observed,'mode':mode_scope(text),'period':'current',
+                           'permission':'forbid' if re.search(VETO,text) else 'read'}
+                if condition:
+                    candidate['condition']=condition
+                if not output or all(x['goal']==goal or x['goal']=='audit' and condition=='pending' for x in output):
+                    output=[candidate]
+        if not output and not re.search(VETO,text):
             likelihood=self.predict(text)
             probable=MODES[int(np.argmax(likelihood))]
             if (probable in ('diagnose','audit','count','occupancy') and max(likelihood)>.63
@@ -272,10 +358,13 @@ class Unified:
             return calc
         actions=self.plans(text,history)
         operation=any(task['permission']=='operate' for task in actions)
+        observation=any(task['goal'] in ('diagnose','integrity') for task in actions) and re.search(
+            r'点検|検算|切り分け|洗い出|突き合わせ|調べ|原因.{0,5}見て',text) and not re.search(
+            r'仕様|仕組|一般に|とは|方法を教',text)
         spec=bool(re.search(THEORETICAL+'|'+EXPLANATORY,text))
-        if spec and not operation and (not re.search(LIVE,text) or re.search(THEORETICAL,text)):
+        if spec and not (operation or observation) and (not re.search(LIVE,text) or re.search(THEORETICAL,text)):
             return self.knowledge(text,history)
-        if actions and (not spec or operation):
+        if actions and (not spec or operation or observation):
             return {'status':'planned','mode':'world','tasks':actions,'evidence':[],'text':''}
         if re.search(r'保存.{0,5}してない|分からない|参照.{0,4}でき|実測|個人|なんでも',text) or re.search(LIVE,text) and not spec:
             return {'status':'unknown','mode':'none','text':'確認できる範囲の開催データや根拠がありません。','evidence':[]}
@@ -312,16 +401,52 @@ def dispatch(payload):
     return [json.loads(line) for line in run.stdout.splitlines()]
 
 
+def describe_observations(value):
+    lines=[]
+    for side,state in value.items():
+        label=ROLE_NAMES[side]
+        entries=[f"送信待ちは{state['pending']}件"]
+        for key,title,yes,no in (
+            ('online','通信','接続中','切断'),
+            ('camera','カメラ','稼働','停止'),
+            ('engine','認識処理','稼働','停止'),
+        ):
+            observed=state[key]
+            entries.append(f'{title}は'+('未確認' if observed is None else yes if observed else no))
+        lines.append(f"{label}は"+'、'.join(entries)+'。')
+    return ' '.join(lines)
+
+
 def render_world(prepared,value):
     trace=[]
     for part in value['results']:
         task=part['task']
-        role_name=ROLE_NAMES[task['side']]
-        wording={'verified':'模擬端末で復旧結果を確認しました。','denied':'独立した承認が確認できず、実行していません。',
-                 'unresolved':'模擬端末の復旧結果を確認できませんでした。','unknown':'対象範囲の観測または資料がありません。',
+        goal=task['goal']
+        data=part['value']
+        mode={'test':'試験','live':'本番','current':'現在の運用'}[task['mode']]
+        period={'today':'今日','current':'現在の開催日','yesterday':'昨日','previous':'前回'}[task['period']]
+        label=f'{period}の{mode}'
+        wording={'verified':'模擬端末で操作結果を確認しました。','denied':'独立した承認が確認できず、実行していません。',
+                 'unresolved':'模擬端末で復旧結果を確認できませんでした。','unknown':'対象範囲の観測または資料がありません。',
                  'condition-false':'指定された条件が成立しないため処理しませんでした。'}
-        body=wording[part['status']] if part['status'] in wording else json.dumps(part['value'],ensure_ascii=False)
-        trace.append(role_name+'の'+task['goal']+'。'+body)
+        if part['status'] in wording:
+            body=wording[part['status']]
+        elif goal in ('diagnose','recover'):
+            body=describe_observations(data)
+        elif goal=='occupancy':
+            body=f'在室人数は{data}人です。'
+        elif goal=='dwell':
+            body=f'平均滞在時間は約{data:.1f}分です。'
+        elif goal=='integrity':
+            body='台帳の整合性の警告は'+('、'.join(data) if data else '0件')+'です。'
+        elif goal in ('audit','count','compare'):
+            subject={'audit':'未同期は','count':'通過回数は','compare':'比較対象との通過回数の差は'}[goal]
+            unit='件' if goal=='audit' else '回'
+            values=[f'{ROLE_NAMES[side]}が{number}{unit}' for side,number in data.items()]
+            body=subject+'、'.join(values)+'です。'
+        else:
+            body='対象範囲を確認できませんでした。'
+        trace.append(label+'。'+body)
     status='answer' if value['results'] and all(item['status'] in ('answer','verified','condition-false') for item in value['results']) else (
         'denied' if value['results'] and all(item['status']=='denied' for item in value['results']) else 'unknown')
     return {**prepared,'status':status,'text':'\n'.join(trace),'world':value}
@@ -330,7 +455,11 @@ def render_world(prepared,value):
 def answer_batch(system,rows):
     outputs=[system.prepare(row) for row in rows]
     active=[i for i,row in enumerate(outputs) if row['mode']=='world']
-    payload=[{'tasks':outputs[i]['tasks'],**rows[i].get('fixture',{})} for i in active]
+    payload=[]
+    for i in active:
+        row=rows[i]
+        requests=direct_repairs(normalized(row['text']))
+        payload.append({**row.get('fixture',{}),'tasks':outputs[i]['tasks'],'witnesses':requests})
     for i,result in zip(active,dispatch(payload),strict=True):
         outputs[i]=render_world(outputs[i],result)
     return outputs

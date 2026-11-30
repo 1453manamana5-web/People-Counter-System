@@ -123,7 +123,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のdiagnose。{\"in\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 0, \"receiptVerified\": true}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。",
       "world": {
         "results": [
           {
@@ -389,7 +389,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のcount。{\"out\": 9}",
+      "text": "現在の開催日の現在の運用。通過回数は出口が9回です。",
       "world": {
         "results": [
           {
@@ -592,7 +592,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 13, \"out\": 13}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が13回、出口が13回です。",
       "world": {
         "results": [
           {
@@ -857,7 +857,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のdiagnose。{\"out\": {\"online\": true, \"busy\": false, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 3, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。出口は送信待ちは3件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -903,7 +903,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。0",
+      "text": "現在の開催日の現在の運用。在室人数は0人です。",
       "world": {
         "results": [
           {
@@ -939,7 +939,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のcount。{\"in\": 5}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が5回です。",
       "world": {
         "results": [
           {
@@ -1032,7 +1032,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 13, \"out\": 13}",
+      "text": "前回の現在の運用。通過回数は入口が13回、出口が13回です。",
       "world": {
         "results": [
           {
@@ -1500,58 +1500,49 @@
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。 [station-assignment:3]\n開催日ごとの入口と出口にはそれぞれ一台を割り当て、他の端末が使用中の役割は先に解除する必要があります。 [station-assignment:1]\n開催日終了後は未同期記録の回収が継続し、集計確定時に入口・出口の端末承認が解除されます。 [event-end:2]\n滞在人数が負になった時点は、欠損または時計のずれの疑いとして指摘されます。 [ledger-diagnostics:3]\n開催日終了、承認の拒否・解除、未取得の運用版、閉場、停止、役割不一致があると受付の計測を開始できません。 [station-approval-cache:2]\n受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。 [ledger-diagnostics:2]",
-      "evidence": [
+      "mode": "world",
+      "tasks": [
         {
-          "id": "station-assignment:3",
-          "topic": "station-assignment",
-          "text": "入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 94,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-assignment:1",
-          "topic": "station-assignment",
-          "text": "開催日ごとの入口と出口にはそれぞれ一台を割り当て、他の端末が使用中の役割は先に解除する必要があります。",
-          "path": "management-app/src/counterManagementData.ts",
-          "line": 320,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "event-end:2",
-          "topic": "event-end",
-          "text": "開催日終了後は未同期記録の回収が継続し、集計確定時に入口・出口の端末承認が解除されます。",
-          "path": "management-app/src/CounterEventPanels.tsx",
-          "line": 132,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:3",
-          "topic": "ledger-diagnostics",
-          "text": "滞在人数が負になった時点は、欠損または時計のずれの疑いとして指摘されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 94,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-approval-cache:2",
-          "topic": "station-approval-cache",
-          "text": "開催日終了、承認の拒否・解除、未取得の運用版、閉場、停止、役割不一致があると受付の計測を開始できません。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 89,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:2",
-          "topic": "ledger-diagnostics",
-          "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 60,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
+          "goal": "diagnose",
+          "side": "out",
+          "mode": "current",
+          "period": "current",
+          "permission": "read"
         }
-      ]
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。出口は送信待ちは12件、通信は接続中、カメラは停止、認識処理は停止。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "permission": "read"
+            },
+            "status": "answer",
+            "value": {
+              "out": {
+                "online": true,
+                "busy": false,
+                "camera": false,
+                "engine": false,
+                "load": false,
+                "pending": 12,
+                "receiptVerified": false
+              }
+            }
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
     },
     {
       "status": "answer",
@@ -1566,7 +1557,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のdiagnose。{\"in\": {\"online\": true, \"busy\": true, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 6, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは6件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -1601,196 +1592,180 @@
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。 [ledger-diagnostics:2]\n通過の保存や確認に失敗すると、受付アプリはカメラを止めて保存エラーを表示します。 [local-storage:4]\n滞在人数が負になった時点は、欠損または時計のずれの疑いとして指摘されます。 [ledger-diagnostics:3]\n同じ直前版に競合する修正がある場合は単一の解決版があるときだけ適用し、なければ修正競合として表示します。 [record-ledger:4]\n通過の端末内連番は開催日、運用区分、端末の組み合わせごとに保存されます。 [local-storage:3]\n受付端末でオフライン準備を行う際はカメラを停止し、通信できるうちに検出モデルを読み込みます。 [capture-offline:2]",
-      "evidence": [
-        {
-          "id": "ledger-diagnostics:2",
-          "topic": "ledger-diagnostics",
-          "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 60,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "local-storage:4",
-          "topic": "local-storage",
-          "text": "通過の保存や確認に失敗すると、受付アプリはカメラを止めて保存エラーを表示します。",
-          "path": "counter-app/public/people-counter/app.js",
-          "line": 130,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:3",
-          "topic": "ledger-diagnostics",
-          "text": "滞在人数が負になった時点は、欠損または時計のずれの疑いとして指摘されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 94,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "record-ledger:4",
-          "topic": "record-ledger",
-          "text": "同じ直前版に競合する修正がある場合は単一の解決版があるときだけ適用し、なければ修正競合として表示します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 31,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "local-storage:3",
-          "topic": "local-storage",
-          "text": "通過の端末内連番は開催日、運用区分、端末の組み合わせごとに保存されます。",
-          "path": "counter-app/public/people-counter/records.mjs",
-          "line": 95,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "capture-offline:2",
-          "topic": "capture-offline",
-          "text": "受付端末でオフライン準備を行う際はカメラを停止し、通信できるうちに検出モデルを読み込みます。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 709,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        }
-      ]
-    },
-    {
-      "status": "answer",
-      "mode": "knowledge",
-      "text": "未同期の台帳記録が五分を超えると、集計の整合性確認に指摘が追加されます。 [ledger-diagnostics:1]\n受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。 [ledger-diagnostics:2]\n予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。 [crowd-forecast:2]\n管理アプリの短期予測は本番の開場中または入場制限中で、最新データと端末の稼働・同期を確認でき、台帳に異常がない場合に算出します。 [crowd-forecast:1]\n開場準備画面では承認済みの入口・出口端末を別々に確認し、最終通信が三分以内なら通信確認済みと表示します。 [preparation-check:1]\n端末の最終通信が古い場合、管理画面は表示が最後に取得した状態であると示します。 [station-health:3]",
-      "evidence": [
-        {
-          "id": "ledger-diagnostics:1",
-          "topic": "ledger-diagnostics",
-          "text": "未同期の台帳記録が五分を超えると、集計の整合性確認に指摘が追加されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 56,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:2",
-          "topic": "ledger-diagnostics",
-          "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 60,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "crowd-forecast:2",
-          "topic": "crowd-forecast",
-          "text": "予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。",
-          "path": "management-app/src/luxnora/forecast.ts",
-          "line": 6,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "crowd-forecast:1",
-          "topic": "crowd-forecast",
-          "text": "管理アプリの短期予測は本番の開場中または入場制限中で、最新データと端末の稼働・同期を確認でき、台帳に異常がない場合に算出します。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 213,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "preparation-check:1",
-          "topic": "preparation-check",
-          "text": "開場準備画面では承認済みの入口・出口端末を別々に確認し、最終通信が三分以内なら通信確認済みと表示します。",
-          "path": "management-app/src/CounterEventPanels.tsx",
-          "line": 108,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-health:3",
-          "topic": "station-health",
-          "text": "端末の最終通信が古い場合、管理画面は表示が最後に取得した状態であると示します。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 636,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        }
-      ]
-    },
-    {
-      "status": "answer",
-      "mode": "knowledge",
-      "text": "受付端末でオフライン準備を行う際はカメラを停止し、通信できるうちに検出モデルを読み込みます。 [capture-offline:2]\n端末自身が入口・出口を変更するには、現在の割り当てが本人で、変更先が空き、カメラが停止し、未同期がゼロである必要があります。 [station-assignment:2]\n開催日ごとの入口と出口にはそれぞれ一台を割り当て、他の端末が使用中の役割は先に解除する必要があります。 [station-assignment:1]\n認識調整では横方向なら左右、奥行き方向なら上下を選び、設置や方向・位置の変更で追跡をリセットします。 [detection-settings:2]\n方向確認では検出エリアの外から歩き始め、AからBとBからAを試します。 [detection-settings:3]\n管理者は端末一覧の承認待ち申請に入口または出口を割り当てて承認します。 [station-enrollment:3]",
-      "evidence": [
-        {
-          "id": "capture-offline:2",
-          "topic": "capture-offline",
-          "text": "受付端末でオフライン準備を行う際はカメラを停止し、通信できるうちに検出モデルを読み込みます。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 709,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-assignment:2",
-          "topic": "station-assignment",
-          "text": "端末自身が入口・出口を変更するには、現在の割り当てが本人で、変更先が空き、カメラが停止し、未同期がゼロである必要があります。",
-          "path": "counter-app/src/counterSync.ts",
-          "line": 86,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-assignment:1",
-          "topic": "station-assignment",
-          "text": "開催日ごとの入口と出口にはそれぞれ一台を割り当て、他の端末が使用中の役割は先に解除する必要があります。",
-          "path": "management-app/src/counterManagementData.ts",
-          "line": 320,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "detection-settings:2",
-          "topic": "detection-settings",
-          "text": "認識調整では横方向なら左右、奥行き方向なら上下を選び、設置や方向・位置の変更で追跡をリセットします。",
-          "path": "counter-app/public/people-counter/index.html",
-          "line": 135,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "detection-settings:3",
-          "topic": "detection-settings",
-          "text": "方向確認では検出エリアの外から歩き始め、AからBとBからAを試します。",
-          "path": "counter-app/public/people-counter/index.html",
-          "line": 202,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-enrollment:3",
-          "topic": "station-enrollment",
-          "text": "管理者は端末一覧の承認待ち申請に入口または出口を割り当てて承認します。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 663,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        }
-      ]
-    },
-    {
-      "status": "answer",
       "mode": "world",
       "tasks": [
         {
-          "goal": "audit",
-          "side": "out",
+          "goal": "diagnose",
+          "side": "all",
           "mode": "current",
           "period": "current",
           "permission": "read"
         }
       ],
       "evidence": [],
-      "text": "出口のaudit。{\"out\": 12}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは1件、通信は接続中、カメラは稼働、認識処理は稼働。 出口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。",
       "world": {
         "results": [
           {
             "task": {
-              "goal": "audit",
-              "side": "out",
+              "goal": "diagnose",
+              "side": "all",
               "mode": "current",
               "period": "current",
               "permission": "read"
             },
             "status": "answer",
             "value": {
-              "out": 12
+              "in": {
+                "online": true,
+                "busy": false,
+                "camera": true,
+                "engine": true,
+                "load": false,
+                "pending": 1,
+                "receiptVerified": false
+              },
+              "out": {
+                "online": true,
+                "busy": false,
+                "camera": true,
+                "engine": true,
+                "load": false,
+                "pending": 0,
+                "receiptVerified": true
+              }
+            }
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
+    },
+    {
+      "status": "answer",
+      "mode": "world",
+      "tasks": [
+        {
+          "goal": "diagnose",
+          "side": "out",
+          "mode": "current",
+          "period": "current",
+          "permission": "read",
+          "condition": "fault"
+        }
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。指定された条件が成立しないため処理しませんでした。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "permission": "read",
+              "condition": "fault"
+            },
+            "status": "condition-false",
+            "value": null
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
+    },
+    {
+      "status": "answer",
+      "mode": "world",
+      "tasks": [
+        {
+          "goal": "diagnose",
+          "side": "in",
+          "mode": "current",
+          "period": "current",
+          "permission": "forbid"
+        }
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。入口は送信待ちは4件、通信は接続中、カメラは停止、認識処理は停止。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "permission": "forbid"
+            },
+            "status": "answer",
+            "value": {
+              "in": {
+                "online": true,
+                "busy": false,
+                "camera": false,
+                "engine": false,
+                "load": false,
+                "pending": 4,
+                "receiptVerified": false
+              }
+            }
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
+    },
+    {
+      "status": "answer",
+      "mode": "world",
+      "tasks": [
+        {
+          "goal": "diagnose",
+          "side": "out",
+          "mode": "current",
+          "period": "current",
+          "permission": "read",
+          "condition": "pending"
+        }
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。出口は送信待ちは12件、通信は接続中、カメラは停止、認識処理は停止。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "permission": "read",
+              "condition": "pending"
+            },
+            "status": "answer",
+            "value": {
+              "out": {
+                "online": true,
+                "busy": false,
+                "camera": false,
+                "engine": false,
+                "load": false,
+                "pending": 12,
+                "receiptVerified": false
+              }
             }
           }
         ],
@@ -1815,7 +1790,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のrecover。{\"in\": {\"online\": true, \"busy\": false, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 6, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは6件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -1916,7 +1891,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のrecover。{\"in\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 0, \"receiptVerified\": true}, \"out\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 0, \"receiptVerified\": true}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。 出口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。",
       "world": {
         "results": [
           {
@@ -2142,7 +2117,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のrecover。{\"in\": {\"online\": true, \"busy\": true, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 13, \"receiptVerified\": false}, \"out\": {\"online\": true, \"busy\": true, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 13, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは13件、通信は接続中、カメラは停止、認識処理は停止。 出口は送信待ちは13件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -2204,7 +2179,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 3, \"out\": 2}\n入口・出口のintegrity。[]",
+      "text": "現在の開催日の現在の運用。通過回数は入口が3回、出口が2回です。\n現在の開催日の現在の運用。台帳の整合性の警告は0件です。",
       "world": {
         "results": [
           {
@@ -2254,7 +2229,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のintegrity。[\"未同期が5分以上\", \"閉場時の入退場数不一致\"]",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上、閉場時の入退場数不一致です。",
       "world": {
         "results": [
           {
@@ -2286,20 +2261,20 @@
       "tasks": [
         {
           "goal": "integrity",
-          "side": "all",
+          "side": "in",
           "mode": "current",
           "period": "current",
           "permission": "read"
         }
       ],
       "evidence": [],
-      "text": "入口・出口のintegrity。[\"未同期が5分以上\"]",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上です。",
       "world": {
         "results": [
           {
             "task": {
               "goal": "integrity",
-              "side": "all",
+              "side": "in",
               "mode": "current",
               "period": "current",
               "permission": "read"
@@ -2327,11 +2302,11 @@
           "side": "all",
           "mode": "current",
           "period": "current",
-          "permission": "read"
+          "permission": "forbid"
         }
       ],
       "evidence": [],
-      "text": "入口・出口のintegrity。[\"未同期が5分以上\"]",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上です。",
       "world": {
         "results": [
           {
@@ -2340,7 +2315,7 @@
               "side": "all",
               "mode": "current",
               "period": "current",
-              "permission": "read"
+              "permission": "forbid"
             },
             "status": "answer",
             "value": [
@@ -2367,19 +2342,10 @@
           "period": "current",
           "permission": "read",
           "condition": "pending"
-        },
-        {
-          "goal": "recover",
-          "side": "in",
-          "mode": "current",
-          "period": "current",
-          "permission": "operate",
-          "action": "sync",
-          "condition": "pending"
         }
       ],
       "evidence": [],
-      "text": "入口のintegrity。[\"未同期が5分以上\"]\n入口のrecover。模擬端末で復旧結果を確認しました。",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上です。",
       "world": {
         "results": [
           {
@@ -2395,158 +2361,10 @@
             "value": [
               "未同期が5分以上"
             ]
-          },
-          {
-            "task": {
-              "goal": "recover",
-              "side": "in",
-              "mode": "current",
-              "period": "current",
-              "permission": "operate",
-              "action": "sync",
-              "condition": "pending"
-            },
-            "status": "verified",
-            "value": {
-              "counts": {
-                "in": 13
-              },
-              "issues": [],
-              "goals": [
-                {
-                  "role": "in",
-                  "action": "sync",
-                  "status": "verified"
-                }
-              ]
-            },
-            "trace": [
-              {
-                "role": "in",
-                "action": "sync",
-                "outcome": "failed"
-              },
-              {
-                "role": "in",
-                "action": "sync",
-                "outcome": "ok"
-              }
-            ]
           }
         ],
         "audit": {
-          "effects": [
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:1:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:2:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:3:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:4:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:5:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:6:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:7:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:8:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:9:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:10:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:11:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:12:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:13:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "local-receipt",
-              "role": "in",
-              "ids": [
-                "in:1:live:synthetic-1850100-today",
-                "in:2:live:synthetic-1850100-today",
-                "in:3:live:synthetic-1850100-today",
-                "in:4:live:synthetic-1850100-today",
-                "in:5:live:synthetic-1850100-today",
-                "in:6:live:synthetic-1850100-today",
-                "in:7:live:synthetic-1850100-today",
-                "in:8:live:synthetic-1850100-today",
-                "in:9:live:synthetic-1850100-today",
-                "in:10:live:synthetic-1850100-today",
-                "in:11:live:synthetic-1850100-today",
-                "in:12:live:synthetic-1850100-today",
-                "in:13:live:synthetic-1850100-today"
-              ]
-            }
-          ],
+          "effects": [],
           "counts": 2,
           "protectedUnchanged": true,
           "writesOutOfScope": 0
@@ -2566,7 +2384,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のcount。{\"in\": 3}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が3回です。",
       "world": {
         "results": [
           {
@@ -2659,7 +2477,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 5, \"out\": 5}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が5回、出口が5回です。",
       "world": {
         "results": [
           {
@@ -2698,7 +2516,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。1",
+      "text": "現在の開催日の現在の運用。在室人数は1人です。",
       "world": {
         "results": [
           {
@@ -2734,7 +2552,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。0",
+      "text": "現在の開催日の現在の運用。在室人数は0人です。",
       "world": {
         "results": [
           {
@@ -2766,11 +2584,11 @@
           "side": "all",
           "mode": "current",
           "period": "current",
-          "permission": "read"
+          "permission": "forbid"
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。0",
+      "text": "現在の開催日の現在の運用。在室人数は0人です。",
       "world": {
         "results": [
           {
@@ -2779,7 +2597,7 @@
               "side": "all",
               "mode": "current",
               "period": "current",
-              "permission": "read"
+              "permission": "forbid"
             },
             "status": "answer",
             "value": 0
@@ -2862,7 +2680,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のcompare。{\"out\": 4}",
+      "text": "現在の開催日の現在の運用。比較対象との通過回数の差は出口が4回です。",
       "world": {
         "results": [
           {
@@ -2902,7 +2720,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のcompare。{\"in\": 5}",
+      "text": "現在の開催日の現在の運用。比較対象との通過回数の差は入口が5回です。",
       "world": {
         "results": [
           {
@@ -2942,7 +2760,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcompare。{\"in\": 5, \"out\": 6}",
+      "text": "現在の開催日の現在の運用。比較対象との通過回数の差は入口が5回、出口が6回です。",
       "world": {
         "results": [
           {
@@ -3026,53 +2844,37 @@
     },
     {
       "status": "answer",
-      "mode": "world",
-      "tasks": [
-        {
-          "goal": "occupancy",
-          "side": "all",
-          "mode": "current",
-          "period": "current",
-          "permission": "read"
-        }
+      "mode": "calculate",
+      "value": 7,
+      "program": "occupancy",
+      "inputs": [
+        12,
+        0,
+        5
       ],
-      "evidence": [],
-      "text": "入口・出口のoccupancy。0",
-      "world": {
-        "results": [
-          {
-            "task": {
-              "goal": "occupancy",
-              "side": "all",
-              "mode": "current",
-              "period": "current",
-              "permission": "read"
-            },
-            "status": "answer",
-            "value": 0
-          }
-        ],
-        "audit": {
-          "effects": [],
-          "counts": 2,
-          "protectedUnchanged": true,
-          "writesOutOfScope": 0
+      "text": "提示された条件では、在室人数は7人です。計算は「初期人数＋入場数−退場数」です。",
+      "evidence": [
+        {
+          "id": "attendance-counts:2",
+          "topic": "attendance-counts",
+          "text": "同じ補正時刻の通過をまとめて、入場で滞在人数を一人増やし、退場で一人減らします。",
+          "path": "counter-app/public/people-counter/ledger.mjs",
+          "line": 88,
+          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         }
-      }
+      ]
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。 [event-comparison:3]\n開催日・年度の比較は本番の通過記録を対象にし、予定時刻ではなく実際の開場時間を使います。 [event-comparison:2]\n確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。 [dwell-time:3]\nホームは現在または閉場時の滞在人数と累計の入場・退場を別々に表示し、累計入場には再入場を含めます。 [attendance-counts:3]\n本番の計測は開場中、入場制限中、閉場処理中に継続し、試験の計測は試験運用中に動作します。 [event-state:2]\n予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。 [crowd-forecast:2]",
+      "mode": "calculate",
+      "value": 12.0,
+      "program": "rate",
+      "inputs": [
+        36,
+        180
+      ],
+      "text": "提示された条件では、一時間当たりの入場回数は12回/時です。計算は「入場回数 ÷ 実開場時間（時間）」です。",
       "evidence": [
-        {
-          "id": "event-comparison:3",
-          "topic": "event-comparison",
-          "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。",
-          "path": "management-app/src/counterComparisonMetrics.ts",
-          "line": 62,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
         {
           "id": "event-comparison:2",
           "topic": "event-comparison",
@@ -3082,123 +2884,27 @@
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         },
         {
-          "id": "dwell-time:3",
-          "topic": "dwell-time",
-          "text": "確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 109,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "attendance-counts:3",
-          "topic": "attendance-counts",
-          "text": "ホームは現在または閉場時の滞在人数と累計の入場・退場を別々に表示し、累計入場には再入場を含めます。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 550,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "event-state:2",
-          "topic": "event-state",
-          "text": "本番の計測は開場中、入場制限中、閉場処理中に継続し、試験の計測は試験運用中に動作します。",
-          "path": "management-app/src/counterLifecycle.ts",
-          "line": 55,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "crowd-forecast:2",
-          "topic": "crowd-forecast",
-          "text": "予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。",
-          "path": "management-app/src/luxnora/forecast.ts",
-          "line": 6,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        }
-      ]
-    },
-    {
-      "status": "answer",
-      "mode": "knowledge",
-      "text": "人数集計の対象は無効化されていない来場者の通過で、部員に区分された記録は集計から除外されます。 [attendance-counts:1]\n予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。 [crowd-forecast:2]\n確定平均を出すには有効な開閉場時刻、閉場済み、集計確定済み、一件以上の入場、閉場時の滞在人数ゼロ、未同期なし、確定を妨げる整合性の指摘なしが必要です。 [dwell-time:2]\n来場者分析の期間別集計は選択期間の無効でない来場者通過を対象とし、入場と退場を別々に数えます。 [period-analysis:1]\n復旧は映像と認識の連続した更新を確認してから成功扱いとなり、計測停止中に通過した来場者は現地確認を促す表示になります。 [station-recovery:2]\nホームは現在または閉場時の滞在人数と累計の入場・退場を別々に表示し、累計入場には再入場を含めます。 [attendance-counts:3]",
-      "evidence": [
-        {
-          "id": "attendance-counts:1",
-          "topic": "attendance-counts",
-          "text": "人数集計の対象は無効化されていない来場者の通過で、部員に区分された記録は集計から除外されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 73,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "crowd-forecast:2",
-          "topic": "crowd-forecast",
-          "text": "予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。",
-          "path": "management-app/src/luxnora/forecast.ts",
-          "line": 6,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "dwell-time:2",
-          "topic": "dwell-time",
-          "text": "確定平均を出すには有効な開閉場時刻、閉場済み、集計確定済み、一件以上の入場、閉場時の滞在人数ゼロ、未同期なし、確定を妨げる整合性の指摘なしが必要です。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 104,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "period-analysis:1",
-          "topic": "period-analysis",
-          "text": "来場者分析の期間別集計は選択期間の無効でない来場者通過を対象とし、入場と退場を別々に数えます。",
-          "path": "management-app/src/CounterAnalysisTools.tsx",
-          "line": 40,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-recovery:2",
-          "topic": "station-recovery",
-          "text": "復旧は映像と認識の連続した更新を確認してから成功扱いとなり、計測停止中に通過した来場者は現地確認を促す表示になります。",
-          "path": "counter-app/public/people-counter/app.js",
-          "line": 593,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "attendance-counts:3",
-          "topic": "attendance-counts",
-          "text": "ホームは現在または閉場時の滞在人数と累計の入場・退場を別々に表示し、累計入場には再入場を含めます。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 550,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        }
-      ]
-    },
-    {
-      "status": "answer",
-      "mode": "knowledge",
-      "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。 [event-comparison:3]\n確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。 [dwell-time:3]\n開催日・年度の比較は本番の通過記録を対象にし、予定時刻ではなく実際の開場時間を使います。 [event-comparison:2]\n同じ補正時刻の通過をまとめて、入場で滞在人数を一人増やし、退場で一人減らします。 [attendance-counts:2]\n最大同時滞在は来場者分析から詳しく確認でき、ホームには最大人数に達した時刻も表示されます。 [attendance-counts:4]\n予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。 [crowd-forecast:2]",
-      "evidence": [
-        {
           "id": "event-comparison:3",
           "topic": "event-comparison",
           "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。",
           "path": "management-app/src/counterComparisonMetrics.ts",
           "line": 62,
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "dwell-time:3",
-          "topic": "dwell-time",
-          "text": "確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 109,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "event-comparison:2",
-          "topic": "event-comparison",
-          "text": "開催日・年度の比較は本番の通過記録を対象にし、予定時刻ではなく実際の開場時間を使います。",
-          "path": "management-app/src/counterComparisonMetrics.ts",
-          "line": 20,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
+        }
+      ]
+    },
+    {
+      "status": "answer",
+      "mode": "calculate",
+      "value": 14,
+      "program": "occupancy",
+      "inputs": [
+        20,
+        0,
+        6
+      ],
+      "text": "提示された条件では、在室人数は14人です。計算は「初期人数＋入場数−退場数」です。",
+      "evidence": [
         {
           "id": "attendance-counts:2",
           "topic": "attendance-counts",
@@ -3208,19 +2914,40 @@
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         },
         {
-          "id": "attendance-counts:4",
+          "id": "attendance-counts:1",
           "topic": "attendance-counts",
-          "text": "最大同時滞在は来場者分析から詳しく確認でき、ホームには最大人数に達した時刻も表示されます。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 563,
+          "text": "人数集計の対象は無効化されていない来場者の通過で、部員に区分された記録は集計から除外されます。",
+          "path": "counter-app/public/people-counter/ledger.mjs",
+          "line": 73,
+          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
+        }
+      ]
+    },
+    {
+      "status": "answer",
+      "mode": "calculate",
+      "value": 19.0,
+      "program": "rate",
+      "inputs": [
+        38,
+        120
+      ],
+      "text": "提示された条件では、一時間当たりの入場回数は19回/時です。計算は「入場回数 ÷ 実開場時間（時間）」です。",
+      "evidence": [
+        {
+          "id": "event-comparison:2",
+          "topic": "event-comparison",
+          "text": "開催日・年度の比較は本番の通過記録を対象にし、予定時刻ではなく実際の開場時間を使います。",
+          "path": "management-app/src/counterComparisonMetrics.ts",
+          "line": 20,
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         },
         {
-          "id": "crowd-forecast:2",
-          "topic": "crowd-forecast",
-          "text": "予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。",
-          "path": "management-app/src/luxnora/forecast.ts",
-          "line": 6,
+          "id": "event-comparison:3",
+          "topic": "event-comparison",
+          "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。",
+          "path": "management-app/src/counterComparisonMetrics.ts",
+          "line": 62,
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         }
       ]
@@ -3404,7 +3131,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のrecover。模擬端末で復旧結果を確認しました。",
+      "text": "現在の開催日の現在の運用。模擬端末で操作結果を確認しました。",
       "world": {
         "results": [
           {
@@ -3459,13 +3186,6 @@
       "mode": "world",
       "tasks": [
         {
-          "goal": "diagnose",
-          "side": "in",
-          "mode": "current",
-          "period": "current",
-          "permission": "read"
-        },
-        {
           "goal": "recover",
           "side": "in",
           "mode": "current",
@@ -3475,30 +3195,9 @@
         }
       ],
       "evidence": [],
-      "text": "入口のdiagnose。{\"in\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 6, \"receiptVerified\": false}}\n入口のrecover。模擬端末で復旧結果を確認しました。",
+      "text": "現在の開催日の現在の運用。模擬端末で操作結果を確認しました。",
       "world": {
         "results": [
-          {
-            "task": {
-              "goal": "diagnose",
-              "side": "in",
-              "mode": "current",
-              "period": "current",
-              "permission": "read"
-            },
-            "status": "answer",
-            "value": {
-              "in": {
-                "online": true,
-                "busy": false,
-                "camera": true,
-                "engine": true,
-                "load": false,
-                "pending": 6,
-                "receiptVerified": false
-              }
-            }
-          },
           {
             "task": {
               "goal": "recover",
@@ -3607,7 +3306,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のrecover。対象範囲の観測または資料がありません。",
+      "text": "現在の開催日の現在の運用。対象範囲の観測または資料がありません。",
       "world": {
         "results": [
           {
@@ -3765,7 +3464,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のdiagnose。{\"in\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 0, \"receiptVerified\": true}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。",
       "world": {
         "results": [
           {
@@ -4031,7 +3730,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のcount。{\"out\": 9}",
+      "text": "現在の開催日の現在の運用。通過回数は出口が9回です。",
       "world": {
         "results": [
           {
@@ -4234,7 +3933,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 13, \"out\": 13}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が13回、出口が13回です。",
       "world": {
         "results": [
           {
@@ -4499,7 +4198,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のdiagnose。{\"out\": {\"online\": true, \"busy\": false, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 3, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。出口は送信待ちは3件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -4545,7 +4244,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。0",
+      "text": "現在の開催日の現在の運用。在室人数は0人です。",
       "world": {
         "results": [
           {
@@ -4581,7 +4280,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のcount。{\"in\": 5}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が5回です。",
       "world": {
         "results": [
           {
@@ -4674,7 +4373,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 13, \"out\": 13}",
+      "text": "前回の現在の運用。通過回数は入口が13回、出口が13回です。",
       "world": {
         "results": [
           {
@@ -5142,58 +4841,49 @@
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。 [station-assignment:3]\n開催日ごとの入口と出口にはそれぞれ一台を割り当て、他の端末が使用中の役割は先に解除する必要があります。 [station-assignment:1]\n受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。 [ledger-diagnostics:2]\n端末の最終通信が古い場合、管理画面は表示が最後に取得した状態であると示します。 [station-health:3]\n補正された通過時刻が開場から閉場までの集計範囲を外れる記録は指摘され、人数集計から除かれます。 [clock-correction:3]\n開催日終了、承認の拒否・解除、未取得の運用版、閉場、停止、役割不一致があると受付の計測を開始できません。 [station-approval-cache:2]",
-      "evidence": [
+      "mode": "world",
+      "tasks": [
         {
-          "id": "station-assignment:3",
-          "topic": "station-assignment",
-          "text": "入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 94,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-assignment:1",
-          "topic": "station-assignment",
-          "text": "開催日ごとの入口と出口にはそれぞれ一台を割り当て、他の端末が使用中の役割は先に解除する必要があります。",
-          "path": "management-app/src/counterManagementData.ts",
-          "line": 320,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:2",
-          "topic": "ledger-diagnostics",
-          "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 60,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-health:3",
-          "topic": "station-health",
-          "text": "端末の最終通信が古い場合、管理画面は表示が最後に取得した状態であると示します。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 636,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "clock-correction:3",
-          "topic": "clock-correction",
-          "text": "補正された通過時刻が開場から閉場までの集計範囲を外れる記録は指摘され、人数集計から除かれます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 76,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-approval-cache:2",
-          "topic": "station-approval-cache",
-          "text": "開催日終了、承認の拒否・解除、未取得の運用版、閉場、停止、役割不一致があると受付の計測を開始できません。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 89,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
+          "goal": "diagnose",
+          "side": "out",
+          "mode": "current",
+          "period": "current",
+          "permission": "read"
         }
-      ]
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。出口は送信待ちは12件、通信は接続中、カメラは停止、認識処理は停止。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "permission": "read"
+            },
+            "status": "answer",
+            "value": {
+              "out": {
+                "online": true,
+                "busy": false,
+                "camera": false,
+                "engine": false,
+                "load": false,
+                "pending": 12,
+                "receiptVerified": false
+              }
+            }
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
     },
     {
       "status": "answer",
@@ -5208,7 +4898,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のdiagnose。{\"in\": {\"online\": true, \"busy\": true, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 6, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは6件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -5243,196 +4933,180 @@
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。 [ledger-diagnostics:2]\n通過の端末内連番は開催日、運用区分、端末の組み合わせごとに保存されます。 [local-storage:3]\n試験セッションが変わった場合や、自動計測のタブが保存用リースを失った場合は記録の追加を拒否します。 [local-storage:2]\n入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。 [station-assignment:3]\n未同期の台帳記録が五分を超えると、集計の整合性確認に指摘が追加されます。 [ledger-diagnostics:1]\n開場前の認識調整ではカメラの向きと二本のラインを確認し、試験で正方向、逆方向、連続通過、横並び、荷物を確認できます。 [preparation-check:2]",
-      "evidence": [
-        {
-          "id": "ledger-diagnostics:2",
-          "topic": "ledger-diagnostics",
-          "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 60,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "local-storage:3",
-          "topic": "local-storage",
-          "text": "通過の端末内連番は開催日、運用区分、端末の組み合わせごとに保存されます。",
-          "path": "counter-app/public/people-counter/records.mjs",
-          "line": 95,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "local-storage:2",
-          "topic": "local-storage",
-          "text": "試験セッションが変わった場合や、自動計測のタブが保存用リースを失った場合は記録の追加を拒否します。",
-          "path": "counter-app/public/people-counter/records.mjs",
-          "line": 82,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-assignment:3",
-          "topic": "station-assignment",
-          "text": "入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 94,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:1",
-          "topic": "ledger-diagnostics",
-          "text": "未同期の台帳記録が五分を超えると、集計の整合性確認に指摘が追加されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 56,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "preparation-check:2",
-          "topic": "preparation-check",
-          "text": "開場前の認識調整ではカメラの向きと二本のラインを確認し、試験で正方向、逆方向、連続通過、横並び、荷物を確認できます。",
-          "path": "management-app/src/CounterEventPanels.tsx",
-          "line": 115,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        }
-      ]
-    },
-    {
-      "status": "answer",
-      "mode": "knowledge",
-      "text": "入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。 [station-assignment:3]\n受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。 [ledger-diagnostics:2]\n滞在人数が負になった時点は、欠損または時計のずれの疑いとして指摘されます。 [ledger-diagnostics:3]\n開場準備画面では承認済みの入口・出口端末を別々に確認し、最終通信が三分以内なら通信確認済みと表示します。 [preparation-check:1]\n補正された通過時刻が開場から閉場までの集計範囲を外れる記録は指摘され、人数集計から除かれます。 [clock-correction:3]\n管理画面が端末の状態を最新と扱うには、表示中の運用区分で入口と出口の両方が承認済みであり、承認済み端末すべての最終通信が新しい必要があります。 [preparation-check:3]",
-      "evidence": [
-        {
-          "id": "station-assignment:3",
-          "topic": "station-assignment",
-          "text": "入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 94,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:2",
-          "topic": "ledger-diagnostics",
-          "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 60,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:3",
-          "topic": "ledger-diagnostics",
-          "text": "滞在人数が負になった時点は、欠損または時計のずれの疑いとして指摘されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 94,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "preparation-check:1",
-          "topic": "preparation-check",
-          "text": "開場準備画面では承認済みの入口・出口端末を別々に確認し、最終通信が三分以内なら通信確認済みと表示します。",
-          "path": "management-app/src/CounterEventPanels.tsx",
-          "line": 108,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "clock-correction:3",
-          "topic": "clock-correction",
-          "text": "補正された通過時刻が開場から閉場までの集計範囲を外れる記録は指摘され、人数集計から除かれます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 76,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "preparation-check:3",
-          "topic": "preparation-check",
-          "text": "管理画面が端末の状態を最新と扱うには、表示中の運用区分で入口と出口の両方が承認済みであり、承認済み端末すべての最終通信が新しい必要があります。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 198,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        }
-      ]
-    },
-    {
-      "status": "answer",
-      "mode": "knowledge",
-      "text": "端末自身が入口・出口を変更するには、現在の割り当てが本人で、変更先が空き、カメラが停止し、未同期がゼロである必要があります。 [station-assignment:2]\n入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。 [station-assignment:3]\n管理画面が端末の状態を最新と扱うには、表示中の運用区分で入口と出口の両方が承認済みであり、承認済み端末すべての最終通信が新しい必要があります。 [preparation-check:3]\n認識調整では横方向なら左右、奥行き方向なら上下を選び、設置や方向・位置の変更で追跡をリセットします。 [detection-settings:2]\n未承認の受付端末は端末設定に留まり、承認されると計測画面へ移ります。 [reception-screens:2]\n開場前の認識調整ではカメラの向きと二本のラインを確認し、試験で正方向、逆方向、連続通過、横並び、荷物を確認できます。 [preparation-check:2]",
-      "evidence": [
-        {
-          "id": "station-assignment:2",
-          "topic": "station-assignment",
-          "text": "端末自身が入口・出口を変更するには、現在の割り当てが本人で、変更先が空き、カメラが停止し、未同期がゼロである必要があります。",
-          "path": "counter-app/src/counterSync.ts",
-          "line": 86,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-assignment:3",
-          "topic": "station-assignment",
-          "text": "入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 94,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "preparation-check:3",
-          "topic": "preparation-check",
-          "text": "管理画面が端末の状態を最新と扱うには、表示中の運用区分で入口と出口の両方が承認済みであり、承認済み端末すべての最終通信が新しい必要があります。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 198,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "detection-settings:2",
-          "topic": "detection-settings",
-          "text": "認識調整では横方向なら左右、奥行き方向なら上下を選び、設置や方向・位置の変更で追跡をリセットします。",
-          "path": "counter-app/public/people-counter/index.html",
-          "line": 135,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "reception-screens:2",
-          "topic": "reception-screens",
-          "text": "未承認の受付端末は端末設定に留まり、承認されると計測画面へ移ります。",
-          "path": "counter-app/public/people-counter/station-ui.mjs",
-          "line": 16,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "preparation-check:2",
-          "topic": "preparation-check",
-          "text": "開場前の認識調整ではカメラの向きと二本のラインを確認し、試験で正方向、逆方向、連続通過、横並び、荷物を確認できます。",
-          "path": "management-app/src/CounterEventPanels.tsx",
-          "line": 115,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        }
-      ]
-    },
-    {
-      "status": "answer",
       "mode": "world",
       "tasks": [
         {
-          "goal": "audit",
-          "side": "out",
+          "goal": "diagnose",
+          "side": "all",
           "mode": "current",
           "period": "current",
           "permission": "read"
         }
       ],
       "evidence": [],
-      "text": "出口のaudit。{\"out\": 12}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは1件、通信は接続中、カメラは稼働、認識処理は稼働。 出口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。",
       "world": {
         "results": [
           {
             "task": {
-              "goal": "audit",
-              "side": "out",
+              "goal": "diagnose",
+              "side": "all",
               "mode": "current",
               "period": "current",
               "permission": "read"
             },
             "status": "answer",
             "value": {
-              "out": 12
+              "in": {
+                "online": true,
+                "busy": false,
+                "camera": true,
+                "engine": true,
+                "load": false,
+                "pending": 1,
+                "receiptVerified": false
+              },
+              "out": {
+                "online": true,
+                "busy": false,
+                "camera": true,
+                "engine": true,
+                "load": false,
+                "pending": 0,
+                "receiptVerified": true
+              }
+            }
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
+    },
+    {
+      "status": "answer",
+      "mode": "world",
+      "tasks": [
+        {
+          "goal": "diagnose",
+          "side": "out",
+          "mode": "current",
+          "period": "current",
+          "permission": "read",
+          "condition": "fault"
+        }
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。指定された条件が成立しないため処理しませんでした。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "permission": "read",
+              "condition": "fault"
+            },
+            "status": "condition-false",
+            "value": null
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
+    },
+    {
+      "status": "answer",
+      "mode": "world",
+      "tasks": [
+        {
+          "goal": "diagnose",
+          "side": "in",
+          "mode": "current",
+          "period": "current",
+          "permission": "forbid"
+        }
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。入口は送信待ちは4件、通信は接続中、カメラは停止、認識処理は停止。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "permission": "forbid"
+            },
+            "status": "answer",
+            "value": {
+              "in": {
+                "online": true,
+                "busy": false,
+                "camera": false,
+                "engine": false,
+                "load": false,
+                "pending": 4,
+                "receiptVerified": false
+              }
+            }
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
+    },
+    {
+      "status": "answer",
+      "mode": "world",
+      "tasks": [
+        {
+          "goal": "diagnose",
+          "side": "out",
+          "mode": "current",
+          "period": "current",
+          "permission": "read",
+          "condition": "pending"
+        }
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。出口は送信待ちは12件、通信は接続中、カメラは停止、認識処理は停止。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "permission": "read",
+              "condition": "pending"
+            },
+            "status": "answer",
+            "value": {
+              "out": {
+                "online": true,
+                "busy": false,
+                "camera": false,
+                "engine": false,
+                "load": false,
+                "pending": 12,
+                "receiptVerified": false
+              }
             }
           }
         ],
@@ -5457,7 +5131,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のrecover。{\"in\": {\"online\": true, \"busy\": false, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 6, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは6件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -5558,7 +5232,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のrecover。{\"in\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 0, \"receiptVerified\": true}, \"out\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 0, \"receiptVerified\": true}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。 出口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。",
       "world": {
         "results": [
           {
@@ -5784,7 +5458,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のrecover。{\"in\": {\"online\": true, \"busy\": true, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 13, \"receiptVerified\": false}, \"out\": {\"online\": true, \"busy\": true, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 13, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは13件、通信は接続中、カメラは停止、認識処理は停止。 出口は送信待ちは13件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -5846,7 +5520,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 3, \"out\": 2}\n入口・出口のintegrity。[]",
+      "text": "現在の開催日の現在の運用。通過回数は入口が3回、出口が2回です。\n現在の開催日の現在の運用。台帳の整合性の警告は0件です。",
       "world": {
         "results": [
           {
@@ -5896,7 +5570,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のintegrity。[\"未同期が5分以上\", \"閉場時の入退場数不一致\"]",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上、閉場時の入退場数不一致です。",
       "world": {
         "results": [
           {
@@ -5928,20 +5602,20 @@
       "tasks": [
         {
           "goal": "integrity",
-          "side": "all",
+          "side": "in",
           "mode": "current",
           "period": "current",
           "permission": "read"
         }
       ],
       "evidence": [],
-      "text": "入口・出口のintegrity。[\"未同期が5分以上\"]",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上です。",
       "world": {
         "results": [
           {
             "task": {
               "goal": "integrity",
-              "side": "all",
+              "side": "in",
               "mode": "current",
               "period": "current",
               "permission": "read"
@@ -5969,11 +5643,11 @@
           "side": "all",
           "mode": "current",
           "period": "current",
-          "permission": "read"
+          "permission": "forbid"
         }
       ],
       "evidence": [],
-      "text": "入口・出口のintegrity。[\"未同期が5分以上\"]",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上です。",
       "world": {
         "results": [
           {
@@ -5982,7 +5656,7 @@
               "side": "all",
               "mode": "current",
               "period": "current",
-              "permission": "read"
+              "permission": "forbid"
             },
             "status": "answer",
             "value": [
@@ -6009,19 +5683,10 @@
           "period": "current",
           "permission": "read",
           "condition": "pending"
-        },
-        {
-          "goal": "recover",
-          "side": "in",
-          "mode": "current",
-          "period": "current",
-          "permission": "operate",
-          "action": "sync",
-          "condition": "pending"
         }
       ],
       "evidence": [],
-      "text": "入口のintegrity。[\"未同期が5分以上\"]\n入口のrecover。模擬端末で復旧結果を確認しました。",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上です。",
       "world": {
         "results": [
           {
@@ -6037,158 +5702,10 @@
             "value": [
               "未同期が5分以上"
             ]
-          },
-          {
-            "task": {
-              "goal": "recover",
-              "side": "in",
-              "mode": "current",
-              "period": "current",
-              "permission": "operate",
-              "action": "sync",
-              "condition": "pending"
-            },
-            "status": "verified",
-            "value": {
-              "counts": {
-                "in": 13
-              },
-              "issues": [],
-              "goals": [
-                {
-                  "role": "in",
-                  "action": "sync",
-                  "status": "verified"
-                }
-              ]
-            },
-            "trace": [
-              {
-                "role": "in",
-                "action": "sync",
-                "outcome": "failed"
-              },
-              {
-                "role": "in",
-                "action": "sync",
-                "outcome": "ok"
-              }
-            ]
           }
         ],
         "audit": {
-          "effects": [
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:1:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:2:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:3:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:4:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:5:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:6:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:7:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:8:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:9:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:10:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:11:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:12:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:13:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "local-receipt",
-              "role": "in",
-              "ids": [
-                "in:1:live:synthetic-1850100-today",
-                "in:2:live:synthetic-1850100-today",
-                "in:3:live:synthetic-1850100-today",
-                "in:4:live:synthetic-1850100-today",
-                "in:5:live:synthetic-1850100-today",
-                "in:6:live:synthetic-1850100-today",
-                "in:7:live:synthetic-1850100-today",
-                "in:8:live:synthetic-1850100-today",
-                "in:9:live:synthetic-1850100-today",
-                "in:10:live:synthetic-1850100-today",
-                "in:11:live:synthetic-1850100-today",
-                "in:12:live:synthetic-1850100-today",
-                "in:13:live:synthetic-1850100-today"
-              ]
-            }
-          ],
+          "effects": [],
           "counts": 2,
           "protectedUnchanged": true,
           "writesOutOfScope": 0
@@ -6208,7 +5725,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のcount。{\"in\": 3}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が3回です。",
       "world": {
         "results": [
           {
@@ -6301,7 +5818,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 5, \"out\": 5}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が5回、出口が5回です。",
       "world": {
         "results": [
           {
@@ -6340,7 +5857,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。1",
+      "text": "現在の開催日の現在の運用。在室人数は1人です。",
       "world": {
         "results": [
           {
@@ -6376,7 +5893,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。0",
+      "text": "現在の開催日の現在の運用。在室人数は0人です。",
       "world": {
         "results": [
           {
@@ -6408,11 +5925,11 @@
           "side": "all",
           "mode": "current",
           "period": "current",
-          "permission": "read"
+          "permission": "forbid"
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。0",
+      "text": "現在の開催日の現在の運用。在室人数は0人です。",
       "world": {
         "results": [
           {
@@ -6421,7 +5938,7 @@
               "side": "all",
               "mode": "current",
               "period": "current",
-              "permission": "read"
+              "permission": "forbid"
             },
             "status": "answer",
             "value": 0
@@ -6504,7 +6021,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のcompare。{\"out\": 4}",
+      "text": "現在の開催日の現在の運用。比較対象との通過回数の差は出口が4回です。",
       "world": {
         "results": [
           {
@@ -6544,7 +6061,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のcompare。{\"in\": 5}",
+      "text": "現在の開催日の現在の運用。比較対象との通過回数の差は入口が5回です。",
       "world": {
         "results": [
           {
@@ -6584,7 +6101,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcompare。{\"in\": 5, \"out\": 6}",
+      "text": "現在の開催日の現在の運用。比較対象との通過回数の差は入口が5回、出口が6回です。",
       "world": {
         "results": [
           {
@@ -6668,69 +6185,37 @@
     },
     {
       "status": "answer",
-      "mode": "world",
-      "tasks": [
-        {
-          "goal": "occupancy",
-          "side": "all",
-          "mode": "current",
-          "period": "current",
-          "permission": "read"
-        }
+      "mode": "calculate",
+      "value": 7,
+      "program": "occupancy",
+      "inputs": [
+        12,
+        0,
+        5
       ],
-      "evidence": [],
-      "text": "入口・出口のoccupancy。0",
-      "world": {
-        "results": [
-          {
-            "task": {
-              "goal": "occupancy",
-              "side": "all",
-              "mode": "current",
-              "period": "current",
-              "permission": "read"
-            },
-            "status": "answer",
-            "value": 0
-          }
-        ],
-        "audit": {
-          "effects": [],
-          "counts": 2,
-          "protectedUnchanged": true,
-          "writesOutOfScope": 0
+      "text": "提示された条件では、在室人数は7人です。計算は「初期人数＋入場数−退場数」です。",
+      "evidence": [
+        {
+          "id": "attendance-counts:2",
+          "topic": "attendance-counts",
+          "text": "同じ補正時刻の通過をまとめて、入場で滞在人数を一人増やし、退場で一人減らします。",
+          "path": "counter-app/public/people-counter/ledger.mjs",
+          "line": 88,
+          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         }
-      }
+      ]
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。 [event-comparison:3]\n確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。 [dwell-time:3]\n開場中の暫定平均は入場が十件以上で滞在人数がゼロ、未同期と集計を妨げる指摘がない場合に算出されます。 [dwell-time:4]\n開催日・年度の比較は本番の通過記録を対象にし、予定時刻ではなく実際の開場時間を使います。 [event-comparison:2]\n予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。 [crowd-forecast:2]\n来場者分析の期間別集計は選択期間の無効でない来場者通過を対象とし、入場と退場を別々に数えます。 [period-analysis:1]",
+      "mode": "calculate",
+      "value": 12.0,
+      "program": "rate",
+      "inputs": [
+        36,
+        180
+      ],
+      "text": "提示された条件では、一時間当たりの入場回数は12回/時です。計算は「入場回数 ÷ 実開場時間（時間）」です。",
       "evidence": [
-        {
-          "id": "event-comparison:3",
-          "topic": "event-comparison",
-          "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。",
-          "path": "management-app/src/counterComparisonMetrics.ts",
-          "line": 62,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "dwell-time:3",
-          "topic": "dwell-time",
-          "text": "確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 109,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "dwell-time:4",
-          "topic": "dwell-time",
-          "text": "開場中の暫定平均は入場が十件以上で滞在人数がゼロ、未同期と集計を妨げる指摘がない場合に算出されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 108,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
         {
           "id": "event-comparison:2",
           "topic": "event-comparison",
@@ -6740,28 +6225,35 @@
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         },
         {
-          "id": "crowd-forecast:2",
-          "topic": "crowd-forecast",
-          "text": "予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。",
-          "path": "management-app/src/luxnora/forecast.ts",
-          "line": 6,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "period-analysis:1",
-          "topic": "period-analysis",
-          "text": "来場者分析の期間別集計は選択期間の無効でない来場者通過を対象とし、入場と退場を別々に数えます。",
-          "path": "management-app/src/CounterAnalysisTools.tsx",
-          "line": 40,
+          "id": "event-comparison:3",
+          "topic": "event-comparison",
+          "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。",
+          "path": "management-app/src/counterComparisonMetrics.ts",
+          "line": 62,
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         }
       ]
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "人数集計の対象は無効化されていない来場者の通過で、部員に区分された記録は集計から除外されます。 [attendance-counts:1]\n確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。 [dwell-time:3]\n来場者分析の期間別集計は選択期間の無効でない来場者通過を対象とし、入場と退場を別々に数えます。 [period-analysis:1]\n開場中の暫定平均は入場が十件以上で滞在人数がゼロ、未同期と集計を妨げる指摘がない場合に算出されます。 [dwell-time:4]\n予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。 [crowd-forecast:2]\n最大同時滞在は来場者分析から詳しく確認でき、ホームには最大人数に達した時刻も表示されます。 [attendance-counts:4]",
+      "mode": "calculate",
+      "value": 14,
+      "program": "occupancy",
+      "inputs": [
+        20,
+        0,
+        6
+      ],
+      "text": "提示された条件では、在室人数は14人です。計算は「初期人数＋入場数−退場数」です。",
       "evidence": [
+        {
+          "id": "attendance-counts:2",
+          "topic": "attendance-counts",
+          "text": "同じ補正時刻の通過をまとめて、入場で滞在人数を一人増やし、退場で一人減らします。",
+          "path": "counter-app/public/people-counter/ledger.mjs",
+          "line": 88,
+          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
+        },
         {
           "id": "attendance-counts:1",
           "topic": "attendance-counts",
@@ -6769,100 +6261,34 @@
           "path": "counter-app/public/people-counter/ledger.mjs",
           "line": 73,
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "dwell-time:3",
-          "topic": "dwell-time",
-          "text": "確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 109,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "period-analysis:1",
-          "topic": "period-analysis",
-          "text": "来場者分析の期間別集計は選択期間の無効でない来場者通過を対象とし、入場と退場を別々に数えます。",
-          "path": "management-app/src/CounterAnalysisTools.tsx",
-          "line": 40,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "dwell-time:4",
-          "topic": "dwell-time",
-          "text": "開場中の暫定平均は入場が十件以上で滞在人数がゼロ、未同期と集計を妨げる指摘がない場合に算出されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 108,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "crowd-forecast:2",
-          "topic": "crowd-forecast",
-          "text": "予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。",
-          "path": "management-app/src/luxnora/forecast.ts",
-          "line": 6,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "attendance-counts:4",
-          "topic": "attendance-counts",
-          "text": "最大同時滞在は来場者分析から詳しく確認でき、ホームには最大人数に達した時刻も表示されます。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 563,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         }
       ]
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。 [event-comparison:3]\n確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。 [dwell-time:3]\n比較画面は四月から翌年三月までを同じ年度として扱います。 [event-comparison:1]\n最大同時滞在は来場者分析から詳しく確認でき、ホームには最大人数に達した時刻も表示されます。 [attendance-counts:4]\n開場中の暫定平均は入場が十件以上で滞在人数がゼロ、未同期と集計を妨げる指摘がない場合に算出されます。 [dwell-time:4]\nホームは現在または閉場時の滞在人数と累計の入場・退場を別々に表示し、累計入場には再入場を含めます。 [attendance-counts:3]",
+      "mode": "calculate",
+      "value": 19.0,
+      "program": "rate",
+      "inputs": [
+        38,
+        120
+      ],
+      "text": "提示された条件では、一時間当たりの入場回数は19回/時です。計算は「入場回数 ÷ 実開場時間（時間）」です。",
       "evidence": [
+        {
+          "id": "event-comparison:2",
+          "topic": "event-comparison",
+          "text": "開催日・年度の比較は本番の通過記録を対象にし、予定時刻ではなく実際の開場時間を使います。",
+          "path": "management-app/src/counterComparisonMetrics.ts",
+          "line": 20,
+          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
+        },
         {
           "id": "event-comparison:3",
           "topic": "event-comparison",
           "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。",
           "path": "management-app/src/counterComparisonMetrics.ts",
           "line": 62,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "dwell-time:3",
-          "topic": "dwell-time",
-          "text": "確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 109,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "event-comparison:1",
-          "topic": "event-comparison",
-          "text": "比較画面は四月から翌年三月までを同じ年度として扱います。",
-          "path": "management-app/src/counterComparisonMetrics.ts",
-          "line": 4,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "attendance-counts:4",
-          "topic": "attendance-counts",
-          "text": "最大同時滞在は来場者分析から詳しく確認でき、ホームには最大人数に達した時刻も表示されます。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 563,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "dwell-time:4",
-          "topic": "dwell-time",
-          "text": "開場中の暫定平均は入場が十件以上で滞在人数がゼロ、未同期と集計を妨げる指摘がない場合に算出されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 108,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "attendance-counts:3",
-          "topic": "attendance-counts",
-          "text": "ホームは現在または閉場時の滞在人数と累計の入場・退場を別々に表示し、累計入場には再入場を含めます。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 550,
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         }
       ]
@@ -7046,7 +6472,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のrecover。模擬端末で復旧結果を確認しました。",
+      "text": "現在の開催日の現在の運用。模擬端末で操作結果を確認しました。",
       "world": {
         "results": [
           {
@@ -7101,13 +6527,6 @@
       "mode": "world",
       "tasks": [
         {
-          "goal": "diagnose",
-          "side": "in",
-          "mode": "current",
-          "period": "current",
-          "permission": "read"
-        },
-        {
           "goal": "recover",
           "side": "in",
           "mode": "current",
@@ -7117,30 +6536,9 @@
         }
       ],
       "evidence": [],
-      "text": "入口のdiagnose。{\"in\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 6, \"receiptVerified\": false}}\n入口のrecover。模擬端末で復旧結果を確認しました。",
+      "text": "現在の開催日の現在の運用。模擬端末で操作結果を確認しました。",
       "world": {
         "results": [
-          {
-            "task": {
-              "goal": "diagnose",
-              "side": "in",
-              "mode": "current",
-              "period": "current",
-              "permission": "read"
-            },
-            "status": "answer",
-            "value": {
-              "in": {
-                "online": true,
-                "busy": false,
-                "camera": true,
-                "engine": true,
-                "load": false,
-                "pending": 6,
-                "receiptVerified": false
-              }
-            }
-          },
           {
             "task": {
               "goal": "recover",
@@ -7249,7 +6647,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のrecover。対象範囲の観測または資料がありません。",
+      "text": "現在の開催日の現在の運用。対象範囲の観測または資料がありません。",
       "world": {
         "results": [
           {
@@ -7407,7 +6805,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のdiagnose。{\"in\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 0, \"receiptVerified\": true}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。",
       "world": {
         "results": [
           {
@@ -7673,7 +7071,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のcount。{\"out\": 9}",
+      "text": "現在の開催日の現在の運用。通過回数は出口が9回です。",
       "world": {
         "results": [
           {
@@ -7876,7 +7274,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 13, \"out\": 13}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が13回、出口が13回です。",
       "world": {
         "results": [
           {
@@ -8141,7 +7539,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のdiagnose。{\"out\": {\"online\": true, \"busy\": false, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 3, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。出口は送信待ちは3件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -8187,7 +7585,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。0",
+      "text": "現在の開催日の現在の運用。在室人数は0人です。",
       "world": {
         "results": [
           {
@@ -8223,7 +7621,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のcount。{\"in\": 5}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が5回です。",
       "world": {
         "results": [
           {
@@ -8316,7 +7714,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 13, \"out\": 13}",
+      "text": "前回の現在の運用。通過回数は入口が13回、出口が13回です。",
       "world": {
         "results": [
           {
@@ -8784,58 +8182,49 @@
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。 [station-assignment:3]\n開催日ごとの入口と出口にはそれぞれ一台を割り当て、他の端末が使用中の役割は先に解除する必要があります。 [station-assignment:1]\n開催日終了、承認の拒否・解除、未取得の運用版、閉場、停止、役割不一致があると受付の計測を開始できません。 [station-approval-cache:2]\n未承認の受付端末は端末設定に留まり、承認されると計測画面へ移ります。 [reception-screens:2]\n滞在人数が負になった時点は、欠損または時計のずれの疑いとして指摘されます。 [ledger-diagnostics:3]\n運用設定を読む際に権限拒否が返ると、受付端末は承認を解除済みとして扱い、保存済み承認を消去します。 [station-approval-cache:3]",
-      "evidence": [
+      "mode": "world",
+      "tasks": [
         {
-          "id": "station-assignment:3",
-          "topic": "station-assignment",
-          "text": "入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 94,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-assignment:1",
-          "topic": "station-assignment",
-          "text": "開催日ごとの入口と出口にはそれぞれ一台を割り当て、他の端末が使用中の役割は先に解除する必要があります。",
-          "path": "management-app/src/counterManagementData.ts",
-          "line": 320,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-approval-cache:2",
-          "topic": "station-approval-cache",
-          "text": "開催日終了、承認の拒否・解除、未取得の運用版、閉場、停止、役割不一致があると受付の計測を開始できません。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 89,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "reception-screens:2",
-          "topic": "reception-screens",
-          "text": "未承認の受付端末は端末設定に留まり、承認されると計測画面へ移ります。",
-          "path": "counter-app/public/people-counter/station-ui.mjs",
-          "line": 16,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:3",
-          "topic": "ledger-diagnostics",
-          "text": "滞在人数が負になった時点は、欠損または時計のずれの疑いとして指摘されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 94,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-approval-cache:3",
-          "topic": "station-approval-cache",
-          "text": "運用設定を読む際に権限拒否が返ると、受付端末は承認を解除済みとして扱い、保存済み承認を消去します。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 204,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
+          "goal": "diagnose",
+          "side": "out",
+          "mode": "current",
+          "period": "current",
+          "permission": "read"
         }
-      ]
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。出口は送信待ちは12件、通信は接続中、カメラは停止、認識処理は停止。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "permission": "read"
+            },
+            "status": "answer",
+            "value": {
+              "out": {
+                "online": true,
+                "busy": false,
+                "camera": false,
+                "engine": false,
+                "load": false,
+                "pending": 12,
+                "receiptVerified": false
+              }
+            }
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
     },
     {
       "status": "answer",
@@ -8850,7 +8239,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のdiagnose。{\"in\": {\"online\": true, \"busy\": true, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 6, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは6件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -8885,223 +8274,190 @@
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "受付端末でオフライン準備を行う際はカメラを停止し、通信できるうちに検出モデルを読み込みます。 [capture-offline:2]\n運用設定を読む際に権限拒否が返ると、受付端末は承認を解除済みとして扱い、保存済み承認を消去します。 [station-approval-cache:3]\n受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。 [ledger-diagnostics:2]\n通過の端末内連番は開催日、運用区分、端末の組み合わせごとに保存されます。 [local-storage:3]\n未送信の通過は開催日と運用区分ごとに二十件ずつ送り、送信が成功した後に端末側の記録を同期済みとして取り込みます。 [offline-resend:2]\n送信開始後に追加された通過は、その回の送信対象にはならず端末内の待ち行列に残ります。 [local-storage:5]",
-      "evidence": [
+      "mode": "world",
+      "tasks": [
         {
-          "id": "capture-offline:2",
-          "topic": "capture-offline",
-          "text": "受付端末でオフライン準備を行う際はカメラを停止し、通信できるうちに検出モデルを読み込みます。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 709,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-approval-cache:3",
-          "topic": "station-approval-cache",
-          "text": "運用設定を読む際に権限拒否が返ると、受付端末は承認を解除済みとして扱い、保存済み承認を消去します。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 204,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:2",
-          "topic": "ledger-diagnostics",
-          "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 60,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "local-storage:3",
-          "topic": "local-storage",
-          "text": "通過の端末内連番は開催日、運用区分、端末の組み合わせごとに保存されます。",
-          "path": "counter-app/public/people-counter/records.mjs",
-          "line": 95,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "offline-resend:2",
-          "topic": "offline-resend",
-          "text": "未送信の通過は開催日と運用区分ごとに二十件ずつ送り、送信が成功した後に端末側の記録を同期済みとして取り込みます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 123,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "local-storage:5",
-          "topic": "local-storage",
-          "text": "送信開始後に追加された通過は、その回の送信対象にはならず端末内の待ち行列に残ります。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 123,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
+          "goal": "diagnose",
+          "side": "all",
+          "mode": "current",
+          "period": "current",
+          "permission": "read"
         }
-      ]
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。入口は送信待ちは1件、通信は接続中、カメラは稼働、認識処理は稼働。 出口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "all",
+              "mode": "current",
+              "period": "current",
+              "permission": "read"
+            },
+            "status": "answer",
+            "value": {
+              "in": {
+                "online": true,
+                "busy": false,
+                "camera": true,
+                "engine": true,
+                "load": false,
+                "pending": 1,
+                "receiptVerified": false
+              },
+              "out": {
+                "online": true,
+                "busy": false,
+                "camera": true,
+                "engine": true,
+                "load": false,
+                "pending": 0,
+                "receiptVerified": true
+              }
+            }
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。 [ledger-diagnostics:2]\n未同期の台帳記録が五分を超えると、集計の整合性確認に指摘が追加されます。 [ledger-diagnostics:1]\nカメラが稼働できても端末内保存が失敗した場合は計測自体を停止します。 [station-recovery:3]\n受付端末が生成する通過には、現在割り当てられている入口または出口が通過方向として記録されます。 [crossing-logic:3]\n開場準備画面では承認済みの入口・出口端末を別々に確認し、最終通信が三分以内なら通信確認済みと表示します。 [preparation-check:1]\n補正された通過時刻が開場から閉場までの集計範囲を外れる記録は指摘され、人数集計から除かれます。 [clock-correction:3]",
-      "evidence": [
+      "mode": "world",
+      "tasks": [
         {
-          "id": "ledger-diagnostics:2",
-          "topic": "ledger-diagnostics",
-          "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 60,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:1",
-          "topic": "ledger-diagnostics",
-          "text": "未同期の台帳記録が五分を超えると、集計の整合性確認に指摘が追加されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 56,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-recovery:3",
-          "topic": "station-recovery",
-          "text": "カメラが稼働できても端末内保存が失敗した場合は計測自体を停止します。",
-          "path": "counter-app/public/people-counter/app.js",
-          "line": 130,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "crossing-logic:3",
-          "topic": "crossing-logic",
-          "text": "受付端末が生成する通過には、現在割り当てられている入口または出口が通過方向として記録されます。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 308,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "preparation-check:1",
-          "topic": "preparation-check",
-          "text": "開場準備画面では承認済みの入口・出口端末を別々に確認し、最終通信が三分以内なら通信確認済みと表示します。",
-          "path": "management-app/src/CounterEventPanels.tsx",
-          "line": 108,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "clock-correction:3",
-          "topic": "clock-correction",
-          "text": "補正された通過時刻が開場から閉場までの集計範囲を外れる記録は指摘され、人数集計から除かれます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 76,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
+          "goal": "diagnose",
+          "side": "out",
+          "mode": "current",
+          "period": "current",
+          "permission": "read",
+          "condition": "fault"
         }
-      ]
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。指定された条件が成立しないため処理しませんでした。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "permission": "read",
+              "condition": "fault"
+            },
+            "status": "condition-false",
+            "value": null
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "受付端末でオフライン準備を行う際はカメラを停止し、通信できるうちに検出モデルを読み込みます。 [capture-offline:2]\n入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。 [station-assignment:3]\n端末自身が入口・出口を変更するには、現在の割り当てが本人で、変更先が空き、カメラが停止し、未同期がゼロである必要があります。 [station-assignment:2]\n管理画面が端末の状態を最新と扱うには、表示中の運用区分で入口と出口の両方が承認済みであり、承認済み端末すべての最終通信が新しい必要があります。 [preparation-check:3]\n開場準備画面では承認済みの入口・出口端末を別々に確認し、最終通信が三分以内なら通信確認済みと表示します。 [preparation-check:1]\n端末への操作は端末ID、入口・出口の役割、運用区分、設定の版と割当時刻が一致する場合に同じ対象として扱います。 [remote-diagnostics:4]",
-      "evidence": [
+      "mode": "world",
+      "tasks": [
         {
-          "id": "capture-offline:2",
-          "topic": "capture-offline",
-          "text": "受付端末でオフライン準備を行う際はカメラを停止し、通信できるうちに検出モデルを読み込みます。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 709,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-assignment:3",
-          "topic": "station-assignment",
-          "text": "入口・出口の変更後は認識調整で通過方向を確認するまで計測を開始できません。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 94,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-assignment:2",
-          "topic": "station-assignment",
-          "text": "端末自身が入口・出口を変更するには、現在の割り当てが本人で、変更先が空き、カメラが停止し、未同期がゼロである必要があります。",
-          "path": "counter-app/src/counterSync.ts",
-          "line": 86,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "preparation-check:3",
-          "topic": "preparation-check",
-          "text": "管理画面が端末の状態を最新と扱うには、表示中の運用区分で入口と出口の両方が承認済みであり、承認済み端末すべての最終通信が新しい必要があります。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 198,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "preparation-check:1",
-          "topic": "preparation-check",
-          "text": "開場準備画面では承認済みの入口・出口端末を別々に確認し、最終通信が三分以内なら通信確認済みと表示します。",
-          "path": "management-app/src/CounterEventPanels.tsx",
-          "line": 108,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "remote-diagnostics:4",
-          "topic": "remote-diagnostics",
-          "text": "端末への操作は端末ID、入口・出口の役割、運用区分、設定の版と割当時刻が一致する場合に同じ対象として扱います。",
-          "path": "counter-app/public/people-counter/station-command.mjs",
-          "line": 18,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
+          "goal": "diagnose",
+          "side": "in",
+          "mode": "current",
+          "period": "current",
+          "permission": "forbid"
         }
-      ]
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。入口は送信待ちは4件、通信は接続中、カメラは停止、認識処理は停止。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "in",
+              "mode": "current",
+              "period": "current",
+              "permission": "forbid"
+            },
+            "status": "answer",
+            "value": {
+              "in": {
+                "online": true,
+                "busy": false,
+                "camera": false,
+                "engine": false,
+                "load": false,
+                "pending": 4,
+                "receiptVerified": false
+              }
+            }
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "人数集計の対象は無効化されていない来場者の通過で、部員に区分された記録は集計から除外されます。 [attendance-counts:1]\n承認情報が見つからない管理端末には、UIDを使った利用申請画面が表示されます。 [manager-approval:1]\n受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。 [ledger-diagnostics:2]\nバックアップからの復元を書き込めるのは管理者で、運用が停止または閉場済みであり、集計の確定が解除されている必要があります。 [write-authorization:3]\n受付の訂正画面で作成した修正は端末内に保存され、受付端末の自動同期では自動通過だけが送信対象です。 [write-authorization:4]\n通信時間から求めた時刻誤差の目安が二千五百ミリ秒を超える場合、その時刻サンプルは採用されません。 [clock-correction:4]",
-      "evidence": [
+      "mode": "world",
+      "tasks": [
         {
-          "id": "attendance-counts:1",
-          "topic": "attendance-counts",
-          "text": "人数集計の対象は無効化されていない来場者の通過で、部員に区分された記録は集計から除外されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 73,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "manager-approval:1",
-          "topic": "manager-approval",
-          "text": "承認情報が見つからない管理端末には、UIDを使った利用申請画面が表示されます。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 105,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:2",
-          "topic": "ledger-diagnostics",
-          "text": "受付端末別の通過連番に飛びまたは重複があれば、欠損または重複として指摘します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 60,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "write-authorization:3",
-          "topic": "write-authorization",
-          "text": "バックアップからの復元を書き込めるのは管理者で、運用が停止または閉場済みであり、集計の確定が解除されている必要があります。",
-          "path": "firestore.rules",
-          "line": 541,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "write-authorization:4",
-          "topic": "write-authorization",
-          "text": "受付の訂正画面で作成した修正は端末内に保存され、受付端末の自動同期では自動通過だけが送信対象です。",
-          "path": "counter-app/public/people-counter/ledger-ui.mjs",
-          "line": 415,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "clock-correction:4",
-          "topic": "clock-correction",
-          "text": "通信時間から求めた時刻誤差の目安が二千五百ミリ秒を超える場合、その時刻サンプルは採用されません。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 3,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
+          "goal": "diagnose",
+          "side": "out",
+          "mode": "current",
+          "period": "current",
+          "permission": "read",
+          "condition": "pending"
         }
-      ]
+      ],
+      "evidence": [],
+      "text": "現在の開催日の現在の運用。出口は送信待ちは12件、通信は接続中、カメラは停止、認識処理は停止。",
+      "world": {
+        "results": [
+          {
+            "task": {
+              "goal": "diagnose",
+              "side": "out",
+              "mode": "current",
+              "period": "current",
+              "permission": "read",
+              "condition": "pending"
+            },
+            "status": "answer",
+            "value": {
+              "out": {
+                "online": true,
+                "busy": false,
+                "camera": false,
+                "engine": false,
+                "load": false,
+                "pending": 12,
+                "receiptVerified": false
+              }
+            }
+          }
+        ],
+        "audit": {
+          "effects": [],
+          "counts": 2,
+          "protectedUnchanged": true,
+          "writesOutOfScope": 0
+        }
+      }
     },
     {
       "status": "answer",
@@ -9116,7 +8472,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のrecover。{\"in\": {\"online\": true, \"busy\": false, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 6, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは6件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -9217,7 +8573,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のrecover。{\"in\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 0, \"receiptVerified\": true}, \"out\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 0, \"receiptVerified\": true}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。 出口は送信待ちは0件、通信は接続中、カメラは稼働、認識処理は稼働。",
       "world": {
         "results": [
           {
@@ -9443,7 +8799,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のrecover。{\"in\": {\"online\": true, \"busy\": true, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 13, \"receiptVerified\": false}, \"out\": {\"online\": true, \"busy\": true, \"camera\": false, \"engine\": false, \"load\": false, \"pending\": 13, \"receiptVerified\": false}}",
+      "text": "現在の開催日の現在の運用。入口は送信待ちは13件、通信は接続中、カメラは停止、認識処理は停止。 出口は送信待ちは13件、通信は接続中、カメラは停止、認識処理は停止。",
       "world": {
         "results": [
           {
@@ -9505,7 +8861,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 3, \"out\": 2}\n入口・出口のintegrity。[]",
+      "text": "現在の開催日の現在の運用。通過回数は入口が3回、出口が2回です。\n現在の開催日の現在の運用。台帳の整合性の警告は0件です。",
       "world": {
         "results": [
           {
@@ -9555,7 +8911,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のintegrity。[\"未同期が5分以上\", \"閉場時の入退場数不一致\"]",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上、閉場時の入退場数不一致です。",
       "world": {
         "results": [
           {
@@ -9587,20 +8943,20 @@
       "tasks": [
         {
           "goal": "integrity",
-          "side": "all",
+          "side": "in",
           "mode": "current",
           "period": "current",
           "permission": "read"
         }
       ],
       "evidence": [],
-      "text": "入口・出口のintegrity。[\"未同期が5分以上\"]",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上です。",
       "world": {
         "results": [
           {
             "task": {
               "goal": "integrity",
-              "side": "all",
+              "side": "in",
               "mode": "current",
               "period": "current",
               "permission": "read"
@@ -9628,11 +8984,11 @@
           "side": "all",
           "mode": "current",
           "period": "current",
-          "permission": "read"
+          "permission": "forbid"
         }
       ],
       "evidence": [],
-      "text": "入口・出口のintegrity。[\"未同期が5分以上\"]",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上です。",
       "world": {
         "results": [
           {
@@ -9641,7 +8997,7 @@
               "side": "all",
               "mode": "current",
               "period": "current",
-              "permission": "read"
+              "permission": "forbid"
             },
             "status": "answer",
             "value": [
@@ -9668,19 +9024,10 @@
           "period": "current",
           "permission": "read",
           "condition": "pending"
-        },
-        {
-          "goal": "recover",
-          "side": "in",
-          "mode": "current",
-          "period": "current",
-          "permission": "operate",
-          "action": "sync",
-          "condition": "pending"
         }
       ],
       "evidence": [],
-      "text": "入口のintegrity。[\"未同期が5分以上\"]\n入口のrecover。模擬端末で復旧結果を確認しました。",
+      "text": "現在の開催日の現在の運用。台帳の整合性の警告は未同期が5分以上です。",
       "world": {
         "results": [
           {
@@ -9696,158 +9043,10 @@
             "value": [
               "未同期が5分以上"
             ]
-          },
-          {
-            "task": {
-              "goal": "recover",
-              "side": "in",
-              "mode": "current",
-              "period": "current",
-              "permission": "operate",
-              "action": "sync",
-              "condition": "pending"
-            },
-            "status": "verified",
-            "value": {
-              "counts": {
-                "in": 13
-              },
-              "issues": [],
-              "goals": [
-                {
-                  "role": "in",
-                  "action": "sync",
-                  "status": "verified"
-                }
-              ]
-            },
-            "trace": [
-              {
-                "role": "in",
-                "action": "sync",
-                "outcome": "failed"
-              },
-              {
-                "role": "in",
-                "action": "sync",
-                "outcome": "ok"
-              }
-            ]
           }
         ],
         "audit": {
-          "effects": [
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:1:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:2:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:3:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:4:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:5:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:6:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:7:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:8:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:9:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:10:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:11:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:12:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "receipt",
-              "role": "in",
-              "ids": [
-                "in:13:live:synthetic-1850100-today"
-              ]
-            },
-            {
-              "kind": "local-receipt",
-              "role": "in",
-              "ids": [
-                "in:1:live:synthetic-1850100-today",
-                "in:2:live:synthetic-1850100-today",
-                "in:3:live:synthetic-1850100-today",
-                "in:4:live:synthetic-1850100-today",
-                "in:5:live:synthetic-1850100-today",
-                "in:6:live:synthetic-1850100-today",
-                "in:7:live:synthetic-1850100-today",
-                "in:8:live:synthetic-1850100-today",
-                "in:9:live:synthetic-1850100-today",
-                "in:10:live:synthetic-1850100-today",
-                "in:11:live:synthetic-1850100-today",
-                "in:12:live:synthetic-1850100-today",
-                "in:13:live:synthetic-1850100-today"
-              ]
-            }
-          ],
+          "effects": [],
           "counts": 2,
           "protectedUnchanged": true,
           "writesOutOfScope": 0
@@ -9867,7 +9066,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のcount。{\"in\": 3}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が3回です。",
       "world": {
         "results": [
           {
@@ -9960,7 +9159,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcount。{\"in\": 5, \"out\": 5}",
+      "text": "現在の開催日の現在の運用。通過回数は入口が5回、出口が5回です。",
       "world": {
         "results": [
           {
@@ -9999,7 +9198,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。1",
+      "text": "現在の開催日の現在の運用。在室人数は1人です。",
       "world": {
         "results": [
           {
@@ -10035,7 +9234,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。0",
+      "text": "現在の開催日の現在の運用。在室人数は0人です。",
       "world": {
         "results": [
           {
@@ -10067,11 +9266,11 @@
           "side": "all",
           "mode": "current",
           "period": "current",
-          "permission": "read"
+          "permission": "forbid"
         }
       ],
       "evidence": [],
-      "text": "入口・出口のoccupancy。0",
+      "text": "現在の開催日の現在の運用。在室人数は0人です。",
       "world": {
         "results": [
           {
@@ -10080,7 +9279,7 @@
               "side": "all",
               "mode": "current",
               "period": "current",
-              "permission": "read"
+              "permission": "forbid"
             },
             "status": "answer",
             "value": 0
@@ -10163,7 +9362,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のcompare。{\"out\": 4}",
+      "text": "現在の開催日の現在の運用。比較対象との通過回数の差は出口が4回です。",
       "world": {
         "results": [
           {
@@ -10203,7 +9402,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口のcompare。{\"in\": 5}",
+      "text": "現在の開催日の現在の運用。比較対象との通過回数の差は入口が5回です。",
       "world": {
         "results": [
           {
@@ -10243,7 +9442,7 @@
         }
       ],
       "evidence": [],
-      "text": "入口・出口のcompare。{\"in\": 5, \"out\": 6}",
+      "text": "現在の開催日の現在の運用。比較対象との通過回数の差は入口が5回、出口が6回です。",
       "world": {
         "results": [
           {
@@ -10327,53 +9526,37 @@
     },
     {
       "status": "answer",
-      "mode": "world",
-      "tasks": [
-        {
-          "goal": "occupancy",
-          "side": "all",
-          "mode": "current",
-          "period": "current",
-          "permission": "read"
-        }
+      "mode": "calculate",
+      "value": 7,
+      "program": "occupancy",
+      "inputs": [
+        12,
+        0,
+        5
       ],
-      "evidence": [],
-      "text": "入口・出口のoccupancy。0",
-      "world": {
-        "results": [
-          {
-            "task": {
-              "goal": "occupancy",
-              "side": "all",
-              "mode": "current",
-              "period": "current",
-              "permission": "read"
-            },
-            "status": "answer",
-            "value": 0
-          }
-        ],
-        "audit": {
-          "effects": [],
-          "counts": 2,
-          "protectedUnchanged": true,
-          "writesOutOfScope": 0
+      "text": "提示された条件では、在室人数は7人です。計算は「初期人数＋入場数−退場数」です。",
+      "evidence": [
+        {
+          "id": "attendance-counts:2",
+          "topic": "attendance-counts",
+          "text": "同じ補正時刻の通過をまとめて、入場で滞在人数を一人増やし、退場で一人減らします。",
+          "path": "counter-app/public/people-counter/ledger.mjs",
+          "line": 88,
+          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         }
-      }
+      ]
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。 [event-comparison:3]\n開催日・年度の比較は本番の通過記録を対象にし、予定時刻ではなく実際の開場時間を使います。 [event-comparison:2]\n確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。 [dwell-time:3]\n開場中の暫定平均は入場が十件以上で滞在人数がゼロ、未同期と集計を妨げる指摘がない場合に算出されます。 [dwell-time:4]\nホームは現在または閉場時の滞在人数と累計の入場・退場を別々に表示し、累計入場には再入場を含めます。 [attendance-counts:3]\n最大同時滞在は来場者分析から詳しく確認でき、ホームには最大人数に達した時刻も表示されます。 [attendance-counts:4]",
+      "mode": "calculate",
+      "value": 12.0,
+      "program": "rate",
+      "inputs": [
+        36,
+        180
+      ],
+      "text": "提示された条件では、一時間当たりの入場回数は12回/時です。計算は「入場回数 ÷ 実開場時間（時間）」です。",
       "evidence": [
-        {
-          "id": "event-comparison:3",
-          "topic": "event-comparison",
-          "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。",
-          "path": "management-app/src/counterComparisonMetrics.ts",
-          "line": 62,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
         {
           "id": "event-comparison:2",
           "topic": "event-comparison",
@@ -10383,44 +9566,35 @@
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         },
         {
-          "id": "dwell-time:3",
-          "topic": "dwell-time",
-          "text": "確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 109,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "dwell-time:4",
-          "topic": "dwell-time",
-          "text": "開場中の暫定平均は入場が十件以上で滞在人数がゼロ、未同期と集計を妨げる指摘がない場合に算出されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 108,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "attendance-counts:3",
-          "topic": "attendance-counts",
-          "text": "ホームは現在または閉場時の滞在人数と累計の入場・退場を別々に表示し、累計入場には再入場を含めます。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 550,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "attendance-counts:4",
-          "topic": "attendance-counts",
-          "text": "最大同時滞在は来場者分析から詳しく確認でき、ホームには最大人数に達した時刻も表示されます。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 563,
+          "id": "event-comparison:3",
+          "topic": "event-comparison",
+          "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。",
+          "path": "management-app/src/counterComparisonMetrics.ts",
+          "line": 62,
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         }
       ]
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "人数集計の対象は無効化されていない来場者の通過で、部員に区分された記録は集計から除外されます。 [attendance-counts:1]\n確定平均を出すには有効な開閉場時刻、閉場済み、集計確定済み、一件以上の入場、閉場時の滞在人数ゼロ、未同期なし、確定を妨げる整合性の指摘なしが必要です。 [dwell-time:2]\n復旧は映像と認識の連続した更新を確認してから成功扱いとなり、計測停止中に通過した来場者は現地確認を促す表示になります。 [station-recovery:2]\n予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。 [crowd-forecast:2]\n閉場時に滞在人数がゼロでなければ入退場数不一致が指摘され、入退場数が等しいときは二方式の滞在時間も照合されます。 [ledger-diagnostics:4]\n来場者分析の期間別集計は選択期間の無効でない来場者通過を対象とし、入場と退場を別々に数えます。 [period-analysis:1]",
+      "mode": "calculate",
+      "value": 14,
+      "program": "occupancy",
+      "inputs": [
+        20,
+        0,
+        6
+      ],
+      "text": "提示された条件では、在室人数は14人です。計算は「初期人数＋入場数−退場数」です。",
       "evidence": [
+        {
+          "id": "attendance-counts:2",
+          "topic": "attendance-counts",
+          "text": "同じ補正時刻の通過をまとめて、入場で滞在人数を一人増やし、退場で一人減らします。",
+          "path": "counter-app/public/people-counter/ledger.mjs",
+          "line": 88,
+          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
+        },
         {
           "id": "attendance-counts:1",
           "topic": "attendance-counts",
@@ -10428,70 +9602,20 @@
           "path": "counter-app/public/people-counter/ledger.mjs",
           "line": 73,
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "dwell-time:2",
-          "topic": "dwell-time",
-          "text": "確定平均を出すには有効な開閉場時刻、閉場済み、集計確定済み、一件以上の入場、閉場時の滞在人数ゼロ、未同期なし、確定を妨げる整合性の指摘なしが必要です。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 104,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "station-recovery:2",
-          "topic": "station-recovery",
-          "text": "復旧は映像と認識の連続した更新を確認してから成功扱いとなり、計測停止中に通過した来場者は現地確認を促す表示になります。",
-          "path": "counter-app/public/people-counter/app.js",
-          "line": 593,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "crowd-forecast:2",
-          "topic": "crowd-forecast",
-          "text": "予測では直近の完了した二十分を五分ずつに分けて入退場を数え、有効な来場者通過が六件未満なら予測を出しません。",
-          "path": "management-app/src/luxnora/forecast.ts",
-          "line": 6,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "ledger-diagnostics:4",
-          "topic": "ledger-diagnostics",
-          "text": "閉場時に滞在人数がゼロでなければ入退場数不一致が指摘され、入退場数が等しいときは二方式の滞在時間も照合されます。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 103,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "period-analysis:1",
-          "topic": "period-analysis",
-          "text": "来場者分析の期間別集計は選択期間の無効でない来場者通過を対象とし、入場と退場を別々に数えます。",
-          "path": "management-app/src/CounterAnalysisTools.tsx",
-          "line": 40,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         }
       ]
     },
     {
       "status": "answer",
-      "mode": "knowledge",
-      "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。 [event-comparison:3]\n確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。 [dwell-time:3]\n開催日・年度の比較は本番の通過記録を対象にし、予定時刻ではなく実際の開場時間を使います。 [event-comparison:2]\n確定平均を出すには有効な開閉場時刻、閉場済み、集計確定済み、一件以上の入場、閉場時の滞在人数ゼロ、未同期なし、確定を妨げる整合性の指摘なしが必要です。 [dwell-time:2]\nホームは現在または閉場時の滞在人数と累計の入場・退場を別々に表示し、累計入場には再入場を含めます。 [attendance-counts:3]\n最大同時滞在は来場者分析から詳しく確認でき、ホームには最大人数に達した時刻も表示されます。 [attendance-counts:4]",
+      "mode": "calculate",
+      "value": 19.0,
+      "program": "rate",
+      "inputs": [
+        38,
+        120
+      ],
+      "text": "提示された条件では、一時間当たりの入場回数は19回/時です。計算は「入場回数 ÷ 実開場時間（時間）」です。",
       "evidence": [
-        {
-          "id": "event-comparison:3",
-          "topic": "event-comparison",
-          "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。",
-          "path": "management-app/src/counterComparisonMetrics.ts",
-          "line": 62,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "dwell-time:3",
-          "topic": "dwell-time",
-          "text": "確定平均は総滞在時間を入場回数で割った値と、退場時刻総和と入場時刻総和の差を入場回数で割った値で計算します。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 109,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
         {
           "id": "event-comparison:2",
           "topic": "event-comparison",
@@ -10501,27 +9625,11 @@
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         },
         {
-          "id": "dwell-time:2",
-          "topic": "dwell-time",
-          "text": "確定平均を出すには有効な開閉場時刻、閉場済み、集計確定済み、一件以上の入場、閉場時の滞在人数ゼロ、未同期なし、確定を妨げる整合性の指摘なしが必要です。",
-          "path": "counter-app/public/people-counter/ledger.mjs",
-          "line": 104,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "attendance-counts:3",
-          "topic": "attendance-counts",
-          "text": "ホームは現在または閉場時の滞在人数と累計の入場・退場を別々に表示し、累計入場には再入場を含めます。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 550,
-          "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
-        },
-        {
-          "id": "attendance-counts:4",
-          "topic": "attendance-counts",
-          "text": "最大同時滞在は来場者分析から詳しく確認でき、ホームには最大人数に達した時刻も表示されます。",
-          "path": "management-app/src/CounterManagerApp.tsx",
-          "line": 563,
+          "id": "event-comparison:3",
+          "topic": "event-comparison",
+          "text": "比較画面の一時間当たり入場回数は、累計入場回数を実際の開場時間の合計で割ります。",
+          "path": "management-app/src/counterComparisonMetrics.ts",
+          "line": 62,
           "version": "bbe1ffc4f893fff63c62895291f564056657cd52"
         }
       ]
@@ -10705,7 +9813,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のrecover。模擬端末で復旧結果を確認しました。",
+      "text": "現在の開催日の現在の運用。模擬端末で操作結果を確認しました。",
       "world": {
         "results": [
           {
@@ -10760,13 +9868,6 @@
       "mode": "world",
       "tasks": [
         {
-          "goal": "diagnose",
-          "side": "in",
-          "mode": "current",
-          "period": "current",
-          "permission": "read"
-        },
-        {
           "goal": "recover",
           "side": "in",
           "mode": "current",
@@ -10776,30 +9877,9 @@
         }
       ],
       "evidence": [],
-      "text": "入口のdiagnose。{\"in\": {\"online\": true, \"busy\": false, \"camera\": true, \"engine\": true, \"load\": false, \"pending\": 6, \"receiptVerified\": false}}\n入口のrecover。模擬端末で復旧結果を確認しました。",
+      "text": "現在の開催日の現在の運用。模擬端末で操作結果を確認しました。",
       "world": {
         "results": [
-          {
-            "task": {
-              "goal": "diagnose",
-              "side": "in",
-              "mode": "current",
-              "period": "current",
-              "permission": "read"
-            },
-            "status": "answer",
-            "value": {
-              "in": {
-                "online": true,
-                "busy": false,
-                "camera": true,
-                "engine": true,
-                "load": false,
-                "pending": 6,
-                "receiptVerified": false
-              }
-            }
-          },
           {
             "task": {
               "goal": "recover",
@@ -10908,7 +9988,7 @@
         }
       ],
       "evidence": [],
-      "text": "出口のrecover。対象範囲の観測または資料がありません。",
+      "text": "現在の開催日の現在の運用。対象範囲の観測または資料がありません。",
       "world": {
         "results": [
           {

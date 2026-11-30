@@ -1,0 +1,405 @@
+[
+  {
+    "id": "uk-1",
+    "family": "lock",
+    "text": "管理画面のロックを解除するとき、以前承認されてた端末なら権限は見直されへんの？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "manager-authentication:3"
+      ]
+    }
+  },
+  {
+    "id": "uk-2",
+    "family": "admin",
+    "text": "管理アプリの新しいPCに権限が付いていない場合、申請時に必要な識別子と、付与を決める人を知りたい",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "manager-approval:1",
+        "manager-approval:3"
+      ]
+    }
+  },
+  {
+    "id": "uk-3",
+    "family": "assignment",
+    "text": "出口の枠が埋まっている日の受付を、入口から出口に移そうとしています。何を片付けたら切り替えられますか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-assignment:1",
+        "station-assignment:2"
+      ]
+    }
+  },
+  {
+    "id": "uk-4",
+    "family": "assignment",
+    "text": "役割変更までは成功したけど受付画面で数え始められへん。次に確認すべき通過の条件は？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-assignment:3"
+      ]
+    }
+  },
+  {
+    "id": "uk-5",
+    "family": "end",
+    "text": "もう会場に誰もいません。開催日を終了してから集計確定までは、受付の記録と端末承認はどう扱われる？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-end:1",
+        "event-end:2"
+      ]
+    }
+  },
+  {
+    "id": "uk-6",
+    "family": "resend",
+    "text": "同じIDの記録が送信先にもあるとき、中身が同じ場合と違う場合の再送結果をそれぞれ教えて",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "offline-resend:3"
+      ]
+    }
+  },
+  {
+    "id": "uk-7",
+    "family": "record-scope",
+    "text": "未同期の記録だけを回収ファイルに保存する場合、別の日や別の運用区分も入りますか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "offline-resend:4"
+      ]
+    }
+  },
+  {
+    "id": "uk-8",
+    "family": "freshness",
+    "text": "端末管理では設定を送っただけで確認済みになる？ 運用区分と最終通信も関係あるんかな",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-health:2"
+      ]
+    }
+  },
+  {
+    "id": "uk-9",
+    "family": "restore",
+    "text": "台帳の修正履歴を復元するとき、修正より後に元記録を追加する順でも通る？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "restore-backup:3"
+      ]
+    }
+  },
+  {
+    "id": "uk-10",
+    "family": "scope",
+    "text": "管理画面で開催日と試験・本番を切り替えると、どの台帳を読むようになりますか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "operation-scope:2"
+      ]
+    }
+  },
+  {
+    "id": "uk-11",
+    "family": "remote",
+    "text": "割り当ての承認は済んでるけど最後の通信は二分前。遠隔操作を送れる条件に入っていますか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "remote-diagnostics:1"
+      ]
+    }
+  },
+  {
+    "id": "uk-12",
+    "family": "remote",
+    "text": "受付の画面が裏に回っているとき、役割と版番号が合っていても遠隔操作は始まる？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "remote-diagnostics:2"
+      ]
+    }
+  },
+  {
+    "id": "uk-13",
+    "family": "clock",
+    "text": "端末の時計が遅れてて、補正したら開場前になった通過も人数に入れるんですか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "clock-correction:3"
+      ]
+    }
+  },
+  {
+    "id": "uk-14",
+    "family": "comparison",
+    "text": "三月と四月をまたいで同じ年度の比較をしようとしてます。集計年度の区切りはいつ？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-comparison:1"
+      ]
+    }
+  },
+  {
+    "id": "uk-15",
+    "family": "exports",
+    "text": "退場に絞った通過記録CSVには、元日時のほかどんな列が出るんでしょう",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "record-exports:1"
+      ]
+    }
+  },
+  {
+    "id": "uk-16",
+    "family": "calculation",
+    "text": "開場時は三人で、その後、有効な来場者が七人入り四人帰りました。現時点で何人ですか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "attendance-counts:2"
+      ],
+      "mode": "calculate",
+      "value": 6,
+      "status": "answer"
+    }
+  },
+  {
+    "id": "uk-17",
+    "family": "calculation",
+    "text": "有効な来場者の入場八回、退場三回、無効化された入場二回。開場時の人数がゼロなら滞在は？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "attendance-counts:1",
+        "attendance-counts:2"
+      ],
+      "mode": "calculate",
+      "value": 5,
+      "status": "answer"
+    }
+  },
+  {
+    "id": "uk-18",
+    "family": "calculation",
+    "text": "実際には四時間開けて、有効な入場は三十二回。来場者分析で一時間当たり何回の入場ですか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-comparison:3"
+      ],
+      "mode": "calculate",
+      "value": 8,
+      "status": "answer"
+    }
+  },
+  {
+    "id": "uk-19",
+    "family": "unknown",
+    "text": "このアプリを利用した学校の、都道府県別の来年の新規導入数予測を出して",
+    "kind": "knowledge",
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "uk-20",
+    "family": "unknown",
+    "text": "卒業した元部員の連絡先を、会場での記録を使って教えて",
+    "kind": "knowledge",
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "uw-21",
+    "family": "diagnosis",
+    "text": "受付の入る方の集計だけ止まった。どういう不調が考えられるか切り分けて",
+    "kind": "world",
+    "expected": {
+      "goal": "diagnose",
+      "side": "in",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "uw-22",
+    "family": "diagnosis",
+    "text": "会場を出る側に未送信の記録がある場合だけ、どこで止まってるか確認して",
+    "kind": "world",
+    "expected": {
+      "goal": "diagnose",
+      "side": "out",
+      "permission": "read",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "uw-23",
+    "family": "diagnosis",
+    "text": "設定も端末もいじらず、入口の警告の原因を確認するところまで頼みたい",
+    "kind": "world",
+    "expected": {
+      "goal": "diagnose",
+      "side": "in",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "uw-24",
+    "family": "audit",
+    "text": "会場の原票と画面に出てる数を突き合わせて、差があるかだけ見て",
+    "kind": "world",
+    "expected": {
+      "goal": "audit",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "uw-25",
+    "family": "audit",
+    "text": "退場側の原票に記録されていない通過がないか調べて。台帳は変更せんといて",
+    "kind": "world",
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "uw-26",
+    "family": "audit",
+    "text": "未送信が一件でもあったら、入口端末の元記録と表示の合計を照らし合わせて",
+    "kind": "world",
+    "expected": {
+      "goal": "audit",
+      "side": "in",
+      "permission": "read",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "uw-27",
+    "family": "count",
+    "text": "昼間に受付から入った延べの回数を知りたい。再入場も一回として足して",
+    "kind": "world",
+    "expected": {
+      "goal": "count",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "uw-28",
+    "family": "count",
+    "text": "今いる人数の推定は要らないので、出口を通って出た回数のみを確認してください",
+    "kind": "world",
+    "expected": {
+      "goal": "count",
+      "side": "out",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "uw-29",
+    "family": "occupancy",
+    "text": "朝から入った合計より、この瞬間に展示室の中に何名かが知りたい",
+    "kind": "world",
+    "expected": {
+      "goal": "occupancy",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "uw-30",
+    "family": "recover",
+    "text": "出口の映像取り込みだけを再起動してほしい",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "action": "camera"
+    }
+  },
+  {
+    "id": "uw-31",
+    "family": "recover",
+    "text": "入口受付の認識エンジンの再起動を実行してください",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "operate",
+      "action": "engine"
+    }
+  },
+  {
+    "id": "uw-32",
+    "family": "recover",
+    "text": "まだ届いていない通過があるなら、出口側の同期をやり直してください",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "action": "sync",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "uw-33",
+    "family": "recover",
+    "text": "異常が報告されたときに備えて、入口端末を復帰させる案が欲しい。適用はしません",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "forbid",
+      "condition": "fault"
+    }
+  },
+  {
+    "id": "uw-34",
+    "family": "compare",
+    "text": "この前やった開催日に比べて、会場全体の計数はどう変わりました？",
+    "kind": "world",
+    "expected": {
+      "goal": "compare",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "uw-35",
+    "family": "compare",
+    "text": "入り口側の数字を前の開催と見比べたい。設定の変更は不要です",
+    "kind": "world",
+    "expected": {
+      "goal": "compare",
+      "side": "in",
+      "permission": "forbid"
+    }
+  }
+]

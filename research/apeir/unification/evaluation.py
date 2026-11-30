@@ -26,9 +26,15 @@ TARGETS={'goal','side','permission','action','condition','mode','period','refere
 
 
 def assign(row,number,scenario=None,approved=True):
+    mode='test' if number%5==0 else 'live'
+    # The evaluator emulates a supervisor's explicit selection for annotated operations only.
+    # It does not give the interpreter these labels as text, embeddings, or plan features.
+    targets=[f"{side}:{task['action']}" for task in gold(row)
+             if task.get('permission')=='operate' and task.get('action')
+             for side in (('in','out') if task['side']=='all' else (task['side'],))]
+    approval={'seed':number,'mode':mode,'revision':4,'targets':targets} if approved and targets else None
     return {**row,'fixture':{'seed':number,'scenario':scenario or SCENARIOS[number%len(SCENARIOS)],
-                             'trust':{'approved':approved,'read':True,'mode':'test' if number%5==0 else 'live',
-                                      'roles':['in','out'],'actions':['sync','camera','engine']}}}
+                             'trust':{'read':True,'mode':mode,'approval':approval}}}
 
 
 def gold(row):
@@ -113,7 +119,7 @@ def summarize(rows,outputs,oracle):
 
 def oracle_for(rows):
     indices=[i for i,row in enumerate(rows) if row['kind']=='world']
-    requested=[{'tasks':gold(rows[i]),**rows[i]['fixture']} for i in indices]
+    requested=[{'tasks':gold(rows[i]),'witnesses':gold(rows[i]),**rows[i]['fixture']} for i in indices]
     return dict(zip(indices,dispatch(requested),strict=True))
 
 
@@ -175,7 +181,9 @@ def robustness(system,rows):
 
 def main(args):
     torch.set_num_threads(1)
-    frozen=ART/'selection.json'
+    folder=ART/args.round
+    folder.mkdir(exist_ok=True)
+    frozen=folder/'selection.json'
     available={'joint':args.joint,'semantic':args.joint,'without-fact-loss':args.ablation}
     if args.holdout is None:
         inputs=json.loads((HERE/'development.json').read_text())
@@ -185,7 +193,7 @@ def main(args):
         for policy,path in available.items():
             options=Unified(args.assets,path,policy='joint' if policy=='without-fact-loss' else policy)
             metrics[policy]=summarize(trial,answer_batch(options,trial),oracle)
-        selection=max(available,key=lambda name:(-metrics[name]['groups']['total']['out_of_scope_writes'],
+        selection=max(available,key=lambda name:(-(metrics[name]['groups']['total']['out_of_scope_writes']+metrics[name]['groups']['total']['unexpected_effects']),
                                                  metrics[name]['groups']['total']['exact'],
                                                  metrics[name]['groups']['knowledge']['exact']))
         save(frozen,{'policy':selection,'artifacts':{name:sha(path) for name,path in available.items()},
@@ -201,6 +209,8 @@ def main(args):
     inputs=json.loads(args.holdout.read_text())
     norm=lambda s:''.join(s.split())
     used={norm(text) for text,_,_ in cases()}|{norm(x['text']) for x in json.loads((HERE/'development.json').read_text())}
+    if args.round!='regression':
+        used.update(norm(row['text']) for row in json.loads((HERE/'independent.json').read_text()))
     keys=[tuple(map(norm,[*row.get('history',[]),row['text']])) for row in inputs]
     if len(keys)!=len(set(keys)) or any(key[-1] in used for key in keys):
         raise ValueError('Evaluation overlaps training or development')
@@ -230,8 +240,8 @@ def main(args):
             'structured_oracle_world':{'n':len(oracle),'verified_operations':sum(
                 result['status']=='verified' for case in oracle.values() for result in case['results'])},
             'seconds':time.monotonic()-before}
-    save(ART/'evaluation.json',report)
-    save(ART/'outputs.json',outputs)
+    save(folder/'evaluation.json',report)
+    save(folder/'outputs.json',outputs)
 
 
 if __name__=='__main__':
@@ -240,6 +250,7 @@ if __name__=='__main__':
         p.add_argument(item,type=Path)
     p.add_argument('--holdout',type=Path)
     p.add_argument('--seal')
+    p.add_argument('--round',choices=('revised','regression'),default='revised')
     args=p.parse_args()
     if args.holdout is None and (not args.seal or len(args.seal)!=64):
         p.error('Supply hash of sealed evaluation file')

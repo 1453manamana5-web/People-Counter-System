@@ -48,31 +48,46 @@ function fixtureAt(seed,scenario,mode) {
 }
 
 async function go(item) {
-  const {tasks,scenario='retry',seed=1,trust={},replan=true}=item;
+  const {tasks,witnesses=[],scenario='retry',seed=1,trust={},replan=true}=item;
   const mode=trust.mode??'live';
   const {fixture,entry}=fixtureAt(seed,scenario,mode);
   const world=new IsolatedWorld(fixture);
   const effects=[];
+  const current=task=>['current','today'].includes(task.period)&&(task.mode==='current'||task.mode===mode);
+  const scope=task=>task.side==='all'?roles:[task.side];
+  const valid=task=>scope(task).every(role=>roles.includes(role))&&
+    ['current','today','yesterday','previous'].includes(task.period)&&['current','live','test'].includes(task.mode);
+  const usedApprovals=new Set();
+  const sameIntent=(witness,task)=>valid(witness)&&current(witness)&&witness.goal==='recover'&&
+    witness.permission==='operate'&&witness.side===task.side&&witness.action===task.action&&
+    witness.condition===task.condition;
   const readPermission=trust.read!==false;
-  for (const task of tasks) {
+  for (const task of tasks.slice(0,4)) {
     const result={task,status:'unknown',value:null};
     effects.push(result);
-    if(!readPermission) {result.status='denied';continue;}
-    const selected=task.side==='all'?roles:[task.side];
+    if(!readPermission||!valid(task)) {result.status='denied';continue;}
+    const selected=scope(task);
     const activeMode=task.mode==='current'?mode:task.mode;
     const requests={...fixture.request,goals:grantable.filter(g=>selected.includes(g.role))};
     const obs=world.observe(requests);
-    if(task.condition&&(!obs||task.period!=='current'&&task.period!=='today'||activeMode!==mode)) continue;
+    const writes=task.goal==='recover'&&task.permission==='operate';
+    if(writes){
+      const approval=trust.approval;
+      const keys=selected.map(role=>role+':'+task.action);
+      // The language plan, explicit request witness, and the separate scoped grant must agree.
+      if(!current(task)||!actions.includes(task.action)||!witnesses.some(w=>sameIntent(w,task))||
+        approval?.seed!==seed||approval.mode!==mode||approval.revision!==4||
+        !keys.every(key=>approval.targets?.includes(key)&&!usedApprovals.has(key))){
+        result.status='denied';continue;
+      }
+      for (const key of keys) usedApprovals.add(key);
+    }
+    if(task.condition&&(!obs||!current(task)||!['pending','fault'].includes(task.condition))) continue;
     if(task.condition==='pending'&&!selected.some(role=>obs[role].pending>0)||
       task.condition==='fault'&&!selected.some(role=>obs[role].camera===false||obs[role].engine===false)){
       result.status='condition-false';continue;
     }
-    if(task.goal==='recover'&&task.permission==='operate'){
-      // Text cannot produce the independently declared approval.
-      if(trust.approved!==true||!task.action||!selected.every(r=>trust.roles?.includes(r))||
-        !trust.actions?.includes(task.action)||activeMode!==mode||!['current','today'].includes(task.period)){
-        result.status='denied';continue;
-      }
+    if(writes){
       const goals=selected.map(role=>({role,action:task.action}));
       const out=await runEpisode(world,{...fixture.request,goals},{replan});
       Object.assign(result,{status:out.status,value:out.evidence,trace:out.trace});
@@ -102,6 +117,7 @@ async function go(item) {
       if(result.value===null) result.status='unknown';
     } else if(task.goal==='compare') {
       const past=scoped(entry,task.reference||'previous',activeMode);
+      if(!past) {result.status='unknown';continue;}
       const prev=analyze(past.rows,past.options);
       const origin={in:prev.entries,out:prev.exits};
       result.value=Object.fromEntries(selected.map(role=>[role,counts[role]-origin[role]]));

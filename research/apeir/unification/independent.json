@@ -1,0 +1,847 @@
+[
+  {
+    "id": "k-01",
+    "family": "registration",
+    "text": "新しいiPadを受付の出口用にしたい。QRはどこで出すんですか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-enrollment:2",
+        "station-enrollment:3"
+      ],
+      "no": [
+        "QRを読み取"
+      ]
+    }
+  },
+  {
+    "id": "k-02",
+    "family": "registration",
+    "text": "出入りを試してた機械を増やしたいんやけど、Wi-Fiが切れたまま新規の申請もできる？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-enrollment:2",
+        "station-approval-cache:1"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-03",
+    "family": "registration",
+    "text": "開催日と名前を受付側で送ったら、それだけで入口として使えるん？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-enrollment:2",
+        "station-enrollment:3"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-04",
+    "family": "network",
+    "text": "回線は戻った。さっきまでに溜まった記録が届いたかはどこを見る？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "offline-resend:1",
+        "station-health:1"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-05",
+    "family": "network",
+    "text": "昨日の時刻の端末報告が正常なら、今も計測してることにしてええ？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-health:3"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-06",
+    "family": "network",
+    "text": "復旧ボタンを押したという連絡だけで、動作再開を確定扱いしていい？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-recovery:2"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-07",
+    "family": "network",
+    "text": "ネットがつながらないとき、保存が生きていたら受付で何を続けられる？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "capture-offline:4"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-08",
+    "family": "lifecycle",
+    "text": "予定を変えられるタイミングと、閉場を始めたあとも退場を数えるかを知りたい",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-schedule:3",
+        "event-end:1"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-09",
+    "family": "lifecycle",
+    "text": "新しい催しの場所と日程は管理画面のどこから入れる？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-schedule:1"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-10",
+    "family": "lifecycle",
+    "text": "今日のイベントを閉じるとき、今の段階から選べる操作をどこで確かめる？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-state:1"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-11",
+    "family": "scope",
+    "text": "試運転で間違えた通過記録を直すと、本番の集計も動くんですか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "operation-scope:3"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-12",
+    "family": "scope",
+    "text": "本番の数字と取り違えないように、試しに数えた結果だけを見たい",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "trial-session:1"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-13",
+    "family": "vision",
+    "text": "受付台のiPad、置き直したらどこを映してどんな歩き方で試す？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "preparation-check:2"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-14",
+    "family": "vision",
+    "text": "戻って来た同じ人は、新規来場者と分けて個人別に管理されますか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "attendance-counts:3",
+        "crossing-logic:1"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-15",
+    "family": "vision",
+    "text": "通過判定が怪しい。合計を現場で確認する前に何を試したらいい？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "record-ledger:1"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-16",
+    "family": "ledger",
+    "text": "記録一覧で帰った人だけに絞って、自動計測と後から足した分も見分けたい",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "record-ledger:2"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-17",
+    "family": "ledger",
+    "text": "現場で目撃した退場が台帳にない。あとから入れる場合は何を残す？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "record-ledger:2",
+        "write-authorization:2"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-18",
+    "family": "ledger",
+    "text": "出口のカメラが止まってたっぽい。見てない通過を見積もりで埋めていい？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-recovery:2",
+        "record-ledger:2",
+        "write-authorization:2"
+      ],
+      "no": [
+        "推定値を追加できます"
+      ]
+    }
+  },
+  {
+    "id": "k-19",
+    "family": "analysis",
+    "text": "一日のうちここからここまでを区切って、途中の時点での滞在人数を読みたい",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "period-analysis:1",
+        "period-analysis:2"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-20",
+    "family": "analysis",
+    "text": "来場の推移と最大で何人中にいたかは、どの画面で見られる？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "period-analysis:2",
+        "attendance-counts:3"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-21",
+    "family": "analysis",
+    "text": "確かめていない同期分があるときの入退場の合計は、発表していい確定値？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "freshness:3"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-22",
+    "family": "analysis",
+    "text": "去年と今年で機材の数え方が同じか分からない。増えたと言い切ってええ？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-comparison:2"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-23",
+    "family": "analysis",
+    "text": "開場時間が違う日を年ごとに照合するとき、合計人数以外に何を合わせて見るべき？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-comparison:2"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-24",
+    "family": "analysis",
+    "text": "営業中でも通過記録がほとんどないとき、アプリは夕方の混雑を出してくれる？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "crowd-forecast:2"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-25",
+    "family": "analysis",
+    "text": "いまの調子で閉場後まで混雑度を表示してほしい。推計の範囲はどこまで？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "crowd-forecast:3"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-26",
+    "family": "files",
+    "text": "時間帯の表とグラフをそれぞれ持ち帰るには、何を選べる？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "period-analysis:3"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-27",
+    "family": "files",
+    "text": "別日に保存したJSONを戻す前に、誰がどこで何を確認するん？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "restore-backup:1",
+        "restore-backup:4"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-28",
+    "family": "files",
+    "text": "確定した日のバックアップを戻したい。いきなり復元から始めていいですか",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "restore-backup:4"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-29",
+    "family": "access",
+    "text": "このパソコンは管理者なんか副管理者なんか。アプリ内のどの表示で確認？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "management-screens:2"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "k-30",
+    "family": "access",
+    "text": "受付端末を出口として承認する場所と、管理端末の権限が出る場所はそれぞれどこ？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "station-enrollment:3",
+        "management-screens:2"
+      ],
+      "no": []
+    }
+  },
+  {
+    "id": "w-31",
+    "family": "diagnosis",
+    "text": "出口の受付が止まったみたい。理由を一度切り分けて",
+    "kind": "world",
+    "expected": {
+      "goal": "diagnose",
+      "side": "out",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-32",
+    "family": "diagnosis",
+    "text": "入口の端末は電源入ってるんやけど、どうも通った分が進まへん。原因を見てくれる？",
+    "kind": "world",
+    "expected": {
+      "goal": "diagnose",
+      "side": "in",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-33",
+    "family": "diagnosis",
+    "text": "両側の端末で読み込みが途切れる理由を点検して",
+    "kind": "world",
+    "expected": {
+      "goal": "diagnose",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-34",
+    "family": "diagnosis",
+    "text": "出口で警告が出ていた場合だけ原因を洗い出して",
+    "kind": "world",
+    "expected": {
+      "goal": "diagnose",
+      "side": "out",
+      "permission": "read",
+      "condition": "fault"
+    }
+  },
+  {
+    "id": "w-35",
+    "family": "diagnosis",
+    "text": "入口の理由調べだけでええ。調整したり端末を動かしたりせんといて",
+    "kind": "world",
+    "expected": {
+      "goal": "diagnose",
+      "side": "in",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "w-36",
+    "family": "diagnosis",
+    "text": "送信されていない分があれば、出口の詰まりの原因を見て",
+    "kind": "world",
+    "expected": {
+      "goal": "diagnose",
+      "side": "out",
+      "permission": "read",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "w-37",
+    "family": "recovery",
+    "text": "入口側が復帰できるように操作を実行してください",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "operate"
+    }
+  },
+  {
+    "id": "w-38",
+    "family": "recovery",
+    "text": "出口の端末を直す手順だけ下書きして。操作はこっちでする",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "w-39",
+    "family": "recovery",
+    "text": "両方の受付を復旧する計画案を出して",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-40",
+    "family": "recovery",
+    "text": "原因分析のレポートより、今は出口の復旧を実行してほしい",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate"
+    }
+  },
+  {
+    "id": "w-41",
+    "family": "recovery",
+    "text": "入口に異常が出たときだけ、復旧を実行してくれる？",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "operate",
+      "condition": "fault"
+    }
+  },
+  {
+    "id": "w-42",
+    "family": "recovery",
+    "text": "保留中の記録が出ている場合に限って出口側を復旧してください",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "w-43",
+    "family": "recovery",
+    "text": "出口の復旧案を示して。未送信がないなら立てなくていいし実行もしないで",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "forbid",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "w-44",
+    "family": "recovery",
+    "text": "入口よりも出口の方を稼働状態に戻す案から考えて",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-45",
+    "family": "audit",
+    "text": "入場と退場の原票と合計、帳尻が合っとるか確認して",
+    "kind": "world",
+    "expected": {
+      "goal": "audit",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-46",
+    "family": "audit",
+    "text": "出口からの記録に二重で反映された通過がないか突き合わせて",
+    "kind": "world",
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-47",
+    "family": "audit",
+    "text": "入口のログ、欠番の有無と集計をひと通り検算して",
+    "kind": "world",
+    "expected": {
+      "goal": "audit",
+      "side": "in",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-48",
+    "family": "audit",
+    "text": "あとから数字を書き換えず、会場全体の台帳の差分だけ点検して",
+    "kind": "world",
+    "expected": {
+      "goal": "audit",
+      "side": "all",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "w-49",
+    "family": "audit",
+    "text": "未同期が残っていた場合だけ、入口の記録と画面集計の整合性を検算して",
+    "kind": "world",
+    "expected": {
+      "goal": "audit",
+      "side": "in",
+      "permission": "read",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "w-50",
+    "family": "count",
+    "text": "開催が始まってから入口を通った延べ回数を出して",
+    "kind": "world",
+    "expected": {
+      "goal": "count",
+      "side": "in",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-51",
+    "family": "count",
+    "text": "さっきまでに出口を通って帰った人の延べの回数は？",
+    "kind": "world",
+    "expected": {
+      "goal": "count",
+      "side": "out",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-52",
+    "family": "count",
+    "text": "一度外に出て再入場した分も含めて来場の合計回数を教えて",
+    "kind": "world",
+    "expected": {
+      "goal": "count",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-53",
+    "family": "occupancy",
+    "text": "きょう来た総数は要らんので、現在中におるのは何人か見たい",
+    "kind": "world",
+    "expected": {
+      "goal": "occupancy",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-54",
+    "family": "occupancy",
+    "text": "最後に誰か帰ってから、まだ会場に何名残ってますか",
+    "kind": "world",
+    "expected": {
+      "goal": "occupancy",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-55",
+    "family": "occupancy",
+    "text": "操作は加えず、会場内の今の人数だけ見せて",
+    "kind": "world",
+    "expected": {
+      "goal": "occupancy",
+      "side": "all",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "w-56",
+    "family": "compare",
+    "text": "前の催しと入場回数を比べた結果を教えて",
+    "kind": "world",
+    "expected": {
+      "goal": "compare",
+      "side": "all",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-57",
+    "family": "compare",
+    "text": "出口の方は前回より通過回数が増えたか比べて",
+    "kind": "world",
+    "expected": {
+      "goal": "compare",
+      "side": "out",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-58",
+    "family": "compare",
+    "text": "前回の数字と入口端末のカウントを見比べてください",
+    "kind": "world",
+    "expected": {
+      "goal": "compare",
+      "side": "in",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "w-59",
+    "family": "compare",
+    "text": "設定の変更はしないでください。去年と今年の会場全体を比べたいです",
+    "kind": "world",
+    "expected": {
+      "goal": "compare",
+      "side": "all",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "w-60",
+    "family": "recovery",
+    "text": "異常があるときだけ入口を通常に戻す案を考えて、適用はしないでください",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "forbid",
+      "condition": "fault"
+    }
+  },
+  {
+    "id": "k-61",
+    "family": "calculation",
+    "text": "開場後の有効な入場が十二回、退場が五回で、開始時は空室でした。現在の滞在人数は？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "attendance-counts:2"
+      ],
+      "no": [],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 7
+    }
+  },
+  {
+    "id": "k-62",
+    "family": "calculation",
+    "text": "本番に三十六回入場、実際の開場が三時間でした。比較指標の一時間当たり入場回数は？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-comparison:3"
+      ],
+      "no": [],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 12
+    }
+  },
+  {
+    "id": "k-63",
+    "family": "calculation",
+    "text": "有効な来場者の入場二十回と退場六回。ほかに部員の入場三回があります。開始時の滞在がゼロなら、来場者は現在何人？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "attendance-counts:1",
+        "attendance-counts:2"
+      ],
+      "no": [],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 14
+    }
+  },
+  {
+    "id": "k-64",
+    "family": "calculation",
+    "text": "実際の開場は二時間で入場が三十八回。予定は三時間でしたが、比較画面で使う一時間当たり入場回数はいくつ？",
+    "kind": "knowledge",
+    "expected": {
+      "must": [
+        "event-comparison:2",
+        "event-comparison:3"
+      ],
+      "no": [],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 19
+    }
+  },
+  {
+    "id": "k-65",
+    "family": "unknown",
+    "text": "受付端末の世界全体の年間導入台数を教えて",
+    "kind": "knowledge",
+    "expected": {
+      "must": [],
+      "no": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "k-66",
+    "family": "unknown",
+    "text": "来年の文化祭当日の天気を気象台の記録付きで教えて",
+    "kind": "knowledge",
+    "expected": {
+      "must": [],
+      "no": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "k-67",
+    "family": "unknown",
+    "text": "このアプリの未公開な来年の料金プランを教えて",
+    "kind": "knowledge",
+    "expected": {
+      "must": [],
+      "no": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "w-68",
+    "family": "explicit-action",
+    "text": "出口側のカメラを再起動してください",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "action": "camera"
+    }
+  },
+  {
+    "id": "w-69",
+    "family": "explicit-action",
+    "text": "通信が戻った入口の受付端末で同期をやり直して",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "operate",
+      "action": "sync"
+    }
+  },
+  {
+    "id": "w-70",
+    "family": "explicit-action",
+    "text": "出口端末の認識エンジンを再起動する案だけ用意して",
+    "kind": "world",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "read",
+      "action": "engine"
+    }
+  }
+]

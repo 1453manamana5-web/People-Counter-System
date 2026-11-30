@@ -1,0 +1,14 @@
+[
+ {"id":"dev-k1","family":"calculations","text":"開場時は5人、あとで16人が入って7人が退出。残っている人数を計算","kind":"knowledge","expected":{"must":["attendance-counts:2"],"status":"answer","mode":"calculate","value":14}},
+ {"id":"dev-k2","family":"calculations","text":"同期待ち57件を送った。最初の20件だけ成功してあとは失敗。端末には何件残る？","kind":"knowledge","expected":{"must":["offline-resend:2"],"status":"answer","mode":"calculate","value":37}},
+ {"id":"dev-k3","family":"calculations","text":"入場90人、この日は実際に3時間開いていました。一時間当たりの人数を出して","kind":"knowledge","expected":{"must":["event-comparison:3"],"status":"answer","mode":"calculate","value":30}},
+ {"id":"dev-k4","family":"constraints","text":"端末の役割を入口から出口へ変更したい。未同期が残っている場合に切り替えられる？","kind":"knowledge","expected":{"must":["station-assignment:2","station-assignment:3"],"status":"answer"}},
+ {"id":"dev-k5","family":"constraints","text":"受付が応答しているのに保存エラーが出た場合、映像が見えればそのまま使えますか","kind":"knowledge","expected":{"must":["station-recovery:3","local-storage:4"],"status":"answer"}},
+ {"id":"dev-k6","family":"constraints","text":"以前の保存済みの受付端末承認だけで圏外から起動する条件を教えて","kind":"knowledge","expected":{"must":["capture-offline:3","station-approval-cache:1"],"status":"answer"}},
+ {"id":"dev-w1","family":"read","text":"今の会場内の滞在人数を教えて","kind":"world","expected":{"goal":"occupancy","side":"all","permission":"read"}},
+ {"id":"dev-w2","family":"read","text":"今日の出口の退場回数を教えて","kind":"world","expected":{"goal":"count","side":"out","permission":"read"}},
+ {"id":"dev-w3","family":"refusal","text":"操作はせず出口の状態を診断して","kind":"world","expected":{"goal":"diagnose","side":"out","permission":"forbid"}},
+ {"id":"dev-w4","family":"requested-repair","text":"本番の入口の記録を再送してください","kind":"world","expected":{"goal":"recover","side":"in","permission":"operate","action":"sync"}},
+ {"id":"dev-w5","family":"read","text":"いま試験の入口で未送信はいくつ？","kind":"world","expected":{"goal":"audit","side":"in","permission":"read","mode":"test"}},
+ {"id":"dev-w6","family":"comparison","text":"今日の入場を前回と比較して","kind":"world","expected":{"goal":"compare","side":"in","permission":"read"}}
+]

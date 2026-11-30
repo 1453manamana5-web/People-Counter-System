@@ -1,0 +1,119 @@
+{
+  "train_language": 332,
+  "plan_dev": 18,
+  "synthetic_trajectories": 10500,
+  "synthetic_dev": 1200,
+  "curve": [
+    {
+      "epoch": 1,
+      "loss": 2.4704660915193104,
+      "plan_matches": 6,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 2,
+      "loss": 0.7930468292463393,
+      "plan_matches": 13,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 3,
+      "loss": 0.13737633717911585,
+      "plan_matches": 13,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 4,
+      "loss": 0.04541723101976372,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 5,
+      "loss": 0.01986752627860932,
+      "plan_matches": 13,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 6,
+      "loss": 0.01248020137704554,
+      "plan_matches": 13,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 7,
+      "loss": 0.008427114292447056,
+      "plan_matches": 13,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 8,
+      "loss": 0.006312725755075614,
+      "plan_matches": 13,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 9,
+      "loss": 0.005059894850654971,
+      "plan_matches": 13,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 10,
+      "loss": 0.004202858001614611,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 11,
+      "loss": 0.0035185959700140216,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 12,
+      "loss": 0.002986297754216052,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 13,
+      "loss": 0.002655188109548319,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 14,
+      "loss": 0.002298557354758183,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 15,
+      "loss": 0.002059879313622202,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 16,
+      "loss": 0.0018414316055852743,
+      "plan_matches": 14,
+      "program_choices": 1200
+    }
+  ],
+  "seconds": 9.836157950000029,
+  "weights_sha256": "5069d0f3a138abe5c8711fb8e3ac0c3059d105471b02cd5f73e2c951f54796b2",
+  "asset_sha256": {
+    "tokenizer.json": "0a94ac9a0a02c067bdef25b72ae9f4ee33f48f552e55988d444f6d25eeb1d062",
+    "model_quantized.onnx": "bd07545fa4eb8e7765939536944da1138a7e61441d81633adfa1faf218df6bb1"
+  },
+  "synthetic_families": 7,
+  "train_provenance": {
+    "authored_task_examples": 61,
+    "app_facts": 132,
+    "authored_fact_questions": 87
+  },
+  "unique_utterances": 332,
+  "seed": 72,
+  "evidence_loss": false
+}

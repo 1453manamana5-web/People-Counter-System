@@ -1,0 +1,119 @@
+{
+  "train_language": 332,
+  "plan_dev": 18,
+  "synthetic_trajectories": 10500,
+  "synthetic_dev": 1200,
+  "curve": [
+    {
+      "epoch": 1,
+      "loss": 4.435542186101277,
+      "plan_matches": 4,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 2,
+      "loss": 1.3222806027957372,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 3,
+      "loss": 0.4464989318734124,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 4,
+      "loss": 0.2526757830665225,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 5,
+      "loss": 0.1812609980503718,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 6,
+      "loss": 0.14966618801866258,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 7,
+      "loss": 0.1279648875906354,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 8,
+      "loss": 0.11376699876217615,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 9,
+      "loss": 0.10354016189064298,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 10,
+      "loss": 0.09614469217402595,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 11,
+      "loss": 0.08868110215380079,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 12,
+      "loss": 0.08204950888951619,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 13,
+      "loss": 0.0779131395476205,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 14,
+      "loss": 0.07413026974314735,
+      "plan_matches": 14,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 15,
+      "loss": 0.07116856177647908,
+      "plan_matches": 13,
+      "program_choices": 1200
+    },
+    {
+      "epoch": 16,
+      "loss": 0.06848626335461934,
+      "plan_matches": 13,
+      "program_choices": 1200
+    }
+  ],
+  "seconds": 10.359989935000044,
+  "weights_sha256": "416a433758e7a178e7a52e31eff3f81318f12a6f81ad70ea0e88276b90db33dd",
+  "asset_sha256": {
+    "tokenizer.json": "0a94ac9a0a02c067bdef25b72ae9f4ee33f48f552e55988d444f6d25eeb1d062",
+    "model_quantized.onnx": "bd07545fa4eb8e7765939536944da1138a7e61441d81633adfa1faf218df6bb1"
+  },
+  "synthetic_families": 7,
+  "train_provenance": {
+    "authored_task_examples": 61,
+    "app_facts": 132,
+    "authored_fact_questions": 87
+  },
+  "unique_utterances": 332,
+  "seed": 34,
+  "evidence_loss": true
+}

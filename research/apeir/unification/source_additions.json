@@ -1,0 +1,17 @@
+{
+  "commit": "bbe1ffc4f893fff63c62895291f564056657cd52",
+  "facts": {
+    "remote-diagnostics:4": {
+      "text": "端末への操作は端末ID、入口・出口の役割、運用区分、設定の版と割当時刻が一致する場合に同じ対象として扱います。",
+      "topic": "remote-diagnostics", "title": "遠隔操作の対象検証", "path": "counter-app/public/people-counter/station-command.mjs", "line": 18
+    },
+    "local-storage:5": {
+      "text": "送信開始後に追加された通過は、その回の送信対象にはならず端末内の待ち行列に残ります。",
+      "topic": "local-storage", "title": "送信中に追加された通過", "path": "counter-app/public/people-counter/ledger.mjs", "line": 123
+    },
+    "clock-correction:4": {
+      "text": "通信時間から求めた時刻誤差の目安が二千五百ミリ秒を超える場合、その時刻サンプルは採用されません。",
+      "topic": "clock-correction", "title": "時刻測定の拒否条件", "path": "counter-app/public/people-counter/ledger.mjs", "line": 3
+    }
+  }
+}

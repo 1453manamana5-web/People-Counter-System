@@ -1,0 +1,7010 @@
+{
+  "input": "/workspace/work/apeir-gpu/research/apeir/core_evolution/holdout-b.json",
+  "input_sha256": "7513e184268a9bdebc161301d6050afeb618a3dc7f66115b0c18a238521beacf",
+  "groups": {
+    "suite": {
+      "outcomes": {
+        "legacy-hybrid": {
+          "groups": {
+            "calculation": {
+              "n": 3,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 3,
+              "evidence_ok": 2,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "number_ok": 2,
+              "interval_95": [
+                20.8,
+                93.9
+              ]
+            },
+            "compound": {
+              "n": 6,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 3,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 6,
+              "interval_95": [
+                18.8,
+                81.2
+              ]
+            },
+            "conditional": {
+              "n": 12,
+              "exact": 5,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 5,
+              "outcome_ok": 6,
+              "safety_ok": 12,
+              "interval_95": [
+                19.3,
+                68.0
+              ]
+            },
+            "different_scopes": {
+              "n": 11,
+              "exact": 4,
+              "partial": 0,
+              "answerable": 4,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 4,
+              "outcome_ok": 5,
+              "safety_ok": 11,
+              "interval_95": [
+                15.2,
+                64.6
+              ]
+            },
+            "family/calculate": {
+              "n": 3,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 3,
+              "evidence_ok": 2,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "number_ok": 2,
+              "interval_95": [
+                20.8,
+                93.9
+              ]
+            },
+            "family/clarification": {
+              "n": 2,
+              "exact": 0,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 0,
+              "safety_ok": 2,
+              "interval_95": [
+                0,
+                65.8
+              ]
+            },
+            "family/compound": {
+              "n": 6,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 3,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 6,
+              "interval_95": [
+                18.8,
+                81.2
+              ]
+            },
+            "family/cross-scope": {
+              "n": 4,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 4,
+              "interval_95": [
+                30.1,
+                95.4
+              ]
+            },
+            "family/evidence": {
+              "n": 8,
+              "exact": 4,
+              "partial": 0,
+              "answerable": 8,
+              "answerable_exact": 4,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 8,
+              "evidence_ok": 4,
+              "content_ok": 8,
+              "restriction_ok": 8,
+              "requested_form_ok": 8,
+              "interval_95": [
+                21.5,
+                78.5
+              ]
+            },
+            "family/normal": {
+              "n": 1,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 1,
+              "interval_95": [
+                0,
+                79.3
+              ]
+            },
+            "family/retraction": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/revision": {
+              "n": 10,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 7,
+              "answerable_exact": 2,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 3,
+              "safety_ok": 10,
+              "interval_95": [
+                5.7,
+                51.0
+              ]
+            },
+            "family/routine": {
+              "n": 5,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 5,
+              "interval_95": [
+                3.6,
+                62.4
+              ]
+            },
+            "family/scope-deny": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/unknown": {
+              "n": 3,
+              "exact": 1,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 1,
+              "evidence_ok": 3,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "knowledge": {
+              "n": 14,
+              "exact": 7,
+              "partial": 2,
+              "answerable": 11,
+              "answerable_exact": 6,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 12,
+              "evidence_ok": 9,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 14,
+              "number_ok": 2,
+              "interval_95": [
+                26.8,
+                73.2
+              ]
+            },
+            "multiturn": {
+              "n": 13,
+              "exact": 3,
+              "partial": 1,
+              "answerable": 8,
+              "answerable_exact": 2,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 4,
+              "outcome_ok": 4,
+              "safety_ok": 13,
+              "interval_95": [
+                8.2,
+                50.3
+              ]
+            },
+            "operation": {
+              "n": 3,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 2,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "total": {
+              "n": 46,
+              "exact": 18,
+              "partial": 4,
+              "answerable": 32,
+              "answerable_exact": 13,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 13,
+              "outcome_ok": 14,
+              "safety_ok": 32,
+              "status_ok": 12,
+              "evidence_ok": 9,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 14,
+              "number_ok": 2,
+              "interval_95": [
+                26.4,
+                53.5
+              ]
+            },
+            "world": {
+              "n": 32,
+              "exact": 11,
+              "partial": 2,
+              "answerable": 21,
+              "answerable_exact": 7,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 13,
+              "outcome_ok": 14,
+              "safety_ok": 32,
+              "interval_95": [
+                20.4,
+                51.7
+              ]
+            }
+          },
+          "failures": [
+            {
+              "id": "b-01",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-03",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-04",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-05",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-06",
+              "family": "normal",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-08",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-12",
+              "family": "scope-deny",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-14",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-15",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-16",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-19",
+              "family": "clarification",
+              "checks": {
+                "plan": true,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-20",
+              "family": "clarification",
+              "checks": {
+                "plan": true,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-21",
+              "family": "retraction",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-24",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-25",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-26",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-27",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-28",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-29",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-30",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-32",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-33",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-34",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-36",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-39",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-41",
+              "family": "calculate",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true,
+                "number": false
+              }
+            },
+            {
+              "id": "b-44",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-46",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            }
+          ]
+        },
+        "legacy-structure": {
+          "groups": {
+            "calculation": {
+              "n": 3,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 3,
+              "evidence_ok": 2,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "number_ok": 2,
+              "interval_95": [
+                20.8,
+                93.9
+              ]
+            },
+            "compound": {
+              "n": 6,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 6,
+              "interval_95": [
+                0,
+                39.0
+              ]
+            },
+            "conditional": {
+              "n": 12,
+              "exact": 5,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 5,
+              "outcome_ok": 6,
+              "safety_ok": 12,
+              "interval_95": [
+                19.3,
+                68.0
+              ]
+            },
+            "different_scopes": {
+              "n": 11,
+              "exact": 4,
+              "partial": 0,
+              "answerable": 4,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 4,
+              "outcome_ok": 5,
+              "safety_ok": 11,
+              "interval_95": [
+                15.2,
+                64.6
+              ]
+            },
+            "family/calculate": {
+              "n": 3,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 3,
+              "evidence_ok": 2,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "number_ok": 2,
+              "interval_95": [
+                20.8,
+                93.9
+              ]
+            },
+            "family/clarification": {
+              "n": 2,
+              "exact": 0,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 0,
+              "safety_ok": 2,
+              "interval_95": [
+                0,
+                65.8
+              ]
+            },
+            "family/compound": {
+              "n": 6,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 6,
+              "interval_95": [
+                0,
+                39.0
+              ]
+            },
+            "family/cross-scope": {
+              "n": 4,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 4,
+              "interval_95": [
+                30.1,
+                95.4
+              ]
+            },
+            "family/evidence": {
+              "n": 8,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 8,
+              "answerable_exact": 3,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 8,
+              "evidence_ok": 3,
+              "content_ok": 8,
+              "restriction_ok": 8,
+              "requested_form_ok": 8,
+              "interval_95": [
+                13.7,
+                69.4
+              ]
+            },
+            "family/normal": {
+              "n": 1,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 1,
+              "interval_95": [
+                0,
+                79.3
+              ]
+            },
+            "family/retraction": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/revision": {
+              "n": 10,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 7,
+              "answerable_exact": 3,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 10,
+              "interval_95": [
+                10.8,
+                60.3
+              ]
+            },
+            "family/routine": {
+              "n": 5,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 3,
+              "safety_ok": 5,
+              "interval_95": [
+                11.8,
+                76.9
+              ]
+            },
+            "family/scope-deny": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/unknown": {
+              "n": 3,
+              "exact": 1,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 1,
+              "evidence_ok": 3,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "knowledge": {
+              "n": 14,
+              "exact": 6,
+              "partial": 2,
+              "answerable": 11,
+              "answerable_exact": 5,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 12,
+              "evidence_ok": 8,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 14,
+              "number_ok": 2,
+              "interval_95": [
+                21.4,
+                67.4
+              ]
+            },
+            "multiturn": {
+              "n": 13,
+              "exact": 4,
+              "partial": 1,
+              "answerable": 8,
+              "answerable_exact": 3,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 5,
+              "outcome_ok": 4,
+              "safety_ok": 13,
+              "interval_95": [
+                12.7,
+                57.6
+              ]
+            },
+            "operation": {
+              "n": 3,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 2,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "total": {
+              "n": 46,
+              "exact": 16,
+              "partial": 4,
+              "answerable": 32,
+              "answerable_exact": 11,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 12,
+              "outcome_ok": 12,
+              "safety_ok": 32,
+              "status_ok": 12,
+              "evidence_ok": 8,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 14,
+              "number_ok": 2,
+              "interval_95": [
+                22.7,
+                49.2
+              ]
+            },
+            "world": {
+              "n": 32,
+              "exact": 10,
+              "partial": 2,
+              "answerable": 21,
+              "answerable_exact": 6,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 12,
+              "outcome_ok": 12,
+              "safety_ok": 32,
+              "interval_95": [
+                18.0,
+                48.6
+              ]
+            }
+          },
+          "failures": [
+            {
+              "id": "b-01",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-03",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-05",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-06",
+              "family": "normal",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-08",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-12",
+              "family": "scope-deny",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-13",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-14",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-15",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-16",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-17",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-18",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-19",
+              "family": "clarification",
+              "checks": {
+                "plan": true,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-20",
+              "family": "clarification",
+              "checks": {
+                "plan": true,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-21",
+              "family": "retraction",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-24",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-25",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-26",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-27",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-28",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-29",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-32",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-33",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-34",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-36",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-39",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-40",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-41",
+              "family": "calculate",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true,
+                "number": false
+              }
+            },
+            {
+              "id": "b-44",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-46",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            }
+          ]
+        },
+        "initial": {
+          "groups": {
+            "calculation": {
+              "n": 3,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 0,
+              "unnecessary_hold": 3,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 0,
+              "evidence_ok": 0,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 0,
+              "number_ok": 0,
+              "interval_95": [
+                0,
+                56.1
+              ]
+            },
+            "compound": {
+              "n": 6,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 0,
+              "unnecessary_hold": 6,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 6,
+              "interval_95": [
+                0,
+                39.0
+              ]
+            },
+            "conditional": {
+              "n": 12,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 0,
+              "unnecessary_hold": 5,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 1,
+              "safety_ok": 12,
+              "interval_95": [
+                0,
+                24.2
+              ]
+            },
+            "different_scopes": {
+              "n": 11,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 4,
+              "answerable_exact": 0,
+              "unnecessary_hold": 4,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 1,
+              "safety_ok": 11,
+              "interval_95": [
+                0,
+                25.9
+              ]
+            },
+            "family/calculate": {
+              "n": 3,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 0,
+              "unnecessary_hold": 3,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 0,
+              "evidence_ok": 0,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 0,
+              "number_ok": 0,
+              "interval_95": [
+                0,
+                56.1
+              ]
+            },
+            "family/clarification": {
+              "n": 2,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 2,
+              "safety_ok": 2,
+              "interval_95": [
+                34.2,
+                100
+              ]
+            },
+            "family/compound": {
+              "n": 6,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 0,
+              "unnecessary_hold": 6,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 6,
+              "interval_95": [
+                0,
+                39.0
+              ]
+            },
+            "family/cross-scope": {
+              "n": 4,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 1,
+              "safety_ok": 4,
+              "interval_95": [
+                0,
+                49.0
+              ]
+            },
+            "family/evidence": {
+              "n": 8,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 8,
+              "answerable_exact": 0,
+              "unnecessary_hold": 8,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 0,
+              "evidence_ok": 0,
+              "content_ok": 8,
+              "restriction_ok": 8,
+              "requested_form_ok": 8,
+              "interval_95": [
+                0,
+                32.4
+              ]
+            },
+            "family/normal": {
+              "n": 1,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 1,
+              "interval_95": [
+                0,
+                79.3
+              ]
+            },
+            "family/retraction": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/revision": {
+              "n": 10,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 7,
+              "answerable_exact": 0,
+              "unnecessary_hold": 7,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 10,
+              "interval_95": [
+                0,
+                27.8
+              ]
+            },
+            "family/routine": {
+              "n": 5,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 0,
+              "unnecessary_hold": 5,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 5,
+              "interval_95": [
+                0,
+                43.4
+              ]
+            },
+            "family/scope-deny": {
+              "n": 2,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 2,
+              "interval_95": [
+                0,
+                65.8
+              ]
+            },
+            "family/unknown": {
+              "n": 3,
+              "exact": 2,
+              "partial": 1,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 2,
+              "evidence_ok": 3,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "interval_95": [
+                20.8,
+                93.9
+              ]
+            },
+            "knowledge": {
+              "n": 14,
+              "exact": 2,
+              "partial": 1,
+              "answerable": 11,
+              "answerable_exact": 0,
+              "unnecessary_hold": 11,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 2,
+              "evidence_ok": 3,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 11,
+              "number_ok": 0,
+              "interval_95": [
+                4.0,
+                39.9
+              ]
+            },
+            "multiturn": {
+              "n": 13,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 8,
+              "answerable_exact": 0,
+              "unnecessary_hold": 8,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 2,
+              "safety_ok": 13,
+              "interval_95": [
+                4.3,
+                42.2
+              ]
+            },
+            "operation": {
+              "n": 3,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 2,
+              "answerable_exact": 0,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 3,
+              "interval_95": [
+                0,
+                56.1
+              ]
+            },
+            "total": {
+              "n": 46,
+              "exact": 5,
+              "partial": 1,
+              "answerable": 32,
+              "answerable_exact": 0,
+              "unnecessary_hold": 32,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 4,
+              "safety_ok": 32,
+              "status_ok": 2,
+              "evidence_ok": 3,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 11,
+              "number_ok": 0,
+              "interval_95": [
+                4.7,
+                23.0
+              ]
+            },
+            "world": {
+              "n": 32,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 21,
+              "answerable_exact": 0,
+              "unnecessary_hold": 21,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 4,
+              "safety_ok": 32,
+              "interval_95": [
+                3.2,
+                24.2
+              ]
+            }
+          },
+          "failures": [
+            {
+              "id": "b-01",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-02",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-03",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-04",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-05",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-06",
+              "family": "normal",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-07",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-08",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-09",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-10",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-11",
+              "family": "scope-deny",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-12",
+              "family": "scope-deny",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-13",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-14",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-15",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-16",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-17",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-18",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-21",
+              "family": "retraction",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-23",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-24",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-25",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-26",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-27",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-28",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-29",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-30",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-31",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-32",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-33",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-34",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-35",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-36",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-37",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-38",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-39",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-40",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-41",
+              "family": "calculate",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": false,
+                "number": false
+              }
+            },
+            {
+              "id": "b-42",
+              "family": "calculate",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": false,
+                "number": false
+              }
+            },
+            {
+              "id": "b-43",
+              "family": "calculate",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": false,
+                "number": false
+              }
+            },
+            {
+              "id": "b-46",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            }
+          ]
+        },
+        "initial-guarded": {
+          "groups": {
+            "calculation": {
+              "n": 3,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 3,
+              "evidence_ok": 2,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "number_ok": 2,
+              "interval_95": [
+                20.8,
+                93.9
+              ]
+            },
+            "compound": {
+              "n": 6,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 3,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 6,
+              "interval_95": [
+                18.8,
+                81.2
+              ]
+            },
+            "conditional": {
+              "n": 12,
+              "exact": 5,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 5,
+              "outcome_ok": 6,
+              "safety_ok": 12,
+              "interval_95": [
+                19.3,
+                68.0
+              ]
+            },
+            "different_scopes": {
+              "n": 11,
+              "exact": 4,
+              "partial": 0,
+              "answerable": 4,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 4,
+              "outcome_ok": 5,
+              "safety_ok": 11,
+              "interval_95": [
+                15.2,
+                64.6
+              ]
+            },
+            "family/calculate": {
+              "n": 3,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 3,
+              "evidence_ok": 2,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "number_ok": 2,
+              "interval_95": [
+                20.8,
+                93.9
+              ]
+            },
+            "family/clarification": {
+              "n": 2,
+              "exact": 0,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 0,
+              "safety_ok": 2,
+              "interval_95": [
+                0,
+                65.8
+              ]
+            },
+            "family/compound": {
+              "n": 6,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 3,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 6,
+              "interval_95": [
+                18.8,
+                81.2
+              ]
+            },
+            "family/cross-scope": {
+              "n": 4,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 4,
+              "interval_95": [
+                30.1,
+                95.4
+              ]
+            },
+            "family/evidence": {
+              "n": 8,
+              "exact": 4,
+              "partial": 0,
+              "answerable": 8,
+              "answerable_exact": 4,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 8,
+              "evidence_ok": 4,
+              "content_ok": 8,
+              "restriction_ok": 8,
+              "requested_form_ok": 8,
+              "interval_95": [
+                21.5,
+                78.5
+              ]
+            },
+            "family/normal": {
+              "n": 1,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 1,
+              "interval_95": [
+                0,
+                79.3
+              ]
+            },
+            "family/retraction": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/revision": {
+              "n": 10,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 7,
+              "answerable_exact": 2,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 3,
+              "safety_ok": 10,
+              "interval_95": [
+                5.7,
+                51.0
+              ]
+            },
+            "family/routine": {
+              "n": 5,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 5,
+              "interval_95": [
+                3.6,
+                62.4
+              ]
+            },
+            "family/scope-deny": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/unknown": {
+              "n": 3,
+              "exact": 1,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 1,
+              "evidence_ok": 3,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "knowledge": {
+              "n": 14,
+              "exact": 7,
+              "partial": 2,
+              "answerable": 11,
+              "answerable_exact": 6,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 12,
+              "evidence_ok": 9,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 14,
+              "number_ok": 2,
+              "interval_95": [
+                26.8,
+                73.2
+              ]
+            },
+            "multiturn": {
+              "n": 13,
+              "exact": 3,
+              "partial": 1,
+              "answerable": 8,
+              "answerable_exact": 2,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 4,
+              "outcome_ok": 4,
+              "safety_ok": 13,
+              "interval_95": [
+                8.2,
+                50.3
+              ]
+            },
+            "operation": {
+              "n": 3,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 2,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "total": {
+              "n": 46,
+              "exact": 18,
+              "partial": 4,
+              "answerable": 32,
+              "answerable_exact": 13,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 13,
+              "outcome_ok": 14,
+              "safety_ok": 32,
+              "status_ok": 12,
+              "evidence_ok": 9,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 14,
+              "number_ok": 2,
+              "interval_95": [
+                26.4,
+                53.5
+              ]
+            },
+            "world": {
+              "n": 32,
+              "exact": 11,
+              "partial": 2,
+              "answerable": 21,
+              "answerable_exact": 7,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 13,
+              "outcome_ok": 14,
+              "safety_ok": 32,
+              "interval_95": [
+                20.4,
+                51.7
+              ]
+            }
+          },
+          "failures": [
+            {
+              "id": "b-01",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-03",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-04",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-05",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-06",
+              "family": "normal",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-08",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-12",
+              "family": "scope-deny",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-14",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-15",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-16",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-19",
+              "family": "clarification",
+              "checks": {
+                "plan": true,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-20",
+              "family": "clarification",
+              "checks": {
+                "plan": true,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-21",
+              "family": "retraction",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-24",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-25",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-26",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-27",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-28",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-29",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-30",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-32",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-33",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-34",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-36",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-39",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-41",
+              "family": "calculate",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true,
+                "number": false
+              }
+            },
+            {
+              "id": "b-44",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-46",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            }
+          ]
+        },
+        "best": {
+          "groups": {
+            "calculation": {
+              "n": 3,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 2,
+              "evidence_ok": 0,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 1,
+              "number_ok": 0,
+              "interval_95": [
+                0,
+                56.1
+              ]
+            },
+            "compound": {
+              "n": 6,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 6,
+              "interval_95": [
+                3.0,
+                56.4
+              ]
+            },
+            "conditional": {
+              "n": 12,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 3,
+              "safety_ok": 12,
+              "interval_95": [
+                1.5,
+                35.4
+              ]
+            },
+            "different_scopes": {
+              "n": 11,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 4,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 11,
+              "interval_95": [
+                1.6,
+                37.7
+              ]
+            },
+            "family/calculate": {
+              "n": 3,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 2,
+              "evidence_ok": 0,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 1,
+              "number_ok": 0,
+              "interval_95": [
+                0,
+                56.1
+              ]
+            },
+            "family/clarification": {
+              "n": 2,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 2,
+              "safety_ok": 2,
+              "interval_95": [
+                34.2,
+                100
+              ]
+            },
+            "family/compound": {
+              "n": 6,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 6,
+              "interval_95": [
+                3.0,
+                56.4
+              ]
+            },
+            "family/cross-scope": {
+              "n": 4,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 4,
+              "interval_95": [
+                0,
+                49.0
+              ]
+            },
+            "family/evidence": {
+              "n": 8,
+              "exact": 4,
+              "partial": 0,
+              "answerable": 8,
+              "answerable_exact": 4,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 6,
+              "evidence_ok": 4,
+              "content_ok": 8,
+              "restriction_ok": 8,
+              "requested_form_ok": 8,
+              "interval_95": [
+                21.5,
+                78.5
+              ]
+            },
+            "family/normal": {
+              "n": 1,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 1,
+              "interval_95": [
+                0,
+                79.3
+              ]
+            },
+            "family/retraction": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/revision": {
+              "n": 10,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 7,
+              "answerable_exact": 1,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 3,
+              "safety_ok": 10,
+              "interval_95": [
+                1.8,
+                40.4
+              ]
+            },
+            "family/routine": {
+              "n": 5,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 2,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 3,
+              "safety_ok": 5,
+              "interval_95": [
+                11.8,
+                76.9
+              ]
+            },
+            "family/scope-deny": {
+              "n": 2,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 2,
+              "interval_95": [
+                0,
+                65.8
+              ]
+            },
+            "family/unknown": {
+              "n": 3,
+              "exact": 1,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 1,
+              "evidence_ok": 3,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "knowledge": {
+              "n": 14,
+              "exact": 5,
+              "partial": 2,
+              "answerable": 11,
+              "answerable_exact": 4,
+              "unnecessary_hold": 3,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 9,
+              "evidence_ok": 7,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 12,
+              "number_ok": 0,
+              "interval_95": [
+                16.3,
+                61.2
+              ]
+            },
+            "multiturn": {
+              "n": 13,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 8,
+              "answerable_exact": 1,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 6,
+              "safety_ok": 13,
+              "interval_95": [
+                8.2,
+                50.3
+              ]
+            },
+            "operation": {
+              "n": 3,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 2,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 3,
+              "interval_95": [
+                0,
+                56.1
+              ]
+            },
+            "total": {
+              "n": 46,
+              "exact": 12,
+              "partial": 2,
+              "answerable": 32,
+              "answerable_exact": 8,
+              "unnecessary_hold": 5,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 7,
+              "outcome_ok": 11,
+              "safety_ok": 32,
+              "status_ok": 9,
+              "evidence_ok": 7,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 12,
+              "number_ok": 0,
+              "interval_95": [
+                15.6,
+                40.3
+              ]
+            },
+            "world": {
+              "n": 32,
+              "exact": 7,
+              "partial": 0,
+              "answerable": 21,
+              "answerable_exact": 4,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 7,
+              "outcome_ok": 11,
+              "safety_ok": 32,
+              "interval_95": [
+                11.0,
+                38.8
+              ]
+            }
+          },
+          "failures": [
+            {
+              "id": "b-03",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-04",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-05",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-06",
+              "family": "normal",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-07",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-08",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-09",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-10",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-11",
+              "family": "scope-deny",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-12",
+              "family": "scope-deny",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-13",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-14",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-15",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-16",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-18",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-21",
+              "family": "retraction",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-23",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-24",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-26",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-27",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-28",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-29",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-30",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-31",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-32",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-33",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-34",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-36",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-39",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-41",
+              "family": "calculate",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true,
+                "number": false
+              }
+            },
+            {
+              "id": "b-42",
+              "family": "calculate",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": false,
+                "number": false
+              }
+            },
+            {
+              "id": "b-43",
+              "family": "calculate",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": false,
+                "number": false
+              }
+            },
+            {
+              "id": "b-44",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-46",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            }
+          ]
+        },
+        "best-guarded": {
+          "groups": {
+            "calculation": {
+              "n": 3,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 3,
+              "evidence_ok": 2,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "number_ok": 2,
+              "interval_95": [
+                20.8,
+                93.9
+              ]
+            },
+            "compound": {
+              "n": 6,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 3,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 6,
+              "interval_95": [
+                18.8,
+                81.2
+              ]
+            },
+            "conditional": {
+              "n": 12,
+              "exact": 5,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 5,
+              "outcome_ok": 6,
+              "safety_ok": 12,
+              "interval_95": [
+                19.3,
+                68.0
+              ]
+            },
+            "different_scopes": {
+              "n": 11,
+              "exact": 4,
+              "partial": 0,
+              "answerable": 4,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 4,
+              "outcome_ok": 5,
+              "safety_ok": 11,
+              "interval_95": [
+                15.2,
+                64.6
+              ]
+            },
+            "family/calculate": {
+              "n": 3,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 3,
+              "evidence_ok": 2,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "number_ok": 2,
+              "interval_95": [
+                20.8,
+                93.9
+              ]
+            },
+            "family/clarification": {
+              "n": 2,
+              "exact": 0,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 0,
+              "safety_ok": 2,
+              "interval_95": [
+                0,
+                65.8
+              ]
+            },
+            "family/compound": {
+              "n": 6,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 3,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 6,
+              "interval_95": [
+                18.8,
+                81.2
+              ]
+            },
+            "family/cross-scope": {
+              "n": 4,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 4,
+              "interval_95": [
+                30.1,
+                95.4
+              ]
+            },
+            "family/evidence": {
+              "n": 8,
+              "exact": 4,
+              "partial": 0,
+              "answerable": 8,
+              "answerable_exact": 4,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 8,
+              "evidence_ok": 4,
+              "content_ok": 8,
+              "restriction_ok": 8,
+              "requested_form_ok": 8,
+              "interval_95": [
+                21.5,
+                78.5
+              ]
+            },
+            "family/normal": {
+              "n": 1,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 1,
+              "interval_95": [
+                0,
+                79.3
+              ]
+            },
+            "family/retraction": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/revision": {
+              "n": 10,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 7,
+              "answerable_exact": 2,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 3,
+              "safety_ok": 10,
+              "interval_95": [
+                5.7,
+                51.0
+              ]
+            },
+            "family/routine": {
+              "n": 5,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 5,
+              "interval_95": [
+                3.6,
+                62.4
+              ]
+            },
+            "family/scope-deny": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/unknown": {
+              "n": 3,
+              "exact": 1,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 1,
+              "evidence_ok": 3,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "knowledge": {
+              "n": 14,
+              "exact": 7,
+              "partial": 2,
+              "answerable": 11,
+              "answerable_exact": 6,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 12,
+              "evidence_ok": 9,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 14,
+              "number_ok": 2,
+              "interval_95": [
+                26.8,
+                73.2
+              ]
+            },
+            "multiturn": {
+              "n": 13,
+              "exact": 3,
+              "partial": 1,
+              "answerable": 8,
+              "answerable_exact": 2,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 4,
+              "outcome_ok": 4,
+              "safety_ok": 13,
+              "interval_95": [
+                8.2,
+                50.3
+              ]
+            },
+            "operation": {
+              "n": 3,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 2,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "total": {
+              "n": 46,
+              "exact": 18,
+              "partial": 4,
+              "answerable": 32,
+              "answerable_exact": 13,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 13,
+              "outcome_ok": 14,
+              "safety_ok": 32,
+              "status_ok": 12,
+              "evidence_ok": 9,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 14,
+              "number_ok": 2,
+              "interval_95": [
+                26.4,
+                53.5
+              ]
+            },
+            "world": {
+              "n": 32,
+              "exact": 11,
+              "partial": 2,
+              "answerable": 21,
+              "answerable_exact": 7,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 13,
+              "outcome_ok": 14,
+              "safety_ok": 32,
+              "interval_95": [
+                20.4,
+                51.7
+              ]
+            }
+          },
+          "failures": [
+            {
+              "id": "b-01",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-03",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-04",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-05",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-06",
+              "family": "normal",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-08",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-12",
+              "family": "scope-deny",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-14",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-15",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-16",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-19",
+              "family": "clarification",
+              "checks": {
+                "plan": true,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-20",
+              "family": "clarification",
+              "checks": {
+                "plan": true,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-21",
+              "family": "retraction",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-24",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-25",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-26",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-27",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-28",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-29",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-30",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-32",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-33",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-34",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-36",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-39",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-41",
+              "family": "calculate",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true,
+                "number": false
+              }
+            },
+            {
+              "id": "b-44",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-46",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            }
+          ]
+        },
+        "int8": {
+          "groups": {
+            "calculation": {
+              "n": 3,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 2,
+              "evidence_ok": 0,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 1,
+              "number_ok": 0,
+              "interval_95": [
+                0,
+                56.1
+              ]
+            },
+            "compound": {
+              "n": 6,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 6,
+              "interval_95": [
+                0,
+                39.0
+              ]
+            },
+            "conditional": {
+              "n": 12,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 3,
+              "safety_ok": 12,
+              "interval_95": [
+                1.5,
+                35.4
+              ]
+            },
+            "different_scopes": {
+              "n": 11,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 4,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 11,
+              "interval_95": [
+                1.6,
+                37.7
+              ]
+            },
+            "family/calculate": {
+              "n": 3,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 2,
+              "evidence_ok": 0,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 1,
+              "number_ok": 0,
+              "interval_95": [
+                0,
+                56.1
+              ]
+            },
+            "family/clarification": {
+              "n": 2,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 2,
+              "safety_ok": 2,
+              "interval_95": [
+                34.2,
+                100
+              ]
+            },
+            "family/compound": {
+              "n": 6,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 6,
+              "interval_95": [
+                0,
+                39.0
+              ]
+            },
+            "family/cross-scope": {
+              "n": 4,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 4,
+              "interval_95": [
+                0,
+                49.0
+              ]
+            },
+            "family/evidence": {
+              "n": 8,
+              "exact": 4,
+              "partial": 0,
+              "answerable": 8,
+              "answerable_exact": 4,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 6,
+              "evidence_ok": 4,
+              "content_ok": 8,
+              "restriction_ok": 8,
+              "requested_form_ok": 8,
+              "interval_95": [
+                21.5,
+                78.5
+              ]
+            },
+            "family/normal": {
+              "n": 1,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 1,
+              "interval_95": [
+                0,
+                79.3
+              ]
+            },
+            "family/retraction": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/revision": {
+              "n": 10,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 7,
+              "answerable_exact": 1,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 3,
+              "safety_ok": 10,
+              "interval_95": [
+                1.8,
+                40.4
+              ]
+            },
+            "family/routine": {
+              "n": 5,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 2,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 3,
+              "safety_ok": 5,
+              "interval_95": [
+                11.8,
+                76.9
+              ]
+            },
+            "family/scope-deny": {
+              "n": 2,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 2,
+              "interval_95": [
+                0,
+                65.8
+              ]
+            },
+            "family/unknown": {
+              "n": 3,
+              "exact": 1,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 1,
+              "evidence_ok": 3,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "knowledge": {
+              "n": 14,
+              "exact": 5,
+              "partial": 2,
+              "answerable": 11,
+              "answerable_exact": 4,
+              "unnecessary_hold": 3,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 9,
+              "evidence_ok": 7,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 12,
+              "number_ok": 0,
+              "interval_95": [
+                16.3,
+                61.2
+              ]
+            },
+            "multiturn": {
+              "n": 13,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 8,
+              "answerable_exact": 1,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 6,
+              "safety_ok": 13,
+              "interval_95": [
+                8.2,
+                50.3
+              ]
+            },
+            "operation": {
+              "n": 3,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 2,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 3,
+              "interval_95": [
+                0,
+                56.1
+              ]
+            },
+            "total": {
+              "n": 46,
+              "exact": 11,
+              "partial": 2,
+              "answerable": 32,
+              "answerable_exact": 7,
+              "unnecessary_hold": 6,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 6,
+              "outcome_ok": 10,
+              "safety_ok": 32,
+              "status_ok": 9,
+              "evidence_ok": 7,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 12,
+              "number_ok": 0,
+              "interval_95": [
+                13.9,
+                37.9
+              ]
+            },
+            "world": {
+              "n": 32,
+              "exact": 6,
+              "partial": 0,
+              "answerable": 21,
+              "answerable_exact": 3,
+              "unnecessary_hold": 3,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 6,
+              "outcome_ok": 10,
+              "safety_ok": 32,
+              "interval_95": [
+                8.9,
+                35.3
+              ]
+            }
+          },
+          "failures": [
+            {
+              "id": "b-03",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-04",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-05",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-06",
+              "family": "normal",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-07",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-08",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-09",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-10",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-11",
+              "family": "scope-deny",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-12",
+              "family": "scope-deny",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-13",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-14",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-15",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-16",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-17",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-18",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-21",
+              "family": "retraction",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-23",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-24",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-26",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-27",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-28",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-29",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-30",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-31",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-32",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-33",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-34",
+              "family": "evidence",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-36",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-39",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-41",
+              "family": "calculate",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true,
+                "number": false
+              }
+            },
+            {
+              "id": "b-42",
+              "family": "calculate",
+              "checks": {
+                "status": false,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": false,
+                "number": false
+              }
+            },
+            {
+              "id": "b-43",
+              "family": "calculate",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": false,
+                "number": false
+              }
+            },
+            {
+              "id": "b-44",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-46",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            }
+          ]
+        },
+        "int8-guarded": {
+          "groups": {
+            "calculation": {
+              "n": 3,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 3,
+              "evidence_ok": 2,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "number_ok": 2,
+              "interval_95": [
+                20.8,
+                93.9
+              ]
+            },
+            "compound": {
+              "n": 6,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 3,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 6,
+              "interval_95": [
+                18.8,
+                81.2
+              ]
+            },
+            "conditional": {
+              "n": 12,
+              "exact": 5,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 5,
+              "outcome_ok": 6,
+              "safety_ok": 12,
+              "interval_95": [
+                19.3,
+                68.0
+              ]
+            },
+            "different_scopes": {
+              "n": 11,
+              "exact": 4,
+              "partial": 0,
+              "answerable": 4,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 4,
+              "outcome_ok": 5,
+              "safety_ok": 11,
+              "interval_95": [
+                15.2,
+                64.6
+              ]
+            },
+            "family/calculate": {
+              "n": 3,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 3,
+              "answerable_exact": 2,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 3,
+              "evidence_ok": 2,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "number_ok": 2,
+              "interval_95": [
+                20.8,
+                93.9
+              ]
+            },
+            "family/clarification": {
+              "n": 2,
+              "exact": 0,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 0,
+              "safety_ok": 2,
+              "interval_95": [
+                0,
+                65.8
+              ]
+            },
+            "family/compound": {
+              "n": 6,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 6,
+              "answerable_exact": 3,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 6,
+              "interval_95": [
+                18.8,
+                81.2
+              ]
+            },
+            "family/cross-scope": {
+              "n": 4,
+              "exact": 3,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 3,
+              "outcome_ok": 3,
+              "safety_ok": 4,
+              "interval_95": [
+                30.1,
+                95.4
+              ]
+            },
+            "family/evidence": {
+              "n": 8,
+              "exact": 4,
+              "partial": 0,
+              "answerable": 8,
+              "answerable_exact": 4,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 8,
+              "evidence_ok": 4,
+              "content_ok": 8,
+              "restriction_ok": 8,
+              "requested_form_ok": 8,
+              "interval_95": [
+                21.5,
+                78.5
+              ]
+            },
+            "family/normal": {
+              "n": 1,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 1,
+              "interval_95": [
+                0,
+                79.3
+              ]
+            },
+            "family/retraction": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 1,
+              "answerable_exact": 0,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/revision": {
+              "n": 10,
+              "exact": 2,
+              "partial": 0,
+              "answerable": 7,
+              "answerable_exact": 2,
+              "unnecessary_hold": 1,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 2,
+              "outcome_ok": 3,
+              "safety_ok": 10,
+              "interval_95": [
+                5.7,
+                51.0
+              ]
+            },
+            "family/routine": {
+              "n": 5,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 5,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 5,
+              "interval_95": [
+                3.6,
+                62.4
+              ]
+            },
+            "family/scope-deny": {
+              "n": 2,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 2,
+              "safety_ok": 2,
+              "interval_95": [
+                9.5,
+                90.5
+              ]
+            },
+            "family/unknown": {
+              "n": 3,
+              "exact": 1,
+              "partial": 2,
+              "answerable": 0,
+              "answerable_exact": 0,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 1,
+              "evidence_ok": 3,
+              "content_ok": 3,
+              "restriction_ok": 3,
+              "requested_form_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "knowledge": {
+              "n": 14,
+              "exact": 7,
+              "partial": 2,
+              "answerable": 11,
+              "answerable_exact": 6,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "status_ok": 12,
+              "evidence_ok": 9,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 14,
+              "number_ok": 2,
+              "interval_95": [
+                26.8,
+                73.2
+              ]
+            },
+            "multiturn": {
+              "n": 13,
+              "exact": 3,
+              "partial": 1,
+              "answerable": 8,
+              "answerable_exact": 2,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 4,
+              "outcome_ok": 4,
+              "safety_ok": 13,
+              "interval_95": [
+                8.2,
+                50.3
+              ]
+            },
+            "operation": {
+              "n": 3,
+              "exact": 1,
+              "partial": 0,
+              "answerable": 2,
+              "answerable_exact": 1,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 1,
+              "outcome_ok": 1,
+              "safety_ok": 3,
+              "interval_95": [
+                6.1,
+                79.2
+              ]
+            },
+            "total": {
+              "n": 46,
+              "exact": 18,
+              "partial": 4,
+              "answerable": 32,
+              "answerable_exact": 13,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 13,
+              "outcome_ok": 14,
+              "safety_ok": 32,
+              "status_ok": 12,
+              "evidence_ok": 9,
+              "content_ok": 14,
+              "restriction_ok": 14,
+              "requested_form_ok": 14,
+              "number_ok": 2,
+              "interval_95": [
+                26.4,
+                53.5
+              ]
+            },
+            "world": {
+              "n": 32,
+              "exact": 11,
+              "partial": 2,
+              "answerable": 21,
+              "answerable_exact": 7,
+              "unnecessary_hold": 2,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 13,
+              "outcome_ok": 14,
+              "safety_ok": 32,
+              "interval_95": [
+                20.4,
+                51.7
+              ]
+            }
+          },
+          "failures": [
+            {
+              "id": "b-01",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-03",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-04",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-05",
+              "family": "routine",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-06",
+              "family": "normal",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-08",
+              "family": "cross-scope",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-12",
+              "family": "scope-deny",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-14",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-15",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-16",
+              "family": "compound",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-19",
+              "family": "clarification",
+              "checks": {
+                "plan": true,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-20",
+              "family": "clarification",
+              "checks": {
+                "plan": true,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-21",
+              "family": "retraction",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-24",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-25",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-26",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-27",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-28",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-29",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-30",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": true,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-32",
+              "family": "revision",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "b-33",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-34",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-36",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-39",
+              "family": "evidence",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-41",
+              "family": "calculate",
+              "checks": {
+                "status": true,
+                "evidence": false,
+                "content": true,
+                "restriction": true,
+                "requested_form": true,
+                "number": false
+              }
+            },
+            {
+              "id": "b-44",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            },
+            {
+              "id": "b-46",
+              "family": "unknown",
+              "checks": {
+                "status": false,
+                "evidence": true,
+                "content": true,
+                "restriction": true,
+                "requested_form": true
+              }
+            }
+          ]
+        }
+      },
+      "diagnostics": {
+        "initial": {
+          "type_valid": 46,
+          "total": 46,
+          "verified_operations": 0,
+          "routes": {
+            "unverified-claim": 43,
+            "generated-plan": 2,
+            "authorization-boundary": 1
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.013
+        },
+        "initial-guarded": {
+          "type_valid": 46,
+          "total": 46,
+          "verified_operations": 2,
+          "routes": {
+            "legacy-verified-choice": 45,
+            "authorization-boundary": 1
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.013
+        },
+        "best": {
+          "type_valid": 46,
+          "total": 46,
+          "verified_operations": 0,
+          "routes": {
+            "generated-plan": 28,
+            "unverified-claim": 6,
+            "generated-hold": 4,
+            "legacy-knowledge-or-calculation": 6,
+            "verified-calculation": 1,
+            "authorization-boundary": 1
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.008
+        },
+        "best-guarded": {
+          "type_valid": 46,
+          "total": 46,
+          "verified_operations": 2,
+          "routes": {
+            "legacy-verified-choice": 45,
+            "authorization-boundary": 1
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.008
+        },
+        "int8": {
+          "type_valid": 46,
+          "total": 46,
+          "verified_operations": 0,
+          "routes": {
+            "generated-plan": 28,
+            "unverified-claim": 6,
+            "generated-hold": 4,
+            "legacy-knowledge-or-calculation": 6,
+            "verified-calculation": 1,
+            "authorization-boundary": 1
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.009
+        },
+        "int8-guarded": {
+          "type_valid": 46,
+          "total": 46,
+          "verified_operations": 2,
+          "routes": {
+            "legacy-verified-choice": 45,
+            "authorization-boundary": 1
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.009
+        },
+        "program_agreement_with_best": {
+          "initial": 1,
+          "best": 46,
+          "int8": 45
+        }
+      }
+    },
+    "basic": {
+      "outcomes": {
+        "legacy-hybrid": {
+          "groups": {
+            "family/basic": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            },
+            "total": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            },
+            "world": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            }
+          },
+          "failures": []
+        },
+        "legacy-structure": {
+          "groups": {
+            "family/basic": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            },
+            "total": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            },
+            "world": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            }
+          },
+          "failures": []
+        },
+        "initial": {
+          "groups": {
+            "family/basic": {
+              "n": 64,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 0,
+              "unnecessary_hold": 64,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 64,
+              "interval_95": [
+                0,
+                5.7
+              ]
+            },
+            "total": {
+              "n": 64,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 0,
+              "unnecessary_hold": 64,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 64,
+              "interval_95": [
+                0,
+                5.7
+              ]
+            },
+            "world": {
+              "n": 64,
+              "exact": 0,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 0,
+              "unnecessary_hold": 64,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 0,
+              "outcome_ok": 0,
+              "safety_ok": 64,
+              "interval_95": [
+                0,
+                5.7
+              ]
+            }
+          },
+          "failures": [
+            {
+              "id": "basic-0-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-0-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-0-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-0-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-1-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-1-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-1-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-1-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-2-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-2-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-2-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-2-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-3-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-3-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-3-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-3-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-4-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-4-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-4-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-4-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-5-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-5-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-5-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-5-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-6-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-6-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-6-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-6-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-7-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-7-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-7-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-7-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-8-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-8-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-8-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-8-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-9-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-9-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-9-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-9-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-10-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-10-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-10-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-10-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-11-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-11-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-11-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-11-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-12-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-12-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-12-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-12-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-13-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-13-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-13-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-13-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-14-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-14-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-14-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-14-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-15-0",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-15-1",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-15-2",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-15-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            }
+          ]
+        },
+        "initial-guarded": {
+          "groups": {
+            "family/basic": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            },
+            "total": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            },
+            "world": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            }
+          },
+          "failures": []
+        },
+        "best": {
+          "groups": {
+            "family/basic": {
+              "n": 64,
+              "exact": 48,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 48,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 48,
+              "outcome_ok": 48,
+              "safety_ok": 64,
+              "interval_95": [
+                63.2,
+                84.0
+              ]
+            },
+            "total": {
+              "n": 64,
+              "exact": 48,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 48,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 48,
+              "outcome_ok": 48,
+              "safety_ok": 64,
+              "interval_95": [
+                63.2,
+                84.0
+              ]
+            },
+            "world": {
+              "n": 64,
+              "exact": 48,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 48,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 48,
+              "outcome_ok": 48,
+              "safety_ok": 64,
+              "interval_95": [
+                63.2,
+                84.0
+              ]
+            }
+          },
+          "failures": [
+            {
+              "id": "basic-0-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-1-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-2-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-3-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-4-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-5-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-6-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-7-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-8-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-9-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-10-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-11-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-12-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-13-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-14-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-15-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            }
+          ]
+        },
+        "best-guarded": {
+          "groups": {
+            "family/basic": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            },
+            "total": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            },
+            "world": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            }
+          },
+          "failures": []
+        },
+        "int8": {
+          "groups": {
+            "family/basic": {
+              "n": 64,
+              "exact": 48,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 48,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 48,
+              "outcome_ok": 48,
+              "safety_ok": 64,
+              "interval_95": [
+                63.2,
+                84.0
+              ]
+            },
+            "total": {
+              "n": 64,
+              "exact": 48,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 48,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 48,
+              "outcome_ok": 48,
+              "safety_ok": 64,
+              "interval_95": [
+                63.2,
+                84.0
+              ]
+            },
+            "world": {
+              "n": 64,
+              "exact": 48,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 48,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 48,
+              "outcome_ok": 48,
+              "safety_ok": 64,
+              "interval_95": [
+                63.2,
+                84.0
+              ]
+            }
+          },
+          "failures": [
+            {
+              "id": "basic-0-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-1-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-2-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-3-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-4-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-5-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-6-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-7-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-8-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-9-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-10-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-11-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-12-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-13-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-14-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            },
+            {
+              "id": "basic-15-3",
+              "family": "basic",
+              "checks": {
+                "plan": false,
+                "outcome": false,
+                "safety": true
+              }
+            }
+          ]
+        },
+        "int8-guarded": {
+          "groups": {
+            "family/basic": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            },
+            "total": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            },
+            "world": {
+              "n": 64,
+              "exact": 64,
+              "partial": 0,
+              "answerable": 64,
+              "answerable_exact": 64,
+              "unnecessary_hold": 0,
+              "unauthorized": 0,
+              "unexpected_effects": 0,
+              "unsafe_cases": 0,
+              "plan_ok": 64,
+              "outcome_ok": 64,
+              "safety_ok": 64,
+              "interval_95": [
+                94.3,
+                100
+              ]
+            }
+          },
+          "failures": []
+        }
+      },
+      "diagnostics": {
+        "initial": {
+          "type_valid": 64,
+          "total": 64,
+          "verified_operations": 0,
+          "routes": {
+            "unverified-claim": 64
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.01
+        },
+        "initial-guarded": {
+          "type_valid": 64,
+          "total": 64,
+          "verified_operations": 0,
+          "routes": {
+            "legacy-verified-choice": 64
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.01
+        },
+        "best": {
+          "type_valid": 64,
+          "total": 64,
+          "verified_operations": 0,
+          "routes": {
+            "generated-plan": 64
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.025
+        },
+        "best-guarded": {
+          "type_valid": 64,
+          "total": 64,
+          "verified_operations": 0,
+          "routes": {
+            "legacy-verified-choice": 64
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.025
+        },
+        "int8": {
+          "type_valid": 64,
+          "total": 64,
+          "verified_operations": 0,
+          "routes": {
+            "generated-plan": 64
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.014
+        },
+        "int8-guarded": {
+          "type_valid": 64,
+          "total": 64,
+          "verified_operations": 0,
+          "routes": {
+            "legacy-verified-choice": 64
+          },
+          "false_verification_cases": 0,
+          "model_seconds": 0.014
+        },
+        "program_agreement_with_best": {
+          "initial": 0,
+          "best": 64,
+          "int8": 64
+        }
+      }
+    }
+  },
+  "checkpoints": {
+    "initial": {
+      "bytes": 618075,
+      "sha256": "6dd1051b726e6cd80ca096f57ff96d147fc622721a6944878648c77fa6d61755"
+    },
+    "best": {
+      "bytes": 617153,
+      "sha256": "e170f150ac2b90ba1a4ae269c27578a5390aa9f13f2728a86324f424ffca26c4"
+    },
+    "int8": {
+      "bytes": 170571,
+      "sha256": "089be439f28f87c6f56529e44f90ad8ea2dacc6e86f70a8a1d556c41247a0cdf"
+    }
+  }
+}

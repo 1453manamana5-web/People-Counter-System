@@ -1,0 +1,26 @@
+{
+  "legacy_audited_common": {
+    "n": 504,
+    "exact": {
+      "factorized-ruri": 75,
+      "factorized-audited": 109,
+      "factorized-lexical": 43
+    }
+  },
+  "legacy_development_only": {
+    "n": 102,
+    "exact": {
+      "factorized-ruri": 66,
+      "factorized-audited": 66,
+      "factorized-lexical": 37
+    }
+  },
+  "audited_curated": {
+    "n": 23,
+    "exact": {
+      "factorized-ruri": 9,
+      "factorized-audited": 12,
+      "factorized-lexical": 1
+    }
+  }
+}

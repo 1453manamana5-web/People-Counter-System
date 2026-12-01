@@ -1,0 +1,20 @@
+{
+  "cases": 30,
+  "total_turns": 36,
+  "normalization": "NFKC, casefold, strip all whitespace and terminal Japanese/ASCII sentence punctuation",
+  "holdout_sha256": "64b44683458eab22d3169b9ad6f14380a7ad3ef9e72231cf54ca02645f9b1f31",
+  "sources": {
+    "train": {
+      "episodes": 13310,
+      "matching_episode_ids": [],
+      "matching_final_turn_ids": [],
+      "matching_individual_turns": []
+    },
+    "dev": {
+      "episodes": 527,
+      "matching_episode_ids": [],
+      "matching_final_turn_ids": [],
+      "matching_individual_turns": []
+    }
+  }
+}

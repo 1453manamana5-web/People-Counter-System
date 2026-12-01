@@ -1,0 +1,30 @@
+{
+  "source_resume_sha256": "414cd006a2b042638d4c62720991956e8f40e51ebff6427b77484131d385aae6",
+  "epoch_resumed_from": 14,
+  "epochs_restored": 15,
+  "continued_epoch": {
+    "epoch": 15,
+    "mean_loss": 0.0182275258351204,
+    "dev": {
+      "all": {
+        "n": 527,
+        "exact": 87
+      },
+      "authored-forms": {
+        "n": 2,
+        "exact": 2
+      },
+      "curated-dev-2026-12": {
+        "n": 23,
+        "exact": 12
+      },
+      "synthetic": {
+        "n": 502,
+        "exact": 73
+      }
+    },
+    "unique_draws": 5949,
+    "elapsed_seconds": 5.91
+  },
+  "selection_unchanged": true
+}

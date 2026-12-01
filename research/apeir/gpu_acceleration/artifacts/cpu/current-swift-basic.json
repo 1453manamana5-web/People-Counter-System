@@ -1,0 +1,1161 @@
+{
+  "denominator": 64,
+  "text_contains_expected_value_and_unit": 64,
+  "mode": "current-main Swift offline Core",
+  "raw": [
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。入場 9回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。退場 9回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 3回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 3回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 4回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 4回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 5回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 5回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 6回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 5回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 1人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。入場 3回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。退場 2回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。現在の滞在 1人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 8回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 8回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 9回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 9回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 10回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 9回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 1人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 11回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 11回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。入場 8回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。退場 8回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 13回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 13回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 3回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 2回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 1人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 4回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 4回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。入場 5回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。退場 5回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（本番）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。"
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "entries",
+          "role": "in",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。入場 13回（再入場を含む）。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "exits",
+          "role": "out",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。退場 13回。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "occupancy",
+          "focus": false,
+          "readOnly": false
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "仮想開催日（試験）。現在の滞在 0人。 "
+      ],
+      "operationProposals": 0
+    },
+    {
+      "plans": [
+        {
+          "intent": "stations",
+          "deliverable": "pending-records",
+          "role": "out",
+          "focus": false,
+          "readOnly": true
+        }
+      ],
+      "dependencies": [],
+      "guides": [
+        null
+      ],
+      "answers": [
+        "出口の未同期は 0件です（端末の最新報告）。\n出口ではカメラ異常も報告されています。"
+      ],
+      "operationProposals": 0
+    }
+  ],
+  "source_commit": "bbe1ffc4f893fff63c62895291f564056657cd52",
+  "verified_source_blobs": 302
+}

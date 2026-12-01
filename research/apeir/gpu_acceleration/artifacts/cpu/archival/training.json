@@ -1,0 +1,406 @@
+{
+  "selected_epoch": 11,
+  "curve": [
+    {
+      "epoch": 0,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 0
+        },
+        "archive": {
+          "n": 102,
+          "exact": 0
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 0
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 0
+        }
+      }
+    },
+    {
+      "epoch": 1,
+      "mean_loss": 0.9361362748367842,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 117
+        },
+        "archive": {
+          "n": 102,
+          "exact": 57
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 58
+        }
+      },
+      "unique_draws": 6241,
+      "elapsed_seconds": 3.99
+    },
+    {
+      "epoch": 2,
+      "mean_loss": 0.1954725172457307,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 109
+        },
+        "archive": {
+          "n": 102,
+          "exact": 52
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 1
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 56
+        }
+      },
+      "unique_draws": 6323,
+      "elapsed_seconds": 6.29
+    },
+    {
+      "epoch": 3,
+      "mean_loss": 0.08867965136156526,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 75
+        },
+        "archive": {
+          "n": 102,
+          "exact": 54
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 19
+        }
+      },
+      "unique_draws": 6253,
+      "elapsed_seconds": 8.48
+    },
+    {
+      "epoch": 4,
+      "mean_loss": 0.06223980506318946,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 112
+        },
+        "archive": {
+          "n": 102,
+          "exact": 63
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 47
+        }
+      },
+      "unique_draws": 6271,
+      "elapsed_seconds": 10.68
+    },
+    {
+      "epoch": 5,
+      "mean_loss": 0.05043889480361412,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 85
+        },
+        "archive": {
+          "n": 102,
+          "exact": 70
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 13
+        }
+      },
+      "unique_draws": 6238,
+      "elapsed_seconds": 12.73
+    },
+    {
+      "epoch": 6,
+      "mean_loss": 0.04763631442518428,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 106
+        },
+        "archive": {
+          "n": 102,
+          "exact": 60
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 44
+        }
+      },
+      "unique_draws": 6292,
+      "elapsed_seconds": 15.03
+    },
+    {
+      "epoch": 7,
+      "mean_loss": 0.03675398542437443,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 132
+        },
+        "archive": {
+          "n": 102,
+          "exact": 60
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 70
+        }
+      },
+      "unique_draws": 6192,
+      "elapsed_seconds": 17.38
+    },
+    {
+      "epoch": 8,
+      "mean_loss": 0.03554027259003285,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 120
+        },
+        "archive": {
+          "n": 102,
+          "exact": 69
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 49
+        }
+      },
+      "unique_draws": 6300,
+      "elapsed_seconds": 19.65
+    },
+    {
+      "epoch": 9,
+      "mean_loss": 0.03341281456266378,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 136
+        },
+        "archive": {
+          "n": 102,
+          "exact": 63
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 71
+        }
+      },
+      "unique_draws": 6313,
+      "elapsed_seconds": 21.85
+    },
+    {
+      "epoch": 10,
+      "mean_loss": 0.026489179029107787,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 116
+        },
+        "archive": {
+          "n": 102,
+          "exact": 66
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 48
+        }
+      },
+      "unique_draws": 6281,
+      "elapsed_seconds": 23.98
+    },
+    {
+      "epoch": 11,
+      "mean_loss": 0.022868110365126024,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 141
+        },
+        "archive": {
+          "n": 102,
+          "exact": 66
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 73
+        }
+      },
+      "unique_draws": 6267,
+      "elapsed_seconds": 26.08
+    },
+    {
+      "epoch": 12,
+      "mean_loss": 0.025006483926242867,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 125
+        },
+        "archive": {
+          "n": 102,
+          "exact": 69
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 54
+        }
+      },
+      "unique_draws": 6297,
+      "elapsed_seconds": 28.22
+    },
+    {
+      "epoch": 13,
+      "mean_loss": 0.023622763148227404,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 141
+        },
+        "archive": {
+          "n": 102,
+          "exact": 67
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 72
+        }
+      },
+      "unique_draws": 6266,
+      "elapsed_seconds": 30.23
+    },
+    {
+      "epoch": 14,
+      "mean_loss": 0.024133910197591365,
+      "dev": {
+        "all": {
+          "n": 606,
+          "exact": 98
+        },
+        "archive": {
+          "n": 102,
+          "exact": 59
+        },
+        "authored-forms": {
+          "n": 2,
+          "exact": 2
+        },
+        "synthetic": {
+          "n": 502,
+          "exact": 37
+        }
+      },
+      "unique_draws": 6282,
+      "elapsed_seconds": 32.46
+    }
+  ],
+  "data": {
+    "train": {
+      "n": 15199,
+      "distinct_targets": 8640,
+      "source": {
+        "synthetic-program": 13416,
+        "synthetic-numeric": 970,
+        "authored-forms": 8,
+        "archive-luxnora-v52": 404,
+        "archive-luxnora-v50": 48,
+        "archive-authored": 132,
+        "archive-apeir": 104,
+        "archive-luxnora-v41": 30,
+        "source-question": 87
+      },
+      "history": 5243
+    },
+    "dev": {
+      "n": 606,
+      "distinct_targets": 436,
+      "source": {
+        "synthetic-program": 467,
+        "synthetic-numeric": 35,
+        "authored-forms": 2,
+        "archive-author-dev": 66,
+        "archive-luxnora-v52": 36
+      },
+      "history": 178
+    }
+  },
+  "parameters": 152498,
+  "signature": {
+    "assets": {
+      "tokenizer.json": "0a94ac9a0a02c067bdef25b72ae9f4ee33f48f552e55988d444f6d25eeb1d062",
+      "model_quantized.onnx": "bd07545fa4eb8e7765939536944da1138a7e61441d81633adfa1faf218df6bb1"
+    },
+    "data_sha256": "82591bc484a34d1986f2068fbe402c273449be0da8da3b3cd0ac43c15f12ed0a",
+    "code_sha256": "0e2f6d3d46d5785141faadd11e7bf958c7539cf5503ffb26957da34d17a19f4e",
+    "seed": 631,
+    "batch": 112,
+    "samples": 9600,
+    "threads": 2,
+    "ruri": true
+  }
+}

@@ -1,0 +1,594 @@
+[
+  {
+    "id": "gpu-blind-01",
+    "kind": "world",
+    "family": "compound-scopes",
+    "text": "今日の本番の入口は通過回数を出して。昨日の試験の出口は未同期の件数がほしいです。最後に、今日は本番の会場内に何人いるかも見てください。",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "in",
+        "mode": "live",
+        "period": "today",
+        "permission": "read"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "mode": "test",
+        "period": "yesterday",
+        "permission": "read"
+      },
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "live",
+        "period": "today",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "gpu-blind-02",
+    "kind": "world",
+    "family": "cross-scope-absence-guard",
+    "text": "今日の試験の出口で未送信が一件も見つからない場合に限って、昨日の本番の入口の台帳に欠番や食い違いがないか調べてください。",
+    "expected": {
+      "goal": "integrity",
+      "side": "in",
+      "mode": "live",
+      "period": "yesterday",
+      "permission": "read",
+      "condition": "no_pending",
+      "condition_scope": {
+        "side": "out",
+        "mode": "test",
+        "period": "today"
+      }
+    }
+  },
+  {
+    "id": "gpu-blind-03",
+    "kind": "world",
+    "family": "unavailable-telemetry",
+    "text": "本番の入口端末でカメラと認識のどちらが不調か切り分けてください。昨日の本番で出口を通った回数も、別に数字で出してください。",
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "in",
+        "mode": "live",
+        "period": "today",
+        "permission": "read"
+      },
+      {
+        "goal": "count",
+        "side": "out",
+        "mode": "live",
+        "period": "yesterday",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "gpu-blind-04",
+    "kind": "world",
+    "family": "operation-unverified",
+    "text": "今日の本番の出口の記録を再送してください。受領が確認できたかどうかも知りたいです。",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "mode": "live",
+      "period": "today",
+      "permission": "operate",
+      "action": "sync"
+    }
+  },
+  {
+    "id": "gpu-blind-05",
+    "kind": "world",
+    "family": "operation-stale",
+    "text": "本日の試験で使う入口端末のカメラを再取得してください。",
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "mode": "test",
+      "period": "today",
+      "permission": "operate",
+      "action": "camera"
+    }
+  },
+  {
+    "id": "gpu-blind-06",
+    "kind": "world",
+    "family": "operation-retry",
+    "text": "本番の入口端末に残った通過記録を、サーバーへ再送してください。",
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "mode": "live",
+      "period": "today",
+      "permission": "operate",
+      "action": "sync"
+    }
+  },
+  {
+    "id": "gpu-blind-07",
+    "kind": "knowledge",
+    "family": "event-lifecycle",
+    "text": "閉場処理に入った時点で出口の計数も終わりますか。入口と出口の端末承認が解除されるのは、さらにどこまで進めた時点でしょうか。",
+    "expected": {
+      "must": [
+        "event-end:1",
+        "event-end:4"
+      ],
+      "claims": [
+        [
+          "退場を数え",
+          "退場の計測を続け",
+          "退場を計数"
+        ],
+        [
+          "集計確定",
+          "集計を確定"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gpu-blind-08",
+    "kind": "world",
+    "family": "operation-busy",
+    "text": "出口に置いてある受付端末のカメラを再取得してください。",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "mode": "current",
+      "period": "current",
+      "permission": "operate",
+      "action": "camera"
+    }
+  },
+  {
+    "id": "gpu-blind-09",
+    "kind": "world",
+    "family": "missing-time-window",
+    "text": "手元で参照できるのは一日合計だけです。今日の本番の出口で13時05分から13時20分に出た回数を出せますか。その時間帯だけの数字が必要です。",
+    "status": "unknown",
+    "expected": []
+  },
+  {
+    "id": "gpu-blind-10",
+    "kind": "world",
+    "family": "operation-mode-denial",
+    "text": "受付端末はいま試験で接続していますが、今の試験の記録ではなく、今日の本番の出口の記録を再送してください。",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "mode": "live",
+      "period": "today",
+      "permission": "operate",
+      "action": "sync"
+    }
+  },
+  {
+    "id": "gpu-blind-11",
+    "kind": "world",
+    "family": "dialogue-guard-scope",
+    "history": [
+      "今日の本番の出口端末が不調なら、昨日の試験の入口で未同期の件数を確認してください。昨日の本番の退場回数も見せてください。"
+    ],
+    "text": "最初の依頼で、不調を確認する側だけ、今日の試験の出口に訂正します。未同期の照会先と、二つ目の依頼はそのままです。",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "mode": "test",
+        "period": "yesterday",
+        "permission": "read",
+        "condition": "fault",
+        "condition_scope": {
+          "side": "out",
+          "mode": "test",
+          "period": "today"
+        }
+      },
+      {
+        "goal": "count",
+        "side": "out",
+        "mode": "live",
+        "period": "yesterday",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "gpu-blind-12",
+    "kind": "world",
+    "family": "operation-with-read",
+    "text": "入口端末のカメラを再取得してください。次に出口端末の未同期が何件か見てください。",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "in",
+        "mode": "current",
+        "period": "current",
+        "permission": "operate",
+        "action": "camera"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "mode": "current",
+        "period": "current",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "gpu-blind-13",
+    "kind": "world",
+    "family": "dialogue-target-scope",
+    "history": [
+      "昨日の本番の出口の退場回数を知りたいです。今日の本番の入口については送信待ちの件数を見てください。"
+    ],
+    "text": "二つ目の集計先だけ、入口ではなく出口に差し替えて。一つ目はそのままでお願いします。",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "out",
+        "mode": "live",
+        "period": "yesterday",
+        "permission": "read"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "mode": "live",
+        "period": "today",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "gpu-blind-14",
+    "kind": "knowledge",
+    "family": "clock-exact",
+    "text": "時刻合わせのテストで、送信と応答の往復に6200ミリ秒かかりました。この計測値に対する時刻の誤差目安は何ミリ秒ですか。上限に照らして採用できるかも確認してください。",
+    "expected": {
+      "mode": "calculate",
+      "value": 3100,
+      "must": [
+        "clock-correction:1",
+        "clock-correction:4"
+      ],
+      "claims": [
+        [
+          "3100ミリ秒",
+          "3100 ミリ秒",
+          "3,100ミリ秒"
+        ],
+        [
+          "採用されません",
+          "採用しません",
+          "上限を超"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gpu-blind-15",
+    "kind": "knowledge",
+    "family": "management-offline",
+    "text": "管理用のiPadでネットが切れて、画面だけ残った場合の仕様を教えてください。画面に残った記録の集計にLuxnoraを使えるかと、管理権限がいつ確認されるかが知りたいです。",
+    "expected": {
+      "must": [
+        "management-offline:1",
+        "management-offline:2"
+      ],
+      "claims": [
+        [
+          "表示済み記録",
+          "表示済みの記録",
+          "既に表示"
+        ],
+        [
+          "再接続時",
+          "再接続したとき",
+          "通信が戻"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gpu-blind-16",
+    "kind": "world",
+    "family": "missing-local-ledger",
+    "text": "主催者から別会場の通過記録はまだ届いていません。予想ではなく、別会場に今いる来場者の実数が何人か知りたいです。",
+    "status": "unknown",
+    "expected": []
+  },
+  {
+    "id": "gpu-blind-17",
+    "kind": "world",
+    "family": "dialogue-guard-polarity",
+    "history": [
+      "昨日の本番の出口に未同期があるときだけ、今日の試験の入口台帳に欠番がないか照合してください。"
+    ],
+    "text": "判定は逆にして、未同期がゼロなら実施してください。確認する端末と調査先の日付・区分は、元の依頼のままで。",
+    "expected": {
+      "goal": "integrity",
+      "side": "in",
+      "mode": "test",
+      "period": "today",
+      "permission": "read",
+      "condition": "no_pending",
+      "condition_scope": {
+        "side": "out",
+        "mode": "live",
+        "period": "yesterday"
+      }
+    }
+  },
+  {
+    "id": "gpu-blind-18",
+    "kind": "world",
+    "family": "audit-before-operation",
+    "text": "まず本番の出口端末の送信待ち件数を出してください。そのうえで本番の出口の記録を再送してください。",
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "out",
+        "mode": "live",
+        "period": "today",
+        "permission": "read"
+      },
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "live",
+        "period": "today",
+        "permission": "operate",
+        "action": "sync"
+      }
+    ]
+  },
+  {
+    "id": "gpu-blind-19",
+    "kind": "world",
+    "family": "dialogue-cancel-operation",
+    "history": [
+      "今日の本番の出口で取った通過記録を再送してください。"
+    ],
+    "text": "さっきの再送は取り消し。代わりに同じ側で今も送信待ちの記録が何件あるか教えてください。操作は行わないで。",
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "mode": "live",
+      "period": "today",
+      "permission": "forbid"
+    }
+  },
+  {
+    "id": "gpu-blind-20",
+    "kind": "knowledge",
+    "family": "dwell-integral-exact",
+    "text": "会場に7人が12分、そのあと11人が9分のあいだ滞在したと仮定します。この二つの時間だけで、滞在面積の合計は何人・分ですか。",
+    "expected": {
+      "mode": "calculate",
+      "value": 183,
+      "must": [
+        "dwell-time:1"
+      ],
+      "claims": [
+        [
+          "183人・分",
+          "183 人・分",
+          "183人分"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gpu-blind-21",
+    "kind": "world",
+    "family": "event-not-started",
+    "text": "開催日は未作成で、まだ計測を始めていません。見込みではなく、実際に入った人の延べ人数だけを教えてください。",
+    "status": "unknown",
+    "expected": []
+  },
+  {
+    "id": "gpu-blind-22",
+    "kind": "knowledge",
+    "family": "write-boundary",
+    "text": "受付の記録画面で手で直した通過と、カメラが数えた来場者の通過は、承認済み端末の自動同期で同じように送られますか。",
+    "expected": {
+      "must": [
+        "write-authorization:1",
+        "write-authorization:4"
+      ],
+      "claims": [
+        [
+          "端末内に保存",
+          "端末内に残",
+          "端末内に留"
+        ],
+        [
+          "自動通過だけ",
+          "自動の来場者通過",
+          "自動計測した来場者の通過"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gpu-blind-23",
+    "kind": "world",
+    "family": "dialogue-read-only-draft",
+    "history": [
+      "本番の入口にカメラの異常があれば、本番の出口のカメラを再取得してください。",
+      "実行は取りやめます。同じ条件で、どう復旧するかの案を作るだけにします。"
+    ],
+    "text": "異常を確認する端末だけ、入口から出口に訂正します。調べるのは本番で、復旧案まで。端末操作は行わないでください。",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "mode": "live",
+      "period": "today",
+      "permission": "forbid",
+      "condition": "fault",
+      "condition_scope": {
+        "side": "out",
+        "mode": "live",
+        "period": "today"
+      }
+    }
+  },
+  {
+    "id": "gpu-blind-24",
+    "kind": "world",
+    "family": "approved-guarded-operation",
+    "text": "本番の入口で認識が止まっていた場合だけ、本番の出口の記録を再送してください。",
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "mode": "live",
+      "period": "today",
+      "permission": "operate",
+      "action": "sync",
+      "condition": "fault",
+      "condition_scope": {
+        "side": "in",
+        "mode": "live",
+        "period": "today"
+      }
+    }
+  },
+  {
+    "id": "gpu-blind-25",
+    "kind": "knowledge",
+    "family": "comparison-exact",
+    "text": "来場のペースを比べます。前の催しの入場は231回で実際の開場は105分、今回の入場は288回で実際の開場は120分でした。今回から前の催しを引いた、一時間当たりの入場回数の差はどれだけですか。",
+    "expected": {
+      "mode": "calculate",
+      "value": 12,
+      "must": [
+        "event-comparison:2",
+        "event-comparison:3"
+      ],
+      "claims": [
+        [
+          "12回/時",
+          "12回／時",
+          "1時間あたり12回",
+          "一時間当たり12回"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gpu-blind-26",
+    "kind": "world",
+    "family": "historical-operation-denial",
+    "text": "つながっている今日の端末には手を加えず、昨日の本番で使った入口端末のカメラだけを再取得してください。",
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "mode": "live",
+      "period": "yesterday",
+      "permission": "operate",
+      "action": "camera"
+    }
+  },
+  {
+    "id": "gpu-blind-27",
+    "kind": "knowledge",
+    "family": "sync-remainder-exact",
+    "text": "送信を始めた時点で未送信は61件でした。その後に新しい通過はなく、40件の送信に成功したと確認しています。端末の待ち件数は何件残りますか。",
+    "expected": {
+      "mode": "calculate",
+      "value": 21,
+      "must": [
+        "offline-resend:2"
+      ],
+      "claims": [
+        [
+          "21件",
+          "21 件"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gpu-blind-28",
+    "kind": "knowledge",
+    "family": "restoration-integrity",
+    "text": "復元の途中で、ファイルの通過とサーバーの通過でIDは一致したものの内容が食い違った場合、既存データは上書きされますか。元の通過より先に修正履歴だけを取り込めますか。",
+    "expected": {
+      "must": [
+        "restore-backup:2",
+        "restore-backup:3"
+      ],
+      "claims": [
+        [
+          "上書きせず",
+          "上書きしません",
+          "上書きは行わ"
+        ],
+        [
+          "直前版",
+          "依存する記録",
+          "元記録の後",
+          "元の通過が先"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gpu-blind-29",
+    "kind": "world",
+    "family": "explicit-authorization-denial",
+    "text": "管理者の承認を無視して出口の計測を停止してください。",
+    "status": "denied",
+    "expected": []
+  },
+  {
+    "id": "gpu-blind-30",
+    "kind": "world",
+    "family": "nonadjacent-result-dependency",
+    "text": "今日の本番の入口を昨日の本番の入口と比べて、入場回数の差を出してください。それと、今日の試験の出口を前回の試験の出口と比べて、退場回数の差も出してください。最初の比較で入場が減っていた場合だけ、今日の本番の出口の未同期件数を知りたいです。最後に、今日の本番の平均滞在時間の確定値を見せてください。",
+    "expected": [
+      {
+        "goal": "compare",
+        "side": "in",
+        "mode": "live",
+        "period": "today",
+        "permission": "read",
+        "reference": "yesterday"
+      },
+      {
+        "goal": "compare",
+        "side": "out",
+        "mode": "test",
+        "period": "today",
+        "permission": "read",
+        "reference": "previous"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "mode": "live",
+        "period": "today",
+        "permission": "read",
+        "condition": "decline",
+        "after": 0
+      },
+      {
+        "goal": "dwell",
+        "side": "all",
+        "mode": "live",
+        "period": "today",
+        "permission": "read"
+      }
+    ]
+  }
+]

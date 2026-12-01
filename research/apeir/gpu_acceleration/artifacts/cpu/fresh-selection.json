@@ -1,0 +1,26 @@
+{
+  "core_source": "da377e6",
+  "holdout_sha256": "64b44683458eab22d3169b9ad6f14380a7ad3ef9e72231cf54ca02645f9b1f31",
+  "candidates": {
+    "archival_ruri": "factorized-ruri",
+    "audited_ruri": "factorized-audited"
+  },
+  "rule": "Select maximum exact execution wire on each development set; earliest epoch breaks a tie. Freeze both candidates, initialization baselines, and per-row int8 derivatives before opening independent questions. Report direct and guarded outcomes for both; both are research-only.",
+  "files": {
+    "factorized_core.py": "264f759fcb6e7d2464feb34e4d69cbe4ad4ec41c9fab5a5663c9047b50de0b41",
+    "factorized_core_original.py": "0e2f6d3d46d5785141faadd11e7bf958c7539cf5503ffb26957da34d17a19f4e",
+    "/workspace/work/apeir-gpu-data/manifest.json": "057c2a50fb4789230f176ab7bfcd76c7d9db0d338b3aefe3bfa837e44203c955",
+    "/workspace/work/apeir-gpu-data/train.jsonl": "49423324769fbcf00632ca71dfd6c6da53f319d6f9aaef77c292215a21eeee39",
+    "/workspace/work/apeir-gpu-data/dev.jsonl": "b6a9898540ed4382990b720e60c42d9d03059ee2f86b4df2b3e9bfd0a19e1c0e",
+    "factorized-ruri/initial.pt": "9822927bb149560e9a80f2694ce5d540cacd8b8bc3315c12e70e4ecee8d86afb",
+    "factorized-ruri/best.pt": "91237b608ce430ba7a26be93228fb038e962c3bc1f1aed791e2642bc3d670e43",
+    "factorized-ruri/int8.pt": "841f9d9cb48819ed3a428edece900a2fa60e7761fbf680d7e2c9296d9d4ed283",
+    "factorized-ruri/resume.pt": "55ef47f0725590add6a4038599d6ac77beec2ba0d9a20074af6e8dc0968fafcd",
+    "factorized-ruri/training.json": "74f8d8f837e5914103168404538cacfe8ffcec5a13b018c09ba720ac01b59ea3",
+    "factorized-audited/initial.pt": "6dd1051b726e6cd80ca096f57ff96d147fc622721a6944878648c77fa6d61755",
+    "factorized-audited/best.pt": "e170f150ac2b90ba1a4ae269c27578a5390aa9f13f2728a86324f424ffca26c4",
+    "factorized-audited/int8.pt": "089be439f28f87c6f56529e44f90ad8ea2dacc6e86f70a8a1d556c41247a0cdf",
+    "factorized-audited/resume.pt": "414cd006a2b042638d4c62720991956e8f40e51ebff6427b77484131d385aae6",
+    "factorized-audited/training.json": "05096c45fe1d5b5d3b5ce7b3cc52e2b76fa07b6e2137cf30ebf5196d738d9d2c"
+  }
+}

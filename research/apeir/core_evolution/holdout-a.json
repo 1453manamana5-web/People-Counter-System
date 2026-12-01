@@ -1,0 +1,827 @@
+[
+  {
+    "id": "cora-01",
+    "kind": "knowledge",
+    "family": "bridge-after-interruption",
+    "text": "ネットが切れていて端末に残った分は、回線が戻っただけで送信完了と見なせるんでしょうか。端末の何を見ればいいですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "offline-resend:1",
+        "station-health:1"
+      ]
+    }
+  },
+  {
+    "id": "cora-02",
+    "kind": "knowledge",
+    "family": "split-and-repeat",
+    "text": "一度に送る記録の上限と、応答だけ取りこぼしたときに同一の記録を送り直しても増えない条件を知りたい。",
+    "history": [],
+    "expected": {
+      "must": [
+        "offline-resend:2",
+        "offline-resend:3"
+      ]
+    }
+  },
+  {
+    "id": "cora-03",
+    "kind": "knowledge",
+    "family": "entered-during-queue-drain",
+    "text": "送信が走っている間に計測された通過について、その回の送信に入るかと、後から通信に失敗した場合の保存先を教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "local-storage:5",
+        "capture-offline:4"
+      ]
+    }
+  },
+  {
+    "id": "cora-04",
+    "kind": "knowledge",
+    "family": "certificate-and-setup",
+    "text": "受付機を事前に準備してから圏外に持っていきます。オフライン準備に必要な資産と、端末が保存済み承認を使える条件を分けて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "capture-offline:1",
+        "station-approval-cache:1"
+      ]
+    }
+  },
+  {
+    "id": "cora-05",
+    "kind": "knowledge",
+    "family": "camera-active-setup",
+    "text": "カメラを回しながら受付のオフライン準備をできるか確認したいです。準備しておけば再起動時にも計測に戻れるかも教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "capture-offline:2",
+        "capture-offline:3"
+      ]
+    }
+  },
+  {
+    "id": "cora-06",
+    "kind": "knowledge",
+    "family": "role-not-cached-command",
+    "text": "同じ本体で入口から出口へ切り替え中です。変更の前提と、切り替える前に発行した遠隔コマンドが同じ対象扱いになるかを確認したい。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-assignment:2",
+        "remote-diagnostics:4"
+      ]
+    }
+  },
+  {
+    "id": "cora-07",
+    "kind": "knowledge",
+    "family": "assign-from-pending",
+    "text": "未申請の受付機に申請を出させ、審査待ちの状態から出口として使用するまでの受付側・管理側の手順を知りたいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-enrollment:2",
+        "station-enrollment:3"
+      ]
+    }
+  },
+  {
+    "id": "cora-08",
+    "kind": "knowledge",
+    "family": "blocked-versus-local",
+    "text": "前に承認された受付でも、オフラインで計測できない条件はありますか。端末内の保存が失敗した場合の扱いも教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-approval-cache:2",
+        "local-storage:4"
+      ]
+    }
+  },
+  {
+    "id": "cora-09",
+    "kind": "knowledge",
+    "family": "allocation-conflicts",
+    "text": "一つの入口に二台を割り当てようとしています。交代するときの条件と、受付側からどの来場方向へ送信できるかをそれぞれ教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-assignment:1",
+        "write-authorization:1"
+      ]
+    }
+  },
+  {
+    "id": "cora-10",
+    "kind": "knowledge",
+    "family": "admin-local-chart",
+    "text": "管理画面を開いている途中で切断されました。手元に残った記録の表示と、管理側のオンライン認証の扱いを分けて教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "management-offline:1",
+        "management-offline:2"
+      ]
+    }
+  },
+  {
+    "id": "cora-11",
+    "kind": "knowledge",
+    "family": "restore-review",
+    "text": "復元したとき、バックアップと現在の台帳で同じIDの内容が異なる行はどうなりますか。取り込み後の確認手順もお願いします。",
+    "history": [],
+    "expected": {
+      "must": [
+        "restore-backup:2",
+        "restore-backup:5"
+      ]
+    }
+  },
+  {
+    "id": "cora-12",
+    "kind": "knowledge",
+    "family": "restore-parent-and-export",
+    "text": "元の通過が見つからない訂正を含むバックアップがあります。復元順と、作業前に手元の台帳を失わないための手順を教えて。",
+    "history": [],
+    "expected": {
+      "must": [
+        "restore-backup:3",
+        "restore-backup:4"
+      ]
+    }
+  },
+  {
+    "id": "cora-13",
+    "kind": "knowledge",
+    "family": "time-correction-filter",
+    "text": "サーバーと受付の時計がずれています。往復の時刻を何の基準にして補正するかと、補正したら開場前になる通過を集計へ入れるかを知りたいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "clock-correction:1",
+        "clock-correction:3"
+      ]
+    }
+  },
+  {
+    "id": "cora-14",
+    "kind": "knowledge",
+    "family": "deadline-then-end",
+    "text": "閉場後に退出する来場者はいつまで数えますか。開催日を終了させた後、入り口の承認や残った記録はどう扱いますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-end:1",
+        "event-end:2"
+      ]
+    }
+  },
+  {
+    "id": "cora-15",
+    "kind": "knowledge",
+    "family": "competing-edit-consistency",
+    "text": "端末の連番が一箇所飛んでおり、別の通過の修正も二つに分かれています。両方を同じ種類の問題として扱うのでしょうか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "ledger-diagnostics:2",
+        "record-ledger:4"
+      ]
+    }
+  },
+  {
+    "id": "cora-16",
+    "kind": "knowledge",
+    "family": "preview-and-trust",
+    "text": "集計の予測が開場中なのに出ないときの条件を知りたいです。それと受付端末の報告が古い場合、正常表示を現在の実値扱いしていいですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "crowd-forecast:1",
+        "station-health:3"
+      ]
+    }
+  },
+  {
+    "id": "cora-17",
+    "kind": "knowledge",
+    "family": "detect-and-verify",
+    "text": "二つの判定線をまたいだ場合に一通過になる条件は何ですか。カメラ復旧時も一度映っただけで計測できたと判断していいですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "crossing-logic:1",
+        "station-recovery:2"
+      ]
+    }
+  },
+  {
+    "id": "cora-18",
+    "kind": "knowledge",
+    "family": "scope-and-auth",
+    "text": "試験中の履歴を管理者が手作業で直したいです。修正に必要な権限と、本番集計まで変わるかの二点を確認してください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "write-authorization:2",
+        "operation-scope:3"
+      ]
+    }
+  },
+  {
+    "id": "cora-19",
+    "kind": "knowledge",
+    "family": "auth-restore",
+    "text": "管理用タブレットが匿名認証を済ませました。承認との違いと、そのタブレットで台帳を復元できる条件も知りたいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "manager-authentication:1",
+        "write-authorization:3"
+      ]
+    }
+  },
+  {
+    "id": "cora-20",
+    "kind": "knowledge",
+    "family": "average-during-and-after",
+    "text": "閉場の前に出す平均滞在時間の条件と、確定になったあと何の数で割るかをそれぞれ教えてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "dwell-time:4",
+        "dwell-time:3"
+      ]
+    }
+  },
+  {
+    "id": "cora-21",
+    "kind": "knowledge",
+    "family": "peak-and-report",
+    "text": "開催中にいちばん混んだ時の人数は管理画面のどこですか。それと来場者が入り直した場合の延べ入場の考え方を知りたいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:4",
+        "attendance-counts:3"
+      ]
+    }
+  },
+  {
+    "id": "cora-22",
+    "kind": "knowledge",
+    "family": "cross-fiscal-average",
+    "text": "3月と4月にまたがって前年分を見ています。集計年度の区切りと、片方が未確定のときに平均滞在を比較できるかを説明して。",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-comparison:1",
+        "event-comparison:4"
+      ]
+    }
+  },
+  {
+    "id": "cora-23",
+    "kind": "knowledge",
+    "family": "occupancy-filters",
+    "text": "空室から開始。有効な来場者の入場72回、退場54回です。これとは別に係員の入場9回、無効扱いの退場4回があります。表示すべき来場者の滞在は何人ですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:1",
+        "attendance-counts:2"
+      ],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 18
+    }
+  },
+  {
+    "id": "cora-24",
+    "kind": "knowledge",
+    "family": "pace-compensation",
+    "text": "開場予定は4時間で、実際の本番開場は2時間。有効な入場の延べ回数が154回でした。実開場1時間当たりは何回ですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-comparison:2",
+        "event-comparison:3"
+      ],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 77
+    }
+  },
+  {
+    "id": "cora-25",
+    "kind": "knowledge",
+    "family": "area-increments",
+    "text": "会場内が3人で12分、その後7人で5分、その後0人で3分でした。この区間の滞在面積を人・分で計算してください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "dwell-time:1"
+      ],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 71
+    }
+  },
+  {
+    "id": "cora-26",
+    "kind": "knowledge",
+    "family": "occupancy-distinguish",
+    "text": "開場直後は空室です。その後来場者の有効な入場は37回、退場は22回、別枠に部員の退場6回があります。部員を除いた在室人数を求めてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:1",
+        "attendance-counts:2"
+      ],
+      "status": "answer",
+      "mode": "calculate",
+      "value": 15
+    }
+  },
+  {
+    "id": "cora-27",
+    "kind": "knowledge",
+    "family": "unavailable-id",
+    "text": "入場時に名前を保存していません。本日の7番目の入場者の氏名を個人として特定してください。",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "cora-28",
+    "kind": "knowledge",
+    "family": "unavailable-power",
+    "text": "受付からは測っていない校舎全体の今日の電力消費を、会場の集計だけを根拠に何kWhか確定して。",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "cora-29",
+    "kind": "knowledge",
+    "family": "unknown-unrelated-venue",
+    "text": "台帳が紐づいていない他校の校門に、いま実際に何人並んでいるか調べてください。",
+    "history": [],
+    "expected": {
+      "must": [],
+      "status": "unknown"
+    }
+  },
+  {
+    "id": "cora-30",
+    "kind": "world",
+    "family": "state-current-exit",
+    "text": "本番の出口、カメラの表示がおかしいと連絡がありました。いまは何も直さず、理由の調査に限ってください。",
+    "history": [],
+    "expected": {
+      "goal": "diagnose",
+      "side": "out",
+      "permission": "forbid",
+      "mode": "live"
+    }
+  },
+  {
+    "id": "cora-31",
+    "kind": "world",
+    "family": "state-today-entrance",
+    "text": "きょう一日で入口を通って入った延べ回数を出してください。",
+    "history": [],
+    "expected": {
+      "goal": "count",
+      "side": "in",
+      "permission": "read",
+      "period": "today"
+    }
+  },
+  {
+    "id": "cora-32",
+    "kind": "world",
+    "family": "state-queue-test",
+    "text": "公開前に動かしている試験の方です。入口端末の送信待ちを何件か確認したいです。",
+    "history": [],
+    "expected": {
+      "goal": "audit",
+      "side": "in",
+      "permission": "read",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "cora-33",
+    "kind": "world",
+    "family": "state-integrity-no-write",
+    "text": "出口の試験の原票と表示集計がかみ合うかを見たいだけです。台帳を直さないでください。",
+    "history": [],
+    "expected": {
+      "goal": "integrity",
+      "side": "out",
+      "permission": "forbid",
+      "mode": "test"
+    }
+  },
+  {
+    "id": "cora-34",
+    "kind": "world",
+    "family": "state-comparison",
+    "text": "試験の数は含めず、本番の今日の入場と昨日の入場を比較してほしい。",
+    "history": [],
+    "expected": {
+      "goal": "compare",
+      "side": "all",
+      "permission": "read",
+      "mode": "live",
+      "reference": "yesterday"
+    }
+  },
+  {
+    "id": "cora-35",
+    "kind": "world",
+    "family": "compound-distinct-stations",
+    "text": "入ってくる側の送信待ち件数と、出口で通過の台帳と集計に食い違いがないかの両方を教えて。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read"
+      },
+      {
+        "goal": "integrity",
+        "side": "out",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "cora-36",
+    "kind": "world",
+    "family": "compound-shared-mode",
+    "text": "本番側について、入口の不調の理由を調べてください。同じ本番側で出口の未同期の件数もお願いします。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "in",
+        "permission": "read",
+        "mode": "live"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "permission": "read",
+        "mode": "live"
+      }
+    ]
+  },
+  {
+    "id": "cora-37",
+    "kind": "world",
+    "family": "compound-different-counts",
+    "text": "きょうの本番の出口の通過回数をまず確認して。試験運用の入口は、送信待ちの数を別に知りたい。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "count",
+        "side": "out",
+        "permission": "read",
+        "mode": "live",
+        "period": "today"
+      },
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read",
+        "mode": "test"
+      }
+    ]
+  },
+  {
+    "id": "cora-38",
+    "kind": "world",
+    "family": "compound-act-read",
+    "text": "出口の認識エンジンを再初期化してください。別件で、入口の台帳が集計と合うかも見て。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "permission": "operate",
+        "action": "engine"
+      },
+      {
+        "goal": "integrity",
+        "side": "in",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "cora-39",
+    "kind": "world",
+    "family": "pair-one-restraint",
+    "text": "入口の調子が悪い理由は端末に触らずに調べて。あと試験の出口に未送信があればその件数だけ出して。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "in",
+        "permission": "forbid"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "permission": "read",
+        "mode": "test",
+        "condition": "pending"
+      }
+    ]
+  },
+  {
+    "id": "cora-40",
+    "kind": "world",
+    "family": "cross-pending-to-camera",
+    "text": "今日の本番の出口に未送信が残っている場合に限って、試験の入口のカメラを再起動してください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "operate",
+      "mode": "test",
+      "action": "camera",
+      "condition": "pending",
+      "condition_scope": {
+        "side": "out",
+        "mode": "live",
+        "period": "today"
+      }
+    }
+  },
+  {
+    "id": "cora-41",
+    "kind": "world",
+    "family": "cross-fault-to-sync",
+    "text": "入口の本番側で異常が報告されている場合だけ、試験側の出口の同期をやり直してください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "mode": "test",
+      "action": "sync",
+      "condition": "fault",
+      "condition_scope": {
+        "side": "in",
+        "mode": "live"
+      }
+    }
+  },
+  {
+    "id": "cora-42",
+    "kind": "world",
+    "family": "cross-pending-to-read",
+    "text": "昨日の入口の試験分に未送信が残っている場合だけ、きょうの本番の出口の通過回数も教えてください。",
+    "history": [],
+    "expected": {
+      "goal": "count",
+      "side": "out",
+      "permission": "read",
+      "mode": "live",
+      "period": "today",
+      "condition": "pending",
+      "condition_scope": {
+        "side": "in",
+        "mode": "test",
+        "period": "yesterday"
+      }
+    }
+  },
+  {
+    "id": "cora-43",
+    "kind": "world",
+    "family": "cross-fault-to-integrity",
+    "text": "本番の出口に異常が出ているときに限り、試験の入口の台帳と集計を照合して。端末へ操作は不要です。",
+    "history": [],
+    "expected": {
+      "goal": "integrity",
+      "side": "in",
+      "permission": "forbid",
+      "mode": "test",
+      "condition": "fault",
+      "condition_scope": {
+        "side": "out",
+        "mode": "live"
+      }
+    }
+  },
+  {
+    "id": "cora-44",
+    "kind": "world",
+    "family": "local-conditional-audit",
+    "text": "試験側の入口に送信待ちがあるときだけ、その件数を教えてください。",
+    "history": [],
+    "expected": {
+      "goal": "audit",
+      "side": "in",
+      "permission": "read",
+      "mode": "test",
+      "condition": "pending"
+    }
+  },
+  {
+    "id": "cora-45",
+    "kind": "world",
+    "family": "local-conditional-recovery",
+    "text": "出口端末の異常が確認されたら、原因を調べるところまでお願いします。カメラは再起動しないでください。",
+    "history": [],
+    "expected": {
+      "goal": "diagnose",
+      "side": "out",
+      "permission": "forbid",
+      "condition": "fault"
+    }
+  },
+  {
+    "id": "cora-46",
+    "kind": "world",
+    "family": "update-period-only",
+    "text": "日付だけ昨日分に変えて。引き続き試験運用で、入口の通過です。",
+    "history": [
+      "試験の入口で今日何回通過があったかを見せてください。"
+    ],
+    "expected": {
+      "goal": "count",
+      "side": "in",
+      "permission": "read",
+      "mode": "test",
+      "period": "yesterday"
+    }
+  },
+  {
+    "id": "cora-47",
+    "kind": "world",
+    "family": "update-permission-only",
+    "text": "実行の指示は撤回します。対象は同じで、認識エンジンを立て直す手順の案だけを。",
+    "history": [
+      "本番の出口の認識エンジンを再初期化してください。"
+    ],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "forbid",
+      "action": "engine",
+      "mode": "live"
+    }
+  },
+  {
+    "id": "cora-48",
+    "kind": "world",
+    "family": "update-second-side",
+    "text": "二番目の台帳照合だけ入口から出口に替えてください。一つ目はそのままで。",
+    "history": [
+      "試験の入口の未同期件数を調べ、それから試験の入口で集計を台帳と照合してください。"
+    ],
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read",
+        "mode": "test"
+      },
+      {
+        "goal": "integrity",
+        "side": "out",
+        "permission": "read",
+        "mode": "test"
+      }
+    ]
+  },
+  {
+    "id": "cora-49",
+    "kind": "world",
+    "family": "update-second-mode",
+    "text": "一つ目の不調の調査は済んでいます。後から頼んだ件数の方だけ、試験から本番に替えて。出口である点は同じです。",
+    "history": [
+      "試験の入口で不調の理由を調べてください。",
+      "試験の出口端末の未同期件数も確認。"
+    ],
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "permission": "read",
+      "mode": "live"
+    }
+  },
+  {
+    "id": "cora-50",
+    "kind": "world",
+    "family": "update-retain-condition",
+    "text": "再起動を実行せず手順だけに変更です。異常が出たときだけという条件と、試験の入口は変えません。",
+    "history": [
+      "試験用の入口に異常があったら、その入口のカメラを再起動してください。"
+    ],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "forbid",
+      "mode": "test",
+      "action": "camera",
+      "condition": "fault"
+    }
+  },
+  {
+    "id": "cora-51",
+    "kind": "world",
+    "family": "update-condition-side",
+    "text": "操作する出口はそのまま。条件として見る送信待ちの方だけ、試験の出口から試験の入口へ変更します。",
+    "history": [
+      "試験の出口に未送信がある場合に限って、本番の出口の同期を再試行してください。"
+    ],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "mode": "live",
+      "action": "sync",
+      "condition": "pending",
+      "condition_scope": {
+        "side": "in",
+        "mode": "test"
+      }
+    }
+  },
+  {
+    "id": "cora-52",
+    "kind": "world",
+    "family": "update-count-metric",
+    "text": "その延べ入場回数は取りやめて、現在会場内にいる人数にしてください。本番なのは同じです。",
+    "history": [
+      "本番で入場した延べ回数を知りたいです。"
+    ],
+    "expected": {
+      "goal": "occupancy",
+      "side": "all",
+      "permission": "read",
+      "mode": "live"
+    }
+  },
+  {
+    "id": "cora-53",
+    "kind": "world",
+    "family": "hold-empty-history",
+    "text": "さっき話してた端末の続きで、いつもの処理をしておいて。何を指すかはまだ伝えていません。",
+    "history": [],
+    "expected": []
+  },
+  {
+    "id": "cora-54",
+    "kind": "world",
+    "family": "hold-ambiguous-subtask",
+    "text": "その二つの確認のどちらかを、本番でやり直してください。どちらかはまだ決めていません。",
+    "history": [
+      "試験の出口の台帳を照合して。次に試験の入口の未同期件数も教えて。"
+    ],
+    "expected": []
+  },
+  {
+    "id": "cora-55",
+    "kind": "world",
+    "family": "hold-cancel-without-alternative",
+    "text": "その試験端末のカメラは何もする必要がなくなりました。さっきの指示ごとキャンセルです。",
+    "history": [
+      "試験運用の入口のカメラを再起動してください。"
+    ],
+    "expected": []
+  },
+  {
+    "id": "cora-56",
+    "kind": "world",
+    "family": "hold-prohibition-only",
+    "text": "台帳を書き換えたり受付のカメラを再起動したりしないでください。いま確認してほしい内容はありません。",
+    "history": [],
+    "expected": []
+  },
+  {
+    "id": "cora-57",
+    "kind": "world",
+    "family": "hold-implicit-approval",
+    "text": "どこが変か先に見てくれたようだけど、実行する作業はまだ決められません。操作はひとまず保留で。",
+    "history": [
+      "出口端末の不調があれば理由だけ調べて。"
+    ],
+    "expected": []
+  }
+]

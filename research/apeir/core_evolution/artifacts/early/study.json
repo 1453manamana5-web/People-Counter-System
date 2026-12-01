@@ -1,0 +1,59 @@
+{
+  "parameters": 1223136,
+  "device": "cpu",
+  "threads": 1,
+  "data": {
+    "train": {
+      "n": 15199,
+      "distinct_targets": 8640,
+      "source": {
+        "synthetic-program": 13416,
+        "synthetic-numeric": 970,
+        "authored-forms": 8,
+        "archive-luxnora-v52": 404,
+        "archive-luxnora-v50": 48,
+        "archive-authored": 132,
+        "archive-apeir": 104,
+        "archive-luxnora-v41": 30,
+        "source-question": 87
+      },
+      "history": 5243
+    },
+    "dev": {
+      "n": 606,
+      "distinct_targets": 436,
+      "source": {
+        "synthetic-program": 467,
+        "synthetic-numeric": 35,
+        "authored-forms": 2,
+        "archive-author-dev": 66,
+        "archive-luxnora-v52": 36
+      },
+      "history": 178
+    }
+  },
+  "signature": {
+    "seed": 173,
+    "data": "e81a161e4d2a8d43d71137da1bc4f5cc7ac15f0e1e9ce72aafb2961fa2ffc9b7",
+    "batch": 56,
+    "code": "080e839fce81d5cb255b7f7f4c414ff43d82d339b705c95903dcade7dc27a206"
+  },
+  "curve": [
+    {
+      "epoch": 1,
+      "loss": 0.43694437221240473,
+      "generated_exact": 19,
+      "typed": 144,
+      "dev_n": 144,
+      "elapsed_seconds": 125.64933443000064
+    },
+    {
+      "epoch": 2,
+      "loss": 0.030607820277081747,
+      "generated_exact": 23,
+      "typed": 144,
+      "dev_n": 144,
+      "elapsed_seconds": 254.82925429900024
+    }
+  ]
+}

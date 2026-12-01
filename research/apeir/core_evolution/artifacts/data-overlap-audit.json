@@ -1,0 +1,16 @@
+{
+  "a": {
+    "episodes": 57,
+    "full_transcript_exact_training_or_dev": 0,
+    "terminal_turn_exact_any_training_turn": 0,
+    "history_exact_any_training_turn": 0
+  },
+  "b": {
+    "episodes": 46,
+    "full_transcript_exact_training_or_dev": 0,
+    "terminal_turn_exact_any_training_turn": 0,
+    "history_exact_any_training_turn": 0
+  },
+  "a_b_transcript_exact_overlap": 0,
+  "meaning_or_paraphrase_overlap_estimated": false
+}

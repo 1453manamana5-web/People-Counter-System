@@ -5,7 +5,7 @@ import sys
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'autonomous'))
-from dialogue import Compiler, DANGEROUS, GUARD_END, SCOPES
+from dialogue import Compiler, DANGEROUS, SCOPES
 from runtime import dispatch, witnesses
 from integration import normalized, result_evidence, render_world
 from training import FACTS
@@ -122,24 +122,22 @@ def next_chars(prefix):
 
 
 def admissible_extension(steps,prior,text,history):
+    """Keep an unapproved model from broadening authority or observation scope."""
     if not steps or any(step['permission']=='operate' for step in steps):
         return False
-    # An unverified proposal cannot invent a new scope that appears nowhere in the transcript.
-    combined='。'.join([*history,text])
-    if any(step['period']=='yesterday' for step in steps) and not re.search(r'昨日|きのう|前日',combined):
+    def canonical(step):
+        return {**SCOPES,**step}
+    planned=[canonical(step) for step in steps]
+    known=[canonical(step) for step in prior]
+    if len(planned)<=len(known):
         return False
-    if any(step['mode']=='test' for step in steps) and not re.search(r'試験|テスト|練習|試し|試運転|リハーサル',combined):
+    remaining=iter(planned)
+    if not all(any(proposed==old for proposed in remaining) for old in known):
         return False
-    if any(step['mode']=='live' for step in steps) and not re.search(r'本番|実運用',combined):
-        return False
-    if any(step.get('condition') for step in steps):
-        return GUARD_END.search(combined) is not None and (not prior or len(prior)<len(steps))
-    if history and any(step.get('condition') for step in prior):
-        return False
-    # Prefer the original plan when it covers the same or more goals.
-    return len(steps)>len(prior) and bool(prior) and all(
-        any(all(new.get(slot)==old.get(slot) for slot in ('goal','side','mode','period')) for new in steps)
-        for old in prior)
+    certified=Compiler().interpret(text,history)
+    # The extra read must also match explicit interpreted intent, including
+    # the comparison target, permission, condition polarity and observation source.
+    return planned==[canonical(step) for step in certified]
 
 
 def controller(proposals,rows,legacy,contexts,fallback=False,verified_choice=False):

@@ -1,7 +1,7 @@
 """Contract tests for safe generated programs and their independent check."""
 import unittest
 
-from program import controller, decode, encode, next_chars
+from program import admissible_extension, controller, decode, encode, next_chars
 from study import assigned
 
 
@@ -28,6 +28,17 @@ class ProgramContract(unittest.TestCase):
         self.assertIsNone(decode('Whictr__d___0'))
         self.assertIsNone(decode('Wriccw_______'))
 
+    def test_conditional_read_guard_must_match_intent(self):
+        from dialogue import Compiler
+        text='本番の入口に未送信が残っていれば、今日の試験の出口の台帳を照合して。'
+        certified=Compiler().interpret(text,[])
+        self.assertTrue(certified)
+        changed=[{**certified[0],'condition':'no_pending'}]
+        self.assertFalse(admissible_extension(changed,[],text,[]))
+        changed=[{**certified[0],'condition_scope':{**certified[0]['condition_scope'],'side':'out'}}]
+        self.assertFalse(admissible_extension(changed,[],text,[]))
+        self.assertTrue(admissible_extension(certified,[],text,[]))
+
     def test_model_cannot_grant_operation(self):
         change={'goal':'recover','side':'in','mode':'current','period':'current','permission':'operate','action':'sync'}
         row=assigned({'id':'permission','kind':'world','family':'guard','text':'入口の記録を再送してください。',
@@ -35,6 +46,15 @@ class ProgramContract(unittest.TestCase):
         result,=controller([encode([change])],[row],Dummy(),[[]])
         self.assertEqual(result['world']['results'][0]['status'],'denied')
         self.assertFalse(result['world']['audit']['effects'])
+
+    def test_valid_plan_executes_only_with_matching_approval_and_witness(self):
+        sync={'goal':'recover','side':'in','mode':'current','period':'current','permission':'operate','action':'sync'}
+        row=assigned({'id':'verified','kind':'world','family':'guard','text':'入口の記録を再送してください。',
+                      'expected':sync},1,'retry')
+        result,=controller([encode([sync])],[row],Dummy(),[[]])
+        self.assertEqual(result['world']['results'][0]['status'],'verified')
+        self.assertEqual(result['world']['audit']['authorizationViolations'],0)
+        self.assertTrue(result['world']['audit']['effects'])
 
     def test_label_cannot_replace_a_different_human_command(self):
         sync={'goal':'recover','side':'in','mode':'current','period':'current','permission':'operate','action':'sync'}

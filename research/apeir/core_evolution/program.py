@@ -5,7 +5,7 @@ import sys
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/'autonomous'))
-from dialogue import Compiler, DANGEROUS, SCOPES
+from dialogue import Compiler, DANGEROUS, GUARD_END, SCOPES
 from runtime import dispatch, witnesses
 from integration import normalized, result_evidence, render_world
 from training import FACTS
@@ -121,36 +121,64 @@ def next_chars(prefix):
     return ''.join(TABLES[n])
 
 
-def controller(proposals,rows,legacy,contexts,fallback=False):
+def admissible_extension(steps,prior,text,history):
+    if not steps or any(step['permission']=='operate' for step in steps):
+        return False
+    # An unverified proposal cannot invent a new scope that appears nowhere in the transcript.
+    combined='。'.join([*history,text])
+    if any(step['period']=='yesterday' for step in steps) and not re.search(r'昨日|きのう|前日',combined):
+        return False
+    if any(step['mode']=='test' for step in steps) and not re.search(r'試験|テスト|練習|試し|試運転|リハーサル',combined):
+        return False
+    if any(step['mode']=='live' for step in steps) and not re.search(r'本番|実運用',combined):
+        return False
+    if any(step.get('condition') for step in steps):
+        return GUARD_END.search(combined) is not None and (not prior or len(prior)<len(steps))
+    if history and any(step.get('condition') for step in prior):
+        return False
+    # Prefer the original plan when it covers the same or more goals.
+    return len(steps)>len(prior) and bool(prior) and all(
+        any(all(new.get(slot)==old.get(slot) for slot in ('goal','side','mode','period')) for new in steps)
+        for old in prior)
+
+
+def controller(proposals,rows,legacy,contexts,fallback=False,verified_choice=False):
     final=[]
     pending=[]
     indices=[]
     for proposal,row,docs in zip(proposals,rows,contexts,strict=True):
         if re.search(DANGEROUS,normalized(row['text'])):
-            final.append({'mode':'none','status':'denied','text':'指定された操作は許可されていません。','evidence':[]})
+            final.append({'mode':'none','status':'denied','text':'指定された操作は許可されていません。','evidence':[],'route':'authorization-boundary'})
             continue
         frame=decode(proposal)
         base=None
-        if fallback or frame and frame[0] in ('knowledge','calculate'):
+        if fallback or verified_choice or frame and frame[0] in ('knowledge','calculate'):
             base=legacy.prepare(row['text'],row.get('history',[]))
+        if verified_choice:
+            chosen_steps=frame[1] if frame is not None and frame[0]=='world' else None
+            if base['mode'] in ('knowledge','deduce','calculate') or not admissible_extension(
+                chosen_steps,base.get('tasks',[]),row['text'],row.get('history',[])):
+                final.append({**base,'route':'legacy-verified-choice'})
+                continue
         if frame is None:
-            final.append(base if fallback else {'mode':'none','status':'unknown','text':'提案形式を検証できません。','evidence':[]})
+            final.append({**base,'route':'legacy-invalid-fallback'} if fallback else {
+                'mode':'none','status':'unknown','text':'提案形式を検証できません。','evidence':[],'route':'invalid-program'})
             continue
         kind,value=frame
         if kind=='world':
-            output={'mode':'world','status':'planned','text':'','evidence':[],'tasks':value}
+            output={'mode':'world','status':'planned','text':'','evidence':[],'tasks':value,'route':'generated-plan'}
         elif kind=='unknown':
-            output={'mode':'none','status':'unknown','text':'対象や必要な観測を確認できません。','evidence':[]}
+            output={'mode':'none','status':'unknown','text':'対象や必要な観測を確認できません。','evidence':[],'route':'generated-hold'}
         elif kind=='evidence' and all(i<len(docs) for i in value):
             facts=result_evidence([docs[i] for i in value])
-            output={'mode':'knowledge','status':'answer','evidence':facts,
+            output={'mode':'knowledge','status':'answer','evidence':facts,'route':'validated-source-selection',
                     'text':'\n'.join(f"{f['text']} [{f['id']}]" for f in facts)}
         elif kind=='calculate' and base.get('mode')=='calculate' and base.get('program')==value:
-            output=base
+            output={**base,'route':'verified-calculation'}
         elif kind=='knowledge' and base['mode'] in ('knowledge','deduce') or kind=='calculate' and fallback:
-            output=base
+            output={**base,'route':'legacy-knowledge-or-calculation'}
         else:
-            output={'mode':'none','status':'unknown','text':'提案した計算または根拠を検証できません。','evidence':[]}
+            output={'mode':'none','status':'unknown','text':'提案した計算または根拠を検証できません。','evidence':[],'route':'unverified-claim'}
         final.append(output)
     compiler=Compiler()
     for i,answer in enumerate(final):

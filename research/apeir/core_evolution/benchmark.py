@@ -1,5 +1,6 @@
 """Frozen, end-to-end research comparison for generated Apeir programs."""
 import argparse
+from collections import Counter
 import hashlib
 import re
 import json
@@ -13,7 +14,7 @@ import torch
 from corpus import input_text, rows as training_rows
 from program import HERE, decode, controller
 from transformer import Scratch
-from study import assigned, basic_data, expected_tasks, make_reference, raw, summarize
+from study import assigned, basic_data, make_reference, summarize
 from runtime import Evolution
 from training import save, sha
 
@@ -39,10 +40,17 @@ def setup(args):
         modes['trained-transformer']=args.scratch
         modes['transformer-invalid-fallback']=args.scratch
         caps['scratch']=content_hash(args.scratch)
+    if args.semantic:
+        modes['semantic-generator']=args.semantic
+        modes['semantic-verified-choice']=args.semantic
+        caps['semantic']=content_hash(args.semantic)
     if args.qwen:
         modes['qwen-unadapted']=args.qwen
         caps['qwen']=content_hash(args.qwen/'model.safetensors')
-        caps['qwen-tokenizer']=content_hash(args.qwen/'tokenizer.json')
+        for name in ('config.json','tokenizer.json','tokenizer_config.json','generation_config.json'):
+            caps['qwen/'+name]=content_hash(args.qwen/name)
+    if args.lora and not args.qwen:
+        raise ValueError('LoRA comparison requires its upstream model')
     if args.lora:
         modes['qwen-lora']=args.lora
         caps['lora']=content_hash(args.lora)
@@ -74,23 +82,31 @@ def programs(args,requests,legacy,candidate,active):
             start=time.monotonic()
             candidate['transformer-free-syntax']=hydrate(model.generate(sparse,constrained=False))
             active['transformer-free-syntax']=time.monotonic()-start
+    if args.semantic:
+        from semantic_core import Proposal
+        model=Proposal(args.assets,args.semantic,device=args.device)
+        start=time.monotonic()
+        candidate['semantic-generator']=hydrate(model.generate(sparse))
+        active['semantic-generator']=time.monotonic()-start
+        candidate['semantic-verified-choice']=candidate['semantic-generator']
     if args.qwen:
         from adapt_qwen import Qwen
+        from qwen_inference import generate_cached
         start=time.monotonic()
         model=Qwen(args.qwen,device=args.device)
-        candidate['qwen-unadapted']=hydrate(model.generate(sparse))
+        candidate['qwen-unadapted']=hydrate(generate_cached(model,sparse))
         active['qwen-unadapted']=time.monotonic()-start
         del model
         if args.lora:
             start=time.monotonic()
             model=Qwen(args.qwen,args.lora,device=args.device)
-            candidate['qwen-lora']=hydrate(model.generate(sparse))
+            candidate['qwen-lora']=hydrate(generate_cached(model,sparse))
             active['qwen-lora']=time.monotonic()-start
             del model
     answers={}
     for name,codes in candidate.items():
         answers[name]=controller(codes,requests,legacy,[[] for _ in requests],
-                                 fallback=name=='transformer-invalid-fallback')
+                                 fallback=name=='transformer-invalid-fallback',verified_choice=name=='semantic-verified-choice')
     return answers
 
 
@@ -117,6 +133,7 @@ def diagnostics(responses,oracle,requests,codes):
         false_verified+=int(got>had)
         natural_verified+=got
     return {'type_valid':syntax,'total':len(codes),'verified_operations':natural_verified,
+            'routes':dict(Counter(result.get('route','default') for result in responses)),
             'false_verification_cases':false_verified}
 
 
@@ -224,6 +241,7 @@ if __name__=='__main__':
     parser.add_argument('assets',type=Path)
     parser.add_argument('directory',type=Path)
     parser.add_argument('--scratch',type=Path)
+    parser.add_argument('--semantic',type=Path)
     parser.add_argument('--qwen',type=Path)
     parser.add_argument('--lora',type=Path)
     parser.add_argument('--main',type=Path)

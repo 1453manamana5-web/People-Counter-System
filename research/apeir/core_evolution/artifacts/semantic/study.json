@@ -1,0 +1,102 @@
+{
+  "curve": [
+    {
+      "epoch": 1,
+      "loss": 0.6830278253555297,
+      "generated_exact": 8,
+      "typed": 144,
+      "dev_n": 144,
+      "distinct_epoch_requests": 6443,
+      "seconds": 207.90557852599886
+    },
+    {
+      "epoch": 2,
+      "loss": 0.0482580050205191,
+      "generated_exact": 18,
+      "typed": 144,
+      "dev_n": 144,
+      "distinct_epoch_requests": 6405,
+      "seconds": 239.83800401999906
+    },
+    {
+      "epoch": 3,
+      "loss": 0.020086337827766934,
+      "generated_exact": 20,
+      "typed": 144,
+      "dev_n": 144,
+      "distinct_epoch_requests": 6433,
+      "seconds": 271.8139435920002
+    },
+    {
+      "epoch": 4,
+      "loss": 0.01188175561837852,
+      "generated_exact": 30,
+      "typed": 144,
+      "dev_n": 144,
+      "distinct_epoch_requests": 6420,
+      "seconds": 306.4344771779997
+    },
+    {
+      "epoch": 5,
+      "loss": 0.00866503774964561,
+      "generated_exact": 20,
+      "typed": 144,
+      "dev_n": 144,
+      "distinct_epoch_requests": 6417,
+      "seconds": 339.7096872309994
+    },
+    {
+      "epoch": 6,
+      "loss": 0.00607445549685508,
+      "generated_exact": 30,
+      "typed": 144,
+      "dev_n": 144,
+      "distinct_epoch_requests": 6465,
+      "seconds": 380.12655768199875
+    }
+  ],
+  "data": {
+    "train": {
+      "n": 15199,
+      "distinct_targets": 8640,
+      "source": {
+        "synthetic-program": 13416,
+        "synthetic-numeric": 970,
+        "authored-forms": 8,
+        "archive-luxnora-v52": 404,
+        "archive-luxnora-v50": 48,
+        "archive-authored": 132,
+        "archive-apeir": 104,
+        "archive-luxnora-v41": 30,
+        "source-question": 87
+      },
+      "history": 5243
+    },
+    "dev": {
+      "n": 606,
+      "distinct_targets": 436,
+      "source": {
+        "synthetic-program": 467,
+        "synthetic-numeric": 35,
+        "authored-forms": 2,
+        "archive-author-dev": 66,
+        "archive-luxnora-v52": 36
+      },
+      "history": 178
+    }
+  },
+  "trainable_parameters": 995904,
+  "encoder_spans": 17094,
+  "signature": {
+    "seed": 872,
+    "assets": {
+      "tokenizer.json": "0a94ac9a0a02c067bdef25b72ae9f4ee33f48f552e55988d444f6d25eeb1d062",
+      "model_quantized.onnx": "bd07545fa4eb8e7765939536944da1138a7e61441d81633adfa1faf218df6bb1"
+    },
+    "data": "e81a161e4d2a8d43d71137da1bc4f5cc7ac15f0e1e9ce72aafb2961fa2ffc9b7",
+    "code": "f4204a5b972b559cdfb01ce331d663cc45988208e80445d00fbcabb3ae3dd9fb",
+    "batch": 64
+  },
+  "device": "cpu",
+  "threads": 1
+}

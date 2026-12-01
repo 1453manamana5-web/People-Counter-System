@@ -47,7 +47,11 @@ def generate_cached(arch,requests):
             next_token=logits.argmax(1)
             next_token=torch.where(finished,pad,next_token)
             emitted.append(next_token.tolist())
-            finished=finished | next_token.eq(eos)
+            first_line_complete=[
+                '\n' in tokenizer.decode(list(tokens),skip_special_tokens=True).lstrip()
+                for tokens in zip(*emitted,strict=True)
+            ]
+            finished=finished | next_token.eq(eos) | torch.tensor(first_line_complete,device=device)
             if bool(finished.all()) or step==33:
                 break
             attention=torch.cat((attention,torch.ones((len(batch),1),device=device,dtype=torch.bool)),dim=1)

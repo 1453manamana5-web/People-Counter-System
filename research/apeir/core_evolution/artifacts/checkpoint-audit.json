@@ -1,0 +1,24 @@
+{
+  "scratch": {
+    "saved_at": 5,
+    "opt_state_entries": 68,
+    "random_state_present": true,
+    "same_training_signature": true,
+    "inference_tensor_count": 68
+  },
+  "semantic": {
+    "saved_at": 6,
+    "opt_state_entries": 58,
+    "random_state_present": true,
+    "same_training_signature": true,
+    "inference_tensor_count": 58
+  },
+  "lora": {
+    "saved_at": 30,
+    "opt_state_entries": 32,
+    "random_state_present": true,
+    "same_training_signature": true,
+    "inference_tensor_count": 32,
+    "nonzero_updated_attention_matrices": 16
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "parameters": 494303104,
+  "trainable": 270336,
+  "device": "cpu",
+  "threads": 1,
+  "curve": [
+    {
+      "step": 30,
+      "mean_loss": 3.5013742645581565,
+      "generated_exact": 1,
+      "typed": 7,
+      "dev_n": 24,
+      "elapsed_seconds": 821.2465637530004,
+      "distinct_training_requests": 59
+    }
+  ],
+  "weights_sha256": "f4e7f26cd9d2c651d43fee09042e25709abaf0515f5d13c131cbff24eab19db6"
+}

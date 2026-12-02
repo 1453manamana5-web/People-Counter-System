@@ -152,7 +152,8 @@ def main():
     parser.add_argument('--holdout', type=Path)
     parser.add_argument('--rubric', type=Path)
     parser.add_argument('--lock', type=Path)
-    parser.add_argument('--extra-regression', type=Path, help='Previously opened case file for regression only')
+    parser.add_argument('--extra-regression', type=Path, action='append', default=[],
+                        help='Previously opened case file for regression only (repeatable)')
     args = parser.parse_args()
     for key in ('baseline', 'candidate', 'assets'):
         setattr(args, key, getattr(args, key).resolve())
@@ -182,8 +183,8 @@ def main():
         if args.holdout or args.rubric or args.lock or args.seal or args.rubric_sha:
             parser.error('regression uses the previously published inputs')
         paths = {name: args.baseline/'research/apeir'/path for name, path in REGRESSIONS.items()}
-        if args.extra_regression:
-            paths['opened-independent'] = args.extra_regression.resolve()
+        for index, path in enumerate(args.extra_regression, 1):
+            paths[f'opened-independent-{index}'] = path.resolve()
         run(args, {'basic': None, **paths, 'world-stress': paths['previous-30']}, provenance)
 
 

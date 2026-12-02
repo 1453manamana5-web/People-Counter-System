@@ -69,6 +69,14 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(result, [{**original, 'condition_scope': {
             'side': 'out', 'mode': 'live', 'period': 'yesterday'}}])
 
+    def test_condition_heading_binds_separate_replacement_without_retargeting(self):
+        source = '昨日の本番入口に異常があれば、今日の本番出口の通過数を教えて。'
+        original, = self.compiler.interpret(source, [])
+        result = self.compiler.interpret(
+            '異常の確認先の範囲を訂正します。本番入口ではなく、試験出口です。表示先は維持します。', [source])
+        self.assertEqual(result, [{**original, 'condition_scope': {
+            'side': 'out', 'mode': 'test', 'period': 'yesterday'}}])
+
     def test_named_retained_ordinals_do_not_restore_others_or_write(self):
         source = ('入口のカメラを再起動してください。'
                   '出口の未同期件数を教えて。'

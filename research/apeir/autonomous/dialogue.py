@@ -418,10 +418,27 @@ class Compiler:
         # An introductory “I'll correct the previous request” names no change by itself.
         anchor=next((piece for piece in active if selected_value(SCOPE_DROP.split(piece)[-1])
                      or re.search(r'逆|反対|戻|ではなく|でなく|じゃなく',piece)
-                     or re.search(CONDITION_FOCUS,piece) and condition_kind(piece)),active[0])
+                     or re.search(CONDITION_FOCUS,piece) and condition_kind(piece) and (
+                         GUARD_END.search(piece) or GUARD_ABSENT.search(piece) or GUARD_HEALTHY.search(piece)
+                         or re.search(r'ゼロ|[0０]件',piece)
+                     )),active[0])
         if AMBIGUOUS_SCOPE.search(anchor):
             return []
         focus='condition' if re.search(CONDITION_FOCUS,anchor) else 'target' if re.search(TARGET_FOCUS,anchor) else None
+        heading=None
+        if focus is None:
+            # A standalone correction heading can bind the following replacement scope.
+            for part in reversed(active[:active.index(anchor)]):
+                if not re.search(CHANGE,part):
+                    continue
+                condition=bool(re.search(CONDITION_FOCUS,part))
+                target=bool(re.search(TARGET_FOCUS,part))
+                if condition and target:
+                    return []
+                if condition or target:
+                    heading=part
+                    focus='condition' if condition else 'target'
+                    break
         if focus is None and re.search(r'書き違|方でし|ほうでし|分でし',anchor) and len(frames[-1])==1:
             focus='target'
         if focus is None and self.model is not None and re.search(REF,anchor) and re.search(r'側|範囲|部分',anchor):
@@ -436,6 +453,8 @@ class Compiler:
             delta=selected_value(predicate)
         inverse=bool(re.search(r'逆|反対',anchor))
         explicit_index=ordinal(anchor)
+        if explicit_index is None and heading is not None:
+            explicit_index=ordinal(heading)
         goal=self.named_goal(anchor) if focus!='condition' else None
         correction=GOAL_CHANGE.search(anchor)
         new_goal=self.named_goal(anchor[correction.end():]) if correction and focus!='condition' else None

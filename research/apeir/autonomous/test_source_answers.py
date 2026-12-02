@@ -21,6 +21,10 @@ class SourceAnswersTest(unittest.TestCase):
         found = self.evidence('管理用のiPadをオフラインにした場合、権限と操作も使えますか。')
         self.assertEqual(found, {'management-offline:1','management-offline:2','management-offline:3'})
 
+    def test_management_unlock_and_offline_data_have_separate_conditions(self):
+        found = self.evidence('管理画面のロックを解除したときに権限を再確認しますか。一方で圏外なら表示済みの集計をどう扱いますか。')
+        self.assertTrue({'manager-authentication:3','management-offline:1'} <= found)
+
     def test_setting_denial_is_distinct_from_offline_approval_reuse(self):
         found = self.evidence('オフラインで承認を再利用する条件と、設定取得を拒否された時の承認キャッシュの扱いは？')
         self.assertEqual(found, {'station-approval-cache:1','station-approval-cache:3'})
@@ -42,6 +46,15 @@ class SourceAnswersTest(unittest.TestCase):
         loaded = self.evidence('その回収用JSONを別の開催日へ復元できる条件は何ですか。')
         self.assertIn('restore-backup:1', loaded)
         self.assertNotIn('record-exports:3', loaded)
+
+    def test_collection_scope_and_restore_permissions_can_both_be_requested(self):
+        found = self.evidence('未同期分を復元する想定です。回収用JSONが含む開催日と運用区分、それから管理アプリの復元権限と集計確定の条件を教えて。')
+        self.assertTrue({'record-exports:3','write-authorization:3'} <= found)
+        self.assertNotIn('restore-backup:1', found)
+
+    def test_trial_session_lease_differs_from_the_server_test_ledger(self):
+        found = self.evidence('端末内のテスト用セッションを切り替えると古いタブの書き込みはどうなりますか。試験運用の修正は本番台帳に反映されますか。')
+        self.assertTrue({'trial-session:2','local-storage:2','operation-scope:3'} <= found)
 
     def test_same_corrected_time_ignores_display_order(self):
         found = self.evidence('入口と出口の補正後の日時が一致するとき、一覧の順番どおりに集計しますか。')

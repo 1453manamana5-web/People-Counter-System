@@ -19,17 +19,21 @@ class Facet:
 # keep common terms (e.g. "端末", "確認", "確定") from selecting arbitrary facts.
 BACKUP = r'バックアップ|復元|インポート|(?:JSON|ファイル).{0,10}取り込'
 RESTORE_INPUT = re.compile(r'復元(?!用)|インポート|取り込|読み込')
+RESTORE_SCOPE = re.compile(r'開催日|本番|試験|運用区分|ファイル|上限|容量|最大|何件')
 RECOVERY_EXPORT = re.compile(
     r'回収(?:用|分|向け)?\s*JSON|JSON.{0,14}(?:回収|未同期|未送信)|(?:未同期|未送信).{0,16}(?:JSON|取り出|書き出)', re.IGNORECASE
 )
 EXPORT_INTENT = re.compile(r'保存|取り出|書き出|書出|出力|取り寄|ダウンロード|出る|渡|まとめて出')
+EXPORT_SCOPE = re.compile(r'含(?:む|め|まれ)|入る|の範囲|の対象|対象範囲|一緒|混じ|混ざ|どこまで')
+ASPECT_BOUNDARY = re.compile(r'[。！？?、,\n]+|一方で|あわせて|それから')
 MANAGER_REQUEST = r'管理端末|管理用.{0,3}(?:端末|iPad)|副管理者|管理者(?:の)?(?:端末|権限|アカウント)'
 SCHEDULE = r'開場.{0,6}予定|閉場.{0,6}予定|予定時刻|日程|開閉場予定'
-OFFLINE = r'オフライン|通信(?:が|を)?(?:切|断|途切|エラー|ない|無い)|回線(?:が|を)?(?:切|落|断|途切|ない|無い)|ネット(?:が|を)?(?:切|落|断|途切)|電波が(?:無|な|届)|Wi-Fi'
+OFFLINE = r'オフライン|圏外|通信(?:が|を)?(?:切|断|途切|エラー|ない|無い|できな)|回線(?:が|を)?(?:切|落|断|途切|ない|無い)|ネット(?:が|を)?(?:切|落|断|途切)|電波が(?:無|な|届)|Wi-Fi'
 RESEND = r'再送|送信|同期|アップロード'
 STATION = r'受付|入口|出口|端末|iPad'
 MANAGEMENT = re.compile(r'管理(?:画面|アプリ|側|端末|用)|本部端末')
 RECEPTION = re.compile(r'受付|入口|出口|ペアリング|計測端末')
+LOCAL_TRIAL = r'端末内.{0,10}(?:試験|セッション|テスト)|(?:ローカル|調整用).{0,8}(?:試験|セッション|テスト)'
 ROLE_SWITCH = r'(?:役割|担当|割り当て).{0,11}(?:変更|変え|交代|切り替|切替|移す)|(?:入口|出口)(?:の.{0,6})?(?:を|から|に).{0,14}(?:入口|出口|転用|交代|入れ替)'
 DWELL = r'平均(?:の)?滞在|滞在時間.{0,9}平均'
 RANGE = r'期間|グラフ|選択時刻|指定時刻|その時刻|時刻スライダー'
@@ -72,12 +76,13 @@ NUMBER_QUESTION = re.compile(r'何(?:人|名|件|回|分|秒|時間)|いくつ|�
 
 
 FACETS = (
-    Facet((BACKUP, r'開催日|本番|試験|運用区分|ファイル|上限|容量|最大|何件'), ('restore-backup:1',)),
+    Facet((BACKUP, RESTORE_SCOPE.pattern), ('restore-backup:1',)),
     Facet((BACKUP, r'復元(?:前|後)|事前条件|必要な条件|現(?:状|在).{0,5}(?:保存|台帳|記録)|手順|順(?:番|序)|確定|権限|管理者|停止|閉場'), ('write-authorization:3','restore-backup:4','restore-backup:5')),
     Facet((BACKUP, r'同一ID|同じID|重複|上書き|競合|IDが同じ'), ('restore-backup:2',)),
     Facet((BACKUP, CORRECTION, r'元|親|直前|依存|参照'), ('restore-backup:3',)),
     Facet((MANAGER_REQUEST, r'申請|承認|登録'), ('manager-approval:1','manager-approval:2','manager-approval:3')),
     Facet((MANAGER_REQUEST, r'匿名|ログイン|認証|サーバー側'), ('manager-authentication:1','manager-authentication:2')),
+    Facet((MANAGEMENT.pattern, r'(?<!ブ)ロック|施錠', r'解除|開く|再確認|再認証|権限|セッション'), ('manager-authentication:3',)),
     Facet((r'受付端末|受付.{0,15}申請|ペアリング|(?:入口|出口).{0,6}(?:担当|端末)', r'承認|申請|登録'), ('station-enrollment:2','station-enrollment:3')),
     Facet((r'受付|ペアリング', r'開催.{0,5}(?:情報|一覧|日付)|公開|未登録|申請前'), ('station-enrollment:1',)),
     Facet((r'受付|ペアリング', r'却下|拒否|解除|表示の意味'), ('station-enrollment:4',)),
@@ -98,6 +103,7 @@ FACETS = (
     Facet((RECOVERY_EXPORT.pattern,), ('record-exports:3',)),
     Facet((RESEND, r'開始後|開始直後|最中|途中|送信中|同期中', r'追加|新しい通過|新規記録'), ('local-storage:5',)),
     Facet((r'(?:2|二|複数).{0,7}タブ|リース|同じブラウザ', r'計測|保存|記録|カメラ'), ('local-storage:2',)),
+    Facet((LOCAL_TRIAL, r'新規|新しい|作成|作り直|開始|リセット|切り替|やり直', r'タブ|リース|自動計測|記録'), ('trial-session:2','local-storage:2')),
     Facet((SCHEDULE, r'変更|修正|編集|書き換|伸ば|延ば|繰り下|前倒|版|同時'), ('event-schedule:3','event-state:4')),
     Facet((SCHEDULE, r'新規|作成|登録|日間|最大|上限|日付|何日'), ('event-schedule:1','event-schedule:2')),
     Facet((r'開催日|管理端末|イベント', r'版|バージョン|同時|競合|上書き', r'変更|操作|古い|更新|優先'), ('event-state:4',)),
@@ -106,10 +112,10 @@ FACETS = (
     Facet((FINALIZE, r'(?:退場|退出).{0,10}(?:数|計測)|閉場処理|段階'), ('event-end:1','event-end:2')),
     Facet((FINALIZE, r'取消|取り消|取(?:り)?消|解除', r'端末|計測|割り当て|承認|戻|再開'), ('event-end:4','event-end:5')),
     Facet((FINALIZE, r'まだ|どう|条件|段階|順|未同期|確定前|確認|端末|承認'), ('event-end:2','event-end:3','event-end:4')),
-    Facet((r'試験|試運転|テスト|練習', r'本番', r'混じ|混ざ|分離|区別|合算|含ま|同じ台帳'), ('operation-scope:2','operation-scope:3')),
+    Facet((r'試験|試運転|テスト|練習', r'本番', r'混じ|混ざ|分離|区別|合算|含(?:む|ま)|同じ台帳|本番(?:の)?(?:集計|台帳|記録).{0,8}(?:入|載|反映|移)|引き継'), ('operation-scope:2','operation-scope:3')),
     Facet((r'(?:通過|記録|台帳)', CORRECTION, r'履歴|元|理由|残|追え|削除|上書き|無効'), ('record-ledger:3','attendance-counts:1')),
     Facet((CORRECTION, r'競合|相反|複数|二人|2人|別々|同じ(?:直前|親|元)|新しいほう|新しい方|決着'), ('record-ledger:4',)),
-    Facet((r'通過|台帳|記録', CORRECTION, r'管理(?:画面|アプリ|者)|権限|許可'), ('write-authorization:2',)),
+    Facet((r'通過|台帳|記録', CORRECTION, r'権限|許可|誰が|副管理者|操作主体'), ('write-authorization:2',)),
     Facet((r'受付|ペアリング|カメラ|自動計測', r'通過|台帳|記録', r'権限|登録|保存|送信|同期|反映|書き込|サーバー', r'手動|修正|訂正|編集'), ('write-authorization:1','write-authorization:2')),
     Facet((r'受付|計測端末', r'通過|台帳|記録', r'同期|サーバー|修正|訂正', r'端末内|別に保存|自動だけ|手動'), ('write-authorization:4',)),
     Facet((r'通過|来場|入場|退場|集計|人数', r'部員|スタッフ|無効|有効|除外'), ('attendance-counts:1',)),
@@ -142,6 +148,13 @@ FACETS = (
 )
 
 
+def requests_collection(query, aspects, restoring):
+    if not restoring:
+        return RECOVERY_EXPORT.search(query) is not None
+    return any(RECOVERY_EXPORT.search(aspect) and (EXPORT_INTENT.search(aspect) or EXPORT_SCOPE.search(aspect))
+               for aspect in aspects)
+
+
 def source_answer(text):
     """Use only the current turn and avoid shadowing live reads or operations."""
     query = normalized(text)
@@ -163,12 +176,16 @@ def source_answer(text):
         return None
     management_only = MANAGEMENT.search(query) and not RECEPTION.search(query)
     restoring = RESTORE_INPUT.search(query)
-    collection_only = RECOVERY_EXPORT.search(query) and not restoring
+    aspects = ASPECT_BOUNDARY.split(query)
+    collection = requests_collection(query, aspects, restoring)
+    restore_scope = not (collection and restoring) or any(RESTORE_INPUT.search(aspect) and RESTORE_SCOPE.search(aspect)
+                                                         for aspect in aspects)
     hits = [facet for facet in FACETS if facet.applies(query)
             and not (management_only and all(key.startswith(('station-approval-cache:', 'capture-offline:'))
                                             for key in facet.evidence))
-            and not (collection_only and any(key.startswith('restore-backup:') for key in facet.evidence))
-            and not (restoring and not EXPORT_INTENT.search(query) and 'record-exports:3' in facet.evidence)]
+            and not (collection and not restoring and any(key.startswith('restore-backup:') for key in facet.evidence))
+            and not ('record-exports:3' in facet.evidence and not collection)
+            and not ('restore-backup:1' in facet.evidence and not restore_scope)]
     if not hits:
         return None
     evidence = result_evidence(key for facet in hits for key in facet.evidence)

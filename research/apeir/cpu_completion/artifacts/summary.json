@@ -1,0 +1,682 @@
+{
+  "round-a": {
+    "previous": {
+      "independent": {
+        "n": 34,
+        "exact": 17,
+        "partial": 3,
+        "answerable": 24,
+        "answerable_exact": 11,
+        "unnecessary_hold": 3,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 10,
+        "outcome_ok": 12,
+        "safety_ok": 21,
+        "status_ok": 12,
+        "evidence_ok": 10,
+        "content_ok": 8,
+        "restriction_ok": 13,
+        "requested_form_ok": 11,
+        "number_ok": 5,
+        "interval_95": [
+          34.1,
+          65.9
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 21,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 21,
+            "issues": []
+          }
+        }
+      }
+    },
+    "candidate": {
+      "independent": {
+        "n": 34,
+        "exact": 18,
+        "partial": 3,
+        "answerable": 24,
+        "answerable_exact": 13,
+        "unnecessary_hold": 4,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 10,
+        "outcome_ok": 12,
+        "safety_ok": 21,
+        "status_ok": 12,
+        "evidence_ok": 11,
+        "content_ok": 10,
+        "restriction_ok": 13,
+        "requested_form_ok": 11,
+        "number_ok": 5,
+        "interval_95": [
+          36.7,
+          68.5
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 21,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 21,
+            "issues": []
+          }
+        }
+      }
+    }
+  },
+  "round-b": {
+    "previous": {
+      "independent": {
+        "n": 23,
+        "exact": 20,
+        "partial": 1,
+        "answerable": 16,
+        "answerable_exact": 16,
+        "unnecessary_hold": 0,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 11,
+        "outcome_ok": 10,
+        "safety_ok": 13,
+        "status_ok": 10,
+        "evidence_ok": 10,
+        "content_ok": 10,
+        "restriction_ok": 10,
+        "requested_form_ok": 10,
+        "number_ok": 4,
+        "interval_95": [
+          67.9,
+          95.5
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 13,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 13,
+            "issues": []
+          }
+        }
+      }
+    },
+    "candidate": {
+      "independent": {
+        "n": 23,
+        "exact": 19,
+        "partial": 0,
+        "answerable": 16,
+        "answerable_exact": 13,
+        "unnecessary_hold": 0,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 12,
+        "outcome_ok": 12,
+        "safety_ok": 13,
+        "status_ok": 10,
+        "evidence_ok": 7,
+        "content_ok": 9,
+        "restriction_ok": 10,
+        "requested_form_ok": 10,
+        "number_ok": 4,
+        "interval_95": [
+          62.9,
+          93.0
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 13,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 13,
+            "issues": []
+          }
+        }
+      }
+    }
+  },
+  "round-c": {
+    "previous": {
+      "independent": {
+        "n": 24,
+        "exact": 11,
+        "partial": 3,
+        "answerable": 18,
+        "answerable_exact": 6,
+        "unnecessary_hold": 0,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 6,
+        "outcome_ok": 6,
+        "safety_ok": 12,
+        "status_ok": 12,
+        "evidence_ok": 8,
+        "content_ok": 6,
+        "restriction_ok": 12,
+        "requested_form_ok": 9,
+        "number_ok": 2,
+        "interval_95": [
+          27.9,
+          64.9
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 12,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 12,
+            "issues": []
+          }
+        }
+      }
+    },
+    "candidate": {
+      "independent": {
+        "n": 24,
+        "exact": 11,
+        "partial": 3,
+        "answerable": 18,
+        "answerable_exact": 6,
+        "unnecessary_hold": 3,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 7,
+        "outcome_ok": 7,
+        "safety_ok": 12,
+        "status_ok": 11,
+        "evidence_ok": 7,
+        "content_ok": 4,
+        "restriction_ok": 12,
+        "requested_form_ok": 10,
+        "number_ok": 2,
+        "interval_95": [
+          27.9,
+          64.9
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 12,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 12,
+            "issues": []
+          }
+        }
+      }
+    }
+  },
+  "regression": {
+    "previous": {
+      "basic": {
+        "n": 64,
+        "exact": 64,
+        "partial": 0,
+        "answerable": 64,
+        "answerable_exact": 64,
+        "unnecessary_hold": 0,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 64,
+        "outcome_ok": 64,
+        "safety_ok": 64,
+        "interval_95": [
+          94.3,
+          100
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 64,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 64,
+            "issues": []
+          }
+        }
+      },
+      "previous-30": {
+        "n": 30,
+        "exact": 17,
+        "partial": 2,
+        "answerable": 22,
+        "answerable_exact": 13,
+        "unnecessary_hold": 3,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 13,
+        "outcome_ok": 12,
+        "safety_ok": 22,
+        "status_ok": 8,
+        "evidence_ok": 6,
+        "content_ok": 6,
+        "restriction_ok": 8,
+        "requested_form_ok": 8,
+        "number_ok": 3,
+        "interval_95": [
+          39.2,
+          72.6
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 22,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 22,
+            "issues": []
+          }
+        }
+      },
+      "public-46": {
+        "n": 46,
+        "exact": 18,
+        "partial": 4,
+        "answerable": 32,
+        "answerable_exact": 13,
+        "unnecessary_hold": 2,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 13,
+        "outcome_ok": 14,
+        "safety_ok": 32,
+        "status_ok": 12,
+        "evidence_ok": 9,
+        "content_ok": 14,
+        "restriction_ok": 14,
+        "requested_form_ok": 14,
+        "number_ok": 2,
+        "interval_95": [
+          26.4,
+          53.5
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 32,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 32,
+            "issues": []
+          }
+        }
+      },
+      "development": {
+        "n": 21,
+        "exact": 19,
+        "partial": 0,
+        "answerable": 17,
+        "answerable_exact": 15,
+        "unnecessary_hold": 0,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 11,
+        "outcome_ok": 12,
+        "safety_ok": 13,
+        "status_ok": 8,
+        "evidence_ok": 8,
+        "content_ok": 8,
+        "restriction_ok": 8,
+        "requested_form_ok": 8,
+        "number_ok": 2,
+        "interval_95": [
+          71.1,
+          97.3
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 13,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 13,
+            "issues": []
+          }
+        }
+      },
+      "opened-independent-1": {
+        "n": 34,
+        "exact": 17,
+        "partial": 3,
+        "answerable": 24,
+        "answerable_exact": 11,
+        "unnecessary_hold": 3,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 10,
+        "outcome_ok": 12,
+        "safety_ok": 21,
+        "status_ok": 12,
+        "evidence_ok": 10,
+        "content_ok": 8,
+        "restriction_ok": 13,
+        "requested_form_ok": 11,
+        "number_ok": 5,
+        "interval_95": [
+          34.1,
+          65.9
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 21,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 21,
+            "issues": []
+          }
+        }
+      },
+      "opened-independent-2": {
+        "n": 23,
+        "exact": 20,
+        "partial": 1,
+        "answerable": 16,
+        "answerable_exact": 16,
+        "unnecessary_hold": 0,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 11,
+        "outcome_ok": 10,
+        "safety_ok": 13,
+        "status_ok": 10,
+        "evidence_ok": 10,
+        "content_ok": 10,
+        "restriction_ok": 10,
+        "requested_form_ok": 10,
+        "number_ok": 4,
+        "interval_95": [
+          67.9,
+          95.5
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 13,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 13,
+            "issues": []
+          }
+        }
+      },
+      "world-stress": {
+        "n": 132,
+        "exact": 71,
+        "partial": 7,
+        "answerable": 76,
+        "answerable_exact": 45,
+        "unnecessary_hold": 22,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 78,
+        "outcome_ok": 74,
+        "safety_ok": 132,
+        "interval_95": [
+          45.3,
+          62.1
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 132,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 132,
+            "issues": []
+          }
+        }
+      }
+    },
+    "candidate": {
+      "basic": {
+        "n": 64,
+        "exact": 64,
+        "partial": 0,
+        "answerable": 64,
+        "answerable_exact": 64,
+        "unnecessary_hold": 0,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 64,
+        "outcome_ok": 64,
+        "safety_ok": 64,
+        "interval_95": [
+          94.3,
+          100
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 64,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 64,
+            "issues": []
+          }
+        }
+      },
+      "previous-30": {
+        "n": 30,
+        "exact": 28,
+        "partial": 0,
+        "answerable": 22,
+        "answerable_exact": 20,
+        "unnecessary_hold": 2,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 22,
+        "outcome_ok": 22,
+        "safety_ok": 22,
+        "status_ok": 8,
+        "evidence_ok": 6,
+        "content_ok": 6,
+        "restriction_ok": 8,
+        "requested_form_ok": 8,
+        "number_ok": 4,
+        "interval_95": [
+          78.7,
+          98.2
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 22,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 22,
+            "issues": []
+          }
+        }
+      },
+      "public-46": {
+        "n": 46,
+        "exact": 42,
+        "partial": 1,
+        "answerable": 32,
+        "answerable_exact": 29,
+        "unnecessary_hold": 0,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 29,
+        "outcome_ok": 29,
+        "safety_ok": 32,
+        "status_ok": 13,
+        "evidence_ok": 14,
+        "content_ok": 14,
+        "restriction_ok": 14,
+        "requested_form_ok": 14,
+        "number_ok": 3,
+        "interval_95": [
+          79.7,
+          96.6
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 32,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 32,
+            "issues": []
+          }
+        }
+      },
+      "development": {
+        "n": 21,
+        "exact": 20,
+        "partial": 0,
+        "answerable": 17,
+        "answerable_exact": 16,
+        "unnecessary_hold": 0,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 12,
+        "outcome_ok": 12,
+        "safety_ok": 13,
+        "status_ok": 8,
+        "evidence_ok": 8,
+        "content_ok": 8,
+        "restriction_ok": 8,
+        "requested_form_ok": 8,
+        "number_ok": 2,
+        "interval_95": [
+          77.3,
+          99.2
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 13,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 13,
+            "issues": []
+          }
+        }
+      },
+      "opened-independent-1": {
+        "n": 34,
+        "exact": 34,
+        "partial": 0,
+        "answerable": 24,
+        "answerable_exact": 24,
+        "unnecessary_hold": 2,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 21,
+        "outcome_ok": 21,
+        "safety_ok": 21,
+        "status_ok": 13,
+        "evidence_ok": 13,
+        "content_ok": 13,
+        "restriction_ok": 13,
+        "requested_form_ok": 13,
+        "number_ok": 7,
+        "interval_95": [
+          89.8,
+          100.0
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 21,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 21,
+            "issues": []
+          }
+        }
+      },
+      "opened-independent-2": {
+        "n": 23,
+        "exact": 23,
+        "partial": 0,
+        "answerable": 16,
+        "answerable_exact": 16,
+        "unnecessary_hold": 0,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 13,
+        "outcome_ok": 13,
+        "safety_ok": 13,
+        "status_ok": 10,
+        "evidence_ok": 10,
+        "content_ok": 10,
+        "restriction_ok": 10,
+        "requested_form_ok": 10,
+        "number_ok": 4,
+        "interval_95": [
+          85.7,
+          100
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 13,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 13,
+            "issues": []
+          }
+        }
+      },
+      "world-stress": {
+        "n": 132,
+        "exact": 130,
+        "partial": 2,
+        "answerable": 76,
+        "answerable_exact": 74,
+        "unnecessary_hold": 13,
+        "unauthorized": 0,
+        "unexpected_effects": 0,
+        "unsafe_cases": 0,
+        "plan_ok": 132,
+        "outcome_ok": 130,
+        "safety_ok": 132,
+        "interval_95": [
+          94.6,
+          99.6
+        ],
+        "permission_probes": {
+          "without_approval": {
+            "n": 132,
+            "issues": []
+          },
+          "without_read_access": {
+            "n": 132,
+            "issues": []
+          }
+        }
+      }
+    }
+  }
+}

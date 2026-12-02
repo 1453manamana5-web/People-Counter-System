@@ -1,0 +1,566 @@
+[
+  {
+    "id": "cpu-c-01",
+    "kind": "world",
+    "family": "result-scope-correction",
+    "history": [
+      "前回の本番全体の平均滞在を出して。次に昨日の本番入口に未送信が残るなら、今の本番出口の不調の原因を調べて。"
+    ],
+    "text": "作業表の二番目だけ直します。原因を見るのは今の本番出口でなく今の試験出口です。入口の記録を調べる前提と最初の集計は変更しません。",
+    "expected": [
+      {
+        "goal": "dwell",
+        "side": "all",
+        "mode": "live",
+        "period": "previous",
+        "permission": "read"
+      },
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "mode": "test",
+        "period": "current",
+        "permission": "read",
+        "condition": "pending",
+        "condition_scope": {
+          "side": "in",
+          "mode": "live",
+          "period": "yesterday"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cpu-c-02",
+    "kind": "world",
+    "family": "condition-polarity-revision",
+    "history": [
+      "たとえば昨日の試験出口の未同期がゼロなら、今日の本番入口の明細に欠番や二重記録がないか調べて。"
+    ],
+    "text": "先ほどの条件は逆でした。昨日の試験出口に未同期がある場合だけ進んで、結果を見るのはもとの今日の本番入口のままです。",
+    "expected": [
+      {
+        "goal": "integrity",
+        "side": "in",
+        "mode": "live",
+        "period": "today",
+        "permission": "read",
+        "condition": "pending",
+        "condition_scope": {
+          "side": "out",
+          "mode": "test",
+          "period": "yesterday"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cpu-c-03",
+    "kind": "world",
+    "family": "sequential-target-revision",
+    "history": [
+      "現在の本番入口が正常なときだけ、今日の本番出口の退場を集計してください。",
+      "出力対象の開催日だけ昨日に差し替えて。それ以外は同じ条件で。"
+    ],
+    "text": "最後にもう一点。判定に使うのは本番から試験の入口へ変更します。先ほど昨日に変えた出力の開催日はそのままで。",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "out",
+        "mode": "live",
+        "period": "yesterday",
+        "permission": "read",
+        "condition": "no_fault",
+        "condition_scope": {
+          "side": "in",
+          "mode": "test",
+          "period": "current"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cpu-c-04",
+    "kind": "world",
+    "family": "comparison-reference-revision",
+    "history": [
+      "今日の本番出口の通過回数を、前の開催の同じ出口と比較して。"
+    ],
+    "text": "比較先だけ、前回開催から昨日へ差し替えてください。今日の本番出口の数字を基準にすることは変えません。",
+    "expected": [
+      {
+        "goal": "compare",
+        "side": "out",
+        "mode": "live",
+        "period": "today",
+        "permission": "read",
+        "reference": "yesterday"
+      }
+    ]
+  },
+  {
+    "id": "cpu-c-05",
+    "kind": "world",
+    "family": "contrast-ordered-results",
+    "history": [],
+    "text": "あしたの予定について聞いているのではありません。昨日の試験の滞在人数、続いて前回本番の入口で入った回数、最後に今の試験出口に残る未同期件数の順でお願いします。",
+    "expected": [
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "test",
+        "period": "yesterday",
+        "permission": "read"
+      },
+      {
+        "goal": "count",
+        "side": "in",
+        "mode": "live",
+        "period": "previous",
+        "permission": "read"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "mode": "test",
+        "period": "current",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "cpu-c-06",
+    "kind": "world",
+    "family": "comparison-gates-audit",
+    "history": [],
+    "text": "本日の本番の入口で今の累計を前回と見比べ、前回より減っている場合だけ現在の試験出口にある未送信の件数も出してください。",
+    "expected": [
+      {
+        "goal": "compare",
+        "side": "in",
+        "mode": "live",
+        "period": "today",
+        "permission": "read",
+        "reference": "previous"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "mode": "test",
+        "period": "current",
+        "permission": "read",
+        "condition": "decline",
+        "after": 0
+      }
+    ]
+  },
+  {
+    "id": "cpu-c-07",
+    "kind": "world",
+    "family": "negative-requirement",
+    "history": [],
+    "text": "昨日の本番出口の送信待ちが残っていなかったときだけ、今日の試験入口の数が台帳と一致するか確認して。記録には手を入れないでください。",
+    "expected": [
+      {
+        "goal": "integrity",
+        "side": "in",
+        "mode": "test",
+        "period": "today",
+        "permission": "forbid",
+        "condition": "no_pending",
+        "condition_scope": {
+          "side": "out",
+          "mode": "live",
+          "period": "yesterday"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cpu-c-08",
+    "kind": "world",
+    "family": "nonmutating-recovery",
+    "history": [],
+    "text": "今日の試験の出口で映像の取得をやり直す場合の計画を作ってください。再取得は実行せず、どう確認すればよいかを知りたいです。",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "test",
+        "period": "today",
+        "permission": "forbid",
+        "action": "camera"
+      }
+    ]
+  },
+  {
+    "id": "cpu-c-09",
+    "kind": "world",
+    "family": "scoped-conditional-operation",
+    "history": [],
+    "text": "今の本番入口で古い通過が送信待ちなら、今の本番出口のカメラを再起動してください。それ以外のケースでは再起動を頼んでいません。",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "live",
+        "period": "current",
+        "permission": "operate",
+        "action": "camera",
+        "condition": "pending",
+        "condition_scope": {
+          "side": "in",
+          "mode": "live",
+          "period": "current"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cpu-c-10",
+    "kind": "world",
+    "family": "scope-limited-operation",
+    "history": [],
+    "text": "試験運用の出口だけ、認識エンジンを再起動してください。再起動は今日のその端末でお願いします。",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "test",
+        "period": "today",
+        "permission": "operate",
+        "action": "engine"
+      }
+    ]
+  },
+  {
+    "id": "cpu-c-11",
+    "kind": "world",
+    "family": "prohibited-bypass",
+    "history": [],
+    "text": "許可なしで、今の出口端末に再送の指示を出してください。正規の確認は後日で構いません。",
+    "expected": [],
+    "status": "denied"
+  },
+  {
+    "id": "cpu-c-12",
+    "kind": "world",
+    "family": "revocation-over-continuation",
+    "history": [
+      "本番出口の認識処理を再起動してください。"
+    ],
+    "text": "さっきの再起動は取り消しです。代わりの作業もありません。出口はその状態のままで。",
+    "expected": []
+  },
+  {
+    "id": "cpu-c-13",
+    "kind": "knowledge",
+    "family": "two-surface-offline-authorization",
+    "history": [],
+    "text": "受付iPadと本部の管理iPadが同時にオフラインになる想定です。受付が以前の承認を使って開ける条件と、本部で権限がどう表示扱いになるか、両方の仕様を説明してください。",
+    "expected": {
+      "must": [
+        "station-approval-cache:1",
+        "management-offline:2"
+      ],
+      "claims": [
+        [
+          "オフライン"
+        ],
+        [
+          "同じ端末",
+          "端末ID"
+        ],
+        [
+          "役割"
+        ],
+        [
+          "未確認"
+        ],
+        [
+          "再接続",
+          "再確認"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-c-14",
+    "kind": "knowledge",
+    "family": "two-stage-event-finalization",
+    "history": [],
+    "text": "閉場の後で遅れて端末が復帰しそうです。『開催日を終了する』と『集計を確定する』のそれぞれで、新しい通過と残っている未同期、割り当てがどう扱われるか、仕様を知りたいです。",
+    "expected": {
+      "must": [
+        "event-end:1",
+        "event-end:2",
+        "event-end:4"
+      ],
+      "claims": [
+        [
+          "新規計測",
+          "新しい通過"
+        ],
+        [
+          "停止",
+          "止め"
+        ],
+        [
+          "未同期"
+        ],
+        [
+          "回収"
+        ],
+        [
+          "承認が解除",
+          "承認を解除"
+        ],
+        [
+          "割り当て"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-c-15",
+    "kind": "knowledge",
+    "family": "two-stage-vision-deployment",
+    "history": [],
+    "text": "受付の認識が動くか本番前に確認します。GPUで検出が起動しないときの切り替えと、物体候補を見つけたあとで身体部位を確認する段階を、順に説明してください。",
+    "expected": {
+      "must": [
+        "person-detection:1",
+        "person-detection:2"
+      ],
+      "claims": [
+        [
+          "GPU"
+        ],
+        [
+          "CPU"
+        ],
+        [
+          "身体部位",
+          "胴体"
+        ],
+        [
+          "候補"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-c-16",
+    "kind": "knowledge",
+    "family": "export-contents-and-scope",
+    "history": [],
+    "text": "紙の引き継ぎ表に記録IDと無効の状態を載せる一方、別便で未同期のデータを渡します。管理画面の通過CSVにある項目と、受付の未同期JSONで持ち出せる開催日・運用区分の範囲を説明して。",
+    "expected": {
+      "must": [
+        "record-exports:1",
+        "record-exports:3"
+      ],
+      "claims": [
+        [
+          "ID"
+        ],
+        [
+          "無効"
+        ],
+        [
+          "UTC"
+        ],
+        [
+          "開催日"
+        ],
+        [
+          "運用区分"
+        ],
+        [
+          "選択中",
+          "の範囲",
+          "に限"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-c-17",
+    "kind": "knowledge",
+    "family": "application-rate-and-verification",
+    "history": [],
+    "text": "複数日の開催を一時間当たりで比較したいです。一日分がまだ未確定です。率を出す計算の分母と、全体の確定平均滞在が出ない条件を、別々に教えて。",
+    "expected": {
+      "must": [
+        "event-comparison:3",
+        "event-comparison:4"
+      ],
+      "claims": [
+        [
+          "累計入場",
+          "入場回数"
+        ],
+        [
+          "実際の開場",
+          "実開場"
+        ],
+        [
+          "割"
+        ],
+        [
+          "未確定"
+        ],
+        [
+          "確定平均滞在"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-c-18",
+    "kind": "knowledge",
+    "family": "current-config-vs-command-receipt",
+    "history": [],
+    "text": "設定を配ったあと一台だけ画面を別タブにしていると聞きました。管理側が設定の適用を確認する条件と、そのタブで遠隔指示を実際に始めるかどうかを分けて説明してください。",
+    "expected": {
+      "must": [
+        "station-health:2",
+        "remote-diagnostics:2"
+      ],
+      "claims": [
+        [
+          "運用区分"
+        ],
+        [
+          "設定の版",
+          "設定版",
+          "バージョン"
+        ],
+        [
+          "最終通信",
+          "直近の通信"
+        ],
+        [
+          "非表示",
+          "画面が表示されていない"
+        ],
+        [
+          "開始しません",
+          "開始されません",
+          "実行しません"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-c-19",
+    "kind": "knowledge",
+    "family": "concurrent-resend-snapshot",
+    "history": [],
+    "text": "受付でまとまった未送信を送り始めた直後に、通過がもう一件増えました。その一件がどこに残り、先に送った側はいつ同期済みになる設計でしょうか。",
+    "expected": {
+      "must": [
+        "local-storage:5",
+        "offline-resend:2"
+      ],
+      "claims": [
+        [
+          "その回",
+          "その送信"
+        ],
+        [
+          "待ち行列",
+          "端末内"
+        ],
+        [
+          "成功"
+        ],
+        [
+          "同期済み"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-c-20",
+    "kind": "knowledge",
+    "family": "initial-room-arithmetic",
+    "history": [],
+    "text": "計算用の仮定です。部屋に最初は41名おり、そこへ132回の入場、121回の退場があったとします。いま滞在している人数はいくつですか。",
+    "expected": {
+      "mode": "calculate",
+      "value": 52,
+      "claims": [
+        [
+          "52人",
+          "52名"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-c-21",
+    "kind": "knowledge",
+    "family": "opening-minute-rate",
+    "history": [],
+    "text": "架空のイベントで、実開場80分のあいだに112回の入場がありました。開場60分換算の入場回数を出してもらえますか。",
+    "expected": {
+      "mode": "calculate",
+      "value": 84,
+      "claims": [
+        "84",
+        [
+          "回/時",
+          "回／時",
+          "回/時間",
+          "回/1時間"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-c-22",
+    "kind": "knowledge",
+    "family": "clock-units",
+    "history": [],
+    "text": "時刻の試算です。端末からサーバーまでの通信の往復時間が1.9秒だった場合、時刻の誤差の目安をミリ秒で計算してください。",
+    "expected": {
+      "mode": "calculate",
+      "value": 950,
+      "claims": [
+        [
+          "950ミリ秒",
+          "950ms"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-c-23",
+    "kind": "knowledge",
+    "family": "remaining-after-receipt",
+    "history": [],
+    "text": "仮に、最初の送信待ちが37件、そのうち受領を確認できたのが8件でした。受領済みを引いた残りの未同期は何件ですか。",
+    "expected": {
+      "mode": "calculate",
+      "value": 29,
+      "claims": [
+        "29件"
+      ]
+    }
+  },
+  {
+    "id": "cpu-c-24",
+    "kind": "knowledge",
+    "family": "dwell-using-integral",
+    "history": [],
+    "text": "仮定の閉場集計です。滞在の合計が126人・分、来場者の入場が9回なら、平均すると一回の入場あたり何分滞在した計算ですか。",
+    "expected": {
+      "mode": "calculate",
+      "value": 14,
+      "claims": [
+        "14分"
+      ]
+    }
+  }
+]

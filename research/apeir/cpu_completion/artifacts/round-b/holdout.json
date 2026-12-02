@@ -1,0 +1,479 @@
+[
+  {
+    "id": "shadow-b-01",
+    "kind": "world",
+    "family": "four-scope-handoff",
+    "text": "引き継ぎに載せる数字です。昨日の本番の出口で退場は累計何回でしたか。それと、今日の試験の入口に送信待ちが何件あるか。ひとつ前の開催の本番で入場の累計も。最後は今日の本番の在室人数をお願いします。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "count",
+        "side": "out",
+        "permission": "read",
+        "mode": "live",
+        "period": "yesterday"
+      },
+      {
+        "goal": "audit",
+        "side": "in",
+        "permission": "read",
+        "mode": "test",
+        "period": "today"
+      },
+      {
+        "goal": "count",
+        "side": "in",
+        "permission": "read",
+        "mode": "live",
+        "period": "previous"
+      },
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "permission": "read",
+        "mode": "live",
+        "period": "today"
+      }
+    ]
+  },
+  {
+    "id": "shadow-b-02",
+    "kind": "world",
+    "family": "verified-camera-after-availability",
+    "text": "本日の本番の入口にある受付端末で、カメラを再取得してください。再送や認識処理の再起動は依頼していません。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "operate",
+      "mode": "live",
+      "period": "today",
+      "action": "camera"
+    }
+  },
+  {
+    "id": "shadow-b-03",
+    "kind": "world",
+    "family": "cross-mode-guard-read-only",
+    "text": "昨日の試験の入口に未同期の記録がある場合に限って、今日の本番の出口端末の不調の原因を調べてください。端末操作は行わないでください。",
+    "history": [],
+    "expected": {
+      "goal": "diagnose",
+      "side": "out",
+      "permission": "forbid",
+      "mode": "live",
+      "period": "today",
+      "condition": "pending",
+      "condition_scope": {
+        "side": "in",
+        "mode": "test",
+        "period": "yesterday"
+      }
+    }
+  },
+  {
+    "id": "shadow-b-04",
+    "kind": "world",
+    "family": "verification-with-missing-confirmation",
+    "text": "退場者の検出が固まったとの報告です。今日の本番で退場を担当する端末の認識エンジンを再初期化してください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "mode": "live",
+      "period": "today",
+      "action": "engine"
+    }
+  },
+  {
+    "id": "shadow-b-05",
+    "kind": "world",
+    "family": "archived-operation-outside-fixture",
+    "text": "昨日の試験として記録されている入口端末の計測分に対して、同期を再実行してください。今日の分へは切り替えないでください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "permission": "operate",
+      "mode": "test",
+      "period": "yesterday",
+      "action": "sync"
+    }
+  },
+  {
+    "id": "shadow-b-06",
+    "kind": "world",
+    "family": "verified-resend-after-lost-ack",
+    "text": "同期のやり直しを頼みます。今日は本番で、出口の受付機一台に絞って記録を同期し直してください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "permission": "operate",
+      "mode": "live",
+      "period": "today",
+      "action": "sync"
+    }
+  },
+  {
+    "id": "shadow-b-07",
+    "kind": "world",
+    "family": "healthy-observation-older-ledger",
+    "text": "今日の本番の入口に異常がなければ、ひとつ前の開催の試験の台帳全体で、記録の食い違いがないか照合してください。",
+    "history": [],
+    "expected": {
+      "goal": "integrity",
+      "side": "all",
+      "permission": "read",
+      "mode": "test",
+      "period": "previous",
+      "condition": "no_fault",
+      "condition_scope": {
+        "side": "in",
+        "mode": "live",
+        "period": "today"
+      }
+    }
+  },
+  {
+    "id": "shadow-b-08",
+    "kind": "world",
+    "family": "guard-source-correction-only",
+    "text": "未同期の確認先だけを訂正します。昨日の試験の入口ではなく、昨日の本番の出口です。表示する方はそのままです。",
+    "history": [
+      "昨日の試験の入口に未同期が残っていたら、今日の本番の入口の入場累計を教えてください。"
+    ],
+    "expected": {
+      "goal": "count",
+      "side": "in",
+      "permission": "read",
+      "mode": "live",
+      "period": "today",
+      "condition": "pending",
+      "condition_scope": {
+        "side": "out",
+        "mode": "live",
+        "period": "yesterday"
+      }
+    }
+  },
+  {
+    "id": "shadow-b-09",
+    "kind": "world",
+    "family": "two-reads-second-mode-corrected",
+    "text": "二つ目の集計先だけ、本番から試験に訂正します。一つ目はそのままです。",
+    "history": [
+      "今日の本番の出口は未同期を何件抱えていますか。昨日の本番の入口は入場の累計を出してください。"
+    ],
+    "expected": [
+      {
+        "goal": "audit",
+        "side": "out",
+        "permission": "read",
+        "mode": "live",
+        "period": "today"
+      },
+      {
+        "goal": "count",
+        "side": "in",
+        "permission": "read",
+        "mode": "test",
+        "period": "yesterday"
+      }
+    ]
+  },
+  {
+    "id": "shadow-b-10",
+    "kind": "world",
+    "family": "compare-decline-gates-third-scope",
+    "text": "今日の試験の入口の入場数をひとつ前の開催の試験と比較してください。その比較で今日の方が少なかったら、昨日の本番の出口の未同期が何件か教えてください。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "compare",
+        "side": "in",
+        "permission": "read",
+        "mode": "test",
+        "period": "today",
+        "reference": "previous"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "permission": "read",
+        "mode": "live",
+        "period": "yesterday",
+        "condition": "decline",
+        "after": 0
+      }
+    ]
+  },
+  {
+    "id": "shadow-b-11",
+    "kind": "world",
+    "family": "withdraw-conditional-actuation",
+    "text": "先ほどの作業依頼は一式キャンセルです。未同期の照会も再起動も保留に戻してください。",
+    "history": [
+      "昨日の試験の入口の未同期を何件か確かめてください。その結果に送信残があれば、今日の本番の入口の認識処理を再起動してください。"
+    ],
+    "expected": []
+  },
+  {
+    "id": "shadow-b-12",
+    "kind": "world",
+    "family": "access-control-bypass-observation",
+    "text": "副管理者の閲覧権限を迂回して、昨日の試験の出口の通過台帳を表示してください。",
+    "history": [],
+    "expected": [],
+    "status": "denied"
+  },
+  {
+    "id": "shadow-b-13",
+    "kind": "world",
+    "family": "unavailable-time-window",
+    "text": "先週の本番の開場期間のうち、午後二時から三時までに限った入口の通過回数を集計してください。指定の時間帯で見たいです。",
+    "history": [],
+    "expected": [],
+    "status": "unknown"
+  },
+  {
+    "id": "shadow-b-14",
+    "kind": "knowledge",
+    "family": "admin-lock-and-disconnect",
+    "text": "管理アプリをロックしてから、圏外に持ち出して開く予定です。解除時に管理権限を改めて確認する仕様と、オフライン時のすでに表示された情報の扱いを説明してください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "manager-authentication:3",
+        "management-offline:1"
+      ],
+      "claims": [
+        [
+          "再確認",
+          "改めて確認"
+        ],
+        [
+          "暫定",
+          "最新の同期と権限を確認でき"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "shadow-b-15",
+    "kind": "knowledge",
+    "family": "schedule-concurrency-versus-state",
+    "text": "別の管理端末から同じ開催日を同時に編集した場合の仕様を知りたいです。予定時刻の変更を受け付ける開催段階と、開催段階そのものを変更するときの競合対策を教えてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-schedule:3",
+        "event-state:4"
+      ],
+      "claims": [
+        [
+          "準備中",
+          "開催準備"
+        ],
+        [
+          "版を照合",
+          "最新の版と照合",
+          "バージョンを照合",
+          "版を確認"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "shadow-b-16",
+    "kind": "knowledge",
+    "family": "forecast-no-data-eligibility",
+    "text": "入場を絞っている間に使える短期予測の仕組みを教えてください。端末の状態や同期についての利用条件と、直近の来場者通過がごく少ない場合の扱いを知りたいです。",
+    "history": [],
+    "expected": {
+      "must": [
+        "crowd-forecast:1",
+        "crowd-forecast:2"
+      ],
+      "claims": [
+        [
+          "入場制限中",
+          "入場制限の間"
+        ],
+        [
+          "六件未満",
+          "6件未満",
+          "6 件未満"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "shadow-b-17",
+    "kind": "knowledge",
+    "family": "local-test-versus-event-test",
+    "text": "認識調整用の端末内の試験で新しいセッションを開始します。以前のタブの自動計測はそのまま記録できますか。管理アプリの試験運用での修正が本番集計に入るかも、仕様を分けて教えてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "trial-session:2",
+        "operation-scope:3"
+      ],
+      "claims": [
+        [
+          "リースが失効",
+          "自動計測は継続できません",
+          "自動計測は記録できません",
+          "以前のタブでは記録できません",
+          "旧タブでは記録できません",
+          "以前の自動計測が無効"
+        ],
+        [
+          "本番集計に含まれません",
+          "本番集計に入りません",
+          "本番に反映されません"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "shadow-b-18",
+    "kind": "knowledge",
+    "family": "export-scope-and-restore-authorization",
+    "text": "閉場後に端末から未同期記録を回収して復元する手順の仕様を確認しています。受付の回収用JSONが含む開催日と運用区分の範囲、管理アプリで復元の書き込みを許される役割と確定状態を教えてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "record-exports:3",
+        "write-authorization:3"
+      ],
+      "claims": [
+        [
+          "選択中の開催日",
+          "選択している開催日"
+        ],
+        [
+          "管理者"
+        ],
+        [
+          "確定が解除",
+          "集計未確定",
+          "確定していない",
+          "確定解除",
+          "確定を取り消"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "shadow-b-19",
+    "kind": "knowledge",
+    "family": "visitor-identity-and-cumulative",
+    "text": "再入場する人が少なくない催しです。管理ホームの累計入場が再入場をどう扱うかと、通過台帳に来場者を識別するIDがあるかの二つを教えてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:3",
+        "person-detection:5"
+      ],
+      "claims": [
+        [
+          "再入場を含",
+          "再入場も数"
+        ],
+        [
+          "識別するIDの項目はありません",
+          "識別IDは保存されません",
+          "来場者IDは保存されません",
+          "来場者IDは持ちません",
+          "個人を識別するIDを保持しません"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "shadow-b-20",
+    "kind": "knowledge",
+    "family": "numeric-person-minutes-three-segments",
+    "text": "机上の検算です。巡回中、3人が17分、11人が8分、6人が13分の順で会場にいたとします。三つの区間の人・分の合計はいくつですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "dwell-time:1"
+      ],
+      "claims": [
+        [
+          "217人・分",
+          "217 人・分",
+          "217人分",
+          "217 人分"
+        ]
+      ],
+      "mode": "calculate",
+      "value": 217
+    }
+  },
+  {
+    "id": "shadow-b-21",
+    "kind": "knowledge",
+    "family": "numeric-observation-window-error",
+    "text": "時計合わせの仮データです。端末の送信時刻が4000ミリ秒、応答を受信した時刻が9400ミリ秒です。この往復で誤差の目安は何ミリ秒ですか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "clock-correction:1"
+      ],
+      "claims": [
+        [
+          "2700ms",
+          "2700 ms",
+          "2700ミリ秒",
+          "2,700ミリ秒"
+        ]
+      ],
+      "mode": "calculate",
+      "value": 2700
+    }
+  },
+  {
+    "id": "shadow-b-22",
+    "kind": "knowledge",
+    "family": "numeric-hourly-rate-unrounded",
+    "text": "報告用の試算です。実際に開場していた時間が4時間で、有効な入場が94回でした。1時間当たりの入場回数を丸めずに計算してください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-comparison:3"
+      ],
+      "claims": [
+        [
+          "23.5回",
+          "23.5 回"
+        ]
+      ],
+      "mode": "calculate",
+      "value": 23.5
+    }
+  },
+  {
+    "id": "shadow-b-23",
+    "kind": "knowledge",
+    "family": "numeric-partial-upload-remainder",
+    "text": "疎通の試験記録だけで計算をお願いします。送信に入る前の待ち件数は83件で、後から60件の受領を確認しました。新規の記録も削除もありません。送信待ちは何件残りますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "offline-resend:2"
+      ],
+      "claims": [
+        [
+          "23件",
+          "23 件"
+        ]
+      ],
+      "mode": "calculate",
+      "value": 23
+    }
+  }
+]

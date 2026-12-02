@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from runtime import Evolution, request_text, unavailable_measurement
 
@@ -16,6 +17,19 @@ class Prior:
 
 
 class RuntimeBoundaryTests(unittest.TestCase):
+    def test_event_counts_in_a_design_question_do_not_become_operands(self):
+        class CalculatorPrior(Prior):
+            def prepare(self, row):
+                return {'mode': 'calculate', 'status': 'answer', 'value': 0, 'evidence': []}
+
+        system = Evolution(None, None, knowledge=CalculatorPrior(), hybrid=True)
+        sourced = {'mode': 'knowledge', 'status': 'answer', 'route': 'source-verified', 'evidence': []}
+        with patch('runtime.source_answer', return_value=sourced):
+            answer = system.prepare('送信中に通過が一件増えたとき、どこに残る設計ですか。', [])
+            self.assertEqual(answer, sourced)
+            numeric = system.prepare('計算の仕様に沿って送信待ちがあと何件か教えて。', [])
+            self.assertEqual(numeric['mode'], 'calculate')
+
     def test_unsupported_guard_is_not_replaced_by_unconditional_fallback(self):
         system = Evolution(None, None, knowledge=Prior(), hybrid=True)
         answer = system.prepare('残件が七件以上なら、出口の未同期を照合して。', [])
@@ -27,6 +41,16 @@ class RuntimeBoundaryTests(unittest.TestCase):
         answer = system.prepare('別の施設の記録を受け取っていません。そちらの来場者の実数を確認して。', [])
         self.assertEqual(answer['status'], 'unknown')
         self.assertNotIn('tasks', answer)
+
+    def test_resolved_scope_revision_takes_precedence_over_source_matches(self):
+        system = Evolution(None, None, knowledge=Prior(), hybrid=True)
+        history = ['今日の本番出口の通過回数を昨日の出口と比較して。']
+        sourced = {'mode': 'knowledge', 'status': 'answer', 'route': 'source-verified', 'evidence': []}
+        with patch('runtime.source_answer', return_value=sourced):
+            answer = system.prepare('比較先だけ昨日から前回へ差し替えてください。', history)
+        self.assertEqual(answer['route'], 'verified-revision')
+        self.assertEqual(answer['tasks'][0]['reference'], 'previous')
+        self.assertEqual(answer['tasks'][0]['period'], 'today')
 
     def test_missing_today_does_not_block_independent_previous_day_query(self):
         self.assertFalse(unavailable_measurement(

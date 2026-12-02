@@ -25,6 +25,10 @@ class SourceAnswersTest(unittest.TestCase):
         found = self.evidence('管理画面のロックを解除したときに権限を再確認しますか。一方で圏外なら表示済みの集計をどう扱いますか。')
         self.assertTrue({'manager-authentication:3','management-offline:1'} <= found)
 
+    def test_both_roles_keep_separate_offline_evidence(self):
+        found = self.evidence('受付の端末と、本部のiPadがどちらも圏外になった場合、受付の承認キャッシュと本部の権限はどう扱いますか。')
+        self.assertTrue({'station-approval-cache:1','management-offline:2'} <= found)
+
     def test_setting_denial_is_distinct_from_offline_approval_reuse(self):
         found = self.evidence('オフラインで承認を再利用する条件と、設定取得を拒否された時の承認キャッシュの扱いは？')
         self.assertEqual(found, {'station-approval-cache:1','station-approval-cache:3'})
@@ -46,6 +50,27 @@ class SourceAnswersTest(unittest.TestCase):
         loaded = self.evidence('その回収用JSONを別の開催日へ復元できる条件は何ですか。')
         self.assertIn('restore-backup:1', loaded)
         self.assertNotIn('record-exports:3', loaded)
+
+    def test_csv_fields_do_not_turn_into_a_record_eligibility_question(self):
+        found = self.evidence('無効の状態も引き継ぎに必要です。管理画面の通過CSVの項目と、受付の未同期JSONの出力範囲を教えてください。')
+        self.assertTrue({'record-exports:1','record-exports:3'} <= found)
+        self.assertNotIn('attendance-counts:1', found)
+
+    def test_comparison_and_single_day_dwell_require_different_conditions(self):
+        found = self.evidence('複数日の開場を比べる予定です。時間当たり入場の分母と、全体の平均滞在が出ない確定条件は何ですか。')
+        self.assertTrue({'event-comparison:3','event-comparison:4'} <= found)
+        self.assertNotIn('dwell-time:2', found)
+
+    def test_remote_command_and_settings_acknowledgement_are_separate(self):
+        query = '受付は別タブを開いているそうです。運用設定の適用を確認する条件は何ですか。その状態で遠隔指示は始まりますか。'
+        found = self.evidence(query)
+        self.assertTrue({'station-health:2','remote-diagnostics:2'} <= found)
+        ids = [item['id'] for item in source_answer(query)['evidence']]
+        self.assertLess(ids.index('station-health:2'), ids.index('remote-diagnostics:2'))
+
+    def test_new_record_during_send_and_completion_are_separate(self):
+        found = self.evidence('受付から記録を送り始めた後に通過が増えました。追加分がどこに残るかと、送った分をいつ同期済みと扱うかを教えて。')
+        self.assertTrue({'local-storage:5','offline-resend:2'} <= found)
 
     def test_collection_scope_and_restore_permissions_can_both_be_requested(self):
         found = self.evidence('未同期分を復元する想定です。回収用JSONが含む開催日と運用区分、それから管理アプリの復元権限と集計確定の条件を教えて。')

@@ -10,9 +10,23 @@ class Facet:
     cues: tuple[str, ...]
     evidence: tuple[str, ...]
     deduction: str = ''
+    aspect_only: bool = False
 
     def applies(self, text):
         return all(re.search(cue, text, re.IGNORECASE) for cue in self.cues)
+
+    def position(self, query, aspects):
+        for index, aspect in enumerate(aspects):
+            if self.applies(aspect):
+                return index
+        if self.aspect_only or not self.applies(query):
+            return None
+        # An earlier span can supply scope without determining the answer order.
+        def match_strength(aspect):
+            return (sum(re.search(cue, aspect, re.IGNORECASE) is not None for cue in self.cues),
+                    APP_QUESTION.search(aspect) is not None)
+
+        return max(range(len(aspects)), key=lambda index: match_strength(aspects[index]))
 
 
 # Each facet binds a topic and the detail being asked about. Joint requirements
@@ -29,15 +43,18 @@ ASPECT_BOUNDARY = re.compile(r'[。！？?、,\n]+|一方で|あわせて|それ
 MANAGER_REQUEST = r'管理端末|管理用.{0,3}(?:端末|iPad)|副管理者|管理者(?:の)?(?:端末|権限|アカウント)'
 SCHEDULE = r'開場.{0,6}予定|閉場.{0,6}予定|予定時刻|日程|開閉場予定'
 OFFLINE = r'オフライン|圏外|通信(?:が|を)?(?:切|断|途切|エラー|ない|無い|できな)|回線(?:が|を)?(?:切|落|断|途切|ない|無い)|ネット(?:が|を)?(?:切|落|断|途切)|電波が(?:無|な|届)|Wi-Fi'
-RESEND = r'再送|送信|同期|アップロード'
+RESEND = r'再送|送信|同期|アップロード|送(?:り始|り直|り終|った|る)'
 STATION = r'受付|入口|出口|端末|iPad'
-MANAGEMENT = re.compile(r'管理(?:画面|アプリ|側|端末|用)|本部端末')
+MANAGEMENT = re.compile(r'管理(?:画面|アプリ|側|端末|用|(?:の)?iPad)|本部(?:の)?(?:管理|端末|iPad)', re.IGNORECASE)
 RECEPTION = re.compile(r'受付|入口|出口|ペアリング|計測端末')
 LOCAL_TRIAL = r'端末内.{0,10}(?:試験|セッション|テスト)|(?:ローカル|調整用).{0,8}(?:試験|セッション|テスト)'
 ROLE_SWITCH = r'(?:役割|担当|割り当て).{0,11}(?:変更|変え|交代|切り替|切替|移す)|(?:入口|出口)(?:の.{0,6})?(?:を|から|に).{0,14}(?:入口|出口|転用|交代|入れ替)'
 DWELL = r'平均(?:の)?滞在|滞在時間.{0,9}平均'
+CROSS_DAY_AVERAGE = re.compile(r'(?:全体|全開催日|比較結果|全日).{0,12}(?:平均(?:の)?滞在|平均滞在時間)|(?:平均(?:の)?滞在|平均滞在時間).{0,12}(?:全体|全開催日|各開催日)')
+SINGLE_DAY_AVERAGE = re.compile(r'(?:当日|一日だけ|単日|その日|選んだ開催日).{0,15}(?:平均(?:の)?滞在|平均滞在時間)')
 RANGE = r'期間|グラフ|選択時刻|指定時刻|その時刻|時刻スライダー'
 YEAR = r'年度|年ごと|開催日.{0,9}比較|比較(?:画面|表)'
+COMPARISON = YEAR + r'|(?:開催|開場|複数日|イベント).{0,22}(?:比較|比べ)|(?:比較|比べ).{0,18}(?:開催|複数日|イベント)'
 FORECAST = r'予測|推計|混雑|見通し'
 FORECAST_SCOPE = r'混雑|来場|入場|退場|滞在|通過|閉場|開場|開催'
 CLOSING = r'閉場処理|開催日終了|開催日を終|閉場(?:ボタン|段階)|閉場に(?:入|進|移)|閉場.{0,5}(?:開始|操作|した直後)'
@@ -92,16 +109,17 @@ FACETS = (
     Facet((OFFLINE, r'保存済み.{0,6}承認|承認.{0,6}再利用|承認キャッシュ'), ('station-approval-cache:1',)),
     Facet((r'設定.{0,13}(?:拒否|アクセス拒否)|(?:許可|権限)が拒否', r'保存済み.{0,6}承認|承認キャッシュ|受付端末'), ('station-approval-cache:3',)),
     Facet((MANAGEMENT.pattern, OFFLINE, r'見|扱|表示|集計|権限|認証|操作'), ('management-offline:1','management-offline:2')),
-    Facet((MANAGEMENT.pattern, OFFLINE, r'権限|認証|操作|設定変更'), ('management-offline:3',)),
+    Facet((MANAGEMENT.pattern, OFFLINE, r'操作|設定変更|使える|利用でき'), ('management-offline:3',)),
     Facet((MANAGEMENT.pattern, RECONNECT, r'条件|権限|認証|再開|再び|再確認'), ('management-offline:2','management-offline:3')),
     Facet((OFFLINE + r'|(?:送信|同期).{0,6}(?:エラー|失敗)', r'記録|台帳|残|通過'), ('capture-offline:4',)),
     Facet((r'通過|台帳|受付|計測|端末内|カメラ|IndexedDB', r'(?:保存|IndexedDB)[^。！？!?、]{0,12}(?:失敗|エラー|書けな|できな|壊れ|止ま|停止)'), ('local-storage:4','station-recovery:3')),
     Facet((RESEND, RECONNECT, r'記録|端末|待ち|自動|件|反映'), ('offline-resend:1','offline-resend:2')),
     Facet((RESEND, r'同じ(?:記録|ID|内容)|内容.{0,5}(?:一致|違|変)|ID.{0,5}(?:同|競合)|重複|二重'), ('offline-resend:3',)),
     Facet((RESEND, r'何件ずつ|(?:数|単位|上限|単位)で分け|バッチ|通信.{0,8}切|途中.{0,6}切'), ('capture-offline:4','offline-resend:2')),
+    Facet((RESEND, r'同期済|受領済|送信済|反映', r'いつ|どの(?:時点|段階)|成功|確定|取り込'), ('offline-resend:2',)),
     Facet((RESEND, r'取り出|JSON|回収|書き出'), ('offline-resend:4',)),
     Facet((RECOVERY_EXPORT.pattern,), ('record-exports:3',)),
-    Facet((RESEND, r'開始後|開始直後|最中|途中|送信中|同期中', r'追加|新しい通過|新規記録'), ('local-storage:5',)),
+    Facet((RESEND, r'開始(?:し|した|する)?(?:後|直後|あと)|始め(?:た)?(?:直後|後|あと)|最中|途中|送信中|同期中', r'追加|新しい通過|新規記録|通過.{0,12}増え'), ('local-storage:5',)),
     Facet((r'(?:2|二|複数).{0,7}タブ|リース|同じブラウザ', r'計測|保存|記録|カメラ'), ('local-storage:2',)),
     Facet((LOCAL_TRIAL, r'新規|新しい|作成|作り直|開始|リセット|切り替|やり直', r'タブ|リース|自動計測|記録'), ('trial-session:2','local-storage:2')),
     Facet((SCHEDULE, r'変更|修正|編集|書き換|伸ば|延ば|繰り下|前倒|版|同時'), ('event-schedule:3','event-state:4')),
@@ -118,7 +136,7 @@ FACETS = (
     Facet((r'通過|台帳|記録', CORRECTION, r'権限|許可|誰が|副管理者|操作主体'), ('write-authorization:2',)),
     Facet((r'受付|ペアリング|カメラ|自動計測', r'通過|台帳|記録', r'権限|登録|保存|送信|同期|反映|書き込|サーバー', r'手動|修正|訂正|編集'), ('write-authorization:1','write-authorization:2')),
     Facet((r'受付|計測端末', r'通過|台帳|記録', r'同期|サーバー|修正|訂正', r'端末内|別に保存|自動だけ|手動'), ('write-authorization:4',)),
-    Facet((r'通過|来場|入場|退場|集計|人数', r'部員|スタッフ|無効|有効|除外'), ('attendance-counts:1',)),
+    Facet((r'集計|数える|人数|来場者|部員の(?:入場|退場)|(?:入場|退場).{0,10}(?:対象|含|数)', r'部員|スタッフ|無効|有効|除外'), ('attendance-counts:1',), aspect_only=True),
     Facet((r'入場|来場|延べ', r'再入場|別人|ユニーク|一人ずつ|実人数|同じ人|通過回数.*人数'), ('attendance-counts:3','person-detection:5')),
     Facet((PASSAGE, SAME_TIME, r'滞在|最大|ピーク|集計|順番|段差|まとめ|並び|警告'), ('attendance-counts:2',)),
     Facet((PASSAGE, SAME_TIME, r'警告|負|マイナス'), ('ledger-diagnostics:3',)),
@@ -130,19 +148,22 @@ FACETS = (
     Facet((DWELL, r'算出|計算|式|分母|平均の出し|求め'), ('dwell-time:1','dwell-time:3')),
     Facet((RANGE, r'JSON|バックアップ|開催日全体|全体のデータ|保存データ'), ('period-analysis:2','record-exports:4')),
     Facet((RANGE, r'CSV|PDF|書き出|出力|印刷'), ('period-analysis:3',)),
-    Facet((MANAGEMENT.pattern, r'通過記録|(?:入場|退場).{0,6}絞り込', r'CSV|書き出|出力'), ('record-exports:1',)),
+    Facet((MANAGEMENT.pattern, r'通過.{0,8}(?:記録|履歴|CSV)|(?:入場|退場).{0,6}絞り込', r'CSV|書き出|出力'), ('record-exports:1',)),
     Facet((YEAR, r'三月|四月|3月|4月|境界|年度はいつ'), ('event-comparison:1',),
           'このアプリの比較画面では、年度は4月から翌年3月までです。3月とその次の4月は別年度に入ります。'),
-    Facet((YEAR, DWELL, r'確定|暫定|未確定|全日|全開催|対象日'), ('event-comparison:4',)),
-    Facet((YEAR, r'時間当たり|時間あたり|開場時間|期間|本番|試験|稼働時間|開催時間'), ('event-comparison:2','event-comparison:3')),
+    Facet((COMPARISON, DWELL, r'確定|暫定|未確定|全日|全開催|対象日'), ('event-comparison:4',)),
+    Facet((COMPARISON, r'時間当たり|時間あたり|時間ごと|開場時間|期間|本番|試験|稼働時間|開催時間|分母'), ('event-comparison:2','event-comparison:3')),
     Facet((FORECAST, FORECAST_SCOPE, r'件|回|条件|何分|直近|最少|最低|同期|開場'), ('crowd-forecast:1','crowd-forecast:2')),
     Facet((FORECAST, FORECAST_SCOPE, r'閉場(?:予定|後)|時刻.{0,7}(?:以後|以降|先)|何分後'), ('crowd-forecast:3',)),
     Facet((r'遠隔|遠隔操作', r'期限切れ|結果|実行中|送信済|受信|待ち|タイムアウト|受け付け|完了|成功'), ('remote-diagnostics:3',)),
     Facet((r'遠隔|遠隔操作', r'発行|通信|版|同じ対象|割り当て|承認|受理'), ('remote-diagnostics:1','remote-diagnostics:2','remote-diagnostics:4')),
     Facet((r'遠隔', r'非表示|バックグラウンド|裏に|隠れ|前面|別タブ'), ('remote-diagnostics:2',)),
+    Facet((r'設定.{0,10}(?:適用|配信|配布|反映|版)|(?:配った|配信した).{0,12}設定', r'確認|確かめ|条件|通信|適用済'), ('station-health:2',), aspect_only=True),
     Facet((r'復旧|再起動|再取得', r'映像|カメラ|認識', r'連続|結果|成功|確認'), ('station-recovery:2',)),
     Facet((r'受付(?:端末|側)|入口端末|出口端末|端末管理', r'最後|最終通信|古い|前に.{0,5}正常|前回|最終報告', r'現在|今|状態|正常|扱|鮮度'), ('station-health:3',)),
     Facet((r'Luxnora|操作提案|変更案', r'提案|候補|変更案', r'承認|有効|変更|確認|版'), ('luxnora-actions:2',)),
+    Facet((r'人物|検出|映像|認識', r'GPU|CPU', r'起動|切り替|使え|動かな|失敗'), ('person-detection:1',)),
+    Facet((r'候補|物体検出|人物検出', r'身体部位|胴体|キーポイント', r'段階|順|次に|続け|確認'), ('person-detection:2',)),
     Facet((r'人物|人体|胴体', r'認識|検出|処理|モデル|範囲|足|身体'), ('person-detection:1','person-detection:2','person-detection:3','person-detection:4')),
     Facet((r'(?:[AB](?:線|から|へ|、)|ライン)', r'正方向|逆方向|逆向き|数|判定|追跡'), ('crossing-logic:1','crossing-logic:2','crossing-logic:3')),
 )
@@ -180,12 +201,16 @@ def source_answer(text):
     collection = requests_collection(query, aspects, restoring)
     restore_scope = not (collection and restoring) or any(RESTORE_INPUT.search(aspect) and RESTORE_SCOPE.search(aspect)
                                                          for aspect in aspects)
-    hits = [facet for facet in FACETS if facet.applies(query)
-            and not (management_only and all(key.startswith(('station-approval-cache:', 'capture-offline:'))
-                                            for key in facet.evidence))
+    comparison_average = (re.search(COMPARISON, query) and CROSS_DAY_AVERAGE.search(query)
+                          and not SINGLE_DAY_AVERAGE.search(query))
+    ranked = [(position, facet) for facet in FACETS if (position := facet.position(query, aspects)) is not None]
+    hits = [facet for _, facet in sorted(ranked, key=lambda item: item[0])
+            if not (management_only and all(key.startswith(('station-approval-cache:', 'capture-offline:'))
+                                           for key in facet.evidence))
             and not (collection and not restoring and any(key.startswith('restore-backup:') for key in facet.evidence))
             and not ('record-exports:3' in facet.evidence and not collection)
-            and not ('restore-backup:1' in facet.evidence and not restore_scope)]
+            and not ('restore-backup:1' in facet.evidence and not restore_scope)
+            and not (comparison_average and all(key.startswith('dwell-time:') for key in facet.evidence))]
     if not hits:
         return None
     evidence = result_evidence(key for facet in hits for key in facet.evidence)

@@ -43,8 +43,8 @@ def signature(args, *, clean):
         heads[name] = git(checkout, 'rev-parse', 'HEAD')
         if clean and git(checkout, 'status', '--porcelain', '--untracked-files=no'):
             raise ValueError(f'Tracked checkout {name} must be clean')
-    if heads['previous'] != BASELINE:
-        raise ValueError('Previous interpreter is pinned to the CPU extension commit')
+    if heads['previous'] != args.baseline_commit:
+        raise ValueError('Previous interpreter does not match the requested comparison commit')
     return {
         'heads': heads,
         'driver': digest(Path(__file__)),
@@ -144,6 +144,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=('regression', 'freeze', 'independent'))
     parser.add_argument('--baseline', required=True, type=Path)
+    parser.add_argument('--baseline-commit', default=BASELINE)
     parser.add_argument('--candidate', type=Path, default=ROOT)
     parser.add_argument('--assets', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)

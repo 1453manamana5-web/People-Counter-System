@@ -42,6 +42,16 @@ class GroundedCalculation(unittest.TestCase):
                        '今の在室人数を計算してください。',
                        'occupancy',None,('attendance-counts:2',))
 
+    def test_opening_can_follow_people_and_crossings_can_follow_counts(self):
+        self.calculate('18名がいた状態で開場し、そこから44回の入場と35回の退場がありました。'
+                       'いま滞在している人数はいくつですか。',
+                       'occupancy',27,('attendance-counts:2',))
+
+    def test_a_staff_headcount_is_not_initial_visitors(self):
+        self.calculate('開場直後に係員は5人いました。来場者の入場が33回、退場が12回。'
+                       '来場者の在室人数を求めてください。',
+                       'occupancy',None,('attendance-counts:1','attendance-counts:2'))
+
     def test_open_duration_uses_actual_combined_units(self):
         answer=self.calculate('予定は2時間45分で、実際の開場は1時間20分。'
                               '入場は1,200回です。一時間あたりを計算して。',
@@ -53,6 +63,17 @@ class GroundedCalculation(unittest.TestCase):
             with self.subTest(timing=timing):
                 self.calculate('本番の入場は24回。'+timing+'。一時間あたりは何回？',
                                'rate',None,('event-comparison:2','event-comparison:3'))
+
+    def test_hour_rate_uses_actual_minutes_and_ignores_conversion_basis(self):
+        result=self.calculate('受付準備に11分かかり、実際の開場は90分でした。'
+                              'その間に135回の入場です。開場六十分換算の入場回数を出してください。',
+                              'rate',90,('event-comparison:2','event-comparison:3'))
+        self.assertEqual(result['inputs'],(135,90))
+
+    def test_missing_open_duration_cannot_use_a_different_measured_time(self):
+        self.calculate('実開場時間はまだ不明です。入場の延べ回数は24回、待ち時間の合計は12分でした。'
+                       '一時間当たりの入場回数を教えてください。',
+                       'rate',None,('event-comparison:2','event-comparison:3'))
 
     def test_comparison_respects_explicit_direction_and_order(self):
         data='去年は入場99回で実開場1時間半、今年は実際に2時間で入場160回です。'
@@ -86,6 +107,23 @@ class GroundedCalculation(unittest.TestCase):
             with self.subTest(admissions=admissions):
                 self.calculate('本日の最初の2分は5人、その後の5分は4人。'+admissions+'平均滞在を計算して。',
                                'dwell',None,('dwell-time:1','dwell-time:3'))
+
+    def test_supplied_dwell_area_can_precede_or_follow_admissions(self):
+        for prefix in ('12回の入場、総滞在時間は1.5人・時間。','滞在面積は90人×分、入場は12回です。'):
+            with self.subTest(prefix=prefix):
+                self.calculate(prefix+'平均すると一回の入場当たり何秒滞在した計算ですか。',
+                               'dwell',450,('dwell-time:1','dwell-time:3'))
+
+    def test_dwell_area_conflict_and_unspecified_admissions_do_not_produce_a_value(self):
+        for other in ('','入場は4回。最初の5分は3人が滞在しました。'):
+            with self.subTest(other=other):
+                self.calculate('滞在面積は14人・分でした。'+other+'平均滞在時間を計算してください。',
+                               'dwell',None,('dwell-time:1','dwell-time:3'))
+
+    def test_dwell_area_scope_can_follow_the_operand(self):
+        self.calculate('滞在面積は78人・分が本番分です。入場回数は6回が試験分でした。'
+                       '平均の滞在時間を計算して。',
+                       'dwell',None,('dwell-time:1','dwell-time:3'))
 
     def test_pending_minus_confirmed_receipt(self):
         self.calculate('出口端末で最初は未同期が72件。最初の送信分の31件は受領済みでした。'

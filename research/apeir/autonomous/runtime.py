@@ -23,6 +23,8 @@ MISSING_LEDGER=re.compile(
 EVENT_NOT_STARTED=re.compile(r'(?:実際の)?開催日[^。！？]{0,12}(?:未作成|作成されていません)|計測[^。！？]{0,12}(?:開始前|始めていません|開始していません)')
 SEPARATE_REQUEST=re.compile(r'一方|別件|代わりに|それと|さらに|続いて|別に')
 STATIC_QUESTION=re.compile(r'仕様|仕組み|原理|何のため|(?:どう|どのように)扱|(?:の|と)違い|どの[^。？]{0,12}を使いますか')
+DESIGN_QUESTION=re.compile(r'設計|仕様|仕組み|(?:いつ|どの時点).{0,22}(?:同期済み|反映|保存)|どこに(?:残|保管|保存)')
+QUANTITY_REQUEST=re.compile(r'何(?:人|名|回|件|分|時間|秒|ミリ秒|バッチ)|いくつ|計算して|算出して|数値で|何パーセント')
 DISCARDED_WINDOW=re.compile(
     r'^(?:午前中?|午後|昼間|夕方|先週|月間)(?:の)?(?:話|分|集計|範囲)(?:は|を)'
     r'(?:ひとまず|いったん)?(?:脇に置いて|置いておいて|除いて|対象外にして)[、,。 ]+'
@@ -100,12 +102,18 @@ class Evolution:
             return corrected
         old=old if old is not None else self.legacy.prepare(row)
         if old['mode']=='calculate':
+            if DESIGN_QUESTION.search(normalized_text) and not QUANTITY_REQUEST.search(normalized_text):
+                sourced=source_answer(normalized_text)
+                if sourced is not None:
+                    return sourced
             return old
         if re.search(WINDOW,normalized_text) and old['mode']=='world':
             return {'mode':'none','status':'unknown','text':'指定された時間帯の観測は取得できません。','evidence':[]}
         policy=policy_question(normalized_text)
         guarded=has_task_guard(normalized_text)
-        steps=self.compiler.interpret(normalized_text,history)
+        steps,revised=self.compiler.interpret_with_revision(normalized_text,history)
+        if revised and all(step['permission']!='operate' for step in steps):
+            return {'status':'planned','mode':'world','tasks':steps,'evidence':[],'text':'','route':'verified-revision'}
         if any(step['permission']=='operate' or (guarded and not policy and step.get('condition')) for step in steps):
             return {'status':'planned','mode':'world','tasks':steps,'evidence':[],'text':''}
         if steps and all(step['goal']=='recover' and step['permission']=='forbid' for step in steps):
@@ -153,7 +161,7 @@ class Evolution:
         newer=self.prepare_scoped(text,history,old)
         if (newer['mode']=='calculate' or newer.get('route') in
                 ('source-verified','missing-observation','missing-reference','unresolved-guard',
-                 'explicit-read','recovery-draft')):
+                 'explicit-read','recovery-draft','verified-revision')):
             return newer
         if CANCEL.search(text) or AMBIGUOUS.search(text):
             return newer

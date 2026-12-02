@@ -13,6 +13,10 @@ ROLES={**EXPLICIT_SIDE,'in':EXPLICIT_SIDE['in']+r'|入る(?:側|方)|入って�
        'out':EXPLICIT_SIDE['out']+r'|出る(?:側|方)|退場側|退館側'}
 DAY={**PERIOD,'yesterday':PERIOD['yesterday'].replace('きのう',r'(?<!っ)きのう'),
      'previous':PERIOD['previous']+r'|前の催し|前の行事|ひとつ前の開催'}
+SCOPE_REPLACEMENT=re.compile(
+    r'ではなく|でなく|じゃなく(?:て)?|から[\s、,]*(?=(?:'+
+    '|'.join((*ROLES.values(),*MODE.values(),*DAY.values()))+r'))'
+)
 GUARD_END=re.compile(
     r'(?:場合(?!分け)|とき|(?<![当現同臨一常平随毎各日数])時(?![間刻点代々数台限計期差]))'
     r'(?:に?(?:限って|限り|限る|だけ))?|(?:を|が)(?:条件|前提)(?:にして|として|に|で)|'
@@ -33,7 +37,9 @@ SEPARATE=re.compile(
     r'(?:してから|した後[、,]?|したあと[、,]?|(?<!条件に)(?<!前提に)して[、,]|し[、,](?=済んだら)|済んだら)'
     r'(?=(?:今日|本番|試験|昨日|出口|入口|前回|両端末|今|済んだら))|'
     r'(?:(?<=確かめて)|(?<=確認して)|(?<=照合して)|(?<=調べて)|(?<=数えて)|(?<=見て))[、,]'
-    r'(?=(?:その(?:結果|値|件数)|結果が|この(?:値|件数)|残って|残らな|ゼロ|0件))'
+    r'(?=(?:その(?:結果|値|件数)|結果が|この(?:値|件数)|残って|残らな|ゼロ|0件))|'
+    r'(?:(?<=比べ)|(?<=比べて)|(?<=比較し)|(?<=比較して))[、,]'
+    r'(?=(?:その|この|両日の)?(?:差|結果)|(?:前回|昨日|前日)(?:より|を)|減|下回|少な|落ち込|下が)'
 )
 ORDINAL={'一つ目':0,'1つ目':0,'一件目':0,'1件目':0,'一番目':0,'1番目':0,'最初':0,'先頭':0,'前半':0,
          '二つ目':1,'2つ目':1,'二件目':1,'2件目':1,'二番目':1,'2番目':1,
@@ -57,7 +63,8 @@ GUARD_ABSENT=re.compile(
 )
 GUARD_NUMBER=re.compile(r'(?<![\d.])([0-9]+|[〇零一二三四五六七八九十百千万]+)\s*(?:件|個)(?!目)(以上|以下|未満|超|より|ちょうど|ぴったり)?')
 DECLINE=re.compile(r'減(?:った|って|少|り)|下回|マイナス|低い|少な|落ち込|下が')
-REVERSED_DECLINE=re.compile(r'減(?:ら|ってい)な|下回らな|マイナス(?:で)?な|少なくな[いけ]|下が(?:ら|ってい)な')
+REVERSED_DECLINE=re.compile(r'減(?:ら|ってい|少(?:し|してい))な|下回らな|マイナス(?:で)?な|少なくな[いけ]|下が(?:ら|ってい)な')
+QUANTIFIED_CHANGE=re.compile(r'(?:[0-9]+|[〇零一二三四五六七八九十百千万]+)(?:人|名|回|件|%|パーセント|割|倍)')
 EARLIER_AUDIT=re.compile(r'(?:結果|その値|この件数|それ)が|^(?:まだ)?(?:残(?:って|らな)|ゼロ|0件)')
 OPERATION_VETO=(r'(?:再起動|再取得|再送|操作|実行)(?:すること)?(?:は|を)(?:認め(?:ない|ません)|許可し(?:ない|ません)|許さ(?:ない|れません)|不承認)|'
                 r'(?:復旧|対処|操作|再起動|再取得|再送)(?:の)?指示(?:は|を)出さ(?:ない|ず|なく)|'
@@ -65,8 +72,12 @@ OPERATION_VETO=(r'(?:再起動|再取得|再送|操作|実行)(?:すること)?(
 NEGATED_READ=re.compile(r'(?:集計|照合|点検|確認|表示|診断|報告|数え)(?:を)?(?:して|て)?(?:ほしい|欲しい|もらいたい)?(?:わけでは|のでは)(?:ない|ありません)$')
 OPERATOR_ORIGIN=re.compile(r'(?:今|現在|今日|本日)の(?:管理|受付)?(?:端末|機器|装置|iPad|タブレット)から')
 OTHER_DEVICE_VETO=re.compile(r'(?:他|ほか|それ以外)の?(?:端末|機器|装置|カメラ)(?:は|には|を)(?:触らないで|操作しないで|手を加えないで)(?:ください)?')
-RECOVERY_DRAFT=re.compile(r'(?:復旧|復帰|立て直|再起動|戻す|再取得|同期.{0,6}(?:やり直|再試行)).{0,10}(?:案|手順|段取り|計画|提案)')
-DRAFT_SUFFIX=re.compile(r'(?:する|を)?(?:案|手順|計画).{0,14}$')
+CAMERA_RETRY=r'(?:カメラ|映像)(?:の?(?:取得|取り込み))?(?:を)?(?:やり直|取り直|取得し直)(?:す|し)?'
+RECOVERY_ACTION=r'再起動|再初期化|再取得|再送|(?:通信|同期).{0,6}(?:やり直|再試行)|'+CAMERA_RETRY
+RECOVERY_DRAFT=re.compile(r'(?:復旧|復帰|立て直|戻す|'+RECOVERY_ACTION+r').{0,10}(?:案|手順|段取り|計画|提案)')
+HYPOTHETICAL_REPAIR=re.compile(r'(?:'+RECOVERY_ACTION+r')(?:す|する|を行う)?$')
+DRAFT_CONTEXT=re.compile(r'(?:場合|とき|時)の(?=(?:対処|復旧)?(?:案|計画|手順|段取り))')
+DRAFT_SUFFIX=re.compile(r'(?:する|を)?(?:(?:場合|とき|時)の)?(?:対処|復旧)?(?:案|手順|段取り|計画).{0,14}$')
 ORDERED_METRIC=re.compile(r'(?:差|件数|人数|回数|平均滞在(?:時間)?|累計|状況)を先に$')
 SHARED_READ=re.compile(r'(?:両方|各項目|それぞれ)(?:を|について)(?:別々に|個別に|それぞれ)?(調べて|確認して|表示して|報告して)(?:ください)?')
 PRESERVE=re.compile(r'そのまま|ままで|まま$|変更な[しす]|変えず|変えない|維持|手を入れ')
@@ -94,7 +105,7 @@ def mentions(text,implicit=False):
 
 def selected_value(text,implicit=False):
     # Both "AからBに" and "AじゃなくB" bind the replacement independently.
-    corrected=re.split(r'ではなく|でなく|じゃなく(?:て)?|でのではなく|から(?=入口|出口|本番|試験|昨日|今日)',text)[-1]
+    corrected=SCOPE_REPLACEMENT.split(text)[-1]
     return mentions(corrected,implicit)
 
 
@@ -128,11 +139,19 @@ def condition_kind(text):
     return pending_polarity(text,negative) if pending else ('no_fault' if negative else 'fault')
 
 
+def task_guard_marker(text):
+    for marker in GUARD_END.finditer(text):
+        # An action described in a requested draft does not condition its execution.
+        if not (DRAFT_CONTEXT.match(text,marker.start()) and HYPOTHETICAL_REPAIR.search(text[:marker.start()])):
+            return marker
+    return None
+
+
 def has_task_guard(text):
     """Indicate that fallback must preserve a task's stated condition."""
     text=normalized(text)
     for part in branches(text):
-        marker=GUARD_END.search(part)
+        marker=task_guard_marker(part)
         if marker is None:
             continue
         prefix,body=part[:marker.end()],part[marker.end():].strip('、, ')
@@ -202,14 +221,15 @@ def ordinal(text):
 
 
 def condition_prefix(text,model,earlier,planned=()):
-    position=GUARD_END.search(text)
+    position=task_guard_marker(text)
     if position is None:
         return None,text
     prefix=text[:position.end()]
     remainder=re.sub(r'^(?:は|だけ|に限って|に限り)?[、, ]*','',text[position.end():]).strip()
     if DECLINE.search(prefix) or REVERSED_DECLINE.search(prefix):
         comparison=guard_source(prefix,earlier,'compare')
-        if comparison is None or REVERSED_DECLINE.search(prefix):
+        if comparison is None or any(pattern.search(prefix) for pattern in (
+                REVERSED_DECLINE,QUANTIFIED_CHANGE,GUARD_PENDING,GUARD_FAULT,GUARD_UNAVAILABLE)):
             return None,text
         return ('decline',{},comparison[0]),remainder
     if EARLIER_AUDIT.search(prefix):
@@ -296,8 +316,8 @@ def explicit_read_goal(text):
         return None
     if (GUARD_PENDING.search(text) or re.search(r'送り残|転送待ち',text)) and re.search(r'何件|件数|有無|いくつ|個数',text):
         return 'audit'
-    if (re.search(r'突き合わせ|照らし合わせ|検算|照合|つじつま|ずれ|食い違|集計が合う|帳尻',text) and
-        re.search(r'台帳|原票|記録|合計|元帳',text)):
+    if (re.search(r'突き合わせ|照らし合わせ|検算|照合|つじつま|ずれ|食い違|集計が合う|帳尻|一致(?:する|しな|して)|合って(?:いる|いな)',text) and
+        re.search(r'台帳|原票|原簿|記録|合計|元帳',text)):
         return 'integrity'
     if re.search(r'在室|滞在人数|(?:会場|展示室).{0,8}(?:中の|内の|にいる).{0,10}(?:人数|人の数|何人)|今の滞在(?!時間)',text):
         return 'occupancy'
@@ -348,21 +368,41 @@ def choices(body,lexicon,model):
     return prior
 
 
+def recovery_hint(body):
+    candidate=DRAFT_SUFFIX.sub('してください',body)
+    candidate=re.sub(CAMERA_RETRY,'カメラを再取得',candidate)
+    supported=direct_repairs(candidate)
+    return supported[0]['action'] if len(supported)==1 else None
+
+
 class Compiler:
+    comparison_reference=re.compile(r'比較(?:の)?(?:先|相手|対象日|参照日)|基準日')
+
     def __init__(self,model:ParserModel|None=None):
         self.model=model
         self.lexicon=Lexicon()
 
-    def interpret(self,text,history):
+    def history_frames(self,history):
         frames=[]
-        for turn in [*history[-8:],text]:
+        for turn in history[-8:]:
             turn=normalized(turn)
             frame=self.turn(turn,frames)
             if CANCEL.search(turn) and not re.search(r'集計.{0,8}確定',turn):
                 frames=[]
             if frame:
                 frames.append(frame)
-        return frame
+        return frames
+
+    def interpret(self,text,history):
+        return self.turn(normalized(text),self.history_frames(history))
+
+    def interpret_with_revision(self,text,history):
+        """Report whether the accepted plan came from an explicit contextual revision."""
+        text=normalized(text)
+        frames=self.history_frames(history)
+        plan=self.turn(text,frames)
+        revised=bool(plan and frames and not CANCEL.search(text) and self.revision(text,frames)==plan)
+        return plan,revised
 
     def named_goal(self,text):
         if re.search(r'照合|突き合わせ|検算',text) and re.search(r'台帳|集計|記録|ログ',text):
@@ -380,6 +420,9 @@ class Compiler:
                 continue
             if re.search(r'ほか|他[はのも]|残り|両方|すべて|全(?:手順|件)',part):
                 keep.update(range(len(cards)))
+                continue
+            if re.search(r'(?:その|比較の?)結果.{0,8}(?:使う|用いる|に基づく|で進める)',part):
+                keep.update(i for i,card in enumerate(cards) if card.get('after')==edited)
                 continue
             span=re.search(r'(?:前(?:の|から)?|最初の|先頭の)([一二三四1-4])(?:つ|件|手順)',part)
             if span:
@@ -406,11 +449,20 @@ class Compiler:
             result.append(card)
         return result
 
+    def revision_focus(self,text):
+        if re.search(CONDITION_FOCUS,text):
+            return 'condition'
+        if self.comparison_reference.search(text):
+            return 'reference'
+        if re.search(TARGET_FOCUS,text):
+            return 'target'
+        return None
+
     def revision(self,text,frames):
         if not frames or not re.search(CHANGE,text):
             return None
         fragments=[part for clause in branches(text) for part in PATCH_SPLIT.split(clause)]
-        preserve=re.compile(PRESERVE.pattern+r'|変えません|動か(?:しません|さない)|そのままにします')
+        preserve=re.compile(PRESERVE.pattern+r'|変更(?:は)?し(?:ません|ない)|変えません|動か(?:しません|さない)|今まで通り')
         active=[piece for piece in fragments if not (preserve.search(piece) or DROP.search(piece)
                 or re.search(r'同じ',piece) and not re.search(r'訂正|直し|に変え|だけ|ではなく|でなく|じゃなく|戻',piece))]
         if not active:
@@ -424,20 +476,19 @@ class Compiler:
                      )),active[0])
         if AMBIGUOUS_SCOPE.search(anchor):
             return []
-        focus='condition' if re.search(CONDITION_FOCUS,anchor) else 'target' if re.search(TARGET_FOCUS,anchor) else None
+        focus=self.revision_focus(anchor)
         heading=None
         if focus is None:
             # A standalone correction heading can bind the following replacement scope.
             for part in reversed(active[:active.index(anchor)]):
                 if not re.search(CHANGE,part):
                     continue
-                condition=bool(re.search(CONDITION_FOCUS,part))
-                target=bool(re.search(TARGET_FOCUS,part))
-                if condition and target:
+                if re.search(CONDITION_FOCUS,part) and (re.search(TARGET_FOCUS,part)
+                                                        or self.comparison_reference.search(part)):
                     return []
-                if condition or target:
+                if (field:=self.revision_focus(part)) is not None:
                     heading=part
-                    focus='condition' if condition else 'target'
+                    focus=field
                     break
         if focus is None and re.search(r'書き違|方でし|ほうでし|分でし',anchor) and len(frames[-1])==1:
             focus='target'
@@ -470,7 +521,8 @@ class Compiler:
                 or re.search(REF+r'|数え直|前にお願い|日付だけ|区分だけ',text)):
             return None
         if explicit_index is None:
-            positions=[i for i,step in enumerate(previous) if focus!='condition' or step.get('condition_scope')]
+            positions=[i for i,step in enumerate(previous) if (focus!='condition' or step.get('condition_scope'))
+                       and (focus!='reference' or step['goal']=='compare')]
             if goal and not new_goal:
                 named=[i for i in positions if previous[i]['goal']==goal]
                 if named:
@@ -493,11 +545,17 @@ class Compiler:
             elif inverse and not delta and card['condition'] in CONDITION_TYPES:
                 kind=card['condition']
                 card['condition']=kind[3:] if kind.startswith('no_') else 'no_'+kind
+        elif focus=='reference':
+            # The comparison reference has no independent station or operation mode.
+            if (card['goal']!='compare' or delta.get('period') not in ('today','yesterday','previous')
+                    or any(key in delta and delta[key]!=card[key] for key in ('side','mode'))):
+                return []
+            card['reference']=delta['period']
         else:
             if inverse and not delta and card['side'] in ('in','out'):
                 delta={'side':'out' if card['side']=='in' else 'in'}
-            if card['goal']=='compare' and 'period' in delta and (re.search(r'比較(?:先|相手|日)|基準日',anchor)
-                    or correction and mentions(anchor[:correction.start()]).get('period')==card.get('reference')):
+            if (card['goal']=='compare' and 'period' in delta and correction
+                    and mentions(anchor[:correction.start()]).get('period')==card.get('reference')):
                 card['reference']=delta.pop('period')
             card.update(delta)
             if new_goal and new_goal in ('count','count_in','count_out','occupancy','dwell','audit','diagnose','integrity'):
@@ -604,9 +662,9 @@ class Compiler:
                 waiting=detected
                 if not body:
                     continue
-            elif GUARD_END.search(part):
+            elif task_guard_marker(part):
                 return []
-            if GUARD_END.search(body):
+            if task_guard_marker(body):
                 return []
             repair=operation_body(body,text,prohibit)
             explicit=direct_repairs(repair)
@@ -630,8 +688,7 @@ class Compiler:
                 if task is None or task.goal=='explain':
                     continue
                 permission='forbid' if prohibit or re.search(r'(?:対処|操作|実行)を行うのではなく',body) else 'read'
-                supported=direct_repairs(DRAFT_SUFFIX.sub('してください',body))
-                action=supported[0]['action'] if label=='recover' and len(supported)==1 else None
+                action=recovery_hint(body) if label=='recover' else None
             if re.search(WINDOW,body):
                 return []
             steps.append(task)

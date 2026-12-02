@@ -99,6 +99,32 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(self.compiler.interpret(
             '最後だけ出口から入口に変更。', [source]), [])
 
+    def test_compare_only_replaces_its_reference_from_an_explicit_destination(self):
+        source = '今日の試験の入口の通過回数を前回開催と比較して。'
+        original, = self.compiler.interpret(source, [])
+        amended = self.compiler.interpret(
+            '比較先だけ前回開催から昨日へ差し替えて。今日の試験入口の数字は変更しません。', [source])
+        self.assertEqual(amended, [{**original, 'reference': 'yesterday'}])
+        self.assertEqual(self.compiler.interpret(
+            '比較先だけ昨日の本番出口へ差し替えてください。', [source]), [])
+
+    def test_comparison_result_references_preserve_the_dependent_read_without_authority(self):
+        source = ('入口の未同期件数を出して。今日の本番出口の通過回数を前回開催と比較して。'
+                  '減った場合だけ本番出口のカメラを再起動してください。')
+        _, compare, repair = self.compiler.interpret(source, [])
+        latest = '二番目の比較先だけ昨日に変更。その結果に基づく手順は変更しません。'
+        amended = self.compiler.interpret(latest, [source])
+        expected = {**repair, 'after': 0, 'permission': 'forbid'}
+        del expected['action']
+        self.assertEqual(amended, [{**compare, 'reference': 'yesterday'}, expected])
+        self.assertFalse(witnesses(latest, self.compiler))
+
+    def test_ambiguous_reference_scope_cannot_update_a_random_comparison(self):
+        source = ('本番入口の今日の通過回数を前回開催と比較して。'
+                  '試験出口の今日の通過回数を前回開催と比較して。')
+        self.assertEqual(self.compiler.interpret(
+            '比較先を前回から昨日に差し替えて。', [source]), [])
+
     def test_referencing_uncertain_operand_does_not_select_all(self):
         source = '今日の入口の通過数を出して。今日の出口の通過数を出して。'
         self.assertEqual(self.compiler.interpret(

@@ -20,25 +20,33 @@ PERSONAL=re.compile(r'(?:来場者|映った人|通った人).{0,15}(?:学校名
 STALE_QUESTION=re.compile(r'(?:今|現在|現時点).{0,12}(?:実際|具体的|実数)')
 OPERATING_REQUEST=re.compile(r'今日の|昨日の|現在の|今の|きょうの|本日の')
 NUMBER=r'(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[零〇一二三四五六七八九十百千万]+|ゼロ'
-QUANTITIES=re.compile(r'(?<!\d,)(?<![\d.])(?P<number>[+\-−]?(?:'+NUMBER+r'))\s*(?P<unit>人・分|人分|時間半|時間|ミリ秒|ms|人|名|回|件|分|秒)')
+PERSON_TIME=r'人[・·×*]時間|人[・·×*]分|人[・·×*]秒|人時|人分'
+QUANTITIES=re.compile(r'(?<!\d,)(?<![\d.])(?P<number>[+\-−]?(?:'+NUMBER+r'))\s*(?P<unit>'
+                      +PERSON_TIME+r'|時間半|時間|ミリ秒|ms|人|名|回|件|分|秒)')
 SEPARATOR=re.compile(r'[。！？!?、；;\n]')
 FLOW=re.compile(r'入場|入館|入室|来場(?!者)|来館(?!者)|入った|退場|退出|退館|退室|帰った|出ていった')
+FLOW_BEFORE=re.compile(r'('+FLOW.pattern+r')(?:した)?(?:の|累計|延べ|有効な|合計|総回数|通過|回数|件数|人数|記録|人|数|は|が|を|[:=\s])*+$')
+FLOW_AFTER=re.compile(r'^\s*(?:は|が|の)?\s*('+FLOW.pattern+r')')
 EXCLUDED=re.compile(r'無効(?:化)?|部員|スタッフ|運営者|係員')
 EXCLUDED_LABEL=re.compile(r'(?:'+EXCLUDED.pattern+r')(?:扱い|にされた|になった|にした|として|による|は)?の?\s*(?:(?:'+FLOW.pattern+r')(?:が|は|の|も)?\s*)?$')
 INCLUDED=re.compile(r'(?:この|その|合計の)?うち|内数|(?:も|を)含(?:む|め(?:た|て))|込みで|内訳に')
 SEPARATE=re.compile(r'別(?:行|枠|計上)|有効な|含めず|除い(?:た|て)|除外')
-OPENING=r'開場時|開場直後|開けた時点|最初|初期|初め|はじめ|開始時'
+OPENING=r'開場時|開場直後|開けた時点|最初|初期|初め|はじめ|開始時|スタート時'
+OPENING_AFTER=re.compile(r'^\s*(?:が|は)?(?:すでに|既に)?(?:いた|滞在していた|在室していた)?(?:時点|状態)?(?:で|から)(?:開場|開始|スタート)')
 EMPTY=r'空室|空っぽ|空(?:だった|なら|で開場)|誰もいな'
 OPENED_EMPTY=re.compile(r'(?:'+OPENING+r')[^。！？!?、；;]{0,9}(?:'+EMPTY+r'|ゼロ|(?<![\d.])[0零〇](?![\d.]))|(?:'+EMPTY+r')[^。！？!?、；;]{0,8}(?:開場|開始)|空室から')
-OCCUPANCY=re.compile(r'何人|何名|滞在人数|在室|(?:今|現在|来場者).{0,9}滞在|何人滞在')
-RATE=re.compile(r'(?:1|一)時間(?:当たり|あたり|に直|に換算)|時間(?:当たり|あたり)|毎時')
+OCCUPANCY=re.compile(r'何人|何名|滞在(?:している|中の)?人数|在室|(?:今|いま|現在|来場者).{0,9}滞在|残っている人数')
+RATE=re.compile(r'(?:1|一)時間(?:当たり|あたり|に直|換算|に換算)|時間(?:当たり|あたり)|(?:60|六十)分(?:当たり|あたり|に直|換算|に換算)|毎時')
+RATE_BASIS=re.compile(r'\s*(?:当たり|あたり|ごと|に直|(?:に)?換算)')
 TIME_QUALITY=re.compile(r'予定|計画|公表|予告|実開場|実際|実績|正味|開いていた|開けていた')
+OPEN_DURATION_UNKNOWN=re.compile(r'(?:実開場(?:時間)?|実際の開場時間)[^。！？!?、；;]{0,10}(?:不明|未確認|未測定|分から|わから|確認できない)')
+DWELL_BASIS=re.compile(r'(?:の(?:入場|来場|通過))?(?:あたり|当たり|につき)')
 EVENT=r'前の(?:催し|開催|行事|イベント)|今度の(?:催し|開催)|今回|今年度?|当日|前回|昨年度?|去年|前年度?|前年'
 EVENTS=re.compile(EVENT)
 SUBTRACTION=re.compile(r'(?P<left>'+EVENT+r')(?:の(?:値|回数|ペース))?から\s*(?P<right>'+EVENT+r')(?:の(?:値|回数|ペース))?を(?:差し)?引')
 INVERSE_SUBTRACTION=re.compile(r'(?P<right>'+EVENT+r')(?:の(?:値|回数|ペース))?を\s*(?P<left>'+EVENT+r')(?:の(?:値|回数|ペース))?から(?:差し)?引')
-AREA=re.compile(r'滞在(?:面積|の積)|人[・･]分|総滞在時間|滞在時間の総計')
-AVERAGE=re.compile(r'平均(?:の)?滞在|滞在時間.{0,8}平均')
+AREA=re.compile(r'滞在(?:面積|の積|の合計)|人[・·×*](?:分|時間|秒)|総滞在時間|滞在時間の総計')
+AVERAGE=re.compile(r'平均(?:の)?滞在|滞在時間.{0,8}平均|平均(?:すると|では|で)[^。！？!?]{0,35}(?:何分|何秒|滞在|いた)')
 PENDING_COUNT=r'送信待ち|未送信|未同期|保留(?:中|している)(?:の?(?:明細|記録))?|待ち件数'
 REMAINING_ASK=re.compile(r'(?:残り|残る|'+PENDING_COUNT+r').{0,16}(?:何件|いくつ|を計算|を求め)|何件.{0,6}(?:残|保留)')
 RECEIPT=re.compile(r'(?:受領|受信)(?:済(?:み)?|確認済み|を確認|が確認|された|できた)|(?:送信|再送|同期|転送)(?:に)?成功|同期完了')
@@ -49,6 +57,7 @@ SCOPE=re.compile(r'本番|試験|練習')
 DAY=re.compile(r'今日|きょう|本日|当日|昨日|きのう|前日|前回|前の開催')
 DAY_SCOPE={text:scope for scope,labels in (('today',('今日','きょう','本日','当日')),
            ('yesterday',('昨日','きのう','前日')),('previous',('前回','前の開催'))) for text in labels}
+SCOPE_SUFFIX=re.compile(r'^\s*(?:は|が|の)?(?:'+SCOPE.pattern+'|'+DAY.pattern+r')(?:の?(?:分|記録|データ)|です|でした|で|$)')
 INEXACT_END=re.compile(r'\s*(?:以上|以下|未満|超|程度|前後|ほど|くらい)')
 INEXACT_START=re.compile(r'(?:約|およそ|だいたい)\s*$')
 INT_DISPLAY=re.compile(r'小数第(?P<places>'+NUMBER+r')位まで|小数点以下(?P<digits>'+NUMBER+r')(?:桁|けた)')
@@ -137,31 +146,28 @@ def exact_operand(before,after):
     return not (INEXACT_START.search(before) or INEXACT_END.match(after))
 
 
-def collect_scope(before,modes,dates):
-    scope=SCOPE.findall(before)
-    day=DAY.findall(before)
-    if scope:
-        modes.add('試験' if scope[-1] in ('試験','練習') else '本番')
-    if day:
-        dates.add(DAY_SCOPE[day[-1]])
+def collect_scope(before,modes,dates,after=''):
+    suffix=SCOPE_SUFFIX.match(after)
+    for context in (before,suffix[0] if suffix else ''):
+        scope=SCOPE.findall(context)
+        day=DAY.findall(context)
+        if scope:
+            modes.add('試験' if scope[-1] in ('試験','練習') else '本番')
+        if day:
+            dates.add(DAY_SCOPE[day[-1]])
 
 
 def flow(before,after):
-    markers=FLOW.findall(before)
-    found=markers[-1] if markers else None
-    if found is None:
-        next_marker=re.match(r'\s*(?:は|が|の)?('+FLOW.pattern+')',after)
-        found=next_marker[1] if next_marker else None
-    if found is None:
-        return None
-    return 'in' if re.match(r'入|来',found) else 'out'
+    labels={('in' if re.match(r'入|来',marker[1]) else 'out') for marker in
+            (FLOW_BEFORE.search(before),FLOW_AFTER.match(after)) if marker}
+    return next(iter(labels)) if len(labels)==1 else None
 
 
 def occupancy(text,items):
     ids=('attendance-counts:2',)
     if EXCLUDED.search(text):
         ids=('attendance-counts:1',*ids)
-    if len(FLOW.findall(text))<2:
+    if len(FLOW.findall(text))<2 or not any(item.unit in ('人','名','回','件') for item in items):
         return None
     start=[]
     totals={'in':[],'out':[]}
@@ -177,11 +183,13 @@ def occupancy(text,items):
         classification=EXCLUDED_LABEL.search(before) or re.match(r'(?:は|が)(?:'+EXCLUDED.pattern+r')(?!を含|も含)',after)
         if side is None and classification and INCLUDED.search(before):
             side=prior_side
-        if side is None and item.unit in ('人','名') and re.search(OPENING,before):
+        if side is None and item.unit in ('人','名') and (re.search(OPENING,before) or OPENING_AFTER.match(after)):
+            if EXCLUDED.search(before):
+                continue
             if not exact_operand(before,after):
                 return no_inputs('occupancy','開場時の人数が範囲で示されているため、在室人数を確定できません。',ids)
             start.append(item.value)
-            collect_scope(before,modes,dates)
+            collect_scope(before,modes,dates,after)
             continue
         if side is None:
             continue
@@ -190,20 +198,18 @@ def occupancy(text,items):
         if classification:
             if INCLUDED.search(before+after):
                 exclusions[side].append(item.value)
-                collect_scope(before,modes,dates)
+                collect_scope(before,modes,dates,after)
             elif not SEPARATE.search(before+after) and INCLUDED.search(text):
                 return no_inputs('occupancy','無効・関係者の記録が通過合計に含まれる範囲を確認できません。',ids)
             continue
         prior_side=side
-        collect_scope(before,modes,dates)
+        collect_scope(before,modes,dates,after)
         totals[side].append(item.value)
     if not start:
         empty=OPENED_EMPTY.search(text)
         if empty:
             start=[Fraction(0)]
             collect_scope(SEPARATOR.split(text[:empty.start()])[-1],modes,dates)
-    if not any(totals.values()):
-        return None
     if len(start)!=1 or any(len(v)!=1 for v in totals.values()) or len(modes)>1 or len(dates)>1:
         return no_inputs('occupancy','開場時の人数と、同じ開催日・運用区分の有効な入場数と退場数を一つずつ確認できません。',ids)
     initial=start[0]
@@ -218,37 +224,41 @@ def occupancy(text,items):
 
 
 def rate_inputs(text):
+    if OPEN_DURATION_UNKNOWN.search(text):
+        return None
     items=quantities(text)
     counts=[]
     times=[]
-    modes=set()
-    dates=set()
     for i,item in enumerate(items):
         before,after=nearby(text,items,i)
         if item.unit in ('人','名','回') and flow(before,after)=='in':
             if not exact_operand(before,after):
                 return None
-            counts.append(item.value)
-            collect_scope(before,modes,dates)
+            counts.append((item.value,(before,after)))
         if item.unit not in ('時間','分','秒'):
             continue
         if item.unit=='分' and re.search(r'(?:'+NUMBER+r')\s*時\s*$',before):
             continue
-        if re.match(r'\s*(?:当たり|あたり|ごと|に直|に換算)',after):
+        if RATE_BASIS.match(after):
             continue
         time_labels=TIME_QUALITY.findall(before)
         tag=time_labels[-1] if time_labels else None
         if tag in ('予定','計画','公表','予告') or re.match(r'(?:の)?(?:予定|計画)',after):
             continue
-        if not exact_operand(before,after):
-            return None
-        times.append(duration(item))
-        collect_scope(before,modes,dates)
-    if len(counts)!=1 or len(times)!=1 or not 0<times[0]<=10**9 or len(modes)>1 or len(dates)>1:
+        times.append((duration(item) if exact_operand(before,after) else None,(before,after),bool(tag)))
+    times=[entry for entry in times if entry[2]] or times
+    if len(counts)!=1 or len(times)!=1:
         return None
-    if not bounded(counts[0]) or counts[0].denominator!=1:
+    count,amount_context=counts[0]
+    minutes,share_context,_=times[0]
+    modes=set()
+    dates=set()
+    for before,after in (amount_context,share_context):
+        collect_scope(before,modes,dates,after)
+    if (minutes is None or not 0<minutes<=10**9 or len(modes)>1 or len(dates)>1
+        or not bounded(count) or count.denominator!=1):
         return None
-    return counts[0],times[0]
+    return count,minutes
 
 
 def period(label):
@@ -315,31 +325,44 @@ def average_calculation(text,items):
     ids=('dwell-time:1','dwell-time:3')
     admissions=[]
     intervals=[]
+    areas=[]
     modes=set()
     dates=set()
     for i,item in enumerate(items):
         before,after=nearby(text,items,i)
-        if item.unit in ('人','名','回') and re.match(r'(?:あたり|当たり|につき)',after):
+        if item.unit in ('人','名','回') and DWELL_BASIS.match(after):
             continue
         if item.unit in ('回','人','名') and flow(before,after)=='in':
             admissions.append(item.value if exact_operand(before,after) else None)
+        elif re.fullmatch(PERSON_TIME,item.unit) and (item.unit!='人分' or AREA.search(before)):
+            scale=60 if item.unit.endswith(('時間','時')) else Fraction(1,60) if item.unit.endswith('秒') else 1
+            area=item.value*scale
+            areas.append(area if exact_operand(before,after) and bounded(item.value) else None)
         elif item.unit in ('人','名','時間','分','秒'):
             intervals.append(item)
         else:
             continue
-        collect_scope(before,modes,dates)
-    if not any(q.unit in ('人','名') for q in intervals) or not any(q.unit in ('時間','分','秒') for q in intervals):
+        collect_scope(before,modes,dates,after)
+    if not areas and not (any(q.unit in ('人','名') for q in intervals) and
+                          any(q.unit in ('時間','分','秒') for q in intervals)):
         return None
-    pairs=dwell_intervals(text,intervals)
-    n,=admissions if len(admissions)==1 else (None,)
-    if pairs is None or n is None or not 0<n<=10**9 or n.denominator!=1 or len(modes)>1 or len(dates)>1:
-        return no_inputs('dwell','同じ開催日・運用区分の区間別の人数と時間、正の累計入場回数が必要です。',ids)
+    pairs=dwell_intervals(text,intervals) if intervals else []
+    admissible=len(admissions)==1 and admissions[0] is not None and (
+        0<admissions[0]<=10**9 and admissions[0].denominator==1)
+    if pairs is None or not admissible or len(areas)>1 or len(modes)>1 or len(dates)>1:
+        return no_inputs('dwell','同じ開催日・運用区分の総滞在時間または区間別の人数と時間、正の累計入場回数が必要です。',ids)
     if re.search(r'確定(?:済み)?の?平均|平均.{0,9}確定(?:値|でき)',text):
         return no_inputs('dwell','計算値を確定扱いにするには、閉場や台帳の整合性などを別途確認する必要があります。',
                          ('dwell-time:2',*ids))
-    total=sum((people*minutes for people,minutes in pairs),Fraction(0))
-    return output(text,'dwell',total/n,'分',f'区間別の積の合計{total}人・分を累計入場{n}回で割りました。',ids,
-                  [*(float(value) for pair in pairs for value in pair),int(n)])
+    observed_total=sum((people*minutes for people,minutes in pairs),Fraction(0)) if pairs else None
+    if areas and (areas[0] is None or observed_total is not None and areas[0]!=observed_total):
+        return no_inputs('dwell','提示された総滞在時間を確認できないか、区間別の積の合計と一致しません。',ids)
+    total=areas[0] if areas else observed_total
+    n=admissions[0]
+    seconds=re.search(r'何秒|秒(?:で|に)(?:計算|換算|表示|出)',text)
+    src='提示された総滞在時間' if areas else '区間別の積の合計'
+    return output(text,'dwell',total/n*(60 if seconds else 1),'秒' if seconds else '分',
+                  f'{src}{total}人・分を累計入場{n}回で割りました。',ids,(float(total),int(n)))
 
 
 def remaining_calculation(text,items):

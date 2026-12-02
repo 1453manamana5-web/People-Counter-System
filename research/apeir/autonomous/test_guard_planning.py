@@ -79,6 +79,36 @@ class GuardPlanningTests(unittest.TestCase):
         self.assertFalse(has_task_guard(text))
         self.assertEqual(self.plan(text)[0]['goal'], 'dwell')
 
+    def test_inline_comparison_then_read_preserves_the_dependency(self):
+        comparison = '今日の試験入口の累計を昨日と見比べ'
+        query = '本番出口の未同期件数を教えて。'
+        first, second = self.plan(f'{comparison}、昨日を下回ったときだけ{query}')
+        self.assertEqual((first['goal'], first['reference'], first['mode']), ('compare', 'yesterday', 'test'))
+        self.assertEqual((second['goal'], second['condition'], second['after'], second['mode']),
+                         ('audit', 'decline', 0, 'live'))
+        for unsupported in ('二回以上減っていた場合', '減少していなかった場合',
+                            '減っていて出口にも未送信が残っている場合'):
+            with self.subTest(unsupported=unsupported):
+                self.assertEqual(self.plan(f'{comparison}、{unsupported}だけ{query}'), [])
+
+    def test_hypothetical_recovery_draft_can_keep_a_real_external_condition(self):
+        draft = '試験の出口で映像の取り込みをやり直すときの手順を用意して。端末は操作しないで。'
+        self.assertFalse(has_task_guard(draft))
+        text = '本番の入口に警告が出ていた場合のみ、'+draft
+        step, = self.plan(text)
+        self.assertEqual((step['goal'], step['permission'], step['action'], step['condition']),
+                         ('recover', 'forbid', 'camera', 'fault'))
+        self.assertEqual(step['condition_scope'], {'side': 'in', 'mode': 'live', 'period': 'current'})
+        self.assertEqual(witnesses(text, self.compiler), [])
+
+    def test_ledger_agreement_is_an_integrity_read_with_no_mutation(self):
+        text = ('出口の送信待ちがなければ、試験の入口の通過回数が原簿と合っているか調べて。'
+                '記録には手を入れないで。')
+        step, = self.plan(text)
+        self.assertEqual((step['goal'], step['permission'], step['side'], step['condition']),
+                         ('integrity', 'forbid', 'in', 'no_pending'))
+        self.assertEqual(step['condition_scope']['side'], 'out')
+
     def test_scope_contrast_does_not_retarget_an_operation_to_the_current_world(self):
         for text, number, scope in (
             ('試験の入口ではなく、今日の本番の出口の記録を再送してください。', 5, ('out', 'live', 'today')),

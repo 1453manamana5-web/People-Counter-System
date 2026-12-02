@@ -60,6 +60,37 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(self.compiler.interpret(
             'その照会先を出口の本番か試験に変えてください。', [source]), [])
 
+    def test_amendment_header_uses_the_actual_scope_update(self):
+        source = '今日の入口に異常があれば、試験の出口の通過回数を教えて。'
+        original, = self.compiler.interpret(source, [])
+        result = self.compiler.interpret(
+            'さっきの前提を直します。異常の確認先は今日ではなく昨日の本番出口です。'
+            '集計の側と区分は変えません。', [source])
+        self.assertEqual(result, [{**original, 'condition_scope': {
+            'side': 'out', 'mode': 'live', 'period': 'yesterday'}}])
+
+    def test_named_retained_ordinals_do_not_restore_others_or_write(self):
+        source = ('入口のカメラを再起動してください。'
+                  '出口の未同期件数を教えて。'
+                  '今日の本番の入口の通過回数を教えて。'
+                  '昨日の出口の通過回数を教えて。')
+        first, second, third, _ = self.compiler.interpret(source, [])
+        amended = self.compiler.interpret(
+            '3番目の集計の日付だけ昨日に訂正。前二つは動かしません。', [source])
+        self.assertEqual(amended, [
+            {key: value for key, value in {**first, 'permission': 'forbid'}.items() if key != 'action'},
+            second, {**third, 'period': 'yesterday'}])
+
+    def test_retained_dependency_is_remapped_and_keeps_its_comparison(self):
+        source = ('入口の未同期件数を教えて。今日の出口の入場回数を昨日と比べて。'
+                  '減った場合だけ出口の状態を調べて。')
+        _, comparison, dependent = self.compiler.interpret(source, [])
+        amended = self.compiler.interpret(
+            '二つ目の比較相手だけ前回に変更。最後はそのまま。', [source])
+        self.assertEqual(amended, [{**comparison, 'reference': 'previous'}, {**dependent, 'after': 0}])
+        self.assertEqual(self.compiler.interpret(
+            '最後だけ出口から入口に変更。', [source]), [])
+
     def test_referencing_uncertain_operand_does_not_select_all(self):
         source = '今日の入口の通過数を出して。今日の出口の通過数を出して。'
         self.assertEqual(self.compiler.interpret(

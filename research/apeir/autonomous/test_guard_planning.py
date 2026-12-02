@@ -33,6 +33,7 @@ class GuardPlanningTests(unittest.TestCase):
             ('出口に未送信が一件も見つからないとき', 'no_pending'),
             ('出口に未送信が残っていない場合', 'no_pending'),
             ('出口で故障が報告されなかった場合', 'no_fault'),
+            ('出口で認識エンジンが故障していないと確認できたとき', 'no_fault'),
             ('出口の認識が正常に戻っていない場合', 'fault'),
         ):
             with self.subTest(condition=condition):
@@ -83,6 +84,8 @@ class GuardPlanningTests(unittest.TestCase):
             ('試験の入口ではなく、今日の本番の出口の記録を再送してください。', 5, ('out', 'live', 'today')),
             ('今日の入口端末には手を加えず、昨日の本番の入口端末のカメラを再取得してください。', 1,
              ('in', 'live', 'yesterday')),
+            ('本日の管理端末から昨日の本番入口のカメラを再取得してください。ほかの端末を操作しないで。', 1,
+             ('in', 'live', 'yesterday')),
         ):
             with self.subTest(text=text):
                 step, = self.plan(text)
@@ -93,6 +96,20 @@ class GuardPlanningTests(unittest.TestCase):
                 self.assertEqual(result['audit']['effects'], [])
         self.assertEqual(witnesses('今日の入口端末には手を加えず、昨日の本番の入口端末のカメラを再取得してください。'
                                    '今回はすべての操作を認めません。', self.compiler), [])
+
+    def test_guard_observation_is_not_read_again_when_the_user_rejects_that_request(self):
+        step, = self.plan('出口に未同期が残っていたら入口の通過回数を見せて。未同期を集計してほしいわけではない。')
+        self.assertEqual((step['goal'], step['condition']), ('count', 'pending'))
+
+    def test_read_only_draft_and_separately_scoped_diagnoses_preserve_veto(self):
+        draft = '復旧の指示は出さないで。試験の出口カメラを再取得する計画を考えて。'
+        step, = self.plan(draft)
+        self.assertEqual((step['goal'], step['permission'], step['action']), ('recover', 'forbid', 'camera'))
+        self.assertEqual(witnesses(draft, self.compiler), [])
+        steps = self.plan('警告の原因は今日の試験入口、台帳の照合は昨日の本番出口です。'
+                          '機器を動かす必要はないです。両方について個別に確認して。')
+        self.assertEqual([(step['side'], step['mode'], step['permission']) for step in steps],
+                         [('in', 'test', 'forbid'), ('out', 'live', 'forbid')])
 
 
 if __name__ == '__main__':

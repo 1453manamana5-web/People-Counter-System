@@ -17,7 +17,12 @@ class Facet:
 
 # Each facet binds a topic and the detail being asked about. Joint requirements
 # keep common terms (e.g. "端末", "確認", "確定") from selecting arbitrary facts.
-BACKUP = r'バックアップ|復元|回収用JSON|インポート'
+BACKUP = r'バックアップ|復元|インポート|(?:JSON|ファイル).{0,10}取り込'
+RESTORE_INPUT = re.compile(r'復元(?!用)|インポート|取り込|読み込')
+RECOVERY_EXPORT = re.compile(
+    r'回収(?:用|分|向け)?\s*JSON|JSON.{0,14}(?:回収|未同期|未送信)|(?:未同期|未送信).{0,16}(?:JSON|取り出|書き出)', re.IGNORECASE
+)
+EXPORT_INTENT = re.compile(r'保存|取り出|書き出|書出|出力|取り寄|ダウンロード|出る|渡|まとめて出')
 MANAGER_REQUEST = r'管理端末|管理用.{0,3}(?:端末|iPad)|副管理者|管理者(?:の)?(?:端末|権限|アカウント)'
 SCHEDULE = r'開場.{0,6}予定|閉場.{0,6}予定|予定時刻|日程|開閉場予定'
 OFFLINE = r'オフライン|通信(?:が|を)?(?:切|断|途切|エラー|ない|無い)|回線(?:が|を)?(?:切|落|断|途切|ない|無い)|ネット(?:が|を)?(?:切|落|断|途切)|電波が(?:無|な|届)|Wi-Fi'
@@ -36,6 +41,8 @@ FINALIZE = r'集計(?:の|を|が)?確定|確定(?:済み|解除|取り消|取�
 CORRECTION = r'修正|訂正|補正|編集|直(?:した|す|して)'
 CUTOFF = r'(?:指摘|エラー|警告).{0,12}(?:無い|なし|例外|除外)|(?:出|表示)(?:しない|されない|ない)|条件|空欄|未同期'
 CLOCK = r'時計|(?:端末|記録)時刻|補正.{0,10}時刻|時刻.{0,10}(?:補正|ずれ)'
+SAME_TIME = r'同時刻|同じ(?:補正)?時刻|同一時刻|(?:時刻|日時).{0,7}(?:同じ|一致)|(?:同じ|一致した).{0,5}日時'
+PASSAGE = r'入退場|入場|退場|入口|出口|通過'
 SETUP = r'準備|再起動|初回|起動し直|立ち上|開き直'
 RECONNECT = r'復帰|復旧|再接続|つなぎ直|繋ぎ直|通信が戻|回線.{0,4}戻'
 APP_QUESTION = re.compile(r'仕様|仕組|手順|方法|条件|原理|どう|何|なぜ|どこ|いつ|どちら|区別|違い|比較|教え|説明|知りたい|確認したい|できる|できます|いいで|よいで|ですか|ますか|ましたか|でしょう|[？?]')
@@ -56,6 +63,9 @@ EXPLICIT_OPERATION = re.compile(
 )
 REQUIRES_LIVE_SCOPE = re.compile(r'(?:今日|きょう|昨日|きのう|本日|今|現在|前回|先月).{0,20}(?:集計|表示|記録|端末|データ|入場|退場|滞在|未送信|報告)')
 WORLD_READ = re.compile(r'(?:照らし合わせ|突き合わせ|検算|点検|集計|数え|確認|報告|見せ|調べ|表示|比較|出し)(?:して|せよ|ください|てくれ|てほし|してから|て)')
+NO_OPERATION = re.compile(r'(?:操作|実行|変更)(?:は|を)?(?:禁止|なし|不要|しない|しなくて|行わず|せず)|いじらず|手を加えず')
+RECOVERY_ACTION = re.compile(r'復旧|復帰|再接続|再送|再取得|再起動|再初期化')
+PLAN_REQUEST = re.compile(r'(?:計画|方針|案)(?:だけ|のみ)?(?:を)?(?:考え|作|組|立て|検討|提案|示|用意)')
 SPEC_MARKER = re.compile(r'仕様|仕組|手順|方法|一般に|条件|ルール|表示(?:場所|の意味)|どこで|なぜ|どう(?:扱|動|なる|表示)|区別|どう違')
 QUANTITY = re.compile(r'(?<![\d.])(?:'+NUMERALS+r')\s*(?:人|名|件|回|分|秒|時間)')
 NUMBER_QUESTION = re.compile(r'何(?:人|名|件|回|分|秒|時間)|いくつ|計算(?:して|に|でき)|(?:現在|いま)の滞在(?:は|人数)')
@@ -80,11 +90,12 @@ FACETS = (
     Facet((MANAGEMENT.pattern, OFFLINE, r'権限|認証|操作|設定変更'), ('management-offline:3',)),
     Facet((MANAGEMENT.pattern, RECONNECT, r'条件|権限|認証|再開|再び|再確認'), ('management-offline:2','management-offline:3')),
     Facet((OFFLINE + r'|(?:送信|同期).{0,6}(?:エラー|失敗)', r'記録|台帳|残|通過'), ('capture-offline:4',)),
-    Facet((r'保存|IndexedDB', r'通過|台帳|受付|計測|端末内|カメラ|IndexedDB', r'失敗|エラー|書けな|できな|壊れる|落ち|止ま|停止'), ('local-storage:4','station-recovery:3')),
+    Facet((r'通過|台帳|受付|計測|端末内|カメラ|IndexedDB', r'(?:保存|IndexedDB)[^。！？!?、]{0,12}(?:失敗|エラー|書けな|できな|壊れ|止ま|停止)'), ('local-storage:4','station-recovery:3')),
     Facet((RESEND, RECONNECT, r'記録|端末|待ち|自動|件|反映'), ('offline-resend:1','offline-resend:2')),
     Facet((RESEND, r'同じ(?:記録|ID|内容)|内容.{0,5}(?:一致|違|変)|ID.{0,5}(?:同|競合)|重複|二重'), ('offline-resend:3',)),
     Facet((RESEND, r'何件ずつ|(?:数|単位|上限|単位)で分け|バッチ|通信.{0,8}切|途中.{0,6}切'), ('capture-offline:4','offline-resend:2')),
     Facet((RESEND, r'取り出|JSON|回収|書き出'), ('offline-resend:4',)),
+    Facet((RECOVERY_EXPORT.pattern,), ('record-exports:3',)),
     Facet((RESEND, r'開始後|開始直後|最中|途中|送信中|同期中', r'追加|新しい通過|新規記録'), ('local-storage:5',)),
     Facet((r'(?:2|二|複数).{0,7}タブ|リース|同じブラウザ', r'計測|保存|記録|カメラ'), ('local-storage:2',)),
     Facet((SCHEDULE, r'変更|修正|編集|書き換|伸ば|延ば|繰り下|前倒|版|同時'), ('event-schedule:3','event-state:4')),
@@ -103,7 +114,8 @@ FACETS = (
     Facet((r'受付|計測端末', r'通過|台帳|記録', r'同期|サーバー|修正|訂正', r'端末内|別に保存|自動だけ|手動'), ('write-authorization:4',)),
     Facet((r'通過|来場|入場|退場|集計|人数', r'部員|スタッフ|無効|有効|除外'), ('attendance-counts:1',)),
     Facet((r'入場|来場|延べ', r'再入場|別人|ユニーク|一人ずつ|実人数|同じ人|通過回数.*人数'), ('attendance-counts:3','person-detection:5')),
-    Facet((r'入退場|入場|退場', r'同時刻|同じ時刻|時系列|順番', r'滞在|最大|ピーク|警告'), ('attendance-counts:2','ledger-diagnostics:3')),
+    Facet((PASSAGE, SAME_TIME, r'滞在|最大|ピーク|集計|順番|段差|まとめ|並び|警告'), ('attendance-counts:2',)),
+    Facet((PASSAGE, SAME_TIME, r'警告|負|マイナス'), ('ledger-diagnostics:3',)),
     Facet((r'連番|欠損|重複', STATION, r'(?:同じ|別|違|ごと|各).{0,8}(?:番号|端末|連番)|連番'), ('local-storage:3','ledger-diagnostics:2')),
     Facet((r'滞在|人数|入退場', r'負|マイナス|不一致|ずれ', r'異常|原因|警告|指摘|疑い|断定|調査'), ('ledger-diagnostics:3','ledger-diagnostics:4','ledger-diagnostics:2')),
     Facet((CLOCK + r'|補正で', r'補正|集計範囲|期間集計|時刻を使|警告'), ('clock-correction:1','clock-correction:2','clock-correction:3')),
@@ -141,6 +153,8 @@ def source_answer(text):
         query = query[fresh.end():]
     if not APP_QUESTION.search(query) or LIVE_CHECK.search(query):
         return None
+    if NO_OPERATION.search(query) and RECOVERY_ACTION.search(query) and PLAN_REQUEST.search(query) and RECEPTION.search(query):
+        return None
     if EXPLICIT_OPERATION.search(query):
         return None
     if WORLD_READ.search(query) and (REQUIRES_LIVE_SCOPE.search(query) or not SPEC_MARKER.search(query)):
@@ -148,9 +162,13 @@ def source_answer(text):
     if NUMBER_QUESTION.search(query) and len(QUANTITY.findall(query)) >= 2:
         return None
     management_only = MANAGEMENT.search(query) and not RECEPTION.search(query)
+    restoring = RESTORE_INPUT.search(query)
+    collection_only = RECOVERY_EXPORT.search(query) and not restoring
     hits = [facet for facet in FACETS if facet.applies(query)
             and not (management_only and all(key.startswith(('station-approval-cache:', 'capture-offline:'))
-                                            for key in facet.evidence))]
+                                            for key in facet.evidence))
+            and not (collection_only and any(key.startswith('restore-backup:') for key in facet.evidence))
+            and not (restoring and not EXPORT_INTENT.search(query) and 'record-exports:3' in facet.evidence)]
     if not hits:
         return None
     evidence = result_evidence(key for facet in hits for key in facet.evidence)

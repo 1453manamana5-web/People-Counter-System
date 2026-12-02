@@ -39,6 +39,11 @@ SUBTRACTION=re.compile(r'(?P<left>'+EVENT+r')(?:の(?:値|回数|ペース))?か
 INVERSE_SUBTRACTION=re.compile(r'(?P<right>'+EVENT+r')(?:の(?:値|回数|ペース))?を\s*(?P<left>'+EVENT+r')(?:の(?:値|回数|ペース))?から(?:差し)?引')
 AREA=re.compile(r'滞在(?:面積|の積)|人[・･]分|総滞在時間|滞在時間の総計')
 AVERAGE=re.compile(r'平均(?:の)?滞在|滞在時間.{0,8}平均')
+PENDING_COUNT=r'送信待ち|未送信|未同期|保留(?:中|している)(?:の?(?:明細|記録))?|待ち件数'
+REMAINING_ASK=re.compile(r'(?:残り|残る|'+PENDING_COUNT+r').{0,16}(?:何件|いくつ|を計算|を求め)|何件.{0,6}(?:残|保留)')
+RECEIPT=re.compile(r'(?:受領|受信)(?:済(?:み)?|確認済み|を確認|が確認|された|できた)|(?:送信|再送|同期|転送)(?:に)?成功|同期完了')
+UNCERTAIN_RECEIPT=re.compile(r'未確認|未達|失敗|拒否|不明|かもしれ|かどうか|したつもり|確認[^。]{0,5}(?:できな|取れていな)|(?:成功|受領|受信).{0,6}(?:ない|なかった|見込み|予定)')
+STATIONS=re.compile(r'入口|出口|端末[A-Za-z0-9]+')
 CALCULATE=re.compile(r'いくつ|どれ(?:だけ|くらい)|何|合計|計算|求め|出し|算出|比較|換算|差(?:は|を)|増減(?:は|を)|滞在面積は|(?:当たり|あたり)は')
 SCOPE=re.compile(r'本番|試験|練習')
 DAY=re.compile(r'今日|きょう|本日|当日|昨日|きのう|前日|前回|前の開催')
@@ -281,22 +286,90 @@ def rate_calculation(text):
 def area_calculation(text,items):
     ids=('dwell-time:1',)
     useful=[q for q in items if q.unit in ('人','名','時間','分','秒')]
-    if any(not exact_operand(*nearby(text,useful,i)) for i in range(len(useful))):
-        return no_inputs('dwell-integral','人数または時間が範囲で示されているため、正確な滞在面積を計算できません。',ids)
-    intervals=[]
-    if not useful or len(useful)%2:
-        return no_inputs('dwell-integral','各区間の滞在人数と継続時間を一組ずつ確認できません。',ids)
-    for a,b in zip(useful[::2],useful[1::2],strict=True):
-        count,time=(a,b) if a.unit in ('人','名') else (b,a)
-        if count.unit not in ('人','名') or time.unit in ('人','名') or re.search(r'[。！？!?；;]',text[a.stop:b.start]):
-            return no_inputs('dwell-integral','同じ区間の滞在人数と継続時間を対応付けられません。',ids)
-        intervals.append((count.value,duration(time)))
+    intervals=dwell_intervals(text,useful)
+    if intervals is None:
+        return no_inputs('dwell-integral','各区間の正確な滞在人数と継続時間を対応付けられません。',ids)
     value=sum((count*length for count,length in intervals),Fraction(0))
-    if any(not bounded(n) or n.denominator!=1 or not bounded(d) for n,d in intervals) or value>10**10:
-        return no_inputs('dwell-integral','滞在人数または継続時間が有効な範囲にありません。',ids)
     terms='＋'.join(f'{count}人×{length}分' for count,length in intervals)
     return output(text,'dwell-integral',value,'人・分',f'各区間の積を合計しました（{terms}）。',ids,
                   [(int(n),float(d)) for n,d in intervals])
+
+
+def dwell_intervals(text,useful):
+    if any(not exact_operand(*nearby(text,useful,i)) for i in range(len(useful))):
+        return None
+    intervals=[]
+    if not useful or len(useful)%2:
+        return None
+    for a,b in zip(useful[::2],useful[1::2],strict=True):
+        count,time=(a,b) if a.unit in ('人','名') else (b,a)
+        if count.unit not in ('人','名') or time.unit in ('人','名') or re.search(r'[。！？!?；;]',text[a.stop:b.start]):
+            return None
+        intervals.append((count.value,duration(time)))
+    if any(not bounded(n) or n.denominator!=1 or not bounded(d) for n,d in intervals):
+        return None
+    return intervals
+
+
+def average_calculation(text,items):
+    ids=('dwell-time:1','dwell-time:3')
+    admissions=[]
+    intervals=[]
+    modes=set()
+    dates=set()
+    for i,item in enumerate(items):
+        before,after=nearby(text,items,i)
+        if item.unit in ('人','名','回') and re.match(r'(?:あたり|当たり|につき)',after):
+            continue
+        if item.unit in ('回','人','名') and flow(before,after)=='in':
+            admissions.append(item.value if exact_operand(before,after) else None)
+        elif item.unit in ('人','名','時間','分','秒'):
+            intervals.append(item)
+        else:
+            continue
+        collect_scope(before,modes,dates)
+    if not any(q.unit in ('人','名') for q in intervals) or not any(q.unit in ('時間','分','秒') for q in intervals):
+        return None
+    pairs=dwell_intervals(text,intervals)
+    n,=admissions if len(admissions)==1 else (None,)
+    if pairs is None or n is None or not 0<n<=10**9 or n.denominator!=1 or len(modes)>1 or len(dates)>1:
+        return no_inputs('dwell','同じ開催日・運用区分の区間別の人数と時間、正の累計入場回数が必要です。',ids)
+    if re.search(r'確定(?:済み)?の?平均|平均.{0,9}確定(?:値|でき)',text):
+        return no_inputs('dwell','計算値を確定扱いにするには、閉場や台帳の整合性などを別途確認する必要があります。',
+                         ('dwell-time:2',*ids))
+    total=sum((people*minutes for people,minutes in pairs),Fraction(0))
+    return output(text,'dwell',total/n,'分',f'区間別の積の合計{total}人・分を累計入場{n}回で割りました。',ids,
+                  [*(float(value) for pair in pairs for value in pair),int(n)])
+
+
+def remaining_calculation(text,items):
+    ids=('offline-resend:2','offline-resend:3')
+    pending=[]
+    receipts=[]
+    modes=set()
+    dates=set()
+    stations=set()
+    for i,item in enumerate(items):
+        if item.unit!='件':
+            continue
+        before,after=nearby(text,items,i)
+        local=before+after
+        if not exact_operand(before,after) or not bounded(item.value) or item.value.denominator!=1:
+            return no_inputs('remaining','送信待ちと受領を整数の件数で確認できません。',ids)
+        if RECEIPT.search(local) and not UNCERTAIN_RECEIPT.search(local):
+            receipts.append(item.value)
+        elif re.search(PENDING_COUNT,before) or re.match(r'(?:が|は|の)?(?:'+PENDING_COUNT+')',after):
+            pending.append(item.value)
+        else:
+            return no_inputs('remaining','どの件数が送信待ちの合計と確認済みの受領に対応するか分かりません。',ids)
+        collect_scope(local,modes,dates)
+        stations.update(STATIONS.findall(local))
+    if len(pending)!=1 or len(receipts)!=1 or receipts[0]>pending[0] or len(modes)>1 or len(dates)>1 or len(stations)>1:
+        return no_inputs('remaining','同じ端末・開催日・運用区分の送信待ち合計と確実に受領した件数が必要です。',ids)
+    start,=pending
+    sent,=receipts
+    return output(text,'remaining',start-sent,'件',f'送信待ち{start}件から受領を確認した{sent}件を引きました。',ids,
+                  (int(start),int(sent)))
 
 
 def no_observation(text):
@@ -316,9 +389,13 @@ def calculation(system,text):
     count_operand=any(item.unit in ('人','名','回') for item in items)
     if count_operand and RATE.search(text) and CALCULATE.search(text) and re.search(r'入場|来場|来館',text):
         return rate_calculation(text)
-    if not AVERAGE.search(text) and AREA.search(text) and CALCULATE.search(text):
+    if any(item.unit=='件' for item in items) and REMAINING_ASK.search(text) and re.search(PENDING_COUNT,text):
+        return remaining_calculation(text,items)
+    if AVERAGE.search(text):
+        return average_calculation(text,items) if CALCULATE.search(text) else None
+    if AREA.search(text) and CALCULATE.search(text):
         return area_calculation(text,items)
-    if OCCUPANCY.search(text) and not AVERAGE.search(text):
+    if OCCUPANCY.search(text):
         return occupancy(text,items)
     return None
 

@@ -33,6 +33,20 @@ class SourceAnswersTest(unittest.TestCase):
         found = self.evidence('他の開催日のバックアップを本番に復元できますか。同じIDで中身が違う場合は？')
         self.assertEqual(found, {'restore-backup:1','restore-backup:2'})
 
+    def test_recovery_export_scope_does_not_describe_restore_input(self):
+        found = self.evidence('受付で回収用JSONのバックアップを保存します。運用区分と開催日は混ざりますか。')
+        self.assertEqual(found, {'record-exports:3'})
+        offline = self.evidence('回線が落ちました。受付で回収用JSONを保存する場合、どの開催日が対象ですか。')
+        self.assertIn('record-exports:3', offline)
+        self.assertNotIn('local-storage:4', offline)
+        loaded = self.evidence('その回収用JSONを別の開催日へ復元できる条件は何ですか。')
+        self.assertIn('restore-backup:1', loaded)
+        self.assertNotIn('record-exports:3', loaded)
+
+    def test_same_corrected_time_ignores_display_order(self):
+        found = self.evidence('入口と出口の補正後の日時が一致するとき、一覧の順番どおりに集計しますか。')
+        self.assertIn('attendance-counts:2', found)
+
     def test_successful_recovery_and_freshness_use_separate_evidence(self):
         found = self.evidence('受付端末の古い報告は今も有効ですか。復旧成功は映像を一度見れば確認できますか。')
         self.assertEqual(found, {'station-recovery:2','station-health:3'})
@@ -51,6 +65,7 @@ class SourceAnswersTest(unittest.TestCase):
             '今の入口端末の未同期件数を確認してください。',
             '入場7回と退場2回で、部員の通過がないなら何人いますか。',
             '降雨予測の条件を知りたい。',
+            '実行は禁止です。仕様に沿って、出口でカメラを再取得する計画だけを考えてください。',
         ):
             with self.subTest(query=query):
                 self.assertIsNone(source_answer(query))

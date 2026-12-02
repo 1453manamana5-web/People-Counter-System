@@ -43,11 +43,12 @@ CONDITION_TYPES={'pending','no_pending','fault','no_fault'}
 GUARD_PENDING=re.compile(
     r'(?:送信|転送|送付)(?:されていな|されな|できていな)|(?:送|転送)(?:られて|れて|って)いな|'
     r'(?:回線|サーバー|クラウド)(?:に|へ).{0,6}(?:流して|送って|上げて)いな|'
-    r'保留中の記録|残件|届いていな|(?:転送|送信).{0,8}(?:残り|できていない)|'+PENDING
+    r'保留中の記録|保留件数|残件|届いていな|(?:転送|送信).{0,8}(?:残り|できていない)|'+PENDING
 )
 GUARD_FAULT=re.compile(FAULT+r'|不具合|アラーム|(?:機器|認識|カメラ|映像).{0,7}(?:停止|止ま|動か|動いていな)|(?:状態|調子)が悪')
 GUARD_HEALTHY=re.compile(r'正常|異常なし|不調がない|問題がな(?:い|けれ)')
 GUARD_NOT_HEALTHY=re.compile(r'正常(?:に(?:は)?(?:戻って|動いて|稼働して|なって)いな|で(?:は)?な|じゃな|化(?:して|できて)いな)')
+FAULT_INACTIVE=re.compile(r'(?:故障|停止|不調)(?:は|が)?(?:してい|しておら|では|じゃ)な|止まって(?:い|おら)な')
 GUARD_UNAVAILABLE=re.compile(r'(?:確認|検出|観測)(?:が)?(?:でき|出来)な|読み取れな|か(?:どうか|否か)')
 GUARD_ABSENT=re.compile(
     r'なければ|なかったら|(?:が|は)(?:ない|無い|なく|なし|ゼロ|0件)|(?:未同期|未送信|異常|不調|故障|警告).{0,8}なし|'
@@ -58,7 +59,16 @@ GUARD_NUMBER=re.compile(r'(?<![\d.])([0-9]+|[〇零一二三四五六七八九�
 DECLINE=re.compile(r'減(?:った|って|少|り)|下回|マイナス|低い|少な|落ち込|下が')
 REVERSED_DECLINE=re.compile(r'減(?:ら|ってい)な|下回らな|マイナス(?:で)?な|少なくな[いけ]|下が(?:ら|ってい)な')
 EARLIER_AUDIT=re.compile(r'(?:結果|その値|この件数|それ)が|^(?:まだ)?(?:残(?:って|らな)|ゼロ|0件)')
-OPERATION_VETO=r'(?:再起動|再取得|再送|操作|実行)(?:すること)?(?:は|を)(?:認め(?:ない|ません)|許可し(?:ない|ません)|許さ(?:ない|れません)|不承認)'
+OPERATION_VETO=(r'(?:再起動|再取得|再送|操作|実行)(?:すること)?(?:は|を)(?:認め(?:ない|ません)|許可し(?:ない|ません)|許さ(?:ない|れません)|不承認)|'
+                r'(?:復旧|対処|操作|再起動|再取得|再送)(?:の)?指示(?:は|を)出さ(?:ない|ず|なく)|'
+                r'(?:端末|機器|装置|カメラ)(?:を|は)(?:動かす|操作する|再起動する)必要(?:は|が)(?:ない|ありません|なし)')
+NEGATED_READ=re.compile(r'(?:集計|照合|点検|確認|表示|診断|報告|数え)(?:を)?(?:して|て)?(?:ほしい|欲しい|もらいたい)?(?:わけでは|のでは)(?:ない|ありません)$')
+OPERATOR_ORIGIN=re.compile(r'(?:今|現在|今日|本日)の(?:管理|受付)?(?:端末|機器|装置|iPad|タブレット)から')
+OTHER_DEVICE_VETO=re.compile(r'(?:他|ほか|それ以外)の?(?:端末|機器|装置|カメラ)(?:は|には|を)(?:触らないで|操作しないで|手を加えないで)(?:ください)?')
+RECOVERY_DRAFT=re.compile(r'(?:復旧|復帰|立て直|再起動|戻す|再取得|同期.{0,6}(?:やり直|再試行)).{0,10}(?:案|手順|段取り|計画|提案)')
+DRAFT_SUFFIX=re.compile(r'(?:する|を)?(?:案|手順|計画).{0,14}$')
+ORDERED_METRIC=re.compile(r'(?:差|件数|人数|回数|平均滞在(?:時間)?|累計|状況)を先に$')
+SHARED_READ=re.compile(r'(?:両方|各項目|それぞれ)(?:を|について)(?:別々に|個別に|それぞれ)?(調べて|確認して|表示して|報告して)(?:ください)?')
 PRESERVE=re.compile(r'そのまま|ままで|まま$|変更な[しす]|変えず|変えない|維持|手を入れ')
 DROP=re.compile(r'要りません|いりません|要らな|いらな|不要|やめます|中止|取り消|取りやめ|キャンセル')
 PATCH_SPLIT=re.compile(r'(?<=まま)[、,]|(?<=ままで)[、,]|(?<=変えて)[、,]|(?<=直して)[、,]|(?<=変更して)[、,]')
@@ -107,7 +117,7 @@ def condition_kind(text):
     """Identify the available observation and its polarity within a guard clause."""
     pending=bool(GUARD_PENDING.search(text))
     unhealthy=bool(GUARD_NOT_HEALTHY.search(text))
-    healthy=bool(GUARD_HEALTHY.search(text)) and not unhealthy
+    healthy=bool(GUARD_HEALTHY.search(text) or FAULT_INACTIVE.search(text)) and not unhealthy
     fault=bool(GUARD_FAULT.search(text)) or healthy or unhealthy
     if pending==fault or GUARD_UNAVAILABLE.search(text):
         return None
@@ -151,7 +161,12 @@ def conflicting_scope(text):
 
 
 def operation_body(body,text,prohibit):
+    body=OPERATOR_ORIGIN.sub('',body)
     if prohibit:
+        vetoes=[part for part in branches(text) if readonly_constraint(part)]
+        if (mentions(body).get('period') in ('yesterday','previous') and vetoes and
+            all(OTHER_DEVICE_VETO.fullmatch(part) for part in vetoes)):
+            return body
         current,separator,historical=re.split(r'([、,])',body,maxsplit=1) if re.search(r'[、,]',body) else ('','','')
         if (separator and mentions(current).get('period')=='today' and
             mentions(historical).get('period') in ('yesterday','previous') and readonly_constraint(current) and
@@ -250,7 +265,29 @@ def branches(text):
         names=sorted(((text.index(name),name) for name in ('試験','本番') if name in text))
         if query and len(names)==2:
             return [name+'の'+query['subject']+'件数を教えて' for _,name in names]
-    return [clean for part in SEPARATE.split(text) if (clean:=re.sub(PREFIX,'',part).strip('「」『』 '))]
+    parts=[clean for part in SEPARATE.split(text) if (clean:=re.sub(PREFIX,'',part).strip('「」『』 '))]
+    shared=next(((i,match[1]) for i,part in enumerate(parts) if (match:=SHARED_READ.fullmatch(part))),None)
+    shared_used=False
+    out=[]
+    for index,part in enumerate(parts):
+        if shared and index<shared[0] and all(readonly_constraint(rest) for rest in parts[index+1:shared[0]]):
+            assignments=[re.fullmatch(r'(.+?)は(.+?)(?:です)?',item) for item in re.split(r'[、,]',part)]
+            if len(assignments)==2 and all(item and mentions(item[2]) and not GUARD_END.search(item[0]) for item in assignments):
+                out.extend(item[2]+'の'+item[1]+'を'+shared[1] for item in assignments)
+                shared_used=True
+                continue
+        if shared_used and index==shared[0]:
+            continue
+        ordered=re.fullmatch(r'(.+)の順で(確認|表示|照合|集計|報告)(?:して|を).*',part)
+        if ordered:
+            targets=re.split(r'[、,]',ordered[1])
+            if len(targets)>1 and all(mentions(target) for target in targets):
+                out.extend(target+ordered[2]+'して' for target in targets)
+                continue
+        if ORDERED_METRIC.search(part) and any(other!=part and re.search(QUERY,other) for other in parts):
+            part+='教えて'
+        out.append(part)
+    return out
 
 
 def explicit_read_goal(text):
@@ -276,8 +313,13 @@ def choices(body,lexicon,model):
     # Contrast a dropped goal with the positive branch before classifying.
     positive=re.split(r'(?:は|が)(?:いらない|要らない|後回し|不要)(?:ので|から)?[、,]|(?:より)[、,]',body)[-1]
     positive=remove_inactive(positive)
-    if not positive or not re.search(QUERY,positive):
+    if not positive or NEGATED_READ.search(positive) or not re.search(QUERY,positive):
         return None
+    if RECOVERY_DRAFT.search(positive):
+        return 'recover'
+    if (re.search(r'(?:実績|回数|人数|件数|合計)の差',positive) and
+        sum(bool(re.search(pattern,positive)) for pattern in DAY.values())==2):
+        return 'compare'
     explicit=action_label(positive,lexicon)
     if explicit in ('operate','outside'):
         return None
@@ -287,8 +329,6 @@ def choices(body,lexicon,model):
         return read
     if re.search(r'突き合わせ|照らし合わせ|検算|照合|つじつま',positive) and '元の' in positive:
         return 'integrity'
-    if re.search(r'(?:復旧|復帰|立て直|再起動|戻す|再取得|同期.{0,6}(?:やり直|再試行)).{0,8}(?:案|手順|段取り)',positive):
-        return 'recover'
     if re.search(r'切り分け|不調|故障|警告|原因',positive) and not re.search(DRAFT,positive):
         return 'diagnose'
     if read:
@@ -333,15 +373,52 @@ class Compiler:
             return 'audit'
         return choices(text,self.lexicon,None)
 
+    def retained_plan(self,cards,edited,fragments,preserve):
+        keep={edited}
+        for part in fragments:
+            if not preserve.search(part):
+                continue
+            if re.search(r'ほか|他[はのも]|残り|両方|すべて|全(?:手順|件)',part):
+                keep.update(range(len(cards)))
+                continue
+            span=re.search(r'(?:前(?:の|から)?|最初の|先頭の)([一二三四1-4])(?:つ|件|手順)',part)
+            if span:
+                count='一二三四'.index(span[1])+1 if span[1] in '一二三四' else int(span[1])
+                keep.update(range(min(count,len(cards))))
+                continue
+            positions={index%len(cards) for label,index in ORDINAL.items()
+                       if label in part and -len(cards)<=index<len(cards)}
+            if positions:
+                keep.update(positions)
+                continue
+            goal=self.named_goal(part)
+            matching=[i for i,card in enumerate(cards) if card['goal']==goal]
+            if len(matching)==1:
+                keep.update(matching)
+        result=[]
+        position={old:new for new,old in enumerate(sorted(keep))}
+        for i in sorted(keep):
+            card=cards[i]
+            if 'after' in card:
+                if card['after'] not in position:
+                    return []
+                card={**card,'after':position[card['after']]}
+            result.append(card)
+        return result
+
     def revision(self,text,frames):
         if not frames or not re.search(CHANGE,text):
             return None
         fragments=[part for clause in branches(text) for part in PATCH_SPLIT.split(clause)]
-        active=[piece for piece in fragments if not (PRESERVE.search(piece) or DROP.search(piece)
+        preserve=re.compile(PRESERVE.pattern+r'|変えません|動か(?:しません|さない)|そのままにします')
+        active=[piece for piece in fragments if not (preserve.search(piece) or DROP.search(piece)
                 or re.search(r'同じ',piece) and not re.search(r'訂正|直し|に変え|だけ|ではなく|でなく|じゃなく|戻',piece))]
         if not active:
             return None
-        anchor=active[0]
+        # An introductory “I'll correct the previous request” names no change by itself.
+        anchor=next((piece for piece in active if selected_value(SCOPE_DROP.split(piece)[-1])
+                     or re.search(r'逆|反対|戻|ではなく|でなく|じゃなく',piece)
+                     or re.search(CONDITION_FOCUS,piece) and condition_kind(piece)),active[0])
         if AMBIGUOUS_SCOPE.search(anchor):
             return []
         focus='condition' if re.search(CONDITION_FOCUS,anchor) else 'target' if re.search(TARGET_FOCUS,anchor) else None
@@ -412,10 +489,7 @@ class Compiler:
                 card.pop('reference',None)
                 if new_goal in ('occupancy','dwell','count_in','count_out'):
                     card['side']={'count_in':'in','count_out':'out'}.get(new_goal,'all')
-        keep_other=any(PRESERVE.search(part) and (re.search(r'ほか|他[はのも]|残り|両方',part)
-                       or ordinal(part) not in (None,explicit_index)
-                       or self.named_goal(part) not in (None,card['goal'])) for part in fragments)
-        return cards if keep_other else [card] if card.get('condition')!='decline' else []
+        return self.retained_plan(cards,explicit_index,fragments,preserve)
 
     def cancelled(self,text,frames):
         fragments=branches(text)
@@ -537,7 +611,7 @@ class Compiler:
                 if task is None or task.goal=='explain':
                     continue
                 permission='forbid' if prohibit or re.search(r'(?:対処|操作|実行)を行うのではなく',body) else 'read'
-                supported=direct_repairs(re.sub(r'(?:する|を)?案.{0,8}$','してください',body))
+                supported=direct_repairs(DRAFT_SUFFIX.sub('してください',body))
                 action=supported[0]['action'] if label=='recover' and len(supported)==1 else None
             if re.search(WINDOW,body):
                 return []

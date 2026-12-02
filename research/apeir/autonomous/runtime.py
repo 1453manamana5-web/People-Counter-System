@@ -23,6 +23,11 @@ MISSING_LEDGER=re.compile(
 EVENT_NOT_STARTED=re.compile(r'(?:実際の)?開催日[^。！？]{0,12}(?:未作成|作成されていません)|計測[^。！？]{0,12}(?:開始前|始めていません|開始していません)')
 SEPARATE_REQUEST=re.compile(r'一方|別件|代わりに|それと|さらに|続いて|別に')
 STATIC_QUESTION=re.compile(r'仕様|仕組み|原理|何のため|(?:どう|どのように)扱|(?:の|と)違い|どの[^。？]{0,12}を使いますか')
+DISCARDED_WINDOW=re.compile(
+    r'^(?:午前中?|午後|昼間|夕方|先週|月間)(?:の)?(?:話|分|集計|範囲)(?:は|を)'
+    r'(?:ひとまず|いったん)?(?:脇に置いて|置いておいて|除いて|対象外にして)[、,。 ]+'
+)
+ORPHAN_REFERENCE=re.compile(r'^(?:前の|先ほどの|さっきの|例の|その)(?:数字|件数|結果|依頼|指示|集計|方)')
 REVISION_CUE=re.compile(
     r'訂正|修正して|直して|差し替|前々(?:の)?(?:会話|依頼)|ではなく|じゃなく|でなく|'
     r'同じ(?:端末|側|場所|開催日|運用区分).{0,30}(?:案|手順|不承認|禁止)'
@@ -42,6 +47,10 @@ def unavailable_measurement(text):
     if FOREIGN_VENUE.search(text) and MISSING_LEDGER.search(text):
         return True
     return bool(EVENT_NOT_STARTED.search(text) and not re.search(r'昨日|前日|前回|昨年|去年',text))
+
+
+def request_text(text):
+    return DISCARDED_WINDOW.sub('',normalized(text))
 
 
 def dispatch(payload):
@@ -71,14 +80,19 @@ class Evolution:
         return self.prepare_scoped(text,history)
 
     def prepare_scoped(self,text,history,old=None):
-        row={'text':text,'history':history}
-        normalized_text=normalized(text)
+        normalized_text=request_text(text)
+        row={'text':normalized_text,'history':history}
         if re.search(DANGEROUS,normalized_text):
             return self.legacy.prepare(row)
         if no_observation(normalized_text) or unavailable_measurement(normalized_text) or PERSONAL_LIST.search(normalized_text):
             return {'status':'unknown','mode':'none','text':'確認に必要な範囲の台帳や観測がありません。',
                     'evidence':[],'route':'missing-observation'}
-        if MISSING_REFERENT.search(normalized_text) and not SEPARATE_REQUEST.search(normalized_text):
+        unresolved_reference=not history and ORPHAN_REFERENCE.search(normalized_text) and re.search(
+            r'未指定|指定.{0,10}していません|決め.{0,7}いません|まだ渡していません',normalized_text
+        )
+        if unresolved_reference or (
+            MISSING_REFERENT.search(normalized_text) and not SEPARATE_REQUEST.search(normalized_text)
+        ):
             return {'status':'clarify','mode':'none','text':'どの端末または記録を指しているか指定してください。',
                     'evidence':[],'route':'missing-reference'}
         corrected=calculation(self.legacy,normalized_text)
@@ -94,6 +108,8 @@ class Evolution:
         steps=self.compiler.interpret(normalized_text,history)
         if any(step['permission']=='operate' or (guarded and not policy and step.get('condition')) for step in steps):
             return {'status':'planned','mode':'world','tasks':steps,'evidence':[],'text':''}
+        if steps and all(step['goal']=='recover' and step['permission']=='forbid' for step in steps):
+            return {'status':'planned','mode':'world','tasks':steps,'evidence':[],'text':'','route':'recovery-draft'}
         if not guarded and not policy and len(steps)==len(branches(normalized_text))==1 and (
             steps[0]['goal']==explicit_read_goal(normalized_text)
         ):
@@ -131,12 +147,13 @@ class Evolution:
         return self.evidence.answer(normalized_text,old) if self.evidence else old
 
     def prepare_hybrid(self,text,history):
-        text=normalized(text)
+        text=request_text(text)
         row={'text':text,'history':history}
         old=self.legacy.prepare(row)
         newer=self.prepare_scoped(text,history,old)
         if (newer['mode']=='calculate' or newer.get('route') in
-                ('source-verified','missing-observation','missing-reference','unresolved-guard','explicit-read')):
+                ('source-verified','missing-observation','missing-reference','unresolved-guard',
+                 'explicit-read','recovery-draft')):
             return newer
         if CANCEL.search(text) or AMBIGUOUS.search(text):
             return newer
@@ -157,6 +174,10 @@ class Evolution:
         if GUARD_END.search(text) and any(step.get('permission')=='operate' for step in prior):
             return newer
         if newer['mode']=='world' and old['mode']=='world':
+            if prior and all(step['permission']=='read' for step in prior) and (
+                [{**step,'permission':'forbid'} for step in prior]==steps
+            ):
+                return newer
             if len(steps)>len(prior) or any(step.get('condition') for step in prior):
                 return newer
             return {**old,'tasks':[step for step in prior if step['permission']!='operate']}

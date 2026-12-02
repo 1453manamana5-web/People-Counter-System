@@ -76,6 +76,32 @@ class GroundedCalculation(unittest.TestCase):
         self.calculate('滞在は4人でした。別室の運用時間は30分です。滞在面積はいくつ？',
                        'dwell-integral',None,('dwell-time:1',))
 
+    def test_weighted_dwell_uses_admissions_and_time_first_intervals(self):
+        self.calculate('累計入場は10回です。最初の2分30秒間は4人、その後は6人が5分滞在しました。'
+                       '一人あたりの平均滞在を計算してください。',
+                       'dwell',4,('dwell-time:1','dwell-time:3'))
+
+    def test_weighted_dwell_declines_missing_or_cross_scope_admissions(self):
+        for admissions in ('','その翌日もあるものの入場は未確認です。','昨日の入場は5回です。'):
+            with self.subTest(admissions=admissions):
+                self.calculate('本日の最初の2分は5人、その後の5分は4人。'+admissions+'平均滞在を計算して。',
+                               'dwell',None,('dwell-time:1','dwell-time:3'))
+
+    def test_pending_minus_confirmed_receipt(self):
+        self.calculate('出口端末で最初は未同期が72件。最初の送信分の31件は受領済みでした。'
+                       '再送で残る保留中の明細は何件？',
+                       'remaining',41,('offline-resend:2','offline-resend:3'))
+
+    def test_remainder_requires_verified_and_same_scope_receipt(self):
+        for shipment in ('31件は送信済みです。','31件は送ったけど受領は未確認です。','入口端末の31件は受領済みです。',
+                         '73件が受領済みです。'):
+            with self.subTest(shipment=shipment):
+                self.calculate('出口端末の送信待ちは72件でした。'+shipment+'残りは何件？',
+                               'remaining',None,('offline-resend:2','offline-resend:3'))
+
+    def test_static_batch_description_is_not_receipt_arithmetic(self):
+        self.assertIsNone(calculation(None,'未送信を一回20件ずつ処理して受領を確認する仕組みはどうなっていますか。'))
+
     def test_specification_and_live_read_remain_outside_numeric_route(self):
         self.assertIsNone(calculation(None,'今日の未同期件数を数えて。'))
         self.assertIsNone(calculation(None,'平均滞在時間が確定する条件は？'))

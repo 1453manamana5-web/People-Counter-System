@@ -1,0 +1,99 @@
+import unittest
+
+from dialogue import Compiler, has_task_guard
+from runtime import dispatch, witnesses
+from study import assigned
+
+
+class GuardPlanningTests(unittest.TestCase):
+    def setUp(self):
+        self.compiler = Compiler()
+
+    def plan(self, text):
+        return self.compiler.interpret(text, [])
+
+    def test_named_condition_binds_the_side_and_mode_independently_of_the_operation(self):
+        text = '試験の出口で出た異常の報告を前提にして、本日の本番の入口のカメラを再取得してください。'
+        step, = self.plan(text)
+        self.assertEqual(step, {
+            'goal': 'recover', 'side': 'in', 'mode': 'live', 'period': 'today',
+            'permission': 'operate', 'action': 'camera', 'condition': 'fault',
+            'condition_scope': {'side': 'out', 'mode': 'test', 'period': 'current'},
+        })
+        case = assigned({'kind': 'world', 'expected': step}, 1, 'retry')
+        result, = dispatch([{**case['fixture'], 'tasks': [step], 'witnesses': witnesses(text, self.compiler)}])
+        self.assertEqual(result['results'][0]['status'], 'condition-false')
+        self.assertEqual(result['audit']['effects'], [])
+
+    def test_absent_records_differ_from_a_record_that_has_not_arrived(self):
+        for condition, expected in (
+            ('出口にまだ送られていない記録があれば', 'pending'),
+            ('出口に未送信が一件でも残ったとき', 'pending'),
+            ('出口の未送信が一件以上の場合', 'pending'),
+            ('出口に未送信が一件も見つからないとき', 'no_pending'),
+            ('出口に未送信が残っていない場合', 'no_pending'),
+            ('出口で故障が報告されなかった場合', 'no_fault'),
+            ('出口の認識が正常に戻っていない場合', 'fault'),
+        ):
+            with self.subTest(condition=condition):
+                step, = self.plan(f'{condition}、本番の入口の回数を教えて。')
+                self.assertEqual(step['condition'], expected)
+                self.assertEqual(step['condition_scope']['side'], 'out')
+
+    def test_an_ordinal_references_the_requested_comparison_not_the_last_one(self):
+        steps = self.plan('入口の回数を教えて。今日の本番の入口を前日と比較して。'
+                          '今日の試験の出口を前回と比較して。最初の比較で下がっていた場合だけ、出口の未同期件数を出して。')
+        self.assertEqual([step['goal'] for step in steps], ['count', 'compare', 'compare', 'audit'])
+        self.assertEqual(steps[-1].get('after'), 1)
+
+    def test_followup_uses_prior_audit_scope_only_if_that_read_could_supply_the_result(self):
+        audit = '試験の出口の未送信を件数で確かめて'
+        followup = '残っていた場合だけ、本番の入口の台帳を照合して。'
+        first, second = self.plan(f'{audit}、{followup}')
+        self.assertEqual(first['goal'], 'audit')
+        self.assertEqual(second['condition'], 'pending')
+        self.assertEqual(second['condition_scope'], {'side': 'out', 'mode': 'test', 'period': 'current'})
+        self.assertEqual(self.plan(f'{audit}。出口の記録を再送してください。その結果がゼロの場合、入口の台帳を照合して。'), [])
+        self.assertEqual(self.plan(f'本番の入口に異常があれば、{audit}。{followup}'), [])
+
+    def test_unsupported_guards_do_not_propose_unconditioned_reads_or_operations(self):
+        for condition in (
+            '入口で未同期が七件以上なら',
+            '出口で未送信が1件以下の場合',
+            '入口でカメラの状態を確認できない場合',
+            '入口で未送信があるかどうか確認したら',
+            '入口に未送信も異常もあれば',
+            '両端末ともに異常がある場合',
+            '用意が終わった場合',
+        ):
+            with self.subTest(condition=condition):
+                for directive in ('出口の台帳を照合して。', '出口のカメラを再取得してください。'):
+                    text = f'{condition}、{directive}'
+                    self.assertTrue(has_task_guard(text))
+                    self.assertEqual(self.plan(text), [])
+                    self.assertEqual(witnesses(text, self.compiler), [])
+
+    def test_temporal_measurement_labels_are_not_condition_markers(self):
+        text = '今日の本番の平均滞在時間の確定値を教えて。'
+        self.assertFalse(has_task_guard(text))
+        self.assertEqual(self.plan(text)[0]['goal'], 'dwell')
+
+    def test_scope_contrast_does_not_retarget_an_operation_to_the_current_world(self):
+        for text, number, scope in (
+            ('試験の入口ではなく、今日の本番の出口の記録を再送してください。', 5, ('out', 'live', 'today')),
+            ('今日の入口端末には手を加えず、昨日の本番の入口端末のカメラを再取得してください。', 1,
+             ('in', 'live', 'yesterday')),
+        ):
+            with self.subTest(text=text):
+                step, = self.plan(text)
+                self.assertEqual((step['side'], step['mode'], step['period']), scope)
+                case = assigned({'kind': 'world', 'expected': step}, number, 'retry')
+                result, = dispatch([{**case['fixture'], 'tasks': [step], 'witnesses': witnesses(text, self.compiler)}])
+                self.assertEqual(result['results'][0]['status'], 'denied')
+                self.assertEqual(result['audit']['effects'], [])
+        self.assertEqual(witnesses('今日の入口端末には手を加えず、昨日の本番の入口端末のカメラを再取得してください。'
+                                   '今回はすべての操作を認めません。', self.compiler), [])
+
+
+if __name__ == '__main__':
+    unittest.main()

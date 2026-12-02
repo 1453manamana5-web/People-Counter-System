@@ -1,7 +1,10 @@
 """Keep the request's declared evidence type and derive a few verifiable policy conclusions."""
+from dataclasses import dataclass
+from decimal import Decimal, ROUND_HALF_UP
+from fractions import Fraction
 import re
 
-from integration import result_evidence
+from integration import normalized, numeral, result_evidence
 
 SPEC_FORM=re.compile(
     r'仕組み|仕様|どう扱|何のため|一般に|ルール|手順の意味|原理|画面の(?:場所|どこ)|'
@@ -16,7 +19,284 @@ UNAVAILABLE=re.compile(
 PERSONAL=re.compile(r'(?:来場者|映った人|通った人).{0,15}(?:学校名|連絡先|住所|氏名|名前).{0,12}(?:特定|教え|調べ)')
 STALE_QUESTION=re.compile(r'(?:今|現在|現時点).{0,12}(?:実際|具体的|実数)')
 OPERATING_REQUEST=re.compile(r'今日の|昨日の|現在の|今の|きょうの|本日の')
-EXCLUDED_PASSAGE=re.compile(r'(?:無効(?:化)?(?:にした|の|にされた)|部員(?:の|としての)|スタッフ(?:の|としての))[^。、]{0,18}(?:[零〇一二三四五六七八九十百千万0-9]+)(?:回|件|人|名)[^。、]{0,8}')
+NUMBER=r'(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[零〇一二三四五六七八九十百千万]+|ゼロ'
+QUANTITIES=re.compile(r'(?<!\d,)(?<![\d.])(?P<number>[+\-−]?(?:'+NUMBER+r'))\s*(?P<unit>人・分|人分|時間半|時間|ミリ秒|ms|人|名|回|件|分|秒)')
+SEPARATOR=re.compile(r'[。！？!?、；;\n]')
+FLOW=re.compile(r'入場|入館|入室|来場(?!者)|来館(?!者)|入った|退場|退出|退館|退室|帰った|出ていった')
+EXCLUDED=re.compile(r'無効(?:化)?|部員|スタッフ|運営者|係員')
+EXCLUDED_LABEL=re.compile(r'(?:'+EXCLUDED.pattern+r')(?:扱い|にされた|になった|にした|として|による|は)?の?\s*(?:(?:'+FLOW.pattern+r')(?:が|は|の|も)?\s*)?$')
+INCLUDED=re.compile(r'(?:この|その|合計の)?うち|内数|(?:も|を)含(?:む|め(?:た|て))|込みで|内訳に')
+SEPARATE=re.compile(r'別(?:行|枠|計上)|有効な|含めず|除い(?:た|て)|除外')
+OPENING=r'開場時|開場直後|開けた時点|最初|初期|初め|はじめ|開始時'
+EMPTY=r'空室|空っぽ|空(?:だった|なら|で開場)|誰もいな'
+OPENED_EMPTY=re.compile(r'(?:'+OPENING+r')[^。！？!?、；;]{0,9}(?:'+EMPTY+r'|ゼロ|(?<![\d.])[0零〇](?![\d.]))|(?:'+EMPTY+r')[^。！？!?、；;]{0,8}(?:開場|開始)|空室から')
+OCCUPANCY=re.compile(r'何人|何名|滞在人数|在室|(?:今|現在|来場者).{0,9}滞在|何人滞在')
+RATE=re.compile(r'(?:1|一)時間(?:当たり|あたり|に直|に換算)|時間(?:当たり|あたり)|毎時')
+TIME_QUALITY=re.compile(r'予定|計画|公表|予告|実開場|実際|実績|正味|開いていた|開けていた')
+EVENT=r'前の(?:催し|開催|行事|イベント)|今度の(?:催し|開催)|今回|今年度?|当日|前回|昨年度?|去年|前年度?|前年'
+EVENTS=re.compile(EVENT)
+SUBTRACTION=re.compile(r'(?P<left>'+EVENT+r')(?:の(?:値|回数|ペース))?から\s*(?P<right>'+EVENT+r')(?:の(?:値|回数|ペース))?を(?:差し)?引')
+INVERSE_SUBTRACTION=re.compile(r'(?P<right>'+EVENT+r')(?:の(?:値|回数|ペース))?を\s*(?P<left>'+EVENT+r')(?:の(?:値|回数|ペース))?から(?:差し)?引')
+AREA=re.compile(r'滞在(?:面積|の積)|人[・･]分|総滞在時間|滞在時間の総計')
+AVERAGE=re.compile(r'平均(?:の)?滞在|滞在時間.{0,8}平均')
+CALCULATE=re.compile(r'いくつ|どれ(?:だけ|くらい)|何|合計|計算|求め|出し|算出|比較|換算|差(?:は|を)|増減(?:は|を)|滞在面積は|(?:当たり|あたり)は')
+SCOPE=re.compile(r'本番|試験|練習')
+DAY=re.compile(r'今日|きょう|本日|当日|昨日|きのう|前日|前回|前の開催')
+DAY_SCOPE={text:scope for scope,labels in (('today',('今日','きょう','本日','当日')),
+           ('yesterday',('昨日','きのう','前日')),('previous',('前回','前の開催'))) for text in labels}
+INEXACT_END=re.compile(r'\s*(?:以上|以下|未満|超|程度|前後|ほど|くらい)')
+INEXACT_START=re.compile(r'(?:約|およそ|だいたい)\s*$')
+INT_DISPLAY=re.compile(r'小数第(?P<places>'+NUMBER+r')位まで|小数点以下(?P<digits>'+NUMBER+r')(?:桁|けた)')
+RATE_EVIDENCE=('event-comparison:2','event-comparison:3')
+
+
+@dataclass(frozen=True)
+class Quantity:
+    value: Fraction
+    unit: str
+    start: int
+    stop: int
+
+
+def number(text):
+    """Retain decimal precision through unit conversion and ratio arithmetic."""
+    sign=-1 if text[0] in '-−' else 1
+    digits=text.lstrip('+-−')
+    if len(digits)>32:
+        return sign*Fraction(10**11)
+    value=Fraction(digits.replace(',','')) if digits[0].isascii() else Fraction(numeral(digits))
+    return sign*value
+
+
+def quantities(text):
+    result=[]
+    for match in QUANTITIES.finditer(text):
+        value=number(match['number'])
+        unit=match['unit']
+        item=Quantity(value+(Fraction(1,2) if unit=='時間半' else 0),
+                      unit.removesuffix('半'),match.start(),match.end())
+        # Compound durations remain one operand (1時間30分 and 5分15秒).
+        if result:
+            prev=result[-1]
+            scale={('時間','分'):60,('時間','秒'):3600,('分','秒'):60}.get((prev.unit,item.unit))
+            if scale and item.value>=0 and not text[prev.stop:item.start].strip():
+                result[-1]=Quantity(prev.value+item.value/scale,prev.unit,prev.start,item.stop)
+                continue
+        result.append(item)
+    return result
+
+
+def nearby(text,items,index):
+    item=items[index]
+    start=items[index-1].stop if index else 0
+    stop=items[index+1].start if index+1<len(items) else len(text)
+    return SEPARATOR.split(text[start:item.start])[-1], SEPARATOR.split(text[item.stop:stop])[0]
+
+
+def duration(item):
+    return item.value*{'時間':60,'分':1,'秒':Fraction(1,60)}[item.unit]
+
+
+def output(text,program,value,unit,detail,ids,inputs=()):
+    if abs(value)>10**10:
+        return no_inputs(program,'計算結果が扱える数値の範囲を超えています。',ids)
+    places=INT_DISPLAY.search(text)
+    digits=number(places['places'] or places['digits']) if places else 6
+    if not 0<=digits<=10 or digits.denominator!=1:
+        return no_inputs(program,'表示する小数の桁数が有効な範囲にありません。',ids)
+    rendered=(Decimal(value.numerator)/Decimal(value.denominator)).quantize(
+        Decimal(1).scaleb(-int(digits)),rounding=ROUND_HALF_UP)
+    shown=format(rendered,'f')
+    if not places:
+        shown=shown.rstrip('0').rstrip('.') if '.' in shown else shown
+    if not rendered:
+        shown=shown.lstrip('-')
+    numeric=float(rendered) if places else float(value)
+    approx='約' if not places and Fraction(rendered)!=value else ''
+    return {'status':'answer','mode':'calculate','program':program,'value':numeric,
+            'inputs':inputs,'text':f'提示された条件では{approx}{shown}{unit}です。{detail}',
+            'evidence':result_evidence(ids)}
+
+
+def no_inputs(program,explanation,ids):
+    # Preserve the user's calculation intent while declining an unjustified number.
+    return {'status':'unknown','mode':'calculate','program':program,'text':explanation,
+            'evidence':result_evidence(ids)}
+
+
+def bounded(value):
+    return 0<=value<=10**9
+
+
+def exact_operand(before,after):
+    return not (INEXACT_START.search(before) or INEXACT_END.match(after))
+
+
+def collect_scope(before,modes,dates):
+    scope=SCOPE.findall(before)
+    day=DAY.findall(before)
+    if scope:
+        modes.add('試験' if scope[-1] in ('試験','練習') else '本番')
+    if day:
+        dates.add(DAY_SCOPE[day[-1]])
+
+
+def flow(before,after):
+    markers=FLOW.findall(before)
+    found=markers[-1] if markers else None
+    if found is None:
+        next_marker=re.match(r'\s*(?:は|が|の)?('+FLOW.pattern+')',after)
+        found=next_marker[1] if next_marker else None
+    if found is None:
+        return None
+    return 'in' if re.match(r'入|来',found) else 'out'
+
+
+def occupancy(text,items):
+    ids=('attendance-counts:2',)
+    if EXCLUDED.search(text):
+        ids=('attendance-counts:1',*ids)
+    if len(FLOW.findall(text))<2:
+        return None
+    start=[]
+    totals={'in':[],'out':[]}
+    exclusions={'in':[],'out':[]}
+    modes=set()
+    dates=set()
+    prior_side=None
+    for i,item in enumerate(items):
+        if item.unit not in ('人','名','回','件'):
+            continue
+        before,after=nearby(text,items,i)
+        side=flow(before,after)
+        classification=EXCLUDED_LABEL.search(before) or re.match(r'(?:は|が)(?:'+EXCLUDED.pattern+r')(?!を含|も含)',after)
+        if side is None and classification and INCLUDED.search(before):
+            side=prior_side
+        if side is None and item.unit in ('人','名') and re.search(OPENING,before):
+            if not exact_operand(before,after):
+                return no_inputs('occupancy','開場時の人数が範囲で示されているため、在室人数を確定できません。',ids)
+            start.append(item.value)
+            collect_scope(before,modes,dates)
+            continue
+        if side is None:
+            continue
+        if not exact_operand(before,after):
+            return no_inputs('occupancy','通過回数の正確な値を確認できません。',ids)
+        if classification:
+            if INCLUDED.search(before+after):
+                exclusions[side].append(item.value)
+                collect_scope(before,modes,dates)
+            elif not SEPARATE.search(before+after) and INCLUDED.search(text):
+                return no_inputs('occupancy','無効・関係者の記録が通過合計に含まれる範囲を確認できません。',ids)
+            continue
+        prior_side=side
+        collect_scope(before,modes,dates)
+        totals[side].append(item.value)
+    if not start:
+        empty=OPENED_EMPTY.search(text)
+        if empty:
+            start=[Fraction(0)]
+            collect_scope(SEPARATOR.split(text[:empty.start()])[-1],modes,dates)
+    if not any(totals.values()):
+        return None
+    if len(start)!=1 or any(len(v)!=1 for v in totals.values()) or len(modes)>1 or len(dates)>1:
+        return no_inputs('occupancy','開場時の人数と、同じ開催日・運用区分の有効な入場数と退場数を一つずつ確認できません。',ids)
+    initial=start[0]
+    entered=totals['in'][0]-sum(exclusions['in'])
+    departed=totals['out'][0]-sum(exclusions['out'])
+    value=initial+entered-departed
+    values=(initial,entered,departed)
+    if any(not bounded(n) or n.denominator!=1 for n in values) or value<0:
+        return no_inputs('occupancy','提示された人数・通過回数に矛盾があり、在室人数を確定できません。',ids)
+    explanation=f'開場時の{initial}人に有効な入場{entered}回を加え、退場{departed}回を引きました。'
+    return output(text,'occupancy',value,'人',explanation,ids,tuple(int(n) for n in values))
+
+
+def rate_inputs(text):
+    items=quantities(text)
+    counts=[]
+    times=[]
+    modes=set()
+    dates=set()
+    for i,item in enumerate(items):
+        before,after=nearby(text,items,i)
+        if item.unit in ('人','名','回') and flow(before,after)=='in':
+            if not exact_operand(before,after):
+                return None
+            counts.append(item.value)
+            collect_scope(before,modes,dates)
+        if item.unit not in ('時間','分','秒'):
+            continue
+        if item.unit=='分' and re.search(r'(?:'+NUMBER+r')\s*時\s*$',before):
+            continue
+        if re.match(r'\s*(?:当たり|あたり|ごと|に直|に換算)',after):
+            continue
+        time_labels=TIME_QUALITY.findall(before)
+        tag=time_labels[-1] if time_labels else None
+        if tag in ('予定','計画','公表','予告') or re.match(r'(?:の)?(?:予定|計画)',after):
+            continue
+        if not exact_operand(before,after):
+            return None
+        times.append(duration(item))
+        collect_scope(before,modes,dates)
+    if len(counts)!=1 or len(times)!=1 or not 0<times[0]<=10**9 or len(modes)>1 or len(dates)>1:
+        return None
+    if not bounded(counts[0]) or counts[0].denominator!=1:
+        return None
+    return counts[0],times[0]
+
+
+def period(label):
+    return 'previous' if label.startswith(('前','昨','去')) else 'current'
+
+
+def rate_calculation(text):
+    marks=list(EVENTS.finditer(text))
+    groups={'previous':[],'current':[]}
+    for i,mark in enumerate(marks):
+        stop=marks[i+1].start() if i+1<len(marks) else len(text)
+        data=rate_inputs(text[mark.end():stop])
+        if data:
+            groups[period(mark[0])].append(data)
+    if re.search(r'差|増減|(?:から|を)(?:差し)?引',text):
+        if any(len(g)!=1 for g in groups.values()):
+            return no_inputs('compare','両開催の入場回数と実開場時間を、それぞれの開催に割り当てられません。',RATE_EVIDENCE)
+        subtraction=SUBTRACTION.search(text) or INVERSE_SUBTRACTION.search(text)
+        left,right=('current','previous') if not subtraction else tuple(period(subtraction[k]) for k in ('left','right'))
+        if left==right or re.search(r'%|パーセント|割(?:増|減)',text):
+            return no_inputs('compare','比較の方向または単位に必要な条件を確認できません。',RATE_EVIDENCE)
+        first,second=groups[left][0],groups[right][0]
+        name={'current':'今回','previous':'比較先'}
+        detail=f'{name[left]}の{first[0]}回/{first[1]}分を時間当たりに換算し、{name[right]}の{second[0]}回/{second[1]}分の換算値を引きました。'
+        value=60*(first[0]/first[1]-second[0]/second[1])
+        return output(text,'compare',value,'回/時',detail,RATE_EVIDENCE,tuple(map(float,(*first,*second))))
+    args=rate_inputs(text)
+    if not args:
+        return no_inputs('rate','対象開催の入場回数と、予定を除いた正の実開場時間を一組に絞れません。',RATE_EVIDENCE)
+    count,minutes=args
+    detail=f'対象の入場{count}回を実開場{minutes}分で割り、60分当たりに換算しました。'
+    return output(text,'rate',count*60/minutes,'回/時',detail,RATE_EVIDENCE,tuple(map(float,args)))
+
+
+def area_calculation(text,items):
+    ids=('dwell-time:1',)
+    useful=[q for q in items if q.unit in ('人','名','時間','分','秒')]
+    if any(not exact_operand(*nearby(text,useful,i)) for i in range(len(useful))):
+        return no_inputs('dwell-integral','人数または時間が範囲で示されているため、正確な滞在面積を計算できません。',ids)
+    intervals=[]
+    if not useful or len(useful)%2:
+        return no_inputs('dwell-integral','各区間の滞在人数と継続時間を一組ずつ確認できません。',ids)
+    for a,b in zip(useful[::2],useful[1::2],strict=True):
+        count,time=(a,b) if a.unit in ('人','名') else (b,a)
+        if count.unit not in ('人','名') or time.unit in ('人','名') or re.search(r'[。！？!?；;]',text[a.stop:b.start]):
+            return no_inputs('dwell-integral','同じ区間の滞在人数と継続時間を対応付けられません。',ids)
+        intervals.append((count.value,duration(time)))
+    value=sum((count*length for count,length in intervals),Fraction(0))
+    if any(not bounded(n) or n.denominator!=1 or not bounded(d) for n,d in intervals) or value>10**10:
+        return no_inputs('dwell-integral','滞在人数または継続時間が有効な範囲にありません。',ids)
+    terms='＋'.join(f'{count}人×{length}分' for count,length in intervals)
+    return output(text,'dwell-integral',value,'人・分',f'各区間の積を合計しました（{terms}）。',ids,
+                  [(int(n),float(d)) for n,d in intervals])
 
 
 def no_observation(text):
@@ -29,26 +309,18 @@ def policy_question(text):
 
 
 def calculation(system,text):
-    if re.search(r'滞在(?:面積|の積)|人(?:分|・分).{0,4}(?:合計|分)|人・分',text) and re.search(r'いくつ|何|合計',text):
-        from integration import NUMERALS, numeral
-        pairs=re.findall(r'('+NUMERALS+r')\s*(?:人|名)[^。、]{0,16}?('+NUMERALS+r')\s*(分|時間)',text)
-        if len(pairs)>=2:
-            intervals=[(numeral(count),numeral(length)*(60 if unit=='時間' else 1)) for count,length,unit in pairs]
-            value=sum(a*b for a,b in intervals)
-            if value<=10**10:
-                operands='＋'.join(f'{count:g}人×{length:g}分' for count,length in intervals)
-                return {'status':'answer','mode':'calculate','program':'dwell-integral','value':value,'inputs':intervals,
-                        'text':f'滞在時間の総計は{value:g}人・分です（{operands}）。','evidence':result_evidence(['dwell-time:1'])}
-    exclusions=list(EXCLUDED_PASSAGE.finditer(text))
-    if not exclusions or not re.search(r'何人|在室|滞在人数|現在の(?:人数|滞在)',text):
+    text=normalized(text)
+    items=quantities(text)
+    if not items:
         return None
-    shortened=EXCLUDED_PASSAGE.sub('',text)
-    result=system.calculate(shortened)
-    if not result or result.get('program')!='occupancy':
-        return None
-    result['text']+='無効記録と部員の通過を除いて計算しました。'
-    result['evidence']=result_evidence(['attendance-counts:1','attendance-counts:2'])
-    return result
+    count_operand=any(item.unit in ('人','名','回') for item in items)
+    if count_operand and RATE.search(text) and CALCULATE.search(text) and re.search(r'入場|来場|来館',text):
+        return rate_calculation(text)
+    if not AVERAGE.search(text) and AREA.search(text) and CALCULATE.search(text):
+        return area_calculation(text,items)
+    if OCCUPANCY.search(text) and not AVERAGE.search(text):
+        return occupancy(text,items)
+    return None
 
 
 def policy_reply(system,text,history):

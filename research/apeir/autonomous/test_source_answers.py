@@ -1,0 +1,60 @@
+import unittest
+
+from integration import result_evidence
+from source_answers import source_answer
+
+
+class SourceAnswersTest(unittest.TestCase):
+    def evidence(self, query):
+        result = source_answer(query)
+        self.assertIsNotNone(result)
+        self.assertEqual(result['route'], 'source-verified')
+        self.assertEqual(result['status'], 'answer')
+        self.assertIn(result['mode'], ('knowledge', 'deduce'))
+        self.assertNotIn('tasks', result)
+        keys = [item['id'] for item in result['evidence']]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(result['evidence'], result_evidence(keys))
+        return set(keys)
+
+    def test_management_offline_does_not_cite_reception_cache(self):
+        found = self.evidence('管理用のiPadをオフラインにした場合、権限と操作も使えますか。')
+        self.assertEqual(found, {'management-offline:1','management-offline:2','management-offline:3'})
+
+    def test_setting_denial_is_distinct_from_offline_approval_reuse(self):
+        found = self.evidence('オフラインで承認を再利用する条件と、設定取得を拒否された時の承認キャッシュの扱いは？')
+        self.assertEqual(found, {'station-approval-cache:1','station-approval-cache:3'})
+
+    def test_two_independent_facets_retain_both_sources(self):
+        found = self.evidence('来場人数の集計は部員を除外しますか。年度比較は試験も混ぜるルールですか。')
+        self.assertTrue({'attendance-counts:1','event-comparison:2'} <= found)
+
+    def test_backup_scope_and_conflicts(self):
+        found = self.evidence('他の開催日のバックアップを本番に復元できますか。同じIDで中身が違う場合は？')
+        self.assertEqual(found, {'restore-backup:1','restore-backup:2'})
+
+    def test_successful_recovery_and_freshness_use_separate_evidence(self):
+        found = self.evidence('受付端末の古い報告は今も有効ですか。復旧成功は映像を一度見れば確認できますか。')
+        self.assertEqual(found, {'station-recovery:2','station-health:3'})
+
+    def test_conversation_cancellation_is_distinct_from_a_product_state_question(self):
+        self.assertIsNone(source_answer('前の手順は取り消します。バックアップ復元の説明はいりません。'))
+        found = self.evidence('集計確定を取り消したとき、入口端末の計測は再開しますか。')
+        self.assertTrue({'event-end:4','event-end:5'} <= found)
+        replacement = self.evidence(
+            '前の説明はキャンセルします。代わりに、他の開催日のJSONを本番に復元できますか。')
+        self.assertEqual(replacement, {'restore-backup:1'})
+
+    def test_world_and_numerical_paths_are_not_shadowed(self):
+        for query in (
+            '通信が切れた場合の記録保持の手順は？ それから入口を再起動してください。',
+            '今の入口端末の未同期件数を確認してください。',
+            '入場7回と退場2回で、部員の通過がないなら何人いますか。',
+            '降雨予測の条件を知りたい。',
+        ):
+            with self.subTest(query=query):
+                self.assertIsNone(source_answer(query))
+
+
+if __name__ == '__main__':
+    unittest.main()

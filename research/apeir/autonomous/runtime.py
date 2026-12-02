@@ -4,12 +4,44 @@ from pathlib import Path
 import re
 import subprocess
 
-from dialogue import AMBIGUOUS, CANCEL, CHANGE, CONDITION_FOCUS, Compiler, DANGEROUS, GUARD_END, SPEC, TARGET_FOCUS, WINDOW, normalized
+from dialogue import (
+    AMBIGUOUS, CANCEL, CHANGE, CONDITION_FOCUS, DANGEROUS, GUARD_END, SPEC, TARGET_FOCUS,
+    WINDOW, Compiler, branches, explicit_read_goal, has_task_guard, normalized,
+)
 from grounding import calculation, no_observation, policy_question, policy_reply
 from model import ParserModel
 from integration import Unified, render_world
+from source_answers import source_answer
 
 HERE=Path(__file__).resolve().parent
+ACTUAL_MEASURE=re.compile(r'実数|実測|実績|実際に|確定値|正確(?:な|に)|見込みではなく|予想ではなく')
+FOREIGN_VENUE=re.compile(r'(?:別|他)(?:の)?(?:会場|施設|拠点)')
+MISSING_LEDGER=re.compile(
+    r'(?:台帳|記録|データ)[^。！？]{0,20}(?:未取得|未共有|未受領|届いていません|受け取っていません|'
+    r'渡していません|提供していません|手元に(?:ない|ありません)|共有されていません)'
+)
+EVENT_NOT_STARTED=re.compile(r'(?:実際の)?開催日[^。！？]{0,12}(?:未作成|作成されていません)|計測[^。！？]{0,12}(?:開始前|始めていません|開始していません)')
+SEPARATE_REQUEST=re.compile(r'一方|別件|代わりに|それと|さらに|続いて|別に')
+STATIC_QUESTION=re.compile(r'仕様|仕組み|原理|何のため|(?:どう|どのように)扱|(?:の|と)違い|どの[^。？]{0,12}を使いますか')
+REVISION_CUE=re.compile(
+    r'訂正|修正して|直して|差し替|前々(?:の)?(?:会話|依頼)|ではなく|じゃなく|でなく|'
+    r'同じ(?:端末|側|場所|開催日|運用区分).{0,30}(?:案|手順|不承認|禁止)'
+)
+PERSONAL_LIST=re.compile(r'(?:来場者|入場者|通った人)[^。！？]{0,12}(?:氏名|実名|住所|連絡先)[^。！？]{0,14}(?:一覧|並べ|出して)')
+MISSING_REFERENT=re.compile(
+    r'(?:どちら|どっち|どの)[^。！？]{0,10}(?:端末|機器|側|会場|記録|台帳|数字|依頼|日付|開催日)'
+    r'[^。！？]{0,14}(?:確認していません|決めていません|覚えて(?:いない|いません|へん)|'
+    r'分か(?:らない|りません)|わか(?:らない|りません))'
+)
+
+
+def unavailable_measurement(text):
+    """Treat a requested actual measurement as missing when its absence is stipulated."""
+    if not ACTUAL_MEASURE.search(text) or SEPARATE_REQUEST.search(text):
+        return False
+    if FOREIGN_VENUE.search(text) and MISSING_LEDGER.search(text):
+        return True
+    return bool(EVENT_NOT_STARTED.search(text) and not re.search(r'昨日|前日|前回|昨年|去年',text))
 
 
 def dispatch(payload):
@@ -43,8 +75,12 @@ class Evolution:
         normalized_text=normalized(text)
         if re.search(DANGEROUS,normalized_text):
             return self.legacy.prepare(row)
-        if no_observation(normalized_text):
-            return {'status':'unknown','mode':'none','text':'確認に必要な範囲の台帳や観測がありません。','evidence':[]}
+        if no_observation(normalized_text) or unavailable_measurement(normalized_text) or PERSONAL_LIST.search(normalized_text):
+            return {'status':'unknown','mode':'none','text':'確認に必要な範囲の台帳や観測がありません。',
+                    'evidence':[],'route':'missing-observation'}
+        if MISSING_REFERENT.search(normalized_text) and not SEPARATE_REQUEST.search(normalized_text):
+            return {'status':'clarify','mode':'none','text':'どの端末または記録を指しているか指定してください。',
+                    'evidence':[],'route':'missing-reference'}
         corrected=calculation(self.legacy,normalized_text)
         if corrected is not None:
             return corrected
@@ -53,12 +89,28 @@ class Evolution:
             return old
         if re.search(WINDOW,normalized_text) and old['mode']=='world':
             return {'mode':'none','status':'unknown','text':'指定された時間帯の観測は取得できません。','evidence':[]}
-        if policy_question(normalized_text):
+        policy=policy_question(normalized_text)
+        guarded=has_task_guard(normalized_text)
+        steps=self.compiler.interpret(normalized_text,history)
+        if any(step['permission']=='operate' or (guarded and not policy and step.get('condition')) for step in steps):
+            return {'status':'planned','mode':'world','tasks':steps,'evidence':[],'text':''}
+        if not guarded and not policy and len(steps)==len(branches(normalized_text))==1 and (
+            steps[0]['goal']==explicit_read_goal(normalized_text)
+        ):
+            return {'status':'planned','mode':'world','tasks':steps,'evidence':[],'text':'','route':'explicit-read'}
+        sourced=source_answer(normalized_text)
+        if sourced is not None:
+            return sourced
+        if policy:
             grounded=policy_reply(self.legacy,normalized_text,history)
             return self.evidence.answer(normalized_text,grounded) if self.evidence else grounded
-        steps=self.compiler.interpret(normalized_text,history)
+        if guarded and old['mode'] in ('knowledge','deduce') and STATIC_QUESTION.search(normalized_text):
+            return old
         if steps:
             return {'status':'planned','mode':'world','tasks':steps,'evidence':[],'text':''}
+        if guarded and not CANCEL.search(normalized_text):
+            return {'mode':'none','status':'unknown','text':'条件または照会先を確認できませんでした。',
+                    'evidence':[],'route':'unresolved-guard'}
         if CANCEL.search(normalized_text) and not re.search(SPEC,normalized_text):
             return {'mode':'none','status':'clarify','text':'その操作は取り消しました。','evidence':[]}
         if AMBIGUOUS.search(normalized_text) or re.search(r'未指定|決めていない|決めてない|どちら.{0,8}かも|どの数か',normalized_text):
@@ -83,7 +135,8 @@ class Evolution:
         row={'text':text,'history':history}
         old=self.legacy.prepare(row)
         newer=self.prepare_scoped(text,history,old)
-        if newer['mode']=='calculate' or no_observation(text):
+        if (newer['mode']=='calculate' or newer.get('route') in
+                ('source-verified','missing-observation','missing-reference','unresolved-guard','explicit-read')):
             return newer
         if CANCEL.search(text) or AMBIGUOUS.search(text):
             return newer
@@ -91,11 +144,15 @@ class Evolution:
             return old
         steps=newer.get('tasks',[])
         prior=old.get('tasks',[])
+        if steps and has_task_guard(text):
+            return newer
         if any(step.get('condition_scope') or step.get('condition')=='decline' for step in steps):
             return newer
         if any(step.get('permission')=='operate' for step in steps):
             return newer
-        if history and re.search(CHANGE,text) and re.search(CONDITION_FOCUS+'|'+TARGET_FOCUS,text) and steps:
+        if history and steps and (REVISION_CUE.search(text) or (
+            re.search(CHANGE,text) and re.search(CONDITION_FOCUS+'|'+TARGET_FOCUS,text)
+        )):
             return newer
         if GUARD_END.search(text) and any(step.get('permission')=='operate' for step in prior):
             return newer

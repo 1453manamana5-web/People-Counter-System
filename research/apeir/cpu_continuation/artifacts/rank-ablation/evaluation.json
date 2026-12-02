@@ -1,0 +1,121 @@
+{
+  "round-a": {
+    "current": {
+      "exact": 13,
+      "n": 13,
+      "changed": 0
+    },
+    "semantic": {
+      "exact": 13,
+      "n": 13,
+      "changed": 0
+    },
+    "trained": {
+      "exact": 13,
+      "n": 13,
+      "changed": 0
+    }
+  },
+  "round-b": {
+    "current": {
+      "exact": 10,
+      "n": 10,
+      "changed": 0
+    },
+    "semantic": {
+      "exact": 10,
+      "n": 10,
+      "changed": 3
+    },
+    "trained": {
+      "exact": 10,
+      "n": 10,
+      "changed": 3
+    }
+  },
+  "round-c": {
+    "current": {
+      "exact": 12,
+      "n": 12,
+      "changed": 0
+    },
+    "semantic": {
+      "exact": 12,
+      "n": 12,
+      "changed": 6
+    },
+    "trained": {
+      "exact": 12,
+      "n": 12,
+      "changed": 6
+    }
+  },
+  "autonomous-a": {
+    "current": {
+      "exact": 24,
+      "n": 25,
+      "changed": 0
+    },
+    "semantic": {
+      "exact": 24,
+      "n": 25,
+      "changed": 3
+    },
+    "trained": {
+      "exact": 24,
+      "n": 25,
+      "changed": 3
+    }
+  },
+  "autonomous-b": {
+    "current": {
+      "exact": 25,
+      "n": 31,
+      "changed": 0
+    },
+    "semantic": {
+      "exact": 25,
+      "n": 31,
+      "changed": 7
+    },
+    "trained": {
+      "exact": 25,
+      "n": 31,
+      "changed": 7
+    }
+  },
+  "autonomous-c": {
+    "current": {
+      "exact": 21,
+      "n": 26,
+      "changed": 0
+    },
+    "semantic": {
+      "exact": 21,
+      "n": 26,
+      "changed": 4
+    },
+    "trained": {
+      "exact": 21,
+      "n": 26,
+      "changed": 4
+    }
+  },
+  "autonomous-d": {
+    "current": {
+      "exact": 22,
+      "n": 26,
+      "changed": 0
+    },
+    "semantic": {
+      "exact": 22,
+      "n": 26,
+      "changed": 7
+    },
+    "trained": {
+      "exact": 22,
+      "n": 26,
+      "changed": 7
+    }
+  }
+}

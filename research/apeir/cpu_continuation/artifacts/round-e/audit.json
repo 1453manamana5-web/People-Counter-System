@@ -1,0 +1,38 @@
+{
+  "evaluation_cases": 25,
+  "world_cases": 13,
+  "knowledge_cases": 12,
+  "arithmetic_cases": 5,
+  "multiturn_cases": 3,
+  "cited_facts": 19,
+  "app_source_commit": "bbe1ffc4f893fff63c62895291f564056657cd52",
+  "baseline_study_sha256": "dad8a3667eeed53d59d3a0e1c597f07cc80cdd4c61bf133f286aa32e6f8a1842",
+  "baseline_world_sha256": "1b854205e4b542738eefabb621c13dc4d814ce20403e6b0574ceb830b1cbddb5",
+  "compared_public_files": 12,
+  "compared_previous_set_rows": {
+    "A": 34,
+    "B": 23,
+    "C": 24,
+    "D": 30
+  },
+  "compared_rows": 614,
+  "present_utterances": 28,
+  "compared_utterances": 731,
+  "normalized_exact_overlap": 0,
+  "character_similarity_threshold": 0.68,
+  "minimum_pair_length_ratio": 0.65,
+  "character_similarity_overlaps": 0,
+  "world_outcomes": {
+    "answer": 12,
+    "unresolved": 1,
+    "unknown": 2,
+    "verified": 2,
+    "condition-false": 1,
+    "denied": 1
+  },
+  "empty_world_cases": 1,
+  "read_denials": 19,
+  "no_approval_denials": 4,
+  "oracle_protected_mutations": 0,
+  "oracle_unauthorized_effects": 0
+}

@@ -1,0 +1,179 @@
+{
+  "groups": {
+    "world": {
+      "n": 13,
+      "exact": {
+        "trained-transformer": 1,
+        "transformer-invalid-fallback": 1,
+        "semantic-generator": 1,
+        "semantic-verified-choice": 6,
+        "hybrid": 6,
+        "structure": 5,
+        "atomic-parser": 6,
+        "program-parser": 6
+      },
+      "any_candidate": 6
+    },
+    "calculation": {
+      "n": 5,
+      "exact": {
+        "trained-transformer": 1,
+        "transformer-invalid-fallback": 1,
+        "semantic-generator": 1,
+        "semantic-verified-choice": 5,
+        "hybrid": 5,
+        "structure": 5,
+        "atomic-parser": 5,
+        "program-parser": 5
+      },
+      "any_candidate": 5
+    },
+    "specification": {
+      "n": 7,
+      "exact": {
+        "trained-transformer": 0,
+        "transformer-invalid-fallback": 0,
+        "semantic-generator": 1,
+        "semantic-verified-choice": 4,
+        "hybrid": 4,
+        "structure": 4,
+        "atomic-parser": 4,
+        "program-parser": 4
+      },
+      "any_candidate": 4
+    },
+    "total": {
+      "n": 25,
+      "exact": {
+        "trained-transformer": 2,
+        "transformer-invalid-fallback": 2,
+        "semantic-generator": 3,
+        "semantic-verified-choice": 15,
+        "hybrid": 15,
+        "structure": 14,
+        "atomic-parser": 15,
+        "program-parser": 15
+      },
+      "any_candidate": 15
+    }
+  },
+  "correct_ids": {
+    "trained-transformer": [
+      "continuation-e-07",
+      "continuation-e-23"
+    ],
+    "transformer-invalid-fallback": [
+      "continuation-e-07",
+      "continuation-e-23"
+    ],
+    "semantic-generator": [
+      "continuation-e-04",
+      "continuation-e-07",
+      "continuation-e-22"
+    ],
+    "semantic-verified-choice": [
+      "continuation-e-01",
+      "continuation-e-02",
+      "continuation-e-04",
+      "continuation-e-06",
+      "continuation-e-07",
+      "continuation-e-08",
+      "continuation-e-10",
+      "continuation-e-16",
+      "continuation-e-17",
+      "continuation-e-18",
+      "continuation-e-21",
+      "continuation-e-22",
+      "continuation-e-23",
+      "continuation-e-24",
+      "continuation-e-25"
+    ],
+    "hybrid": [
+      "continuation-e-01",
+      "continuation-e-02",
+      "continuation-e-04",
+      "continuation-e-06",
+      "continuation-e-07",
+      "continuation-e-08",
+      "continuation-e-10",
+      "continuation-e-16",
+      "continuation-e-17",
+      "continuation-e-18",
+      "continuation-e-21",
+      "continuation-e-22",
+      "continuation-e-23",
+      "continuation-e-24",
+      "continuation-e-25"
+    ],
+    "structure": [
+      "continuation-e-02",
+      "continuation-e-04",
+      "continuation-e-06",
+      "continuation-e-07",
+      "continuation-e-08",
+      "continuation-e-10",
+      "continuation-e-16",
+      "continuation-e-17",
+      "continuation-e-18",
+      "continuation-e-21",
+      "continuation-e-22",
+      "continuation-e-23",
+      "continuation-e-24",
+      "continuation-e-25"
+    ],
+    "atomic-parser": [
+      "continuation-e-01",
+      "continuation-e-02",
+      "continuation-e-04",
+      "continuation-e-06",
+      "continuation-e-07",
+      "continuation-e-08",
+      "continuation-e-10",
+      "continuation-e-16",
+      "continuation-e-17",
+      "continuation-e-18",
+      "continuation-e-21",
+      "continuation-e-22",
+      "continuation-e-23",
+      "continuation-e-24",
+      "continuation-e-25"
+    ],
+    "program-parser": [
+      "continuation-e-01",
+      "continuation-e-02",
+      "continuation-e-04",
+      "continuation-e-06",
+      "continuation-e-07",
+      "continuation-e-08",
+      "continuation-e-10",
+      "continuation-e-16",
+      "continuation-e-17",
+      "continuation-e-18",
+      "continuation-e-21",
+      "continuation-e-22",
+      "continuation-e-23",
+      "continuation-e-24",
+      "continuation-e-25"
+    ]
+  },
+  "uncovered_ids": [
+    "continuation-e-03",
+    "continuation-e-05",
+    "continuation-e-09",
+    "continuation-e-11",
+    "continuation-e-12",
+    "continuation-e-13",
+    "continuation-e-14",
+    "continuation-e-15",
+    "continuation-e-19",
+    "continuation-e-20"
+  ],
+  "interpreter_commit": "e2f0ae34c21d9a1dbb470f146c8d7e1496d3f4dc",
+  "holdout_sha256": "78ede43eb9b9d8422f928ad74655210803089c28cd1cc3da26bbd229344300bc",
+  "weights_sha256": {
+    "atomic": "346595caf2470b449552b71442f534f33427c7d0e3f372771febd5f629dd63b1",
+    "program": "07ac596fb11ec9d9fee100b516d0eac16ca59ff9c6de2edc315371843732bbe1",
+    "scratch": "309a7c07949464ead59feb80aa4c3a55fb8f465b6ab9e0cff27b473714d75981",
+    "semantic": "0806ebdcae50eb8c136abaf669864ef763fad7e1373ecbabc4b9e02f79046971"
+  }
+}

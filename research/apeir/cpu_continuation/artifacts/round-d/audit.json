@@ -1,0 +1,38 @@
+{
+  "fixture_sha256": "092256712eef706ea03aee3a67edfba2e079b1aac75eb5004c710b76eafd0198",
+  "kind": {
+    "world": 14,
+    "knowledge": 16
+  },
+  "family_count": 30,
+  "cases": 30,
+  "distinct_turns": 35,
+  "multiturn": 4,
+  "compound": 5,
+  "conditional": 7,
+  "intended_operation": 2,
+  "explicit_no_write": 4,
+  "no_plan": 2,
+  "multi_facet_static": 9,
+  "calculation": 7,
+  "archived_audit_partitions": 36,
+  "overlap_exact": {
+    "core_evolution_corpus": {
+      "transcripts": 0,
+      "individual_turns": 0
+    },
+    "conventional_64": {
+      "transcripts": 0,
+      "individual_turns": 0
+    },
+    "audited_cpu_export": {
+      "transcripts": 0,
+      "individual_turns": 0
+    },
+    "archived_evaluation_partitions_including_cpu_a_b_c": {
+      "transcripts": 0,
+      "individual_turns": 0
+    }
+  },
+  "oracle_result_shapes_valid": true
+}

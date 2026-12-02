@@ -1,0 +1,15 @@
+{
+  "provenance": {
+    "heads": {
+      "previous": "99c1b3cb5bd2ca8bcd745a7885b1b96b306496d6",
+      "candidate": "e2f0ae34c21d9a1dbb470f146c8d7e1496d3f4dc"
+    },
+    "driver": "1a133a21eddbcc80ca28e8a2f0523cb9476a4b6ed2ca1419a27b4367ca3dfb7f",
+    "assets": {
+      "tokenizer.json": "0a94ac9a0a02c067bdef25b72ae9f4ee33f48f552e55988d444f6d25eeb1d062",
+      "onnx/model_quantized.onnx": "bd07545fa4eb8e7765939536944da1138a7e61441d81633adfa1faf218df6bb1"
+    }
+  },
+  "holdout_sha256": "78ede43eb9b9d8422f928ad74655210803089c28cd1cc3da26bbd229344300bc",
+  "rubric_sha256": "81a3df456b921055a970a0f5268b2c1bf7026ffd55e422af7e51bb203965379c"
+}

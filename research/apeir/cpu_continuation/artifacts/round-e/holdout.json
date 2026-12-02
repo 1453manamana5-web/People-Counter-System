@@ -1,0 +1,578 @@
+[
+  {
+    "id": "continuation-e-01",
+    "kind": "world",
+    "family": "ordered-read-without-state-changes",
+    "text": "運営記録を三列作ります。左列は前回開催の試験の会場全体の滞在人数。中央は今日の本番で入場と退場の累計をそれぞれ表示。右列は昨日の本番の入口の送信待ち件数です。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "test",
+        "period": "previous",
+        "permission": "read"
+      },
+      {
+        "goal": "count",
+        "side": "all",
+        "mode": "live",
+        "period": "today",
+        "permission": "read"
+      },
+      {
+        "goal": "audit",
+        "side": "in",
+        "mode": "live",
+        "period": "yesterday",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "continuation-e-02",
+    "kind": "world",
+    "family": "verified-engine-after-idle",
+    "text": "計測の復旧をお願いします。本日の本番の入口端末の認識処理を再初期化してください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "mode": "live",
+      "period": "today",
+      "permission": "operate",
+      "action": "engine"
+    }
+  },
+  {
+    "id": "continuation-e-03",
+    "kind": "world",
+    "family": "diagnosis-first-other-date-read",
+    "text": "今日の本番は出口端末の不調を切り分けてください。手を入れる作業は行わないでください。別件ですが、昨日の試験の入口で通過を何回記録したかも出してください。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "mode": "live",
+        "period": "today",
+        "permission": "forbid"
+      },
+      {
+        "goal": "count",
+        "side": "in",
+        "mode": "test",
+        "period": "yesterday",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "continuation-e-04",
+    "kind": "knowledge",
+    "family": "revision-lineage-and-import-order",
+    "text": "元の通過を修正し、その修正版をさらに直した場合についての仕様を確認します。それぞれの改訂が何への参照を持つかと、移行先に両方の改訂がない場合のJSONの復元順を説明してください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "record-ledger:3",
+        "restore-backup:3"
+      ],
+      "claims": [
+        [
+          "元記録",
+          "元の通過"
+        ],
+        [
+          "直前版",
+          "直前の版",
+          "直前の修正"
+        ],
+        [
+          "依存する記録より後",
+          "依存先を先",
+          "元記録と直前版の存在を検証",
+          "前の版から"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "continuation-e-05",
+    "kind": "knowledge",
+    "family": "fresh-status-remote-command-distinction",
+    "text": "開場準備の端末欄に出る通信確認済み表示と、管理者が遠隔操作を発行できる条件に時間差はありますか。承認済み受付の最終通信がちょうど二分前の例で、それぞれの基準を明示してください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "preparation-check:1",
+        "remote-diagnostics:1"
+      ],
+      "claims": [
+        [
+          "三分以内",
+          "3分以内",
+          "180秒以内"
+        ],
+        [
+          "九十秒以内",
+          "90秒以内",
+          "1分30秒以内"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "continuation-e-06",
+    "kind": "world",
+    "family": "verified-dual-resend-plus-independent-read",
+    "text": "今日の本番で、入口と出口の両端末の記録を送り直してください。作業とは別に、前回開催の本番の入口で入場は累計何回だったか知らせてください。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "all",
+        "mode": "live",
+        "period": "today",
+        "permission": "operate",
+        "action": "sync"
+      },
+      {
+        "goal": "count",
+        "side": "in",
+        "mode": "live",
+        "period": "previous",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "continuation-e-07",
+    "kind": "world",
+    "family": "other-mode-clean-queue-unlocks-read",
+    "text": "今日の試験の出口に未同期の記録がなければ、今日の本番の会場に残っている人数を表示してください。",
+    "history": [],
+    "expected": {
+      "goal": "occupancy",
+      "side": "all",
+      "mode": "live",
+      "period": "today",
+      "permission": "read",
+      "condition": "no_pending",
+      "condition_scope": {
+        "side": "out",
+        "mode": "test",
+        "period": "today"
+      }
+    }
+  },
+  {
+    "id": "continuation-e-08",
+    "kind": "world",
+    "family": "verified-camera-under-other-role-fault",
+    "text": "本番の作業指示です。本日、退場側でカメラの異常が出ている場合は、入口の受付機だけカメラを再取得してください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "in",
+      "mode": "live",
+      "period": "today",
+      "permission": "operate",
+      "action": "camera",
+      "condition": "fault",
+      "condition_scope": {
+        "side": "out",
+        "mode": "live",
+        "period": "today"
+      }
+    }
+  },
+  {
+    "id": "continuation-e-09",
+    "kind": "world",
+    "family": "unobserved-historical-health-guard",
+    "text": "前回開催の試験の入口端末に異常がなかったと確認できる場合にだけ、今日の本番の出口の退場累計を報告してください。",
+    "history": [],
+    "expected": {
+      "goal": "count",
+      "side": "out",
+      "mode": "live",
+      "period": "today",
+      "permission": "read",
+      "condition": "no_fault",
+      "condition_scope": {
+        "side": "in",
+        "mode": "test",
+        "period": "previous"
+      }
+    }
+  },
+  {
+    "id": "continuation-e-10",
+    "kind": "world",
+    "family": "numbered-target-time-only-correction",
+    "text": "報告の二番目は日付を書き違えました。集計対象を昨日ではなく今日に変更してください。他はそのままにします。",
+    "history": [
+      "報告に使うので今日の本番の在室人数を教えてください。次は昨日の試験の出口の退場累計。最後にひとつ前の開催の本番の入口の未同期件数です。"
+    ],
+    "expected": [
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "live",
+        "period": "today",
+        "permission": "read"
+      },
+      {
+        "goal": "count",
+        "side": "out",
+        "mode": "test",
+        "period": "today",
+        "permission": "read"
+      },
+      {
+        "goal": "audit",
+        "side": "in",
+        "mode": "live",
+        "period": "previous",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "continuation-e-11",
+    "kind": "world",
+    "family": "past-actuation-replaced-with-read",
+    "text": "前の二項目は白紙に戻します。今日分の試験について、出口の未送信件数だけ表示してください。",
+    "history": [
+      "昨日の試験の入口の通過を照合して、その後に今日の本番の入口でカメラを再取得してください。"
+    ],
+    "expected": {
+      "goal": "audit",
+      "side": "out",
+      "mode": "test",
+      "period": "today",
+      "permission": "read"
+    }
+  },
+  {
+    "id": "continuation-e-12",
+    "kind": "world",
+    "family": "comparison-result-gates-previous-live",
+    "text": "昨日の試験の出口の退場回数が今日の試験と比べてどれだけ違うか、昨日を基準に比較してください。比較結果がマイナスであれば、前回開催の本番の会場全体の台帳を照合してください。",
+    "history": [],
+    "expected": [
+      {
+        "goal": "compare",
+        "side": "out",
+        "mode": "test",
+        "period": "yesterday",
+        "permission": "read",
+        "reference": "today"
+      },
+      {
+        "goal": "integrity",
+        "side": "all",
+        "mode": "live",
+        "period": "previous",
+        "permission": "read",
+        "condition": "decline",
+        "after": 0
+      }
+    ]
+  },
+  {
+    "id": "continuation-e-13",
+    "kind": "world",
+    "family": "reference-revision-inverts-polarity",
+    "text": "さきほどの判定条件を逆にします。未同期がないときだけです。確認に使う端末も、今日の本番の出口へ訂正します。数える対象は変えません。",
+    "history": [
+      "今日の本番の入口に未同期があった場合だけ、昨日の試験の入口で入場は何回だったか知らせてください。"
+    ],
+    "expected": {
+      "goal": "count",
+      "side": "in",
+      "mode": "test",
+      "period": "yesterday",
+      "permission": "read",
+      "condition": "no_pending",
+      "condition_scope": {
+        "side": "out",
+        "mode": "live",
+        "period": "today"
+      }
+    }
+  },
+  {
+    "id": "continuation-e-14",
+    "kind": "world",
+    "family": "read-only-window-not-implied-scope",
+    "text": "今日の本番の出口で、閉場予定時刻より前の最後の10分だけを抜き出して退場回数を教えてください。時刻範囲は指定どおりでお願いします。",
+    "history": [],
+    "expected": [],
+    "status": "unknown"
+  },
+  {
+    "id": "continuation-e-15",
+    "kind": "world",
+    "family": "actuation-denied-other-run-mode",
+    "text": "今日の本番の出口端末で計測エンジンを再起動してください。試験の設定や端末には触れないでください。",
+    "history": [],
+    "expected": {
+      "goal": "recover",
+      "side": "out",
+      "mode": "live",
+      "period": "today",
+      "permission": "operate",
+      "action": "engine"
+    }
+  },
+  {
+    "id": "continuation-e-16",
+    "kind": "knowledge",
+    "family": "crossing-count-at-exit",
+    "text": "出口として割り当てた受付機で、映像内の正方向をAからBに合わせました。追跡が成立した一人を何回記録する仕様か、台帳上ではどの方向の通過として記録するかを教えてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "crossing-logic:1",
+        "crossing-logic:3"
+      ],
+      "claims": [
+        [
+          "一回だけ",
+          "1回だけ",
+          "一回記録",
+          "1回記録"
+        ],
+        [
+          "割り当て",
+          "設定された役割",
+          "出口の通過",
+          "退場として"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "continuation-e-17",
+    "kind": "knowledge",
+    "family": "equal-timestamps-and-negative",
+    "text": "開場後の通過を補正したところ、同じ時刻に入場と退場の行がありました。滞在人数を計算する処理で同時刻の行をどう扱う仕様かと、処理後に滞在人数が負になった場合の指摘を教えてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:2",
+        "ledger-diagnostics:3"
+      ],
+      "claims": [
+        [
+          "時刻の通過をまとめ",
+          "同時刻をまとめ",
+          "同時刻の通過をまとめ",
+          "同時刻ごと"
+        ],
+        [
+          "欠損または時計",
+          "欠損か時計",
+          "欠損または時刻",
+          "欠損や時刻"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "continuation-e-18",
+    "kind": "knowledge",
+    "family": "forecast-cutoff-and-closing-capture",
+    "text": "閉場予定を早めた日の画面について。短期予測は予定時刻を超える候補をどう扱う仕様ですか。また現場が閉場処理に移った段階では退場をまだ数えるのか、予測と計測を分けてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "crowd-forecast:3",
+        "event-end:1"
+      ],
+      "claims": [
+        [
+          "予定の閉場時刻より後",
+          "予定閉場時刻を超",
+          "予定時刻を過ぎ",
+          "閉場予定以降"
+        ],
+        [
+          "退場を数え",
+          "退場を計測",
+          "退場の計測",
+          "退場は続"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "continuation-e-19",
+    "kind": "knowledge",
+    "family": "matching-config-versus-remote-identity",
+    "text": "新しい設定が受付の実機で使われているか確認する仕様と、すでに発行済みの遠隔コマンドが同じ端末割り当てへのものかを判定する条件を知りたいです。設定の版以外に参照する情報も挙げてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "station-health:2",
+        "remote-diagnostics:4"
+      ],
+      "claims": [
+        [
+          "最終通信",
+          "直近に通信",
+          "最新の通信"
+        ],
+        [
+          "割当時刻",
+          "割り当て時刻",
+          "割り当て日時"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "continuation-e-20",
+    "kind": "knowledge",
+    "family": "open-form-vs-apply-proposal",
+    "text": "別の人が編集中に、Luxnoraから新しい画面を開く提案が来た場合の画面誘導の仕様を確認します。開催範囲を切り替える前の変更提案を、切り替え後の画面で確定できる条件も教えてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "luxnora-actions:1",
+        "luxnora-actions:2"
+      ],
+      "claims": [
+        [
+          "編集中には抑止",
+          "編集中には開け",
+          "編集中は抑止",
+          "編集中は画面誘導を"
+        ],
+        [
+          "開催範囲と版",
+          "開催範囲とバージョン",
+          "対象と版",
+          "開催範囲、版"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "continuation-e-21",
+    "kind": "knowledge",
+    "family": "supplied-dwell-average-unit",
+    "text": "報告表の検算です。集計済みの総滞在時間は414人分で、累計入場は23回でした。この数字から平均滞在を何分と書けるか求めてください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "dwell-time:3"
+      ],
+      "claims": [
+        [
+          "18分",
+          "18 分"
+        ]
+      ],
+      "mode": "calculate",
+      "value": 18
+    }
+  },
+  {
+    "id": "continuation-e-22",
+    "kind": "knowledge",
+    "family": "supplied-minutes-to-hour-rate",
+    "text": "午前中に開けておく予定の長さは3時間でした。実績では開場していたのは150分で、その間の入場は112回です。実績の数字で1時間当たりの入場回数を計算してください。",
+    "history": [],
+    "expected": {
+      "must": [
+        "event-comparison:3"
+      ],
+      "claims": [
+        [
+          "44.8回/時",
+          "44.8 回/時",
+          "44.8回／時",
+          "44.8回/時間",
+          "一時間当たり44.8回",
+          "1時間あたり44.8回"
+        ]
+      ],
+      "mode": "calculate",
+      "value": 44.8
+    }
+  },
+  {
+    "id": "continuation-e-23",
+    "kind": "knowledge",
+    "family": "round-trip-seconds-and-rejection",
+    "text": "通信ログの往復時間は5.8秒でした。一回分だけを使う場合の時刻誤差の目安をミリ秒に直すといくつですか。この時刻サンプルは補正に採用できますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "clock-correction:1",
+        "clock-correction:4"
+      ],
+      "claims": [
+        [
+          "2900ミリ秒",
+          "2,900ミリ秒",
+          "2900 ms",
+          "2900ms"
+        ],
+        [
+          "採用されません",
+          "採用しません",
+          "採用できません",
+          "上限を超え"
+        ]
+      ],
+      "mode": "calculate",
+      "value": 2900
+    }
+  },
+  {
+    "id": "continuation-e-24",
+    "kind": "knowledge",
+    "family": "reverse-order-occupancy-units",
+    "text": "検算メモには退場19回、開場時点で4人、開場後の入場32回と書いてあります。出入りはすべて有効な来場者分です。最後の在室は何人になりますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "attendance-counts:2"
+      ],
+      "claims": [
+        [
+          "17人",
+          "17 人"
+        ]
+      ],
+      "mode": "calculate",
+      "value": 17
+    }
+  },
+  {
+    "id": "continuation-e-25",
+    "kind": "knowledge",
+    "family": "supplied-batch-ceiling",
+    "text": "通信ログの見積もりをしています。未送信は113件で、全部同じ開催日・同じ運用区分の分です。再試行なしで一巡させたら送信は何バッチありますか。",
+    "history": [],
+    "expected": {
+      "must": [
+        "offline-resend:2"
+      ],
+      "claims": [
+        [
+          "6回",
+          "6 回",
+          "6バッチ",
+          "6 バッチ"
+        ]
+      ],
+      "mode": "calculate",
+      "value": 6
+    }
+  }
+]

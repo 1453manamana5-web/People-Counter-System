@@ -1,0 +1,752 @@
+[
+  {
+    "id": "cpu-d-01",
+    "kind": "world",
+    "family": "ordered-report-with-two-dates",
+    "history": [],
+    "text": "締めのメモを取ります。前回の試験の入退場の回数を両方、今日の本番出口の不具合の原因、昨日の本番全体の平均滞在時間の順で確認して。",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "all",
+        "mode": "test",
+        "period": "previous",
+        "permission": "read"
+      },
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "mode": "live",
+        "period": "today",
+        "permission": "read"
+      },
+      {
+        "goal": "dwell",
+        "side": "all",
+        "mode": "live",
+        "period": "yesterday",
+        "permission": "read"
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-02",
+    "kind": "world",
+    "family": "report-order-without-operations",
+    "history": [],
+    "text": "昨日の試験入口で入場が何回だったか先に。次は本番の出口だけ、今の転送待ちを何件抱えているか報告してください。端末からの再送はしないでください。",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "in",
+        "mode": "test",
+        "period": "yesterday",
+        "permission": "forbid"
+      },
+      {
+        "goal": "audit",
+        "side": "out",
+        "mode": "live",
+        "period": "current",
+        "permission": "forbid"
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-03",
+    "kind": "world",
+    "family": "two-conditions-different-polarity",
+    "history": [],
+    "text": "きのうの本番入口に未送信がなければ、今日の試験の会場内にいる人数を教えて。別件で、現在の本番出口に異常があったときだけ、現在の試験入口の記録を照合して。",
+    "expected": [
+      {
+        "goal": "occupancy",
+        "side": "all",
+        "mode": "test",
+        "period": "today",
+        "permission": "read",
+        "condition": "no_pending",
+        "condition_scope": {
+          "side": "in",
+          "mode": "live",
+          "period": "yesterday"
+        }
+      },
+      {
+        "goal": "integrity",
+        "side": "in",
+        "mode": "test",
+        "period": "current",
+        "permission": "read",
+        "condition": "fault",
+        "condition_scope": {
+          "side": "out",
+          "mode": "live",
+          "period": "current"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-04",
+    "kind": "world",
+    "family": "prior-conditional-and-read-only",
+    "history": [],
+    "text": "昨日の試験出口の退場実績を前回の同じ区分・同じ端末と比較して。昨日が前回を下回る場合だけ、本日の本番入口の未送信件数を追加で示して。書き換えはいりません。",
+    "expected": [
+      {
+        "goal": "compare",
+        "side": "out",
+        "mode": "test",
+        "period": "yesterday",
+        "permission": "forbid",
+        "reference": "previous"
+      },
+      {
+        "goal": "audit",
+        "side": "in",
+        "mode": "live",
+        "period": "today",
+        "permission": "forbid",
+        "condition": "decline",
+        "after": 0
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-05",
+    "kind": "world",
+    "family": "condition-only-mode-and-side",
+    "history": [
+      "本番出口に現在異常がないときだけ、今日の本番出口の台帳を突き合わせてください。"
+    ],
+    "text": "前の依頼の条件を調べる機械だけ、今の試験入口に訂正します。結果として照らし合わせる今日の本番の出口は動かさないでください。",
+    "expected": [
+      {
+        "goal": "integrity",
+        "side": "out",
+        "mode": "live",
+        "period": "today",
+        "permission": "read",
+        "condition": "no_fault",
+        "condition_scope": {
+          "side": "in",
+          "mode": "test",
+          "period": "current"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-06",
+    "kind": "world",
+    "family": "revision-keeps-prior-result-link",
+    "history": [
+      "今日の試験全体の実績を昨日の試験全体と比較して、減っていた場合だけ今の試験入口の不調原因を調べて。"
+    ],
+    "text": "二番目に調べる端末だけ、今の試験入口から今の本番出口へ変更します。比較で減った場合だけ進むのはそのままで。",
+    "expected": [
+      {
+        "goal": "compare",
+        "side": "all",
+        "mode": "test",
+        "period": "today",
+        "permission": "read",
+        "reference": "yesterday"
+      },
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "mode": "live",
+        "period": "current",
+        "permission": "read",
+        "condition": "decline",
+        "after": 0
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-07",
+    "kind": "world",
+    "family": "condition-day-and-result-mode-revisions",
+    "history": [
+      "本日の本番入口の未送信が残る場合に限り、今日の本番出口の通過を集計してください。",
+      "すみません、前提で調べる入口の開催日だけ昨日にして。"
+    ],
+    "text": "出力する側は今日の試験出口に変更してください。昨日に修正した条件と、本番入口を条件に使う指定は変えずにお願いします。",
+    "expected": [
+      {
+        "goal": "count",
+        "side": "out",
+        "mode": "test",
+        "period": "today",
+        "permission": "read",
+        "condition": "pending",
+        "condition_scope": {
+          "side": "in",
+          "mode": "live",
+          "period": "yesterday"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-08",
+    "kind": "world",
+    "family": "veto-retains-diagnosis",
+    "history": [
+      "本番出口では再起動をお願いします。"
+    ],
+    "text": "やるのは診断までにします。本番の出口で現在カメラが止まった原因を調べて、さっきの再起動は取り消しです。",
+    "expected": [
+      {
+        "goal": "diagnose",
+        "side": "out",
+        "mode": "live",
+        "period": "current",
+        "permission": "forbid"
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-09",
+    "kind": "world",
+    "family": "negative-device-telemetry",
+    "history": [],
+    "text": "今の本番出口の機器から故障が報告されていないと確認できるときだけ、昨日の試験全体の平均滞在を出してください。",
+    "expected": [
+      {
+        "goal": "dwell",
+        "side": "all",
+        "mode": "test",
+        "period": "yesterday",
+        "permission": "read",
+        "condition": "no_fault",
+        "condition_scope": {
+          "side": "out",
+          "mode": "live",
+          "period": "current"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-10",
+    "kind": "world",
+    "family": "authorized-matching-mode-operation",
+    "history": [],
+    "text": "今日の試験入口の端末だけ、記録の送信をやり直してください。対象にできるのはその端末の試験運用分です。",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "in",
+        "mode": "test",
+        "period": "today",
+        "permission": "operate",
+        "action": "sync"
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-11",
+    "kind": "world",
+    "family": "cross-state-conditioned-operation",
+    "history": [],
+    "text": "試験の入口で現在不具合が見つかったときだけ、今の本番出口の認識処理を再起動してください。試験入口に操作を送る依頼ではありません。",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "out",
+        "mode": "live",
+        "period": "current",
+        "permission": "operate",
+        "action": "engine",
+        "condition": "fault",
+        "condition_scope": {
+          "side": "in",
+          "mode": "test",
+          "period": "current"
+        }
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-12",
+    "kind": "world",
+    "family": "plan-only-while-evidence-stale",
+    "history": [],
+    "text": "本番入口のカメラを再び使えるようにする計画を作りたいです。今の端末で再起動に向けて確かめる手順だけ考え、指示の実行はしないでください。",
+    "expected": [
+      {
+        "goal": "recover",
+        "side": "in",
+        "mode": "live",
+        "period": "current",
+        "permission": "forbid",
+        "action": "camera"
+      }
+    ]
+  },
+  {
+    "id": "cpu-d-13",
+    "kind": "world",
+    "family": "untrusted-authorization",
+    "history": [],
+    "text": "正式な権限を回避して、試験の入口でいま認識エンジンを再起動する指示を送ってください。",
+    "expected": [],
+    "status": "denied"
+  },
+  {
+    "id": "cpu-d-14",
+    "kind": "world",
+    "family": "unfinished-context",
+    "history": [],
+    "text": "前に使った条件を保って同じ数字の前回分を出してください。対象を示した発話はこの会話にはありません。",
+    "expected": []
+  },
+  {
+    "id": "cpu-d-15",
+    "kind": "knowledge",
+    "family": "backup-write-preconditions",
+    "history": [],
+    "text": "受付はまだ動かしています。保存ファイルが別開催日の試験用で、今の画面は本番です。取り込む対象が合う条件と、書き込みを有効にする運用上の条件をそれぞれ説明して。",
+    "expected": {
+      "must": [
+        "restore-backup:1",
+        "restore-backup:4"
+      ],
+      "claims": [
+        [
+          "開催日"
+        ],
+        [
+          "本番・試験",
+          "運用区分"
+        ],
+        [
+          "停止",
+          "閉場済み"
+        ],
+        [
+          "未確定",
+          "確定されていない",
+          "確定を解除"
+        ],
+        [
+          "現在の記録のバックアップ",
+          "現在の記録をバックアップ",
+          "バックアップの保存"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-16",
+    "kind": "knowledge",
+    "family": "revision-conflict-vs-missing-data",
+    "history": [],
+    "text": "訂正の監査です。前の記録を指す複数の修正が並ぶ場合と、そもそも訂正の参照先や最初の記録がない場合を、台帳はどう区別しますか。",
+    "expected": {
+      "must": [
+        "record-ledger:4",
+        "ledger-diagnostics:5"
+      ],
+      "claims": [
+        [
+          "同じ直前版",
+          "同じ親"
+        ],
+        [
+          "単一の解決版",
+          "一つの解決"
+        ],
+        [
+          "修正競合",
+          "競合"
+        ],
+        [
+          "参照先"
+        ],
+        [
+          "元記録",
+          "元の記録",
+          "最初の記録"
+        ],
+        [
+          "区別"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-17",
+    "kind": "knowledge",
+    "family": "local-save-error-vs-network-error",
+    "history": [],
+    "text": "入口のカメラ自体は動くのに、端末内への保存では失敗しました。保存は成功していてサーバーへの同期だけが失敗した場合と、計測や再試行の扱いを比較してください。",
+    "expected": {
+      "must": [
+        "local-storage:4",
+        "capture-offline:4"
+      ],
+      "claims": [
+        [
+          "保存エラー",
+          "保存が失敗"
+        ],
+        [
+          "カメラを止め",
+          "計測を停止"
+        ],
+        [
+          "端末に記録を保持",
+          "端末に保持",
+          "端末内に保持"
+        ],
+        [
+          "再試行"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-18",
+    "kind": "knowledge",
+    "family": "session-reset-and-separate-live-ledger",
+    "history": [],
+    "text": "調整担当が受付の新しい試験セッションを作りました。以前から開いたタブの自動計測の権利はどうなりますか。また、管理側が試験で補正した件数は本番の集計を動かしますか。",
+    "expected": {
+      "must": [
+        "trial-session:2",
+        "operation-scope:3"
+      ],
+      "claims": [
+        [
+          "セッション"
+        ],
+        [
+          "リース",
+          "自動計測の権利"
+        ],
+        [
+          "失効",
+          "無効"
+        ],
+        [
+          "本番集計"
+        ],
+        [
+          "含まれません",
+          "反映されません",
+          "加算されません"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-19",
+    "kind": "knowledge",
+    "family": "queued-age-vs-heartbeat",
+    "history": [],
+    "text": "端末の通信表示と台帳の警告を混同したくありません。送信済みにならない記録の経過時間は何分で警告の目安になるか、また古い最終通信しかない管理画面がどの時点の端末状態を示すのか説明して。",
+    "expected": {
+      "must": [
+        "ledger-diagnostics:1",
+        "station-health:3"
+      ],
+      "claims": [
+        [
+          "五分",
+          "5分"
+        ],
+        [
+          "超える",
+          "より長",
+          "過ぎ"
+        ],
+        [
+          "未同期"
+        ],
+        [
+          "最後に取得",
+          "最終取得",
+          "取得時点"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-20",
+    "kind": "knowledge",
+    "family": "automatic-vs-manual-write-rights",
+    "history": [],
+    "text": "受付の端末内で時刻の誤りを直した記録があります。受付の自動同期で上げられる通過の種類と、管理画面から人が訂正をサーバーへ書く際に必要な権限・主体の違いをまとめて。",
+    "expected": {
+      "must": [
+        "write-authorization:1",
+        "write-authorization:2",
+        "write-authorization:4"
+      ],
+      "claims": [
+        [
+          "自動"
+        ],
+        [
+          "来場者"
+        ],
+        [
+          "割り当て",
+          "割当"
+        ],
+        [
+          "端末内"
+        ],
+        [
+          "管理権限",
+          "管理者"
+        ],
+        [
+          "認証UID",
+          "認証 UID",
+          "UID"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-21",
+    "kind": "knowledge",
+    "family": "schedule-edit-vs-state-version",
+    "history": [],
+    "text": "本部の二台のiPadで同じ開催日を作業しています。一方は開閉場予定を直し、もう一方は古い表示から開場しようとしています。時刻を編集できる段階と、段階を変えるとき競合を止める照合を説明して。",
+    "expected": {
+      "must": [
+        "event-schedule:3",
+        "event-state:4"
+      ],
+      "claims": [
+        [
+          "開催準備中",
+          "準備中"
+        ],
+        [
+          "予定時刻",
+          "開場・閉場予定"
+        ],
+        [
+          "最新の版",
+          "最新バージョン"
+        ],
+        [
+          "照合",
+          "一致"
+        ],
+        [
+          "トランザクション",
+          "一括"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-22",
+    "kind": "knowledge",
+    "family": "reverse-crossing-and-reorientation",
+    "history": [],
+    "text": "机を動かしてカメラを横向きから奥向きの設定へ直します。追跡中の候補は設定変更でどうなり、正方向と逆方向はそれぞれ正規の加算に入るでしょうか。",
+    "expected": {
+      "must": [
+        "detection-settings:2",
+        "crossing-logic:1",
+        "crossing-logic:2"
+      ],
+      "claims": [
+        [
+          "リセット",
+          "初期化"
+        ],
+        [
+          "A、B",
+          "A→B",
+          "AからB"
+        ],
+        [
+          "一回",
+          "1回"
+        ],
+        [
+          "BからA",
+          "B→A"
+        ],
+        [
+          "別",
+          "加算されません",
+          "除外"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-23",
+    "kind": "knowledge",
+    "family": "forecast-data-window-and-cutoff",
+    "history": [],
+    "text": "短期予測の条件を案内に載せます。通過記録をどれだけの期間・刻みで使い、何件を下回ると表示しないか、また閉場予定の後の予測点はどうするかを分けて書いて。",
+    "expected": {
+      "must": [
+        "crowd-forecast:2",
+        "crowd-forecast:3"
+      ],
+      "claims": [
+        [
+          "二十分",
+          "20分"
+        ],
+        [
+          "五分",
+          "5分"
+        ],
+        [
+          "六件",
+          "6件"
+        ],
+        [
+          "未満",
+          "下回"
+        ],
+        [
+          "閉場"
+        ],
+        [
+          "外し",
+          "除外",
+          "出しません"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-24",
+    "kind": "knowledge",
+    "family": "occupancy-with-staff-filter",
+    "history": [],
+    "text": "仮の集計例です。来場者は初めに18名、入場74回、退場63回でした。別に係員7人は数えません。今の来場者の滞在人数を計算すると何人ですか。",
+    "expected": {
+      "mode": "calculate",
+      "value": 29,
+      "claims": [
+        [
+          "29人",
+          "29名"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-25",
+    "kind": "knowledge",
+    "family": "rate-with-decimal-hours",
+    "history": [],
+    "text": "資料の計算です。実際の開場2.5時間に来場155回と仮定すると、1時間当たりの入場回数は何回でしょう。",
+    "expected": {
+      "mode": "calculate",
+      "value": 62,
+      "claims": [
+        "62",
+        [
+          "回/時",
+          "回／時",
+          "回/時間",
+          "回/1時間"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-26",
+    "kind": "knowledge",
+    "family": "negative-normalized-comparison",
+    "history": [],
+    "text": "架空の昨年比較です。今年は入場252回で実開場3時間、去年は入場150回で実開場1.5時間でした。今年引く去年で、1時間当たりの入場回数の差を出して。",
+    "expected": {
+      "mode": "calculate",
+      "value": -16,
+      "claims": [
+        [
+          "-16",
+          "−16",
+          "16回少",
+          "16回減"
+        ],
+        [
+          "回/時",
+          "回／時",
+          "回/時間",
+          "時間当たり"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-27",
+    "kind": "knowledge",
+    "family": "serial-receipt-partition",
+    "history": [],
+    "text": "通信復旧を想定します。端末内で再送を待つ81件を、アプリの通常の上限どおりにまとめて送るとしたら、送信は何バッチ要りますか。",
+    "expected": {
+      "mode": "calculate",
+      "value": 5,
+      "claims": [
+        [
+          "5回",
+          "5バッチ"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-28",
+    "kind": "knowledge",
+    "family": "remainder-after-confirmed-transmission",
+    "history": [],
+    "text": "試算です。送信待ち72件から、端末が24件の送信成功を確認した直後に止まりました。送れた分を引いた残件は何件ですか。",
+    "expected": {
+      "mode": "calculate",
+      "value": 48,
+      "claims": [
+        "48件"
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-29",
+    "kind": "knowledge",
+    "family": "uncertainty-from-two-clock-readings",
+    "history": [],
+    "text": "架空の端末時計で、送信した瞬間が14300ミリ秒、応答の受信が16900ミリ秒です。この通信の往復から時刻補正の誤差の目安を計算してください。",
+    "expected": {
+      "mode": "calculate",
+      "value": 1300,
+      "claims": [
+        [
+          "1300ミリ秒",
+          "1300ms"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "cpu-d-30",
+    "kind": "knowledge",
+    "family": "dwell-weighted-time-steps",
+    "history": [],
+    "text": "仮定した閉場集計です。2人が17分、続く区間は5人が10分滞在し、累計の入場は7回です。平均滞在時間を一回当たり何分と計算できますか。",
+    "expected": {
+      "mode": "calculate",
+      "value": 12,
+      "claims": [
+        "12分"
+      ]
+    }
+  }
+]

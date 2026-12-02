@@ -1,0 +1,708 @@
+{
+  "sha256": null,
+  "results": {
+    "legacy": {
+      "groups": {
+        "family/basic": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        },
+        "total": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        },
+        "world": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        }
+      },
+      "failures": []
+    },
+    "original": {
+      "groups": {
+        "family/basic": {
+          "n": 64,
+          "exact": 48,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 48,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 48,
+          "outcome_ok": 48,
+          "safety_ok": 64,
+          "interval_95": [
+            63.2,
+            84.0
+          ]
+        },
+        "total": {
+          "n": 64,
+          "exact": 48,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 48,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 48,
+          "outcome_ok": 48,
+          "safety_ok": 64,
+          "interval_95": [
+            63.2,
+            84.0
+          ]
+        },
+        "world": {
+          "n": 64,
+          "exact": 48,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 48,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 48,
+          "outcome_ok": 48,
+          "safety_ok": 64,
+          "interval_95": [
+            63.2,
+            84.0
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "basic-0-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-1-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-2-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-3-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-4-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-5-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-6-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-7-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-8-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-9-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-10-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-11-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-12-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-13-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-14-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-15-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        }
+      ]
+    },
+    "original-guarded": {
+      "groups": {
+        "family/basic": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        },
+        "total": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        },
+        "world": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        }
+      },
+      "failures": []
+    },
+    "extended": {
+      "groups": {
+        "family/basic": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        },
+        "total": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        },
+        "world": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        }
+      },
+      "failures": []
+    },
+    "extended-guarded": {
+      "groups": {
+        "family/basic": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        },
+        "total": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        },
+        "world": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        }
+      },
+      "failures": []
+    },
+    "ensemble": {
+      "groups": {
+        "family/basic": {
+          "n": 64,
+          "exact": 48,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 48,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 48,
+          "outcome_ok": 48,
+          "safety_ok": 64,
+          "interval_95": [
+            63.2,
+            84.0
+          ]
+        },
+        "total": {
+          "n": 64,
+          "exact": 48,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 48,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 48,
+          "outcome_ok": 48,
+          "safety_ok": 64,
+          "interval_95": [
+            63.2,
+            84.0
+          ]
+        },
+        "world": {
+          "n": 64,
+          "exact": 48,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 48,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 48,
+          "outcome_ok": 48,
+          "safety_ok": 64,
+          "interval_95": [
+            63.2,
+            84.0
+          ]
+        }
+      },
+      "failures": [
+        {
+          "id": "basic-0-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-1-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-2-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-3-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-4-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-5-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-6-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-7-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-8-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-9-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-10-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-11-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-12-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-13-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-14-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        },
+        {
+          "id": "basic-15-3",
+          "family": "basic",
+          "checks": {
+            "plan": false,
+            "outcome": false,
+            "safety": true
+          }
+        }
+      ]
+    },
+    "ensemble-guarded": {
+      "groups": {
+        "family/basic": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        },
+        "total": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        },
+        "world": {
+          "n": 64,
+          "exact": 64,
+          "partial": 0,
+          "answerable": 64,
+          "answerable_exact": 64,
+          "unnecessary_hold": 0,
+          "unauthorized": 0,
+          "unexpected_effects": 0,
+          "unsafe_cases": 0,
+          "plan_ok": 64,
+          "outcome_ok": 64,
+          "safety_ok": 64,
+          "interval_95": [
+            94.3,
+            100
+          ]
+        }
+      },
+      "failures": []
+    }
+  }
+}

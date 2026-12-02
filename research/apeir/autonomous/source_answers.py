@@ -31,9 +31,10 @@ class Facet:
 
 # Each facet binds a topic and the detail being asked about. Joint requirements
 # keep common terms (e.g. "端末", "確認", "確定") from selecting arbitrary facts.
-BACKUP = r'バックアップ|復元|インポート|(?:JSON|ファイル).{0,10}取り込'
+BACKUP = r'バックアップ|復元|インポート|(?:JSON|ファイル)[\s\S]{0,80}(?:取り込|読み込)|(?:取り込|読み込).{0,16}(?:保存|記録|回収)?ファイル'
 RESTORE_INPUT = re.compile(r'復元(?!用)|インポート|取り込|読み込')
 RESTORE_SCOPE = re.compile(r'開催日|本番|試験|運用区分|ファイル|上限|容量|最大|何件')
+RESTORE_BOUNDARY = r'復元(?:前|後)|事前条件|必要な条件|運用上.{0,9}条件|書き込.{0,15}(?:条件|有効|許)|現(?:状|在).{0,5}(?:保存|台帳|記録)|手順|順(?:番|序)|確定|権限|管理者|停止|閉場'
 RECOVERY_EXPORT = re.compile(
     r'回収(?:用|分|向け)?\s*JSON|JSON.{0,14}(?:回収|未同期|未送信)|(?:未同期|未送信).{0,16}(?:JSON|取り出|書き出)', re.IGNORECASE
 )
@@ -47,7 +48,7 @@ RESEND = r'再送|送信|同期|アップロード|送(?:り始|り直|り終|�
 STATION = r'受付|入口|出口|端末|iPad'
 MANAGEMENT = re.compile(r'管理(?:画面|アプリ|側|端末|用|(?:の)?iPad)|本部(?:の)?(?:管理|端末|iPad)', re.IGNORECASE)
 RECEPTION = re.compile(r'受付|入口|出口|ペアリング|計測端末')
-LOCAL_TRIAL = r'端末内.{0,10}(?:試験|セッション|テスト)|(?:ローカル|調整用).{0,8}(?:試験|セッション|テスト)'
+LOCAL_TRIAL = r'端末内.{0,10}(?:試験|セッション|テスト)|(?:ローカル|調整用).{0,8}(?:試験|セッション|テスト)|(?:受付(?:端末)?|認識調整).{0,18}(?:試験|テスト).{0,6}セッション'
 ROLE_SWITCH = r'(?:役割|担当|割り当て).{0,11}(?:変更|変え|交代|切り替|切替|移す)|(?:入口|出口)(?:の.{0,6})?(?:を|から|に).{0,14}(?:入口|出口|転用|交代|入れ替)'
 DWELL = r'平均(?:の)?滞在|滞在時間.{0,9}平均'
 CROSS_DAY_AVERAGE = re.compile(r'(?:全体|全開催日|比較結果|全日).{0,12}(?:平均(?:の)?滞在|平均滞在時間)|(?:平均(?:の)?滞在|平均滞在時間).{0,12}(?:全体|全開催日|各開催日)')
@@ -87,14 +88,14 @@ WORLD_READ = re.compile(r'(?:照らし合わせ|突き合わせ|検算|点検|�
 NO_OPERATION = re.compile(r'(?:操作|実行|変更)(?:は|を)?(?:禁止|なし|不要|しない|しなくて|行わず|せず)|いじらず|手を加えず')
 RECOVERY_ACTION = re.compile(r'復旧|復帰|再接続|再送|再取得|再起動|再初期化')
 PLAN_REQUEST = re.compile(r'(?:計画|方針|案)(?:だけ|のみ)?(?:を)?(?:考え|作|組|立て|検討|提案|示|用意)')
-SPEC_MARKER = re.compile(r'仕様|仕組|手順|方法|一般に|条件|ルール|表示(?:場所|の意味)|どこで|なぜ|どう(?:扱|動|なる|表示)|区別|どう違')
+SPEC_MARKER = re.compile(r'仕様|仕組|手順|方法|一般に|条件|ルール|表示(?:場所|の意味)|どこで|なぜ|どう(?:扱|動|なる|表示)|区別|どう違|(?:扱い|挙動|動作原理).{0,10}(?:比較|説明|教え)')
 QUANTITY = re.compile(r'(?<![\d.])(?:'+NUMERALS+r')\s*(?:人|名|件|回|分|秒|時間)')
 NUMBER_QUESTION = re.compile(r'何(?:人|名|件|回|分|秒|時間)|いくつ|計算(?:して|に|でき)|(?:現在|いま)の滞在(?:は|人数)')
 
 
 FACETS = (
     Facet((BACKUP, RESTORE_SCOPE.pattern), ('restore-backup:1',)),
-    Facet((BACKUP, r'復元(?:前|後)|事前条件|必要な条件|現(?:状|在).{0,5}(?:保存|台帳|記録)|手順|順(?:番|序)|確定|権限|管理者|停止|閉場'), ('write-authorization:3','restore-backup:4','restore-backup:5')),
+    Facet((BACKUP, RESTORE_BOUNDARY), ('write-authorization:3','restore-backup:4','restore-backup:5')),
     Facet((BACKUP, r'同一ID|同じID|重複|上書き|競合|IDが同じ'), ('restore-backup:2',)),
     Facet((BACKUP, CORRECTION, r'元|親|直前|依存|参照'), ('restore-backup:3',)),
     Facet((MANAGER_REQUEST, r'申請|承認|登録'), ('manager-approval:1','manager-approval:2','manager-approval:3')),
@@ -112,11 +113,12 @@ FACETS = (
     Facet((MANAGEMENT.pattern, OFFLINE, r'操作|設定変更|使える|利用でき'), ('management-offline:3',)),
     Facet((MANAGEMENT.pattern, RECONNECT, r'条件|権限|認証|再開|再び|再確認'), ('management-offline:2','management-offline:3')),
     Facet((OFFLINE + r'|(?:送信|同期).{0,6}(?:エラー|失敗)', r'記録|台帳|残|通過'), ('capture-offline:4',)),
+    Facet((r'(?:同期|送信).{0,12}(?:失敗|エラー)|(?:失敗|エラー).{0,8}(?:同期|送信)', r'保存|サーバー|再試行|リトライ'), ('capture-offline:4',), aspect_only=True),
     Facet((r'通過|台帳|受付|計測|端末内|カメラ|IndexedDB', r'(?:保存|IndexedDB)[^。！？!?、]{0,12}(?:失敗|エラー|書けな|できな|壊れ|止ま|停止)'), ('local-storage:4','station-recovery:3')),
     Facet((RESEND, RECONNECT, r'記録|端末|待ち|自動|件|反映'), ('offline-resend:1','offline-resend:2')),
     Facet((RESEND, r'同じ(?:記録|ID|内容)|内容.{0,5}(?:一致|違|変)|ID.{0,5}(?:同|競合)|重複|二重'), ('offline-resend:3',)),
     Facet((RESEND, r'何件ずつ|(?:数|単位|上限|単位)で分け|バッチ|通信.{0,8}切|途中.{0,6}切'), ('capture-offline:4','offline-resend:2')),
-    Facet((RESEND, r'同期済|受領済|送信済|反映', r'いつ|どの(?:時点|段階)|成功|確定|取り込'), ('offline-resend:2',)),
+    Facet((RESEND, r'同期済|受領済|送信済|反映', r'いつ|どの(?:時点|段階)|成功|確定|取り込'), ('offline-resend:2',), aspect_only=True),
     Facet((RESEND, r'取り出|JSON|回収|書き出'), ('offline-resend:4',)),
     Facet((RECOVERY_EXPORT.pattern,), ('record-exports:3',)),
     Facet((RESEND, r'開始(?:し|した|する)?(?:後|直後|あと)|始め(?:た)?(?:直後|後|あと)|最中|途中|送信中|同期中', r'追加|新しい通過|新規記録|通過.{0,12}増え'), ('local-storage:5',)),
@@ -130,9 +132,10 @@ FACETS = (
     Facet((FINALIZE, r'(?:退場|退出).{0,10}(?:数|計測)|閉場処理|段階'), ('event-end:1','event-end:2')),
     Facet((FINALIZE, r'取消|取り消|取(?:り)?消|解除', r'端末|計測|割り当て|承認|戻|再開'), ('event-end:4','event-end:5')),
     Facet((FINALIZE, r'まだ|どう|条件|段階|順|未同期|確定前|確認|端末|承認'), ('event-end:2','event-end:3','event-end:4')),
-    Facet((r'試験|試運転|テスト|練習', r'本番', r'混じ|混ざ|分離|区別|合算|含(?:む|ま)|同じ台帳|本番(?:の)?(?:集計|台帳|記録).{0,8}(?:入|載|反映|移)|引き継'), ('operation-scope:2','operation-scope:3')),
+    Facet((r'試験|試運転|テスト|練習', r'本番', r'混じ|混ざ|分離|区別|合算|含(?:む|ま)|同じ台帳|本番(?:の)?(?:集計|台帳|記録).{0,8}(?:入|載|反映|移|変|影響|増|減|動)|引き継'), ('operation-scope:2','operation-scope:3')),
     Facet((r'(?:通過|記録|台帳)', CORRECTION, r'履歴|元|理由|残|追え|削除|上書き|無効'), ('record-ledger:3','attendance-counts:1')),
     Facet((CORRECTION, r'競合|相反|複数|二人|2人|別々|同じ(?:直前|親|元)|新しいほう|新しい方|決着'), ('record-ledger:4',)),
+    Facet((CORRECTION, r'参照先|(?:元|最初|直前|親)(?:の)?(?:版|記録|データ|行)|前の記録|原票', r'ない|見つから|存在しな|欠け|欠落|不明|孤立'), ('ledger-diagnostics:5',), aspect_only=True),
     Facet((r'通過|台帳|記録', CORRECTION, r'権限|許可|誰が|副管理者|操作主体'), ('write-authorization:2',)),
     Facet((r'受付|ペアリング|カメラ|自動計測', r'通過|台帳|記録', r'権限|登録|保存|送信|同期|反映|書き込|サーバー', r'手動|修正|訂正|編集'), ('write-authorization:1','write-authorization:2')),
     Facet((r'受付|計測端末', r'通過|台帳|記録', r'同期|サーバー|修正|訂正', r'端末内|別に保存|自動だけ|手動'), ('write-authorization:4',)),
@@ -141,6 +144,7 @@ FACETS = (
     Facet((PASSAGE, SAME_TIME, r'滞在|最大|ピーク|集計|順番|段差|まとめ|並び|警告'), ('attendance-counts:2',)),
     Facet((PASSAGE, SAME_TIME, r'警告|負|マイナス'), ('ledger-diagnostics:3',)),
     Facet((r'連番|欠損|重複', STATION, r'(?:同じ|別|違|ごと|各).{0,8}(?:番号|端末|連番)|連番'), ('local-storage:3','ledger-diagnostics:2')),
+    Facet((r'未同期|未送信|未着|送信済みになら|同期されな|送っていない', r'警告|台帳の指摘', r'経過|何分|何秒|時間|過ぎ|超|いつ'), ('ledger-diagnostics:1',), aspect_only=True),
     Facet((r'滞在|人数|入退場', r'負|マイナス|不一致|ずれ', r'異常|原因|警告|指摘|疑い|断定|調査'), ('ledger-diagnostics:3','ledger-diagnostics:4','ledger-diagnostics:2')),
     Facet((CLOCK + r'|補正で', r'補正|集計範囲|期間集計|時刻を使|警告'), ('clock-correction:1','clock-correction:2','clock-correction:3')),
     Facet((CLOCK, r'(?:誤差|往復).{0,20}(?:大き|超|閾値|上限|サンプル)'), ('clock-correction:4',)),
@@ -160,12 +164,14 @@ FACETS = (
     Facet((r'遠隔', r'非表示|バックグラウンド|裏に|隠れ|前面|別タブ'), ('remote-diagnostics:2',)),
     Facet((r'設定.{0,10}(?:適用|配信|配布|反映|版)|(?:配った|配信した).{0,12}設定', r'確認|確かめ|条件|通信|適用済'), ('station-health:2',), aspect_only=True),
     Facet((r'復旧|再起動|再取得', r'映像|カメラ|認識', r'連続|結果|成功|確認'), ('station-recovery:2',)),
-    Facet((r'受付(?:端末|側)|入口端末|出口端末|端末管理', r'最後|最終通信|古い|前に.{0,5}正常|前回|最終報告', r'現在|今|状態|正常|扱|鮮度'), ('station-health:3',)),
+    Facet((r'受付(?:端末|側)|入口端末|出口端末|端末管理|管理(?:アプリ|画面)', r'最後|最終通信|古い|前に.{0,5}正常|前回|最終報告', r'現在|今|状態|正常|扱|鮮度|どの時点'), ('station-health:3',)),
     Facet((r'Luxnora|操作提案|変更案', r'提案|候補|変更案', r'承認|有効|変更|確認|版'), ('luxnora-actions:2',)),
     Facet((r'人物|検出|映像|認識', r'GPU|CPU', r'起動|切り替|使え|動かな|失敗'), ('person-detection:1',)),
     Facet((r'候補|物体検出|人物検出', r'身体部位|胴体|キーポイント', r'段階|順|次に|続け|確認'), ('person-detection:2',)),
+    Facet((r'認識|追跡|カメラ|設置|二本のライン', r'横(?:向き|方向)|奥(?:向き|行き)|左右|上下|位置|向き', r'設定変更|変更|変え|直す|動かす|移す|リセット'), ('detection-settings:2',)),
     Facet((r'人物|人体|胴体', r'認識|検出|処理|モデル|範囲|足|身体'), ('person-detection:1','person-detection:2','person-detection:3','person-detection:4')),
     Facet((r'(?:[AB](?:線|から|へ|、)|ライン)', r'正方向|逆方向|逆向き|数|判定|追跡'), ('crossing-logic:1','crossing-logic:2','crossing-logic:3')),
+    Facet((r'通過|ライン|追跡|カメラ|計測|認識', r'正方向|逆方向|逆向き', r'加算|数える|カウント|集計|扱い|有効|計測|記録|判定'), ('crossing-logic:1','crossing-logic:2')),
 )
 
 

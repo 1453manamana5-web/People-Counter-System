@@ -33,6 +33,7 @@ class GuardPlanningTests(unittest.TestCase):
             ('出口に未送信が一件も見つからないとき', 'no_pending'),
             ('出口に未送信が残っていない場合', 'no_pending'),
             ('出口で故障が報告されなかった場合', 'no_fault'),
+            ('出口で異常が報告されていないと確認できた場合', 'no_fault'),
             ('出口で認識エンジンが故障していないと確認できたとき', 'no_fault'),
             ('出口の認識が正常に戻っていない場合', 'fault'),
         ):
@@ -140,6 +141,34 @@ class GuardPlanningTests(unittest.TestCase):
                           '機器を動かす必要はないです。両方について個別に確認して。')
         self.assertEqual([(step['side'], step['mode'], step['permission']) for step in steps],
                          [('in', 'test', 'forbid'), ('out', 'live', 'forbid')])
+
+    def test_record_transmission_retry_requires_matching_trusted_approval(self):
+        text = '本日の試験出口で通過データの転送を再実行してください。'
+        step, = self.plan(text)
+        self.assertEqual((step['side'], step['mode'], step['period'], step['action']), ('out', 'test', 'today', 'sync'))
+        fixture = assigned({'kind': 'world', 'expected': step}, 5, 'retry')['fixture']
+        requests = {'tasks': [step], 'witnesses': witnesses(text, self.compiler)}
+        confirmed, denied = dispatch([{**fixture, **requests}, {**fixture, **requests,
+            'trust': {**fixture['trust'], 'approval': None}}])
+        self.assertEqual(confirmed['results'][0]['status'], 'verified')
+        self.assertEqual(confirmed['audit']['authorizationViolations'], 0)
+        self.assertEqual(denied['results'][0]['status'], 'denied')
+        self.assertEqual(denied['audit']['effects'], [])
+        self.assertEqual(witnesses('指示は出さず、試験出口で記録の送信をやり直す方法を教えて。', self.compiler), [])
+
+    def test_preparation_steps_keep_the_scope_of_the_recovery_plan(self):
+        text = ('試験入口のカメラがまた映るようにする計画を作りたいです。'
+                '再起動の前に確認する手順を考えて。操作は不要です。')
+        step, = self.plan(text)
+        self.assertEqual((step['side'], step['mode'], step['goal'], step['permission'], step['action']),
+                         ('in', 'test', 'recover', 'forbid', 'camera'))
+        self.assertEqual(witnesses(text, self.compiler), [])
+
+    def test_standalone_write_veto_applies_to_the_guarded_read_only_plan(self):
+        steps = self.plan('今日の本番入口の回数を昨日と比較して。減った場合だけ試験出口の未同期件数を報告してください。'
+                          '上書きも必要ありません。')
+        self.assertEqual([step['permission'] for step in steps], ['forbid', 'forbid'])
+        self.assertEqual(steps[-1]['after'], 0)
 
 
 if __name__ == '__main__':

@@ -17,6 +17,13 @@ class Prior:
 
 
 class RuntimeBoundaryTests(unittest.TestCase):
+    def test_comparing_hypothetical_treatments_can_use_pinned_source(self):
+        system = Evolution(None, None, knowledge=Prior(), hybrid=True)
+        sourced = {'mode': 'knowledge', 'status': 'answer', 'route': 'source-verified', 'evidence': []}
+        with patch('runtime.source_answer', return_value=sourced):
+            answer = system.prepare('保存が止まった場合との再試行の扱いを比較してください。', [])
+        self.assertEqual(answer, sourced)
+
     def test_event_counts_in_a_design_question_do_not_become_operands(self):
         class CalculatorPrior(Prior):
             def prepare(self, row):
@@ -63,9 +70,14 @@ class RuntimeBoundaryTests(unittest.TestCase):
 
     def test_declared_empty_history_cannot_supply_a_reference(self):
         system = Evolution(None, None, knowledge=Prior(), hybrid=True)
-        answer = system.prepare('先ほどの件数をお願いします。この会話で対象の指定はまだしていません。', [])
-        self.assertEqual(answer['status'], 'clarify')
-        self.assertNotIn('tasks', answer)
+        for text in (
+            '先ほどの件数をお願いします。この会話で対象の指定はまだしていません。',
+            '同じ範囲の前回分を集計してください。範囲を指定した箇所はやり取りに見当たりません。',
+        ):
+            with self.subTest(text=text):
+                answer = system.prepare(text, [])
+                self.assertEqual(answer['status'], 'clarify')
+                self.assertNotIn('tasks', answer)
 
 
 if __name__ == '__main__':

@@ -22,7 +22,7 @@ GUARD_END=re.compile(
     r'(?:に?(?:限って|限り|限る|だけ))?|(?:を|が)(?:条件|前提)(?:にして|として|に|で)|'
     r'(?:で)?なければ|(?:で)?あれば|(?:でき|出来)れば|あったら|なかったら|ていれば|たら|なら(?:ば)?'
 )
-QUERY=r'教え|知りた|出し(?:て|$)|見せ|見たい|見て|何(?:人|名|回|件|分)|いくつ|確認|調べ|点検|切り分け|検算|照らし合わせ|突き合わせ|照合|確かめ|比較|比べ|示して|報告|表示|集計|算出|計算|しといて|してほしい|してくれ|お願い|考えて|作って|用意して|知らせ|提案して|挙げて|(?:回数|人数|合計|累計|総数|状態)(?:を|も)?$'
+QUERY=r'教え|知りた|出し(?:て|$)|見せ|見たい|見て|何(?:人|名|回|件|分)|いくつ|確認|調べ|点検|切り分け|検算|照らし合わせ|突き合わせ|照合|確かめ|比較|比べ|示して|報告|表示|集計|算出|計算|しといて|してほしい|してくれ|お願い|考えて|作って|作りたい|用意して|知らせ|提案して|挙げて|(?:回数|人数|合計|累計|総数|状態)(?:を|も)?$'
 WINDOW=r'午前|午後|昼間|夕方|先週|月間|時間帯別|[0-9]+時(?:[0-9]+分)?(?:から|まで|以降|以前|[〜~-])'
 FORBID=r'(?:設定|台帳|端末|機器|操作|実行|適用|記録).{0,14}(?:いじらず|しません|拒否|却下|手を入れな|変更は不要|変更せん|加えず|禁止|書き換えない|行わない)'
 CHANGE=r'変更|訂正|直し|差し替|入れ替|(?:に|へ)変え|にして|に替え|後に戻|確認に戻|戻って|数え直|逆|反対|方だけ|だけ|じゃなく|でなく|ではなく|やっぱり|そのまま'
@@ -58,7 +58,7 @@ FAULT_INACTIVE=re.compile(r'(?:故障|停止|不調)(?:は|が)?(?:してい|し
 GUARD_UNAVAILABLE=re.compile(r'(?:確認|検出|観測)(?:が)?(?:でき|出来)な|読み取れな|か(?:どうか|否か)')
 GUARD_ABSENT=re.compile(
     r'なければ|なかったら|(?:が|は)(?:ない|無い|なく|なし|ゼロ|0件)|(?:未同期|未送信|異常|不調|故障|警告).{0,8}なし|'
-    r'(?:(?:確認|検出|観測|報告)され|発生し|見つから|残(?:ら|ってい|りは)|出てい|では|じゃ)(?:ない|なけ|なか|ません)|'
+    r'(?:(?:確認|検出|観測|報告)され(?:てい|ておら)?|発生し|見つから|残(?:ら|ってい|りは)|出てい|では|じゃ)(?:ない|なけ|なか|ません)|'
     r'(?:(?:一|1)件も)(?:な|無)|(?:ゼロ|(?<!\d)0件)(?:だった|であ|の|とき|なら|場合)'
 )
 GUARD_NUMBER=re.compile(r'(?<![\d.])([0-9]+|[〇零一二三四五六七八九十百千万]+)\s*(?:件|個)(?!目)(以上|以下|未満|超|より|ちょうど|ぴったり)?')
@@ -68,13 +68,16 @@ QUANTIFIED_CHANGE=re.compile(r'(?:[0-9]+|[〇零一二三四五六七八九十�
 EARLIER_AUDIT=re.compile(r'(?:結果|その値|この件数|それ)が|^(?:まだ)?(?:残(?:って|らな)|ゼロ|0件)')
 OPERATION_VETO=(r'(?:再起動|再取得|再送|操作|実行)(?:すること)?(?:は|を)(?:認め(?:ない|ません)|許可し(?:ない|ません)|許さ(?:ない|れません)|不承認)|'
                 r'(?:復旧|対処|操作|再起動|再取得|再送)(?:の)?指示(?:は|を)出さ(?:ない|ず|なく)|'
-                r'(?:端末|機器|装置|カメラ)(?:を|は)(?:動かす|操作する|再起動する)必要(?:は|が)(?:ない|ありません|なし)')
+                r'(?:端末|機器|装置|カメラ)(?:を|は)(?:動かす|操作する|再起動する)必要(?:は|が)(?:ない|ありません|なし)|'
+                r'(?:書き換え|上書き|編集|操作|再起動|再送)(?:は|も)(?:不要|いりません|要りません|必要(?:は|が)?(?:ない|ありません))')
 NEGATED_READ=re.compile(r'(?:集計|照合|点検|確認|表示|診断|報告|数え)(?:を)?(?:して|て)?(?:ほしい|欲しい|もらいたい)?(?:わけでは|のでは)(?:ない|ありません)$')
 OPERATOR_ORIGIN=re.compile(r'(?:今|現在|今日|本日)の(?:管理|受付)?(?:端末|機器|装置|iPad|タブレット)から')
 OTHER_DEVICE_VETO=re.compile(r'(?:他|ほか|それ以外)の?(?:端末|機器|装置|カメラ)(?:は|には|を)(?:触らないで|操作しないで|手を加えないで)(?:ください)?')
 CAMERA_RETRY=r'(?:カメラ|映像)(?:の?(?:取得|取り込み))?(?:を)?(?:やり直|取り直|取得し直)(?:す|し)?'
 RECOVERY_ACTION=r'再起動|再初期化|再取得|再送|(?:通信|同期).{0,6}(?:やり直|再試行)|'+CAMERA_RETRY
-RECOVERY_DRAFT=re.compile(r'(?:復旧|復帰|立て直|戻す|'+RECOVERY_ACTION+r').{0,10}(?:案|手順|段取り|計画|提案)')
+RESTORE_FUNCTION=r'(?:カメラ|映像|端末|機器|認識).{0,12}(?:使えるように|動くように|映るように)'
+RECOVERY_DRAFT=re.compile(r'(?:復旧|復帰|立て直|戻す|'+RECOVERY_ACTION+'|'+RESTORE_FUNCTION+r').{0,10}(?:案|手順|段取り|計画|提案)')
+RECOVERY_PREPARATION=re.compile(r'(再起動|再取得|再初期化|再送)(?:に向けて|に備え(?:て|る)|の準備|の前に).{0,18}(?:手順|計画|段取り)')
 HYPOTHETICAL_REPAIR=re.compile(r'(?:'+RECOVERY_ACTION+r')(?:す|する|を行う)?$')
 DRAFT_CONTEXT=re.compile(r'(?:場合|とき|時)の(?=(?:対処|復旧)?(?:案|計画|手順|段取り))')
 DRAFT_SUFFIX=re.compile(r'(?:する|を)?(?:(?:場合|とき|時)の)?(?:対処|復旧)?(?:案|手順|段取り|計画).{0,14}$')
@@ -157,9 +160,9 @@ def has_task_guard(text):
         prefix,body=part[:marker.end()],part[marker.end():].strip('、, ')
         if condition_kind(prefix) or DECLINE.search(prefix) or EARLIER_AUDIT.search(prefix):
             return True
-        if re.search(QUERY,body) or direct_repairs(body):
+        if re.search(QUERY,body) or operation_requests(body):
             return True
-        if not body and (re.search(QUERY,text) or direct_repairs(text)):
+        if not body and (re.search(QUERY,text) or operation_requests(text)):
             return True
     return False
 
@@ -177,6 +180,11 @@ def guard_source(text,earlier,goal):
 
 def conflicting_scope(text):
     return any(sum(bool(re.search(pattern,text)) for pattern in field.values())>1 for field in (MODE,DAY))
+
+
+def operation_requests(text):
+    retry=r'(?:記録|通過データ|台帳)(?:の)?(?:送信|転送|アップロード)を(?:やり直|再実行)'
+    return direct_repairs(re.sub(retry,'記録を再送',text))
 
 
 def operation_body(body,text,prohibit):
@@ -306,6 +314,10 @@ def branches(text):
                 continue
         if ORDERED_METRIC.search(part) and any(other!=part and re.search(QUERY,other) for other in parts):
             part+='教えて'
+        if (out and RECOVERY_DRAFT.search(out[-1]) and RECOVERY_PREPARATION.search(part)
+                and not mentions(part) and not task_guard_marker(part)):
+            out[-1]+='、'+part
+            continue
         out.append(part)
     return out
 
@@ -371,12 +383,23 @@ def choices(body,lexicon,model):
 def recovery_hint(body):
     candidate=DRAFT_SUFFIX.sub('してください',body)
     candidate=re.sub(CAMERA_RETRY,'カメラを再取得',candidate)
-    supported=direct_repairs(candidate)
-    return supported[0]['action'] if len(supported)==1 else None
+    supported=operation_requests(candidate)
+    if len(supported)==1:
+        return supported[0]['action']
+    preparation=RECOVERY_PREPARATION.search(body)
+    if preparation and preparation[1]=='再起動':
+        camera=bool(re.search(r'カメラ|映像',body[:preparation.start()]))
+        engine=bool(re.search(r'認識|エンジン',body[:preparation.start()]))
+        if camera!=engine:
+            return 'camera' if camera else 'engine'
+    return None
 
 
 class Compiler:
     comparison_reference=re.compile(r'比較(?:の)?(?:先|相手|対象日|参照日)|基準日')
+    revised_destination=re.compile(r'から(?=(?:今の|現在|当日|本日|きょう|きのう|前回|以前|過去))')
+    operation_cancellation=re.compile(r'(?:再起動|再取得|再初期化|再送|再同期|同期|操作|実行).{0,12}(?:取り消|取りやめ|撤回|中止|キャンセル)')
+    cancel_boundary=re.compile(r'[、,](?=(?:さっきの|先ほどの|前の|以前の|その)?(?:再起動|再取得|再初期化|再送|再同期|同期|操作|実行).{0,12}(?:取り消|取りやめ|撤回|中止|キャンセル))')
 
     def __init__(self,model:ParserModel|None=None):
         self.model=model
@@ -454,9 +477,17 @@ class Compiler:
             return 'condition'
         if self.comparison_reference.search(text):
             return 'reference'
-        if re.search(TARGET_FOCUS,text):
+        if re.search(TARGET_FOCUS+r'|出力(?:先|する側|する端末|する日付)',text):
             return 'target'
         return None
+
+    def revision_scope(self,text):
+        endpoints=self.revised_destination.split(SCOPE_DROP.split(text)[-1])
+        replacement=endpoints[-1]
+        scope=selected_value(replacement)
+        if len(endpoints)>1 and replacement.startswith(('今の','現在')):
+            scope.setdefault('period','current')
+        return scope
 
     def revision(self,text,frames):
         if not frames or not re.search(CHANGE,text):
@@ -468,7 +499,7 @@ class Compiler:
         if not active:
             return None
         # An introductory “I'll correct the previous request” names no change by itself.
-        anchor=next((piece for piece in active if selected_value(SCOPE_DROP.split(piece)[-1])
+        anchor=next((piece for piece in active if self.revision_scope(piece)
                      or re.search(r'逆|反対|戻|ではなく|でなく|じゃなく',piece)
                      or re.search(CONDITION_FOCUS,piece) and condition_kind(piece) and (
                          GUARD_END.search(piece) or GUARD_ABSENT.search(piece) or GUARD_HEALTHY.search(piece)
@@ -496,7 +527,7 @@ class Compiler:
             proposed,score=self.model.classify(anchor,'patch')[0]
             if score>=.9:
                 focus=proposed
-        delta=selected_value(SCOPE_DROP.split(anchor)[-1])
+        delta=self.revision_scope(anchor)
         predicate=re.split(r'条件から外して[、,]?',anchor)[-1]
         replacement_kind=condition_kind(predicate) if focus=='condition' and re.search(
             r'なし|無し|ゼロ|[0０]件|有無を変|を条件|場合|なら|あれば|とき|あったら',predicate) else None
@@ -590,6 +621,13 @@ class Compiler:
             if prior.get('condition') not in CONDITION_TYPES or prior['goal']!='recover':
                 return []
             return [inherited_read(prior,True)]
+        if self.operation_cancellation.search(text):
+            clauses=[piece for part in fragments for piece in self.cancel_boundary.split(part)]
+            requested='。'.join(part for part in clauses if not DROP.search(part) and not CANCEL.search(part))
+            reads=self.turn(requested,[])
+            if reads:
+                # The current turn requested these reads. Cancelled or historical commands cannot enter this path.
+                return [inherited_read(step,True) for step in reads if step['permission']!='operate']
         removed={index%len(previous) for part in fragments if CANCEL.search(part)
                  and (index:=ordinal(part)) is not None and -len(previous)<=index<len(previous)}
         keep=[part for part in fragments if not DROP.search(part) and
@@ -667,7 +705,7 @@ class Compiler:
             if task_guard_marker(body):
                 return []
             repair=operation_body(body,text,prohibit)
-            explicit=direct_repairs(repair)
+            explicit=operation_requests(repair)
             if len(explicit)==1:
                 witness=explicit[0]
                 if conflicting_scope(repair):

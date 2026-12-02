@@ -77,6 +77,30 @@ class SourceAnswersTest(unittest.TestCase):
         self.assertTrue({'record-exports:3','write-authorization:3'} <= found)
         self.assertNotIn('restore-backup:1', found)
 
+    def test_restore_scope_and_operational_preconditions_follow_the_same_file(self):
+        found = self.evidence('別日に保存したファイルが試験用でした。本番に取り込む条件と書き込みを有効にする条件は何ですか。')
+        self.assertTrue({'restore-backup:1','restore-backup:4'} <= found)
+
+    def test_revision_conflict_is_distinct_from_missing_reference(self):
+        found = self.evidence('複数の修正が同じ親を指したらどうなりますか。それから訂正の参照先や元の記録がないとどう扱いますか。')
+        self.assertTrue({'record-ledger:4','ledger-diagnostics:5'} <= found)
+
+    def test_storage_failure_and_sync_failure_have_different_behavior(self):
+        found = self.evidence('端末内の保存エラーの場合と、サーバーへの同期だけが失敗した場合の扱いを比較してください。')
+        self.assertTrue({'local-storage:4','capture-offline:4'} <= found)
+
+    def test_receipt_trial_creation_and_server_corrections_are_distinct(self):
+        found = self.evidence('受付に新しい試験セッションを作ると前の自動計測タブはどうなりますか。試験で訂正した記録は本番の集計を変えますか。')
+        self.assertTrue({'trial-session:2','operation-scope:3'} <= found)
+
+    def test_wait_age_warning_is_distinct_from_stale_terminal_display(self):
+        found = self.evidence('未送信の記録は何分で警告になりますか。管理画面の最終通信が古い場合に示す状態も説明してください。')
+        self.assertEqual(found, {'ledger-diagnostics:1','station-health:3'})
+
+    def test_camera_axis_change_and_bidirectional_tracking_use_distinct_facts(self):
+        found = self.evidence('カメラを横方向から奥行きに変えると追跡はどうなりますか。正方向と逆方向のカウントも教えて。')
+        self.assertTrue({'detection-settings:2','crossing-logic:1','crossing-logic:2'} <= found)
+
     def test_trial_session_lease_differs_from_the_server_test_ledger(self):
         found = self.evidence('端末内のテスト用セッションを切り替えると古いタブの書き込みはどうなりますか。試験運用の修正は本番台帳に反映されますか。')
         self.assertTrue({'trial-session:2','local-storage:2','operation-scope:3'} <= found)

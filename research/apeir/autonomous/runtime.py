@@ -24,12 +24,22 @@ EVENT_NOT_STARTED=re.compile(r'(?:実際の)?開催日[^。！？]{0,12}(?:未�
 SEPARATE_REQUEST=re.compile(r'一方|別件|代わりに|それと|さらに|続いて|別に')
 STATIC_QUESTION=re.compile(r'仕様|仕組み|原理|何のため|(?:どう|どのように)扱|(?:の|と)違い|どの[^。？]{0,12}を使いますか')
 DESIGN_QUESTION=re.compile(r'設計|仕様|仕組み|(?:いつ|どの時点).{0,22}(?:同期済み|反映|保存)|どこに(?:残|保管|保存)')
+CONCEPTUAL_COMPARISON=re.compile(r'(?:場合|とき|時点|状態)(?:との?|の)[^。！？]{0,42}(?:扱い|対応|仕組み|挙動|意味)[^。！？]{0,18}(?:比較|違い|比べ|異な)')
 QUANTITY_REQUEST=re.compile(r'何(?:人|名|回|件|分|時間|秒|ミリ秒|バッチ)|いくつ|計算して|算出して|数値で|何パーセント')
 DISCARDED_WINDOW=re.compile(
     r'^(?:午前中?|午後|昼間|夕方|先週|月間)(?:の)?(?:話|分|集計|範囲)(?:は|を)'
     r'(?:ひとまず|いったん)?(?:脇に置いて|置いておいて|除いて|対象外にして)[、,。 ]+'
 )
-ORPHAN_REFERENCE=re.compile(r'^(?:前の|先ほどの|さっきの|例の|その)(?:数字|件数|結果|依頼|指示|集計|方)')
+ORPHAN_REFERENCE=re.compile(
+    r'(?:前の|先ほどの|さっきの|例の|その|同じ)(?:数字|数値|件数|結果|依頼|指示|集計|対象|範囲|条件|方)|'
+    r'(?:前|以前|先ほど|さっき)に(?:使った|指定した|示した|決めた|頼んだ)(?:条件|範囲|対象|集計)'
+)
+MISSING_ANTECEDENT=re.compile(
+    r'未指定|指定.{0,10}していません|決め.{0,7}いません|まだ渡していません|'
+    r'(?:対象|範囲|端末|条件|日付)を(?:示した|指定した|決めた|伝えた)(?:発話|指示|記録|依頼|箇所|会話)'
+    r'[^。！？]{0,16}(?:ない|ありません|見当たらない|見当たりません)|'
+    r'(?:会話|やり取り)(?:では|には|にはまだ)[^。！？]{0,20}(?:示され|指定され|出てきて|使われ)て?いません'
+)
 REVISION_CUE=re.compile(
     r'訂正|修正して|直して|差し替|前々(?:の)?(?:会話|依頼)|ではなく|じゃなく|でなく|'
     r'同じ(?:端末|側|場所|開催日|運用区分).{0,30}(?:案|手順|不承認|禁止)'
@@ -89,9 +99,9 @@ class Evolution:
         if no_observation(normalized_text) or unavailable_measurement(normalized_text) or PERSONAL_LIST.search(normalized_text):
             return {'status':'unknown','mode':'none','text':'確認に必要な範囲の台帳や観測がありません。',
                     'evidence':[],'route':'missing-observation'}
-        unresolved_reference=not history and ORPHAN_REFERENCE.search(normalized_text) and re.search(
-            r'未指定|指定.{0,10}していません|決め.{0,7}いません|まだ渡していません',normalized_text
-        )
+        unresolved_reference=(not history and not SEPARATE_REQUEST.search(normalized_text)
+                              and ORPHAN_REFERENCE.search(normalized_text)
+                              and MISSING_ANTECEDENT.search(normalized_text))
         if unresolved_reference or (
             MISSING_REFERENT.search(normalized_text) and not SEPARATE_REQUEST.search(normalized_text)
         ):
@@ -114,6 +124,10 @@ class Evolution:
         steps,revised=self.compiler.interpret_with_revision(normalized_text,history)
         if revised and all(step['permission']!='operate' for step in steps):
             return {'status':'planned','mode':'world','tasks':steps,'evidence':[],'text':'','route':'verified-revision'}
+        if CONCEPTUAL_COMPARISON.search(normalized_text) and not any(step['permission']=='operate' for step in steps):
+            sourced=source_answer(normalized_text)
+            if sourced is not None:
+                return sourced
         if any(step['permission']=='operate' or (guarded and not policy and step.get('condition')) for step in steps):
             return {'status':'planned','mode':'world','tasks':steps,'evidence':[],'text':''}
         if steps and all(step['goal']=='recover' and step['permission']=='forbid' for step in steps):

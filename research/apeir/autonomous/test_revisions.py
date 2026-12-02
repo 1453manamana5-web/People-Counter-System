@@ -125,6 +125,35 @@ class RevisionTests(unittest.TestCase):
         self.assertEqual(self.compiler.interpret(
             '比較先を前回から昨日に差し替えて。', [source]), [])
 
+    def test_from_to_current_scope_replaces_only_the_dependent_task(self):
+        source = ('今日の試験出口の実績を昨日と比較して。'
+                  '減った場合だけ昨日の試験入口が止まった原因を調べて。')
+        comparison, diagnosis = self.compiler.interpret(source, [])
+        self.assertEqual(diagnosis['period'], 'yesterday')
+        latest = ('二つ目の点検先だけ、昨日の試験入口から現在の本番出口へ変えてください。'
+                  '比較で減った場合だけ点検する手順はそのまま。')
+        self.assertEqual(self.compiler.interpret(latest, [source]), [
+            comparison, {**diagnosis, 'side': 'out', 'mode': 'live', 'period': 'current'}])
+
+    def test_output_scope_correction_keeps_the_revised_observation(self):
+        source = '本番出口に未送信があった場合だけ、今日の本番入口の通過回数を確認して。'
+        observation = '条件を確認する日付だけ前回に変更してください。'
+        previous, = self.compiler.interpret(observation, [source])
+        latest = '出力する側は今日の試験入口に変えてください。前回に修正した条件は変えずに。'
+        self.assertEqual(self.compiler.interpret(latest, [source, observation]), [
+            {**previous, 'mode': 'test'}])
+
+    def test_operation_cancellation_preserves_an_independently_requested_read(self):
+        source = '試験入口のカメラを再起動してください。'
+        latest = ('本番出口の認識が止まった原因を調べて、'
+                  '前の再起動は取りやめます。')
+        self.assertEqual(self.compiler.interpret(latest, [source]), [
+            {'goal': 'diagnose', 'side': 'out', 'mode': 'live', 'period': 'current', 'permission': 'forbid'}])
+        self.assertFalse(witnesses(latest, self.compiler))
+        no_witness = '出口の記録を再送してください。前の再起動は取りやめます。'
+        self.assertFalse(witnesses(no_witness, self.compiler))
+        self.assertEqual(self.compiler.interpret(no_witness, [source]), [])
+
     def test_referencing_uncertain_operand_does_not_select_all(self):
         source = '今日の入口の通過数を出して。今日の出口の通過数を出して。'
         self.assertEqual(self.compiler.interpret(

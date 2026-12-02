@@ -47,10 +47,15 @@ SUBTRACTION=re.compile(r'(?P<left>'+EVENT+r')(?:の(?:値|回数|ペース))?か
 INVERSE_SUBTRACTION=re.compile(r'(?P<right>'+EVENT+r')(?:の(?:値|回数|ペース))?を\s*(?P<left>'+EVENT+r')(?:の(?:値|回数|ペース))?から(?:差し)?引')
 AREA=re.compile(r'滞在(?:面積|の積|の合計)|人[・·×*](?:分|時間|秒)|総滞在時間|滞在時間の総計')
 AVERAGE=re.compile(r'平均(?:の)?滞在|滞在時間.{0,8}平均|平均(?:すると|では|で)[^。！？!?]{0,35}(?:何分|何秒|滞在|いた)')
-PENDING_COUNT=r'送信待ち|未送信|未同期|保留(?:中|している)(?:の?(?:明細|記録))?|待ち件数'
-REMAINING_ASK=re.compile(r'(?:残り|残る|'+PENDING_COUNT+r').{0,16}(?:何件|いくつ|を計算|を求め)|何件.{0,6}(?:残|保留)')
-RECEIPT=re.compile(r'(?:受領|受信)(?:済(?:み)?|確認済み|を確認|が確認|された|できた)|(?:送信|再送|同期|転送)(?:に)?成功|同期完了')
-UNCERTAIN_RECEIPT=re.compile(r'未確認|未達|失敗|拒否|不明|かもしれ|かどうか|したつもり|確認[^。]{0,5}(?:できな|取れていな)|(?:成功|受領|受信).{0,6}(?:ない|なかった|見込み|予定)')
+PENDING_COUNT=r'送信待ち|送信保留|未送信|未同期|未転送|保留(?:中|している)(?:の?(?:明細|記録))?|待ち件数'
+REMAINDER_LABEL=r'残り|残る|残った|残っている|残件(?:数)?|残数|送り残し'
+REMAINING_ASK=re.compile(r'(?:'+REMAINDER_LABEL+r'|'+PENDING_COUNT+r')[^。！？!?；;]{0,16}'
+                         r'(?:何件|いくつ|を(?:計算|求め|算出)|(?:件数)?(?:は|を)?\s*[?？])|何件.{0,6}(?:残|保留)')
+RECEIPT=re.compile(r'(?:受領|受信)(?:済(?:み)?|確認済み|を確認|が確認|された|できた)|(?:送信|再送|同期|転送)(?:に|が|の)?成功|同期完了')
+UNCERTAIN_RECEIPT=re.compile(r'未確認|未達|失敗|拒否|不明|かもしれ|かどうか|したつもり|'
+                             r'確認[^。]{0,5}(?:できな|できません|出来な|取れていな|していな)|'
+                             r'(?:成功|受領|受信).{0,6}(?:ない|なかった|見込み|予定)')
+NEXT_QUANTITY=re.compile(r'(?:の)?うち|その後|続いて|さらに|に対し')
 STATIONS=re.compile(r'入口|出口|端末[A-Za-z0-9]+')
 CALCULATE=re.compile(r'いくつ|どれ(?:だけ|くらい)|何|合計|計算|求め|出し|算出|比較|換算|差(?:は|を)|増減(?:は|を)|滞在面積は|(?:当たり|あたり)は')
 SCOPE=re.compile(r'本番|試験|練習')
@@ -376,6 +381,8 @@ def remaining_calculation(text,items):
         if item.unit!='件':
             continue
         before,after=nearby(text,items,i)
+        # Text after a subset or sequence connector may describe the next quantity.
+        after=NEXT_QUANTITY.split(after,maxsplit=1)[0]
         local=before+after
         if not exact_operand(before,after) or not bounded(item.value) or item.value.denominator!=1:
             return no_inputs('remaining','送信待ちと受領を整数の件数で確認できません。',ids)

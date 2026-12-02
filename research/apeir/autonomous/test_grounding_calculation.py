@@ -130,6 +130,15 @@ class GroundedCalculation(unittest.TestCase):
                        '再送で残る保留中の明細は何件？',
                        'remaining',41,('offline-resend:2','offline-resend:3'))
 
+    def test_remainder_asks_and_contiguous_operands(self):
+        for question in ('残件数は何件ですか。','送り残しを算出してください。','残数は？'):
+            with self.subTest(question=question):
+                self.calculate('最初の送信待ちが69件のうち、'
+                               '同じ端末で転送が成功した18件を差し引きます。'+question,
+                               'remaining',51,('offline-resend:2','offline-resend:3'))
+        self.calculate('最初は送信保留が69件のうちサーバーが受領済みの18件があり、残りは何件ですか。',
+                       'remaining',51,('offline-resend:2','offline-resend:3'))
+
     def test_remainder_requires_verified_and_same_scope_receipt(self):
         for shipment in ('31件は送信済みです。','31件は送ったけど受領は未確認です。','入口端末の31件は受領済みです。',
                          '73件が受領済みです。'):

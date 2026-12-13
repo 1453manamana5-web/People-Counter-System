@@ -13,3 +13,6 @@ Firebase Authenticationの匿名端末とFirestoreを使います。Cloud Functi
 4. 最初の管理者だけは、プロジェクト所有者が対象端末のUIDを確認して手動で登録。端末自身は承認や昇格ができません。
 
 本番Firebaseは初期状態で未接続です。無料枠の上限に達すると、記録を確定できない場合は受付操作を止めます。設定方法・検証は [無料Firebaseの手順](docs/firebase-spark.md) を参照してください。
+
+## GitHub Pages
+公開確認版の受付は `people-counter/`、管理は `counter-management/`。ブラウザーの記録だけを使い、Firebaseや別端末への同期はありません。

@@ -9,7 +9,8 @@
     "start": "node server.mjs",
     "test": "node --test tests/local-api.test.mjs",
     "test:browser": "node tests/browser-smoke.mjs",
-    "test:firebase": "firebase emulators:exec --project demo-people-counter-rebuild --only auth,firestore \"node tests/spark-device-smoke.cjs\""
+    "test:firebase": "firebase emulators:exec --project demo-people-counter-rebuild --only auth,firestore \"node tests/spark-device-smoke.cjs\"",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "devDependencies": {
     "firebase": "13.4.0",

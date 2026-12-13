@@ -10,6 +10,7 @@ const err = e => String(e?.code||'').split('/').pop();
 const roles = {admin:'管理者', operator:'受付担当', viewer:'閲覧のみ'};
 let api, user, current, pending, accountKey, lastSync=0, generation=0, approval;
 let approvalContext='';
+let firstPagesView=true;
 function refreshApproval(){
  if(!approval)return;
  const uid=user?.uid??null, role=current?.role??null, visible=Boolean(uid&&role==='admin'&&!$('manage').hidden);
@@ -48,6 +49,10 @@ function stamp(s){
     $('settings').reset();historyTable();
   }
   current=s; healthy=true; lastSync=Date.now(); issue='';
+  if(firstPagesView && api.pagesPreview){
+    firstPagesView=false;
+    if(document.documentElement.dataset.view==='manage'&&s.role==='admin')tab(true);
+  }
   refreshApproval();
   // Keep the existing safety window even when a refresh is still pending.
   clearTimeout(staleTimer);
@@ -467,7 +472,7 @@ async function start(){
     if(!['local','firebase'].includes(api.mode))throw Error('mode');
     const firebase=api.mode==='firebase';
     setInterval(()=>{if(!document.hidden&&user&&!busy&&(!approval||current)){render();sync();}},firebase?12_000:4_000);
-    text('mode',firebase?'Firebase 接続':'練習用 ・ このPCに保存');
+    text('mode',api.pagesPreview?'公開確認版 ・ このブラウザーに保存':firebase?'Firebase 接続':'練習用 ・ このPCに保存');
     $('mode').dataset.live=String(firebase);
     if(api.authMethod==='approved-device'){
       text('login-title','この端末を認証');

@@ -1,4 +1,3 @@
-// Keep null for the default offline, local Windows server.
-// To test Firebase, set a dedicated demo-* project and emulator:true as documented.
-// Only Firebase public web config belongs here, never credentials or service account files.
+// Local by default. Only enable a verified Spark project after testing.
 export const firebaseConnection = null;
+

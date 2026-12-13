@@ -2,15 +2,17 @@ import {firebaseConnection} from './firebase-config.mjs';
 
 // Default local mode uses only this Windows PC's loopback server.
 export const mode=firebaseConnection?'firebase':'local';
+export const authMethod=mode==='firebase'?'approved-device':'local';
 export const queueScope=firebaseConnection
- ? 'firebase:'+String(firebaseConnection.config?.projectId??'unconfigured')+':'+String(firebaseConnection.eventId??'unconfigured')
+ ? 'firebase:'+'spark'+':'+String(firebaseConnection.config?.projectId??'unconfigured')+':'+String(firebaseConnection.eventId??'unconfigured')
  : 'desk';
 const localUser=Object.freeze({uid:'local-workstation',role:'admin'});
 let services;
 function apiError(code,message){
  const err=new Error(message);err.code=code;return err;
 }
-const known=new Set(['state','record','history','control']);
+const known=new Set(['state','record','history','control','deviceStatus','requestDevice','listDevices','decideDevice']);
+const approvalActions=new Set(['deviceStatus','requestDevice','listDevices','decideDevice']);
 function normalize(action,value,input){
  if(!value||typeof value!=='object')throw apiError('bad-response','応答を確認できませんでした。');
  if(action==='record'){
@@ -31,12 +33,12 @@ async function localCall(action,input){
 }
 function validateConnection(x){
  const projectId=x?.config?.projectId;
- if(typeof projectId!=='string'||!/^[a-z][a-z0-9-]{4,62}$/.test(projectId)||!/^[A-Za-z0-9_-]{1,60}$/.test(x?.eventId??''))
+ if(x?.engine!=='spark'||typeof projectId!=='string'||!/^[a-z][a-z0-9-]{4,62}$/.test(projectId)||!/^[A-Za-z0-9_-]{1,60}$/.test(x?.eventId??''))
   throw apiError('failed-precondition','Firebaseの接続設定が未完了です。');
  if(x.emulator===true){
   if(!projectId.startsWith('demo-'))throw apiError('failed-precondition','テスト接続には demo- で始まる専用IDを指定してください。');
- }else if(!projectId.startsWith('people-counter-rebuild-')||x.confirmNewProject!==projectId){
-  throw apiError('failed-precondition','新しい人数カウント専用プロジェクトの確認が必要です。');
+ }else if(projectId!=='people-counter-system-aed75'||x.confirmExistingSparkProject!==projectId){
+  throw apiError('failed-precondition','既存の無料Firebaseへの接続は確認後のみ有効にします。');
  }
  return projectId;
 }
@@ -44,17 +46,17 @@ async function init(){
  const x=firebaseConnection;
  validateConnection(x);
  const base='https://www.gstatic.com/firebasejs/13.4.0/firebase-';
- const [apps,authmod,fnmod]=await Promise.all(['app','auth','functions'].map(n=>import(base+n+'.js')));
- const app=apps.initializeApp(x.config,'people-counter-rebuild');
- const auth=authmod.getAuth(app);
- const functions=fnmod.getFunctions(app,'asia-northeast1');
+ const [apps,authmod]=await Promise.all(['app','auth'].map(n=>import(base+n+'.js')));
+ const sdk=await import(base+'firestore.js');
+ const {createSparkApi}=await import('./spark-firestore.mjs');
+ const app=apps.initializeApp(x.config,'people-counter-spark-v1');
+ const auth=authmod.getAuth(app),db=sdk.getFirestore(app);
  if(x.emulator===true){
   authmod.connectAuthEmulator(auth,'http://127.0.0.1:9099',{disableWarnings:true});
-  fnmod.connectFunctionsEmulator(functions,'127.0.0.1',5001);
+  sdk.connectFirestoreEmulator(db,'127.0.0.1',8080);
  }
- const invoke=fnmod.httpsCallable(functions,'counterApi',{timeout:11000});
  await auth.authStateReady();
- return {auth,authmod,invoke};
+ return {auth,authmod,spark:createSparkApi({sdk,db,auth,eventId:x.eventId})};
 }
 async function firebaseApi(){
  if(!services)services=init().catch(e=>{services=undefined;throw e;});
@@ -64,28 +66,25 @@ export async function session(){
  if(mode==='local')return localUser;
  const {auth}=await firebaseApi();return auth.currentUser?{uid:auth.currentUser.uid,role:null}:null;
 }
-export async function signIn(email,password){
+export async function signIn(){
  if(mode==='local')return localUser;
  const {auth,authmod}=await firebaseApi();
- try{const result=await authmod.signInWithEmailAndPassword(auth,email,password);return {uid:result.user.uid,role:null};}
- catch{throw apiError('unauthenticated','ログインできません。メールアドレスとパスワードを確認してください。');}
+ try{const result=await authmod.signInAnonymously(auth);return {uid:result.user.uid,role:null};}
+ catch{throw apiError('unauthenticated','端末の認証に失敗しました。');}
 }
 export async function signOut(){
  if(mode==='local')return;
- const {auth,authmod}=await firebaseApi();await authmod.signOut(auth);
+ throw apiError('failed-precondition','端末のIDを保持するため、ログアウトせずに画面を閉じてください。');
 }
 export async function call(action,input={}){
  if(!known.has(action))throw apiError('invalid-argument','対応していない操作です。');
+ if(approvalActions.has(action)&&authMethod!=='approved-device')throw apiError('failed-precondition','端末承認は無料Firebaseモードでのみ使用できます。');
  if(mode==='local')return localCall(action,input);
- const {auth,invoke}=await firebaseApi();
- if(!auth.currentUser)throw apiError('unauthenticated','ログインしてください。');
- try{
-  const res=await invoke({action,input,eventId:firebaseConnection.eventId});
-  return normalize(action,res.data,input);
- }catch(e){
-  if(!String(e.code??'').startsWith('functions/'))throw e;
-  const code=e.code.slice('functions/'.length);
-  if(['unavailable','deadline-exceeded','internal','unknown'].includes(code))throw apiError('offline','通信結果を確認できません。同じ記録で確認し直してください。');
-  throw apiError(code,e.message||'操作できませんでした。');
- }
+ const {auth,spark}=await firebaseApi();
+ const uid=auth.currentUser?.uid;
+ if(!uid)throw apiError('unauthenticated','端末を認証してください。');
+ const value=await spark.call(action,input);
+ if(auth.currentUser?.uid!==uid)throw apiError('unauthenticated','端末の認証状態が変わりました。');
+ return normalize(action,value,input);
 }
+

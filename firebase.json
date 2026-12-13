@@ -1,19 +1,6 @@
 {
-  "functions": {
-    "source": "functions",
-    "runtime": "nodejs22",
-    "ignore": [
-      "node_modules",
-      ".git",
-      "*.test.cjs",
-      "README.md",
-      "*.log",
-      "*.local",
-      "seed-emulator.cjs"
-    ]
-  },
   "firestore": {
-    "rules": "firestore.rules"
+    "rules": "firestore.spark.rules"
   },
   "emulators": {
     "auth": {
@@ -23,10 +10,6 @@
     "firestore": {
       "host": "127.0.0.1",
       "port": 8080
-    },
-    "functions": {
-      "host": "127.0.0.1",
-      "port": 5001
     },
     "ui": {
       "enabled": true,

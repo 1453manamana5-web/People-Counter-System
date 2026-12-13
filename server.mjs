@@ -137,7 +137,7 @@ function dispatch(data) {
 const files=new Map([
   ['/','index.html'],['/index.html','index.html'],['/style.css','style.css'],
   ['/api.mjs','api.mjs'],['/app.mjs','app.mjs'],['/config.mjs','config.mjs'],
-  ['/firebase-config.mjs','firebase-config.mjs'],['/favicon.svg','favicon.svg']
+  ['/firebase-config.mjs','firebase-config.mjs'],['/spark-firestore.mjs','spark-firestore.mjs'],['/device-approval.mjs','device-approval.mjs'],['/device-approval.css','device-approval.css'],['/favicon.svg','favicon.svg']
 ]);
 const contentTypes={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',mjs:'text/javascript; charset=utf-8',svg:'image/svg+xml'};
 const bodyLimit=8192;
@@ -198,3 +198,4 @@ server.listen(Number(rawPort),'127.0.0.1',()=>console.log('http://127.0.0.1:'+se
 function stop(){server.close(()=>db.close());}
 process.once('SIGINT',stop);
 process.once('SIGTERM',stop);
+

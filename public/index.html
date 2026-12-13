@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#13283f">
   <title>人数カウント｜受付</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./device-approval.css">
 </head>
 <body>
   <a class="skip" href="#main">受付内容へ</a>
@@ -41,13 +42,14 @@
     </header>
     <div id="startup" class="panel" role="status">集計を読み込んでいます…</div>
     <form id="login" class="panel" hidden>
-      <h2>会場にログイン</h2>
-      <p>受付担当のアカウントを入力してください。</p>
-      <label>メールアドレス<input name="email" type="email" autocomplete="username" required></label>
-      <label>パスワード<input name="password" type="password" autocomplete="current-password" required></label>
+      <h2 id="login-title">会場にログイン</h2>
+      <p id="login-help">受付担当のアカウントを入力してください。</p>
+      <label id="email-label">メールアドレス<input name="email" type="email" autocomplete="username" required></label>
+      <label id="pass-label">パスワード<input name="password" type="password" autocomplete="current-password" required></label>
       <button class="primary" type="submit">ログイン</button>
       <p id="login-error" role="alert"></p>
     </form>
+    <section id="device-auth" class="panel" hidden aria-label="端末申請"></section>
     <div id="workspace" hidden>
       <section class="summary panel" aria-labelledby="occupancy-heading">
         <div class="occupancy">
@@ -106,6 +108,7 @@
             <div class="save-line"><small id="capacity-hint">0人なら定員なし</small><button class="primary" id="save" disabled>設定を保存</button></div>
           </form>
         </div>
+        <section id="approval-panel" class="panel" hidden aria-label="端末承認"></section>
       </section>
       <div id="feedback" class="feedback" data-state="neutral">
         <span id="notice" role="status" aria-live="polite" aria-atomic="true">確認中です。</span>

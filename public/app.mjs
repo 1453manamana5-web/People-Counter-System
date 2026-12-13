@@ -8,10 +8,28 @@ const labels = {'in':'入場',out:'退場',undo:'取消','undo-in':'入場取消
 const text = (id,v) => {if($(id).textContent!==v) $(id).textContent=v;};
 const err = e => String(e?.code||'').split('/').pop();
 const roles = {admin:'管理者', operator:'受付担当', viewer:'閲覧のみ'};
-let api, user, current, pending, accountKey, lastSync=0, generation=0;
+let api, user, current, pending, accountKey, lastSync=0, generation=0, approval;
+let approvalContext='';
+function refreshApproval(){
+ if(!approval)return;
+ const uid=user?.uid??null, role=current?.role??null, visible=Boolean(uid&&role==='admin'&&!$('manage').hidden);
+ const key=JSON.stringify([uid,role,visible]);
+ if(key===approvalContext)return;
+ approvalContext=key;
+ if(!uid){approval.clear();return;}
+ Promise.resolve(approval.refresh({uid,role,visible})).catch(()=>{});
+}
 let healthy=false, storageOK=true, busy=false, refreshing=false, issue='', page=0;
 let items=[], truncated=false, historySeq=0, historyRevision=-1, historyOK=false, editing=false;
-const pageSize=15;
+const pageSize=15, staleAfter=20_000;
+let staleTimer, historyFetching=-1, historyView=0, exporting=false;
+function stale(){return Date.now()-lastSync>=staleAfter;}
+function historyVisible(){
+  return Boolean(user&&current?.role==='admin'&&!document.hidden&&!$('manage').hidden&&!$('history').hidden);
+}
+function exportReady(){
+  return historyVisible()&&available()&&!exporting&&historyOK&&items.length>0&&historyRevision===current.event.revision;
+}
 function tell(message,state='neutral',retry=''){
   text('notice',message);
   $('feedback').dataset.state=state;
@@ -26,10 +44,14 @@ function stamp(s){
       ||e.inside!==e.entries-e.exits||!['open','closed'].includes(e.status)) throw Error('state');
   if(current && e.revision<current.event.revision)return false;
   if(s.role!=='admin'&&current?.role==='admin'){
-    ++historySeq;items=[];historyOK=false;historyRevision=-1;editing=false;page=0;
+    ++historySeq;historyFetching=-1;items=[];historyOK=false;historyRevision=-1;editing=false;page=0;
     $('settings').reset();historyTable();
   }
   current=s; healthy=true; lastSync=Date.now(); issue='';
+  refreshApproval();
+  // Keep the existing safety window even when a refresh is still pending.
+  clearTimeout(staleTimer);
+  staleTimer=setTimeout(()=>{if(user&&healthy&&stale())render();},staleAfter+1);
   return true;
 }
 function getPending(){
@@ -53,7 +75,7 @@ function removePending(id){
 }
 function available(){
   return Boolean(user&&healthy&&current&&!issue&&storageOK&&!busy&&!pending&&navigator.onLine
-    &&Date.now()-lastSync<20000);
+    &&!stale());
 }
 function canRecord(){
   return available()&&current.event.status==='open'&&['admin','operator'].includes(current.role);
@@ -63,12 +85,15 @@ function gate(label,type=''){
 }
 function tab(admin=false){
   admin=Boolean(admin&&current?.role==='admin');
+  if(!admin){++historySeq;++historyView;historyFetching=-1;}
   $('desk').hidden=admin;$('manage').hidden=$('history').hidden=!admin;
   for(const [id,on] of [['desk-tab',!admin],['admin-tab',admin]]){
     if(on)$(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');
   }
   document.title='人数カウント｜'+(admin?'管理':'受付');
-  if(admin&&(!historyOK||historyRevision!==current.event.revision))loadHistory();
+  refreshApproval();
+  if(admin)refreshHistoryIfNeeded();
+  $('export').disabled=!exportReady();
 }
 function refreshMessage(){
   if(!storageOK){tell('この端末に保存できません。受付を止め、ブラウザの保存設定を確認してください。','warn','再確認');return;}
@@ -86,11 +111,12 @@ function refreshMessage(){
   else tell('会場全体の集計を表示しています。');
 }
 function render(){
+  refreshApproval();
   const e=current?.event, admin=current?.role==='admin', ok=canRecord(), latest=current?.latest;
   $('workspace').hidden=!user;
   $('nav').hidden=!user;
   $('admin-tab').hidden=!admin;
-  $('logout').hidden=!user||api?.mode!=='firebase';
+  $('logout').hidden=!user||api?.mode!=='firebase'||api.authMethod==='approved-device';
   $('logout').disabled=busy;
   text('role',roles[current?.role]||'');
   if(!user){
@@ -103,6 +129,7 @@ function render(){
   if(!admin&&!$('manage').hidden)tab(false);
   text('venue',e?.name||'会場を確認中');
   if(!healthy||!e)gate(issue?'集計未確認':'確認中',issue?'error':'');
+  else if(stale())gate('集計を再確認中','error');
   else if(!storageOK)gate('保存不可','error');
   else if(pending)gate(busy?'記録中':'未確認あり',busy?'':'error');
   else gate(e.status==='open'?'受付中':'受付終了',e.status);
@@ -121,7 +148,7 @@ function render(){
   text('last',latest?clock(latest.at)+'　'+labels[latest.kind]+' '+latest.amount+'人':e?'取り消せる記録はありません':'確認中');
   text('undo',latest?labels[latest.kind]+'を取り消す':'取り消す');
   let hint='間違えたら、下のボタンで直前の記録を取り消せます。';
-  if(!e||!healthy)hint='人数が確認できるまで受付を停止しています。';
+  if(!e||!healthy||stale())hint='人数が確認できるまで受付を停止しています。';
   else if(pending||busy)hint='確認が済むまで次の記録をお待ちください。';
   else if(!storageOK)hint='端末の保存設定を確認してください。';
   else if(e.status==='closed')hint='受付終了中は入退場を記録できません。';
@@ -140,13 +167,13 @@ function render(){
   }
   $('retry').disabled=busy||refreshing;
   renderRecent();
-  $('export').disabled=!admin||!historyOK||!items.length||!healthy||historyRevision!==e?.revision;
+  $('export').disabled=!exportReady();
 }
 function renderRecent(){
-  const admin=current?.role==='admin';
-  const rows=admin?(historyOK?items.slice(0,5):[]):(current?.latest?[current.latest]:[]);
-  text('recent-heading',admin?'直近の記録':'自分の記録');
-  text('recent-scope',admin?'会場全体の最新5件':'このアカウントで取り消せる直前の1件');
+  // Reception needs only this account's latest undoable action, not the venue ledger.
+  const rows=current?.latest?[current.latest]:[];
+  text('recent-heading','自分の記録');
+  text('recent-scope','このアカウントで取り消せる直前の1件');
   const nodes=rows.map(op=>{
     const li=document.createElement('li'), t=document.createElement('time'), label=document.createElement('span');
     t.textContent=clock(op.at);label.textContent=(labels[op.kind]||'記録')+' '+number(op.amount)+'人';label.dataset.kind=op.kind;
@@ -154,7 +181,7 @@ function renderRecent(){
   });
   if(!nodes.length){
     const li=document.createElement('li');li.className='empty';
-    li.textContent=!current?'集計を確認中':admin&&!historyOK?(historyRevision===-2?'履歴を取得できません':'履歴を確認中'):admin?'まだ記録がありません':'取り消せる記録はありません';
+    li.textContent=!current?'集計を確認中':'取り消せる記録はありません';
     nodes.push(li);
   }
   $('recent').replaceChildren(...nodes);
@@ -181,34 +208,47 @@ function deadline(task,ms=10500){
     timer=setTimeout(()=>reject(Object.assign(Error('timeout'),{code:'offline'})),ms);
   })]).finally(()=>clearTimeout(timer));
 }
+function refreshHistoryIfNeeded(){
+  if(!historyVisible()||exporting||!healthy||stale())return;
+  const revision=current.event.revision;
+  if(historyFetching!==revision&&(!historyOK||historyRevision!==revision))void loadHistory();
+}
 async function loadHistory(){
-  if(current?.role!=='admin'||!healthy)return;
+  if(!historyVisible()||!healthy||stale()||!navigator.onLine)return false;
   const request=++historySeq, revision=current.event.revision, gen=generation;
+  historyFetching=revision;
+  const valid=()=>gen===generation&&request===historySeq&&historyVisible()&&healthy&&
+    !stale()&&current.event.revision===revision;
   try{
     const result=await deadline(api.call('history'));
-    if(gen!==generation||request!==historySeq||current?.role!=='admin'||current.event.revision!==revision)return;
+    if(!valid())return false;
     if(!Array.isArray(result.items))throw Error('history');
     items=result.items.slice().sort((a,b)=>b.at-a.at);
     truncated=!!result.truncated;historyRevision=revision;historyOK=true;
-  }catch{
-    if(gen!==generation||request!==historySeq)return;
-    items=[];historyOK=false;historyRevision=-2;
+    historyTable();return true;
+  }catch(e){
+    if(!valid())return false;
+    if(['permission-denied','unauthenticated'].includes(err(e))){freeze(e);return false;}
+    items=[];historyOK=false;historyRevision=-2;historyTable();return false;
+  }finally{
+    if(request===historySeq){
+      historyFetching=-1;
+      $('export').disabled=!exportReady();
+    }
   }
-  historyTable();renderRecent();
-  $('export').disabled=!historyOK||!items.length||!healthy;
 }
 function freeze(e){
   healthy=false;
   const reason=err(e);
   if(reason==='permission-denied'||reason==='unauthenticated'){
-    current=null;items=[];historyOK=false;historyRevision=-1;historySeq++;lastSync=0;
+    current=null;items=[];historyOK=false;historyRevision=-1;historySeq++;historyFetching=-1;lastSync=0;
     issue='この会場の権限を確認できません。ログインし直すか、管理者に連絡してください。';
     historyTable();
   }else issue='集計を確認できません。接続を確認し、再取得してください。';
   render();refreshMessage();
 }
 async function sync(recover=false){
-  if(!user||refreshing||busy)return;
+  if(!user||refreshing||busy||exporting)return;
   const gen=generation;
   const reset=!healthy||!storageOK||!!issue||recover;
   refreshing=true;
@@ -225,12 +265,13 @@ async function sync(recover=false){
     const previousStatus=current?.event.status, previousRole=current?.role;
     stamp(state);
     if(reset||pending||!storageOK||previousStatus!==current?.event.status||previousRole!==current?.role)refreshMessage();
-    if(current?.role==='admin'&&historyRevision!==current.event.revision)loadHistory();
+    refreshHistoryIfNeeded();
   }catch(e){if(gen===generation&&!busy)freeze(e);}
   finally{if(gen===generation){refreshing=false;render();}}
   if(gen===generation&&recover&&pending&&healthy&&storageOK)sendRecord(null);
 }
 function authSession(identity){
+  clearTimeout(staleTimer);historyFetching=-1;exporting=false;
   ++generation; ++historySeq; current=null; user=identity; pending=null; busy=false; refreshing=false;
   items=[]; historyOK=false; historyRevision=-1; editing=false; page=0; lastSync=0;
   healthy=false; storageOK=true; issue='';
@@ -240,6 +281,7 @@ function authSession(identity){
   if($('confirm').open)$('confirm').close('cancel');
   text('venue',user?'会場を確認中':'受付にログイン');text('clock','');
   gate(user?'確認中':'未ログイン');tab(false);historyTable();render();
+  refreshApproval();
   if(user){tell('集計を読み込んでいます…');sync(true);}
 }
 function ask(title,detail,confirmText){
@@ -298,7 +340,7 @@ async function sendRecord(kind){
         if(!removePending(op.id)||pending){refreshMessage();return;}
         const action=op.kind==='undo'?'直前の記録を取り消しました':labels[op.kind]+' '+op.amount+'人を記録しました';
         tell(action+'。現在 '+number(current.event.inside)+'人です。','ok');
-        if(current.role==='admin')loadHistory();
+        refreshHistoryIfNeeded();
       }catch(e){
         if(gen!==generation)return;
         if(['failed-precondition','invalid-argument','out-of-range'].includes(err(e))){
@@ -333,7 +375,7 @@ async function control(input,success){
       if(!storageOK||pending){refreshMessage();return;}
       const result=await deadline(api.call('control',input),12500);
       stamp(result);editing=false;tell(success,'ok');
-      if(current.role==='admin')loadHistory();
+      refreshHistoryIfNeeded();
     });
   }catch(e){
     if(err(e)==='invalid-argument')tell('会場名と定員を確認してください。変更は保存されていません。','warn');
@@ -361,8 +403,28 @@ $('control').onclick=async()=>{
 };
 $('previous').onclick=()=>{page=Math.max(0,page-1);historyTable();};
 $('next').onclick=()=>{page++;historyTable();};
-$('export').onclick=()=>{
-  if(!healthy||current?.role!=='admin'||!historyOK||historyRevision!==current.event.revision||!items.length)return;
+$('export').onclick=async()=>{
+  if(!exportReady())return;
+  const gen=generation, view=historyView;
+  const active=()=>gen===generation&&view===historyView&&historyVisible();
+  exporting=true;render();
+  try{
+    // Recheck the signed-in user and the server snapshot at the point of export.
+    if(api.mode==='firebase'){
+      const identity=await deadline(api.session());
+      if(!active())return;
+      if(identity?.uid!==user.uid){authSession(identity||null);return;}
+    }
+    const state=await deadline(api.call('state'));
+    if(!active())return;
+    if(!stamp(state)||!active()||!available())return;
+    if(!await loadHistory()||!active()||!available()||!historyOK||
+       historyRevision!==current.event.revision||!items.length)return;
+    saveCsv();
+  }catch(e){if(active())freeze(e);}
+  finally{if(gen===generation){exporting=false;render();}}
+};
+function saveCsv(){
   const lines=['日時（日本時間）,操作,人数,操作後の在場者'];
   for(const op of items){
     const digits=n=>Number.isSafeInteger(n)&&n>=0?String(n):'';
@@ -372,13 +434,13 @@ $('export').onclick=()=>{
   const a=document.createElement('a');a.href=url;a.download='人数カウント_'+date(Date.now()).replaceAll('/','')+'.csv';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);
   tell((truncated?'最新':'')+number(items.length)+'件のCSV保存を開始しました。','ok');
-};
+}
 $('login').onsubmit=async e=>{
   e.preventDefault();const form=e.currentTarget, button=form.querySelector('button');
   if(button.disabled)return;
   const data=new FormData(form);button.disabled=true;text('login-error','ログイン中です…');
   try{authSession(await api.signIn(String(data.get('email')).trim(),data.get('password')));}
-  catch{text('login-error','ログインできません。接続とメールアドレス、パスワードを確認してください。');}
+  catch{text('login-error',api.authMethod==='approved-device'?'端末を認証できませんでした。接続を確認してください。':'ログインできません。接続とメールアドレス、パスワードを確認してください。');}
   finally{button.disabled=false;}
 };
 $('logout').onclick=async()=>{
@@ -397,14 +459,26 @@ window.addEventListener('storage',e=>{
 window.addEventListener('offline',()=>{if(user)freeze(Error('offline'));});
 window.addEventListener('online',()=>sync(true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();sync();}});
-setInterval(()=>{if(!document.hidden&&user&&!busy){render();sync();}},4000);
+// Only active screens poll. Reconnect, focus and successful user actions still
+// refresh immediately; a slow call never extends the write-safety window.
 async function start(){
   try{
     api=await import('./api.mjs');
     if(!['local','firebase'].includes(api.mode))throw Error('mode');
     const firebase=api.mode==='firebase';
+    setInterval(()=>{if(!document.hidden&&user&&!busy&&(!approval||current)){render();sync();}},firebase?12_000:4_000);
     text('mode',firebase?'Firebase 接続':'練習用 ・ このPCに保存');
     $('mode').dataset.live=String(firebase);
+    if(api.authMethod==='approved-device'){
+      text('login-title','この端末を認証');
+      text('login-help','まずこの端末を登録し、会場の管理者に利用を申請します。承認後に受付を使えます。');
+      const {createDeviceApproval}=await import('./device-approval.mjs');
+      approval=createDeviceApproval({api,host:$('approval-panel'),banner:$('device-auth'),onChanged:()=>sync(true)});
+      for(const k of ['email-label','pass-label']) {
+        $(k).hidden=true; $(k).querySelector('input').required=false;
+      }
+      $('login').querySelector('button').textContent='この端末で続ける';
+    }
     authSession(await deadline(api.session(),18000));
   }catch{
     gate('接続できません','error');
@@ -414,3 +488,4 @@ async function start(){
   }
 }
 start();
+

@@ -1,0 +1,180 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Spark counter: approval is scoped to this session and this anonymous UID.
+    // Only a trusted project owner may seed the first approved admin document.
+    // Other collections never confer access here.
+    match /rebuildSessions/{eventId} {
+      function rbSessionId() {
+        return eventId.matches('^[a-zA-Z0-9_-]{1,64}$')
+          && !eventId.matches('^__.*__$');
+      }
+      function rbAnonymous() {
+        return request.auth != null
+          && request.auth.token.firebase.sign_in_provider == 'anonymous';
+      }
+      function rbDevicePath(uid) {
+        return /databases/$(database)/documents/rebuildSessions/$(eventId)/devices/$(uid);
+      }
+      function rbHasRole(grant, roles) {
+        return grant.uid == request.auth.uid && grant.status == 'approved'
+          && grant.role in roles;
+      }
+      function rbGranted(roles) {
+        return rbAnonymous() && exists(rbDevicePath(request.auth.uid))
+          && rbHasRole(get(rbDevicePath(request.auth.uid)).data, roles);
+      }
+      function rbAdmin() {
+        return rbGranted(['admin']);
+      }
+      function rbOperator() {
+        return rbGranted(['admin','operator']);
+      }
+      function rbReader() {
+        return rbGranted(['admin','operator','viewer']);
+      }
+      function rbUuid(id) {
+        return id is string
+          && id.matches('^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$');
+      }
+      function rbSessionPath() {
+        return /databases/$(database)/documents/rebuildSessions/$(eventId);
+      }
+      function rbOperationPath(id) {
+        return /databases/$(database)/documents/rebuildSessions/$(eventId)/operations/$(id);
+      }
+      function rbNatural(n) {
+        return n is int && n >= 0 && n <= 9007199254740991;
+      }
+      function rbShape(s) {
+        let fields = ['name','capacity','status','entries','exits','inside','revision','lastId'];
+        return s.keys().hasOnly(fields) && s.keys().hasAll(fields)
+          && s.name is string && s.name.size() <= 80 && s.name.trim().size() > 0
+          && s.name.matches('^[^\\x00-\\x1f\\x7f]+$')
+          && s.capacity is int && s.capacity >= 0 && s.capacity <= 1000000
+          && s.status in ['open','closed']
+          && rbNatural(s.entries) && rbNatural(s.exits) && rbNatural(s.inside)
+          && s.inside == s.entries - s.exits && rbNatural(s.revision)
+          && (s.lastId == null || rbUuid(s.lastId));
+      }
+      function rbBootstrap(s) {
+        return rbShape(s) && s.revision == 0 && s.lastId == null
+          && s.entries == 0 && s.exits == 0 && s.inside == 0;
+      }
+      function rbControl(before, after) {
+        return before.entries == after.entries && before.exits == after.exits
+          && before.inside == after.inside && before.lastId == after.lastId
+          && (before.name != after.name || before.capacity != after.capacity
+              || before.status != after.status);
+      }
+      function rbFields(op, after) {
+        let fields = ['uid','id','kind','amount','parent','at','inside','revision'];
+        return op.keys().hasOnly(fields) && op.keys().hasAll(fields)
+          && op.id == after.lastId && op.uid == request.auth.uid
+          && op.kind in ['in','out','undo']
+          && op.amount is int && op.amount >= 1 && op.amount <= 50
+          && op.at is timestamp && op.at == request.time
+          && op.revision is int && op.revision == after.revision
+          && op.inside is int && op.inside == after.inside;
+      }
+      function rbDelta(before, after, kind, delta) {
+        return (kind == 'in' && after.entries == before.entries + delta
+                  && after.exits == before.exits)
+          || (kind == 'out' && after.exits == before.exits + delta
+                  && after.entries == before.entries);
+      }
+      // Only the most recent global crossing by this same approved UID can be
+      // undone. Settings may change between that crossing and its cancellation.
+      function rbReverse(before, after, op) {
+        let original = get(rbOperationPath(before.lastId)).data;
+        return original.id == before.lastId && original.uid == request.auth.uid
+          && original.kind in ['in','out'] && original.amount == op.amount
+          && rbDelta(before, after, original.kind, 0 - op.amount);
+      }
+      function rbMovement(before, after, op) {
+        return rbFields(op, after)
+          && ((op.kind in ['in','out'] && op.parent == null
+                 && rbDelta(before, after, op.kind, op.amount))
+            || (op.kind == 'undo' && rbUuid(before.lastId)
+                 && op.parent == before.lastId && rbReverse(before, after, op)));
+      }
+      // Require a new operation to land in the very same atomic commit.
+      function rbCount(before, after) {
+        return before.status == 'open' && after.status == 'open'
+          && before.name == after.name && before.capacity == after.capacity
+          && rbUuid(after.lastId) && after.lastId != before.lastId
+          && !exists(rbOperationPath(after.lastId))
+          && rbMovement(before, after, getAfter(rbOperationPath(after.lastId)).data);
+      }
+      function rbChange(before, after) {
+        return rbShape(before) && rbShape(after)
+          && after.revision == before.revision + 1
+          && (after.lastId == before.lastId
+                ? (rbAdmin() && rbControl(before, after))
+                : (rbOperator() && rbCount(before, after)));
+      }
+      allow get: if rbSessionId() && rbReader();
+      allow create: if rbSessionId() && rbAdmin()
+                    && rbBootstrap(request.resource.data);
+      allow update: if rbSessionId() && rbChange(resource.data, request.resource.data);
+      allow list, delete: if false;
+
+      match /devices/{deviceUid} {
+        function rbDeviceShape(device) {
+          let keys = ['uid','label','role','status','requestedAt','decidedAt','decidedBy'];
+          return device.keys().hasAll(keys) && device.keys().hasOnly(keys)
+            && device.uid == deviceUid && device.label is string
+            && device.label.size() <= 50 && device.label.trim().size() > 0
+            && device.label.matches('^[^\\x00-\\x1f\\x7f]+$')
+            && device.requestedAt is timestamp;
+        }
+        function rbApply(device) {
+          return rbDeviceShape(device) && device.status == 'pending'
+            && device.role == 'none' && device.requestedAt == request.time
+            && device.decidedAt == null && device.decidedBy == null;
+        }
+        function rbDecide(oldDevice, newDevice) {
+          return rbDeviceShape(oldDevice) && rbDeviceShape(newDevice)
+            && oldDevice.role in ['none','operator','viewer']
+            && oldDevice.status in ['pending','approved','revoked']
+            && newDevice.uid == oldDevice.uid && newDevice.label == oldDevice.label
+            && newDevice.requestedAt == oldDevice.requestedAt
+            && newDevice.decidedBy == request.auth.uid
+            && newDevice.decidedAt is timestamp && newDevice.decidedAt == request.time
+            && ((newDevice.status == 'approved' && newDevice.role in ['operator','viewer'])
+              || (newDevice.status == 'revoked' && newDevice.role == 'none'));
+        }
+        // Exact self-get is allowed before applying and after revocation.
+        allow get: if rbSessionId() && rbAnonymous()
+                   && (request.auth.uid == deviceUid || rbAdmin());
+        allow list: if rbSessionId() && rbAdmin() && request.query.limit is int
+                    && request.query.limit >= 1 && request.query.limit <= 50;
+        allow create: if rbSessionId() && rbAnonymous() && request.auth.uid == deviceUid
+                      && exists(rbSessionPath()) && rbApply(request.resource.data);
+        allow update: if rbSessionId() && rbAdmin() && request.auth.uid != deviceUid
+                      && rbDecide(resource.data, request.resource.data);
+        allow delete: if false;
+      }
+
+      match /operations/{id} {
+        function rbPaired() {
+          let before = get(rbSessionPath()).data;
+          let after = getAfter(rbSessionPath()).data;
+          return before.status == 'open' && after.status == 'open'
+            && before.lastId != id && after.lastId == id
+            && after.revision == before.revision + 1
+            && rbFields(request.resource.data, after);
+        }
+        // Allow exact ID lookups, including missing documents during retry.
+        allow get: if rbSessionId() && rbUuid(id) && rbOperator();
+        allow list: if rbSessionId() && rbAdmin()
+                    && request.query.limit is int
+                    && request.query.limit >= 1 && request.query.limit <= 100;
+        allow create: if rbSessionId() && rbUuid(id) && rbOperator()
+                      && rbPaired();
+        allow update, delete: if false;
+      }
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

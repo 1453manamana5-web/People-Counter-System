@@ -1,0 +1,66 @@
+.device-approval {
+  --device-line:var(--line,#dbe2e6);
+  --device-muted:var(--mute,#526477);
+  margin:14px 0; min-width:0; font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.device-approval:not(.panel) { padding:18px; border:1px solid var(--device-line); border-radius:12px; background:white }
+.device-approval [hidden], .device-approval[hidden] { display:none!important }
+.device-approval .da-heading, .device-approval .da-current, .device-approval .da-meta,
+.device-approval .da-actions, .device-approval .da-apply, .device-approval .da-confirm {
+  display:flex; align-items:center; gap:9px; flex-wrap:wrap;
+}
+.device-approval .da-heading { justify-content:space-between }
+.device-approval .da-heading h2 { font-size:1.04rem; margin:0 }
+.device-approval .da-heading button { margin-left:auto }
+.device-approval button, .device-approval select, .device-approval input {
+  font:inherit; min-height:44px; border-radius:8px; box-sizing:border-box;
+}
+.device-approval button, .device-approval select { padding:8px 12px; font-size:.86rem; line-height:1.35; font-weight:650 }
+.device-approval select { min-width:100px; color:var(--ink,#142941); border:1px solid #afbfcd; background:#fff; cursor:pointer }
+.device-approval .da-help, .device-approval .da-guide, .device-approval .da-empty {
+  font-size:.84rem; margin:5px 0 8px; line-height:1.6; color:var(--device-muted)
+}
+.device-approval .da-notice { border-left:3px solid #488379; padding:5px 9px; margin:9px 0 12px; color:#1e6555; background:#eef8f4; font-size:.84rem }
+.device-approval .da-notice[data-error=true] { color:#853813; border-color:#bb5724; background:#fff0e3 }
+.device-approval .da-apply { gap:12px; align-items:baseline; margin:12px 0 7px }
+.device-approval .da-apply label { display:grid; gap:5px; min-width:0; flex:1 1 230px; font-size:.86rem; font-weight:660 }
+.device-approval .da-apply input { font-size:1rem; min-width:0; width:100%; color:var(--ink,#142941); border:1px solid #acbcca; padding:8px 11px }
+.device-approval .da-apply small { color:var(--device-muted); font-size:.77rem; font-weight:500 }
+.device-approval .da-apply button { align-self:center }
+.device-approval .da-code, .device-approval .da-meta { color:var(--device-muted); font-size:.78rem }
+.device-approval .da-code code { color:var(--ink,#142941); background:#ecf0f3; padding:2px 5px; letter-spacing:.05em; font-size:.86rem; border-radius:4px }
+.device-approval .da-support { color:var(--device-muted); font-size:.8rem; margin-top:10px }
+.device-approval .da-support summary { cursor:pointer; padding:9px 0 }
+.device-approval .da-current { padding:6px 0 }
+.device-approval .da-label { display:block; font-size:.96rem; overflow-wrap:anywhere; color:var(--ink,#142941) }
+.device-approval .da-list { list-style:none; margin:10px 0 0; padding:0; max-height:min(62vh,36rem); overflow:auto; overscroll-behavior:contain }
+.device-approval .da-row {
+  display:grid; align-items:center; grid-template-columns:minmax(0,1fr) auto minmax(0,auto);
+  gap:10px 14px; padding:14px 4px; border-top:1px solid var(--device-line)
+}
+.device-approval .da-meta { margin-top:4px; gap:4px 9px }
+.device-approval .da-state, .device-approval .da-protected { font-weight:660; font-size:.8rem; white-space:nowrap }
+.device-approval .da-state { display:inline-block; padding:3px 9px; border-radius:5px; color:#505f70; background:#e8edf1 }
+.device-approval .da-state[data-status=approved] { background:#dcf1e6; color:#0d624d }
+.device-approval .da-state[data-status=pending] { background:#fdf0dc; color:#82481c }
+.device-approval .da-actions { justify-content:flex-end; gap:7px }
+.device-approval .da-stop { color:#8c391b; border-color:#ddad91 }
+.device-approval .da-confirm { grid-column:1/-1; justify-content:flex-end; background:#fff6ee; padding:12px; border-radius:8px }
+.device-approval .da-confirm p { flex:1 1 220px; color:#733a20; margin:0 }
+.device-approval .da-danger { background:#983e22; color:#fff; border:1px solid #8d3418 }
+.device-approval .da-body[inert] { opacity:.68 }
+.device-approval :focus-visible { outline:3px solid #367bdc; outline-offset:2px }
+@media (max-width:900px) {
+  .device-approval .da-row { grid-template-columns:minmax(0,1fr) auto; gap:9px }
+  .device-approval .da-actions { grid-column:1/-1; justify-content:flex-start }
+  .device-approval .da-actions select { flex:1 1 100px; max-width:190px }
+}
+@media (max-width:490px) {
+  .device-approval:not(.panel) { padding:13px }
+  .device-approval .da-apply button { width:100% }
+  .device-approval .da-heading h2 { font-size:.95rem }
+  .device-approval .da-actions button, .device-approval select, .device-approval .da-heading button { font-size:.79rem; padding:7px 9px }
+  .device-approval .da-confirm p { flex-basis:100% }
+  .device-approval .da-list { max-height:none }
+}

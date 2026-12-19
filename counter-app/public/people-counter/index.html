@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#132f5b">
+<meta name="description" content="交通研究部 人数計測アプリ。映像は保存・送信しません。">
+<title>人数計測 | 交通研究部</title>
+<link rel="stylesheet" href="./style.css?v=23">
+</head>
+<body>
+<div class="shell station-shell" data-paired="false">
+<header class="topbar"><div class="brand"><span class="brand-icon" aria-hidden="true"><i></i><i></i><i></i></span><div><div class="brand-title">人数計測</div><div class="brand-subtitle">交通研究部</div></div></div><span id="stationRoleBadge" class="role-badge">未設定</span></header>
+<nav id="stationNav" hidden class="station-nav" aria-label="画面切替">
+<button type="button" data-go="capture" aria-current="page">計測</button>
+<button type="button" data-go="setup">端末設定</button>
+<button type="button" data-go="adjust">認識調整</button>
+<button type="button" data-go="records">記録</button>
+</nav>
+<main class="station-main">
+<div id="stationStatus" class="station-status" aria-label="端末の状態"><p id="ledgerState" role="status" hidden></p><p id="stationCameraState" hidden></p><p id="message" hidden class="message" role="alert">初回はAIモデルの読込にインターネット接続が必要です。Safariでカメラの使用を許可してください。</p><p id="ledgerError" role="alert" class="message error"></p></div>
+<section id="pairingIntro" class="pairing-intro"><h1 id="pairingTitle">受付端末を接続</h1><p id="pairingHint" role="status">開催日と端末名を確認して申請してください。</p></section>
+<div class="station-workspace" id="stationWorkspace">
+<section class="card count-card" data-screen="capture" hidden>
+  <div class="section-head"><h1 id="stationCountLabel">端末内の試験回数</h1><span class="local-pill" id="stationCountMode">未設定</span></div>
+  <div class="count-number"><span id="stationCount">0</span><small>人</small></div>
+  <p class="hint" id="stationCountNote">未接続の試験セッションの回数です。</p>
+  <div class="count-foot"><span>端末の最新記録</span><strong id="latest">まだありません</strong></div>
+  <p id="stationEventTotals" class="station-event-totals"></p>
+</section>
+<div class="card capture-card" data-screen="capture adjust" hidden>
+            <div class="section-head">
+              <h2>カメラ映像</h2>
+              <span id="status" class="state" role="status" aria-live="polite">待機中</span>
+            </div>
+            <div class="camera-actions capture-actions">
+              <button type="button" id="startButton" class="button primary" disabled>計測を開始</button>
+              <button type="button" id="stopButton" class="button secondary" disabled>計測を停止</button>
+            </div>
+            <div id="cameraFrame" class="camera-frame">
+              <video id="video" autoplay playsinline muted aria-label="計測カメラ"></video>
+              <canvas id="overlay" aria-hidden="true"></canvas>
+              <div id="placeholder" class="placeholder">
+                <div class="placeholder-symbol" aria-hidden="true"></div>
+                <strong>カメラが停止しています</strong>
+                <span>「計測を開始」を押してください</span>
+              </div>
+            </div>
+            <p class="hint">黄色：選択した確認範囲を満たした人物 ／ 灰色：候補（人数に含めません）</p>
+            <details id="trackingDetails"><summary>映像上の追跡診断</summary>
+            <span id="tracking" class="tracking" role="status">検出待ち</span>
+            <span id="fps" class="fps">検出速度 —</span>
+            <label><input id="showTracking" type="checkbox"> 検証用の追跡ID・軌跡と判定理由を表示</label>
+            <div id="diagnostics" class="hint diagnostics"></div>
+            <p id="lastPassage" class="hint"></p>
+            </details>
+            
+            
+          </div>
+<section class="card station-quick" data-screen="capture" hidden><h2>接続状態</h2><p id="stationApproval">未設定</p><p id="stationControl"></p><button type="button" class="button secondary" data-go="setup">接続を確認</button></section>
+<section class="station-panel" data-screen="setup">
+<div id="stationSetupHeading" class="page-heading" hidden><h1>端末設定</h1><p>開催日・役割の変更と接続の確認。</p></div>
+<section class="card config-card" id="pairFormCard"><h2 id="pairFormTitle">接続先を設定</h2><p id="pairLinkSummary" class="hint" hidden></p><form id="ledgerSetup">
+          <input id="ledgerEvent" type="hidden"><label id="pairDayField">接続する開催日 <select id="pairDaySelect"><option value="">読み込み中…</option></select></label><p id="pairDirectoryState" class="hint" role="status"></p>
+          <label id="pairModeField">運用区分 <select id="ledgerMode"><option value="test">試験</option><option value="live">本番</option></select></label>
+          <label id="pairRoleField">この端末 <select id="ledgerRole"><option value="in">入口</option><option value="out">出口</option></select></label>
+          <label hidden>開場日時 <input id="ledgerOpen" type="datetime-local"></label>
+          <label hidden>閉場日時 <input id="ledgerClose" type="datetime-local"></label>
+          <label hidden><input id="ledgerVerified" type="checkbox"> 開閉場時は0人で、入口・出口とも同期完了・記録確認済み</label>
+          <label id="pairNameField">端末名 <input id="counterStationName" maxlength="40" placeholder="例：受付用iPad" autocomplete="off"></label><button id="pairSubmit" class="button primary" disabled>申請する</button><button id="pairReload" type="button" class="button secondary">開催日を再確認</button>
+        </form></section>
+<section id="pairWaitCard" class="card config-card" hidden><h2 id="pairWaitTitle">管理アプリで接続を承認</h2><fieldset class="area-controls">
+          <legend>接続状況</legend>
+          <button id="counterStationApply" class="button secondary" type="button" disabled>再申請</button>
+          <p id="pairCodeGuide" class="hint">管理者が端末管理で許可すると、自動で計測画面が開きます。</p><p id="counterPairCode" class="hint" hidden></p><p id="pairExpiry" class="hint" hidden></p>
+          <p id="counterStationState" class="hint" role="status"></p><button id="pairRefresh" type="button" class="button secondary">承認状況を確認</button><button id="pairEdit" type="button" class="button secondary">開催日を選び直す</button>
+          <p id="counterRemoteControl" hidden class="hint" role="status"></p>
+          <a href="../counter-management/" target="_blank" rel="noopener noreferrer">管理アプリを開く</a>
+        </fieldset><button hidden id="syncLedger" type="button" class="button secondary">今すぐ同期</button><p hidden id="clockState" class="hint"></p></section>
+<section id="stationOfflineCard" hidden class="card config-card"><h2>オフライン準備</h2><p class="hint">学校のWi-Fiが切れても計測できるよう、事前にモデルを準備します。</p><button id="prepareOffline" type="button" class="button primary">オフライン準備</button><p id="offlineState" role="status">この端末のオフライン準備を確認中</p></section>
+</section>
+<section class="station-panel" data-screen="adjust" hidden>
+<div class="page-heading"><h1>認識調整</h1><p>設置時にカメラ映像を見ながら調整します。</p><div id="roleDirectionNotice" hidden class="card"><p>入口・出口が変更されました。正方向のラインを確認してください。</p><button id="confirmRoleDirection" type="button" class="button primary">通過方向を確認した</button></div></div>
+<details class="card config-card" open><summary>通過方向・検出エリア</summary>
+            
+            <label for="viewMode">カメラの設置</label>
+            <select id="viewMode" aria-describedby="viewHint">
+              <option value="side">真横・横向きの通過（試験）</option>
+              <option value="standard">斜め上からの通過（標準）</option>
+            </select>
+            <p id="viewHint" class="hint"></p>
+            <label for="bodyMode">人物の確認範囲</label>
+            <select id="bodyMode" aria-describedby="bodyHint">
+              <option value="torso">肩〜腰で確認</option>
+              <option value="legs">胴体＋脚・足先で確認（試験）</option>
+            </select>
+            <p id="bodyHint" class="hint"></p>
+            <label class="direction-label" for="movement">映像内の正方向（A→B）</label>
+            <select id="movement">
+              <option value="x+">左 → 右</option>
+              <option value="x-">右 → 左</option>
+              <option value="y+">上 → 下</option>
+              <option value="y-">下 → 上</option>
+            </select>
+            <button id="reverseDirection" class="button secondary" type="button">通過方向を反転</button>
+            <p id="directionGuide" class="hint" role="status"></p>
+            <p class="hint">設置場所は<button type="button" class="text-button" data-go="setup">端末設定</button>で入口か出口を選びます。</p>
+            <label for="overlayTarget">映像をタップして調整</label>
+            <select id="overlayTarget">
+              <option value="">スライダーで調整</option>
+              <option value="firstLine">ライン A</option>
+              <option value="secondLine">ライン B</option>
+              <option value="left">白枠の左端</option>
+              <option value="right">白枠の右端</option>
+              <option value="top">白枠の上端</option>
+              <option value="bottom">白枠の下端</option>
+            </select>
+            <p id="areaStatus" class="hint" role="status"></p>
+            <fieldset class="area-controls">
+              <legend>検出エリア（映像の白枠）</legend>
+              <p class="hint">入口だけを囲み、人物がAに届く手前からBを越えた先まで映るよう調整してください。</p>
+              <div class="slider-row"><label for="left">左端</label><span id="leftValue">0%</span></div>
+              <input type="range" id="left" min="0" max="100" value="0" step="1">
+              <div class="slider-row"><label for="right">右端</label><span id="rightValue">100%</span></div>
+              <input type="range" id="right" min="0" max="100" value="100" step="1">
+              <div class="slider-row"><label for="top">上端</label><span id="topValue">0%</span></div>
+              <input type="range" id="top" min="0" max="100" value="0" step="1">
+              <div class="slider-row"><label for="bottom">下端</label><span id="bottomValue">100%</span></div>
+              <input type="range" id="bottom" min="0" max="100" value="100" step="1">
+            </fieldset>
+            <div class="slider-row"><label for="firstLine">ライン A：通過開始</label><span id="firstValue">40%</span></div>
+            <input type="range" id="firstLine" min="20" max="48" value="40" step="1">
+            <div class="slider-row"><label for="secondLine">ライン B：通過確定</label><span id="secondValue">60%</span></div>
+            <input type="range" id="secondLine" min="52" max="80" value="60" step="1">
+            <p class="hint">胴体の形・位置と連続した検出を確認します。人物の黄色い追跡点が、2本のラインをA→Bの順に越えたときだけ+1。人の動きが映像の横方向なら左右、奥行き方向なら上下を選びます。設置・方向・位置を変更すると追跡をリセットします。</p>
+          </details>
+<details class="card config-card" open aria-labelledby="adaptiveTitle"><summary id="adaptiveTitle">Luxnora · 設置アシスタント</summary>
+        
+        <p id="adaptiveCamera" role="status"></p>
+        <div class="lux-station">
+          <div class="lux-station-heading"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./luxnora-mark.svg?v=17#idle"><img id="luxStationMark" src="./luxnora-mark.svg?v=17#idle" alt="" width="31" height="28"></picture><p id="luxStationState" aria-live="polite">Luxnora</p></div>
+          <button class="button secondary" id="luxStationCheck" type="button">稼働状態を診断</button>
+          <details><summary>最近の復旧記録</summary><p id="luxStationHistory">このセッションで表示できる復旧記録はありません。</p></details>
+        </div>
+        <p id="adaptiveState" class="hint"></p>
+        <p class="hint">EfficientDet-Lite0で人物枠を検出し、候補があるフレームだけBodyPixで胴体・脚の領域を照合します。</p>
+        <details>
+          <summary>映像品質・認識・異常の詳細</summary>
+          <p id="adaptiveThresholds" class="hint"></p>
+          <pre id="adaptiveMetrics" class="diagnostics"></pre>
+          <pre id="adaptiveWarnings" class="diagnostics"></pre>
+          <p id="adaptiveFault" role="status"></p>
+          <p id="adaptiveSync"></p>
+        </details>
+        <h3>通過試験による設定比較</h3>
+        <div class="camera-actions">
+          <button id="adaptiveLineSuggest" class="button secondary" type="button">白枠からライン位置を提案</button>
+          <button id="adaptiveLineApply" class="button secondary" type="button" disabled>ライン案を反映</button>
+        </div>
+        <p id="adaptiveLineText" class="hint"></p>
+        <p class="hint">各回は同じ設置位置で、白枠の外から歩いてください。比較用試験の後、別の通過で再検証します。試験中の人数は本番記録に入りません。</p>
+        <div class="camera-actions">
+          <button id="adaptiveStart" class="button primary" type="button">設置試験を始める</button>
+          <button id="adaptiveCancel" class="button secondary" type="button" disabled>始める前の設定に戻る</button>
+        </div>
+        <p id="adaptiveInstructions" role="status"></p>
+        <label>横並びで正方向に通る人数 <input id="adaptiveActual" type="number" min="2" max="10" step="1" value="2" disabled></label>
+        <div class="camera-actions">
+          <button id="adaptiveBegin" class="button secondary" type="button" disabled>今回の試験を開始</button>
+          <button id="adaptiveFinish" class="button secondary" type="button" disabled>今回の試験を終了</button>
+          <button id="adaptiveAccept" class="button primary" type="button" disabled>検証した設定を保存</button>
+        </div>
+        <p id="adaptiveNotice" role="status"></p>
+        <pre id="adaptiveResult" class="diagnostics"></pre>
+        <details>
+          <summary>設定の固定・復元と変更履歴</summary>
+          <label><input id="adaptiveAuto" type="checkbox"> 検証済みの範囲で自動調整する</label>
+          <label><input id="adaptivePin" type="checkbox"> 現在の設定に固定する</label>
+          <div class="camera-actions">
+            <button id="adaptiveRollback" class="button secondary" type="button" disabled>一つ前の設定に戻す</button>
+            <button id="adaptiveRestore" class="button secondary" type="button" disabled>最後に検証した設定に戻す</button>
+          </div>
+          <pre id="adaptiveHistory" class="diagnostics"></pre>
+        </details>
+      </details>
+<details class="card config-card"><summary>設置角度の比較（詳細）</summary>
+            
+            <label for="trialAngle">実際の設置角度</label>
+            <select id="trialAngle">
+              <option value="side">真横</option>
+              <option value="25">斜め25°</option>
+              <option value="45">斜め45°</option>
+            </select>
+            <p class="hint">真横を0°とし、進行方向の正面に近づく側へ測ります。まず軽い斜めから試し、横並びの胴体がそれぞれ映る位置に調整してください。角度は記録用です。距離や照明もそろえて比較してください。</p>
+            <label for="trialNote">設置メモ（任意）</label>
+            <input id="trialNote" type="text" maxlength="120" placeholder="机の高さ、入口までの距離、照明">
+            <div class="camera-actions">
+              <button id="trialStart" class="button primary" type="button" disabled>検証開始</button>
+              <button id="trialEnd" class="button secondary" type="button" disabled>検証終了</button>
+            </div>
+            <p id="trialStatus" class="hint" role="status"></p>
+            <p class="hint">方向確認は、検証を開始してA→BとB→Aを試してください。各回、検出エリアの外から歩き始めます。</p>
+            <p id="directionTest" class="hint" role="status"></p>
+            <label for="trialActual">実際に正方向へ通過した人数</label>
+            <input id="trialActual" type="number" inputmode="numeric" min="0" step="1">
+            <div class="camera-actions">
+              <button id="trialSave" class="button primary" type="button" disabled>結果を保存</button>
+              <button id="trialDiscard" class="button secondary" type="button" disabled>検証を取り消す</button>
+            </div>
+            <ul id="trialResults" class="trial-results" aria-label="直近30件の比較結果"></ul>
+          </details>
+</section>
+<section class="station-panel" data-screen="records" hidden>
+<div class="page-heading"><h1>記録</h1><p>集計の詳細と試験結果を確認します。</p></div>
+<section class="card config-card"><h2 id="ledgerTitle">イベントの集計</h2><pre id="ledgerSummary" class="diagnostics"></pre><details><summary>整合性の確認</summary><ul id="ledgerIssues"></ul></details><details><summary>記録の訂正・出力</summary><form id="ledgerEdit">
+          <label>対象 <select id="ledgerTarget"><option value="">新規通過記録</option></select></label>
+          <label>通過日時（補正後） <input id="editAt" type="datetime-local" step="0.001" required></label>
+          <label>通過方向 <select id="editDirection"><option value="in">入場</option><option value="out">退場</option></select></label>
+          <label>区分 <select id="editPerson"><option value="visitor">来場者</option><option value="staff">部員</option></select></label>
+          <label><input id="editInvalid" type="checkbox"> 無効化</label>
+          <label>修正理由 <input id="editReason" required maxlength="180"></label>
+          <button class="button primary">通過記録を保存</button>
+          <button type="button" id="restoreLedger" class="button secondary">元の内容をフォームへ戻す</button>
+        </form>
+        <details><summary>選択した記録の修正履歴</summary><pre id="editHistory" class="diagnostics"></pre></details>
+        <label>CSV出力 <select id="ledgerExport">
+          <option value="passages">通過記録</option><option value="edits">修正履歴</option>
+          <option value="hours">時間帯別入退場</option><option value="timeline">滞在人数推移</option>
+          <option value="average">滞在時間分析</option><option value="issues">整合性検証</option>
+        </select></label>
+        <button id="exportLedger" class="button secondary">CSVを出力</button>
+        <button id="exportPendingJson" type="button" class="button secondary">未同期記録のJSONを保存</button></details></section>
+<div class="card log-card">
+            <div class="section-head"><h2>端末内の試験記録</h2><button type="button" class="text-button" id="exportButton" disabled>CSV出力</button></div>
+            <p class="hint">試験セッションの累計：<strong id="total">0</strong> 人</p><ul id="history" class="history"><li class="empty">まだ記録がありません</li></ul>
+            <div class="manual-controls"><button id="addButton" class="button add" disabled type="button">＋1 訂正</button><button id="minusButton" class="button subtract" disabled type="button">－1 訂正</button></div><button type="button" id="resetButton" class="button outline full" disabled>新しい試験を開始（0人に戻す）</button>
+          </div>
+<div class="notice"><strong>端末内保存と同期</strong><p>カメラ映像は端末内で解析し、録画・保存・送信や顔認証は行いません。通過記録だけを同期します。Safariのデータ削除で端末内記録が消える可能性があります。</p></div>
+</section>
+</div>
+<footer>人数計測 · 映像は保存しません</footer>
+</main>
+</div>
+<script type="module" src="./ledger-ui.mjs?v=30"></script>
+<script type="module" src="./adaptive-ui.mjs?v=17"></script>
+<script type="module" src="./app.js?v=20"></script>
+<script type="module" src="./station-ui.mjs?v=11"></script>
+</body>
+</html>

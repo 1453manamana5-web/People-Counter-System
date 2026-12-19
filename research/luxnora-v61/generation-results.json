@@ -1,0 +1,26 @@
+[
+  {
+    "query": "出口で送っていない件数と異常を教えて",
+    "raw": "",
+    "accepted": false,
+    "error": "TimeoutError",
+    "ms": 18247.696185,
+    "rendered": "未同期は4件。カメラの異常報告"
+  },
+  {
+    "query": "去年の資料がないなら今年の入場回数だけを",
+    "raw": "",
+    "accepted": false,
+    "error": "TimeoutError",
+    "ms": 19837.362712,
+    "rendered": "入場1回。前年資料なし"
+  },
+  {
+    "query": "出口の状態を簡潔に説明して",
+    "raw": "",
+    "accepted": false,
+    "error": "TimeoutError",
+    "ms": 18073.609348000005,
+    "rendered": "カメラの異常報告"
+  }
+]

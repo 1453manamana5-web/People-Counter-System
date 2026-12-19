@@ -1,0 +1,106 @@
+.lux-model-switch {
+  position: absolute;
+  inset: 22px 18px auto auto;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  border-radius: var(--lux-radius);
+  box-shadow: inset 0 0 12px var(--lux-main);
+  animation: lux-profile-switch 600ms var(--lux-ease) both;
+}
+
+.lux-reconstruction {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px;
+  color: var(--lux-ink);
+  border: 1px solid var(--lux-border);
+  border-radius: 16px;
+  background: var(--lux-soft);
+  animation: lux-reconstruction 6s linear both;
+}
+
+.lux-reconstruction-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 76px;
+}
+
+.lux-reconstruction-art > * {
+  grid-area: 1 / 1;
+}
+
+.lux-reconstruction-logo {
+  animation: lux-reconstruction-logo 6s linear both;
+}
+
+.lux-reconstruction-frame {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--apeir-main);
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgb(131 214 233 / 12%), transparent);
+  box-shadow: inset 1px 1px 0 rgb(240 250 255 / 45%);
+  animation: lux-reconstruction-frame 6s var(--lux-ease) both;
+}
+
+.lux-reconstruction-frame-left {
+  --frame-offset: -21px;
+  --frame-lean: -13deg;
+}
+
+.lux-reconstruction-frame-right {
+  --frame-offset: 21px;
+  --frame-lean: 13deg;
+  border-color: var(--apeir-secondary);
+}
+
+.lux-reconstruction-core {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lux-core);
+  box-shadow: 0 0 10px var(--apeir-main);
+  animation: lux-reconstruction-core 6s linear both;
+}
+
+.lux-reconstruction-name {
+  margin: 0;
+  font-weight: 650;
+  animation: lux-reconstruction-name 6s linear both;
+}
+
+@keyframes lux-profile-switch {
+  from {opacity: .6; transform: scale(.86)}
+  to {opacity: 0; transform: scale(1.18)}
+}
+
+@keyframes lux-reconstruction {
+  from {opacity: .75}
+  10%, to {opacity: 1}
+}
+
+@keyframes lux-reconstruction-logo {
+  from, 13.333% {opacity: 1}
+  33.333%, to {opacity: 0}
+}
+
+@keyframes lux-reconstruction-frame {
+  from, 13.333% {opacity: 0; transform: translateX(0) skewY(var(--frame-lean))}
+  33.333%, 50% {opacity: .76; transform: translateX(var(--frame-offset)) skewY(var(--frame-lean))}
+  75%, to {opacity: 1; transform: translateX(0) skewY(var(--frame-lean)) scale(.92, 1.12)}
+}
+
+@keyframes lux-reconstruction-core {
+  from, 13.333% {opacity: .32}
+  33.333%, to {opacity: 1; background: var(--apeir-core)}
+}
+
+@keyframes lux-reconstruction-name {
+  from, 75% {visibility: hidden; opacity: 0}
+  84%, to {visibility: visible; opacity: 1}
+}

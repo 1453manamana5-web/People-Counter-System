@@ -1,11 +1,7 @@
 node_modules/
-.local/
+dist/
 .env
 .env.*
+!.env.example
+*.log
 .firebase/
-firebase-debug.log*
-firestore-debug.log*
-ui-debug.log*
-*.sqlite
-*.sqlite-shm
-*.sqlite-wal

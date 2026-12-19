@@ -104,13 +104,10 @@ function renderStation() {
     ended:'開催日終了・受付解除', unchecked:'端末登録の状態を未確認', missing:'未申請', pending:'承認待ち', approved:'承認済み',
     rejected:'申請が却下されました', revoked:'端末承認が解除されました', mismatch:'このSafariの登録と端末IDが一致しません',
   };
-  $('counterStationState').textContent = !settings ? '開催日を選択して申請してください。'
+  $('counterStationState').textContent = !settings ? '未接続'
     : (dayEnded ? statuses.ended : (statuses[stationState] ?? statuses.unchecked)) + (assignedRole ? ' · 管理側の指定 ' + (assignedRole === 'out' ? '出口' : '入口') : '') +
       (stationNote ? ' · ' + stationNote : '');
-  $('counterStationApply').textContent = '再申請';
-  $('counterStationApply').disabled = pairingBusy || !settings || !device || dayEnded || !['rejected','revoked','missing'].includes(stationState);
-  $('counterPairCode').textContent = '';
-  $('pairExpiry').textContent = '';
+
   $('counterRemoteControl').textContent = captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
@@ -503,7 +500,7 @@ $('ledgerSetup').addEventListener('submit', async event => {
   event.preventDefault();
   if(pairingBusy||roleChangeBusy)return;
   const wasPaired=pairingReady();
-  if(!wasPaired && !$('counterStationName').value.trim())$('counterStationName').value=window.counterLedger.defaultName();
+  if(!wasPaired || settings?.eventId!==$("ledgerEvent").value) return;
   if (window.counterAdaptive?.isolated()) return error('認識設定の試験を終了してから運用設定を変更してください。');
   if (! $('stopButton').disabled) return error('カメラを停止してから設定してください。');
   const eventId = $('ledgerEvent').value.trim();
@@ -559,7 +556,7 @@ $('ledgerSetup').addEventListener('submit', async event => {
     editing = false;
     $('ledgerTarget').value = '';
     error('');
-    if(!wasPaired){await requestPairing();}
+
     await refresh();
     selectRecord();
     schedule(0);
@@ -621,39 +618,7 @@ $('exportPendingJson').addEventListener('click', async () => {
     error('');
   } catch (cause) {error('未同期記録を出力できませんでした。 ' + cause.message);}
 });
-async function requestPairing() {
-  if (!settings || !device || dayEnded || pairingBusy) return;
-  const config = settings;
-  const name = $('counterStationName').value.trim();
-  if (!name || name.length > 40) return error('端末名を1〜40文字で入力してください。');
-  if (navigator.onLine === false) return error('端末登録にはインターネット接続が必要です。');
-  pairingBusy=true;
-  $('counterStationApply').disabled = true;
-  $('pairSubmit').disabled=true;
-  try {
-    const remote = await deadline(remoteApi());
-    // Keep the name already shown to the manager if this request is pending.
-    const existing=await deadline(remote.readCounterStation(config.eventId));
-    if(settings!==config)return;
-    if(existing?.status==='approved'){await checkStation(config,remote);return;}
-    if(existing?.status==='pending'){
-      $('counterStationName').value=existing.name;
-      localStorage.setItem(pairingNameKey(config),JSON.stringify(existing.name));
-      await checkStation(config,remote);
-      return;
-    }
-    await deadline(remote.requestCounterStation(config.eventId,{name,device,role:config.role}));
-    if (settings === config) {
-      localStorage.setItem(pairingNameKey(config),JSON.stringify(name));
-      error('');
-      await checkStation(config,remote);
-      schedule(0);
-    }
-  } catch (e) {
-    if (settings === config) error('端末登録を申請できませんでした。 ' + e.message);
-  } finally { pairingBusy=false;$('pairSubmit').disabled=false;renderStation(); }
-}
-$('counterStationApply').addEventListener('click',()=>{if(!$('counterStationApply').disabled)void requestPairing();});
+
 $('syncLedger').addEventListener('click', () => schedule(0));
 window.addEventListener('online', () => {renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));scheduleControl(0); schedule(500);});
 window.addEventListener('focus', () => {changed(); scheduleControl(0); schedule(500);});
@@ -679,7 +644,7 @@ function attach(value) {
   schedule(500);
   scheduleControl(500);
 }
-window.counterLedger = {capture, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, enrollmentDays: async () => deadline((await deadline(remoteApi())).listCounterEnrollmentDays()), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode} : null, attach, changed, captureBlockReason};
+window.counterLedger = {capture, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode} : null, attach, changed, captureBlockReason};
 if (window.counterRecordStore) attach(window.counterRecordStore);
 fillRecord();
 renderState();
@@ -692,7 +657,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v32') &&
+      ready = (await caches.keys()).includes('pcs-counter-v33') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

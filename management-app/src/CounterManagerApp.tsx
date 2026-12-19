@@ -16,7 +16,7 @@ import {stageLabels,type Day} from "./counterLifecycle";
 import {CounterDayPanel,CounterScheduleEditor,NewCounterEvent,type EventDraft,type LuxnoraEventProvider} from "./CounterEventPanels";
 import {CounterComparison} from "./CounterComparison";
 import {CounterRestorePanel} from "./CounterRestorePanel";
-import {CounterPairPanel,CounterRemotePanel} from "./CounterStationCommands";
+import {CounterRemotePanel} from "./CounterStationCommands";
 import {CounterAnalysisTools} from "./CounterAnalysisTools";
 import type {EffectiveCounterPassage} from "../../counter-app/public/people-counter/ledger.mjs";
 
@@ -464,7 +464,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             report={analysis} rows={operations} from={config.opened} to={config.closed??now} mode={mode} scope={eventId}
             name={eventName} venue={series?.venue} current={ready&&!invalidRows&&stationsCurrent&&pending===0}/>}
           {page==="analysis"&&catalog&&<div data-lux-focus="compare"><CounterComparison key={day?.eventId??"catalog"} catalog={catalog} initialSeriesId={day?.eventId} initialView={focusRequest?.target==="compare"?"year":undefined}/></div>}
-          {page==="stations"&&nativeDay&&<CounterPairPanel key={eventId} day={eventId} eventName={eventName} enabled={ready&&day?.stage!=="finished"}/>}
+
           {page === "stations" && <StationList stations={stations} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
             loading={data?.stations.source === "pending" || !data} perform={perform} eventId={eventId} version={day?.version} />}
           {page === "records" && <div data-lux-focus="records"><Records key={scope+":"+(direction??"all")} initialDirection={direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
@@ -626,7 +626,7 @@ return <section className="cm-section" data-lux-focus="stations"><h2>受付端�
     {loading ? <p className="cm-empty">端末を読み込んでいます。</p> : stations.length === 0 ? <p className="cm-empty">登録済みの端末がありません。</p> :
       <ul className="cm-stations">{[...stations].sort((a,b) => Number(b.status==="pending")-Number(a.status==="pending") || a.name.localeCompare(b.name,"ja")).map(station =>
         <li key={station.uid} data-lux-focus={station.status==="approved"?station.role:undefined}><div className="cm-device-title">{station.status==="approved"&&<StationBadge role={station.role}/>}<h3>{station.name}</h3><span>{statusTitle[station.status]}</span></div>
-          {station.status==="pending"?<p className="cm-caption">申請日時 {stamp(station.requestedAt)}</p>:<><div className="cm-device-meta"><DeviceSignal station={station} now={now}/><span>最終通信 {stamp(station.lastSeen)}</span>
+          {<><div className="cm-device-meta"><DeviceSignal station={station} now={now}/><span>最終通信 {stamp(station.lastSeen)}</span>
             <span>{station.mode ? modeTitle[station.mode]+"運用" : "運用未確認"}</span>{station.mode && station.mode !== mode && <span>表示中の運用と異なります</span>}</div>
           <dl className="cm-definition cm-telemetry"><dt>カメラ</dt><dd>{station.camera === undefined ? "—" : station.camera ? "稼働" : "停止"}</dd>
             <dt>AI</dt><dd>{station.ai === undefined ? "—" : station.ai ? "稼働" : "停止"}</dd><dt>認識</dt><dd>{modeLabels[station.profile ?? ""] ?? "—"}</dd>

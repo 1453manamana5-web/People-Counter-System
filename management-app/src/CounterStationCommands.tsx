@@ -3,7 +3,6 @@ import {collection,doc,getDocsFromServer,limit,onSnapshot,orderBy,query,runTrans
 import {getFirebaseDb,getFirebaseUid} from "../../counter-app/src/managerFirebaseClient";
 import {stationActions,stationResults} from "../../counter-app/public/people-counter/station-command.mjs";
 import type {CounterStation} from "./counterManagementData";
-import {publishCounterEnrollment} from "./counterEvents";
 
 type Action=keyof typeof stationActions;
 type Command={
@@ -45,28 +44,6 @@ async function issue(day:string,stationUid:string,action:Action) {
     tx.set(ref,{id,action,device:station.device,role:station.role,mode:station.mode,
       assignment:station.updatedAt,configVersion:version,state:"issued",issuedAt:serverTimestamp(),issuedBy:uid});
   });
-}
-
-export function CounterPairPanel({day,enabled,eventName}:{day:string;enabled:boolean;eventName?:string}) {
-  const [state,setState]=useState<"idle"|"loading"|"ready"|"error">("idle");
-  const [retry,setRetry]=useState(0);
-  useEffect(()=>{
-    if(!enabled)return;
-    let active=true;setState("loading");
-    void publishCounterEnrollment(day).then(()=>{if(active)setState("ready");},()=>{if(active)setState("error");});
-    return()=>{active=false;};
-  },[day,enabled,eventName,retry]);
-  const url=new URL("../people-counter/",window.location.href);
-  url.searchParams.set("day", day);
-  return <section className="cm-section">
-    <h2>受付端末の接続先</h2>
-    <p className="cm-caption">{eventName||"選択中のイベント"} · {day.slice(-10)}</p>
-    {!enabled?<p>現在は新規申請を受け付けていません。</p>:<>
-      <p role="status">{state==="ready"?"申請受付中":state==="error"?"申請受付を開始できませんでした。": "申請受付を確認中…"}</p>
-      <p>受付端末で「申請する」を押すと、下の一覧に届きます。承認すると端末の計測画面が自動で開きます。</p>
-      <div className="cm-form">{state==="ready"&&<a href={url.href} target="_blank" rel="noopener noreferrer">この開催日の受付アプリを開く</a>}{state==="error"&&<button type="button" onClick={()=>setRetry(v=>v+1)}>再試行</button>}</div>
-    </>}
-  </section>;
 }
 
 export function CounterRemotePanel({day,station,enabled,now}:{day:string;station:CounterStation;enabled:boolean;now:number}) {

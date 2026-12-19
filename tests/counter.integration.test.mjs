@@ -29,7 +29,12 @@ const managerModules=(db,uid)=>{
  return {events:load("management-app/src/counterEvents.ts",{"../../counter-app/src/managerFirebaseClient":firebase,"./counterLifecycle":lifecycle}),
  data:load("management-app/src/counterManagementData.ts",{"../../counter-app/src/managerFirebaseClient":firebase,"../../counter-app/public/people-counter/ledger.mjs":ledger})};
 };
-const stationModule=(db,uid,code)=>load("counter-app/src/counterSync.ts",{"./firebaseClient":adapter(db,uid),"../public/people-counter/station-command.mjs":{...commands,pairingCode:()=>code}});
+const stationModule=(db,uid,code)=>{
+ const imports={"./firebaseClient":adapter(db,uid),"../public/people-counter/station-command.mjs":{...commands,pairingCode:()=>code}};
+ const sync=load("counter-app/src/counterSync.ts",imports);
+ assert.equal(sync.requestCounterStation,undefined);
+ return {...sync,...load("tests/legacyEnrollmentFixture.ts",imports)};
+};
 const dbFor=(env,uid)=>env.authenticatedContext(uid,{firebase:{sign_in_provider:"anonymous"}}).firestore();
 const managerRequests=(db,uid)=>load("management-app/src/counterManagerRequests.ts",{"../../counter-app/src/managerFirebaseClient":adapter(db,uid)});
 

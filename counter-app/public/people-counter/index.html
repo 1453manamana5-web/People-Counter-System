@@ -19,7 +19,7 @@
 </nav>
 <main class="station-main">
 <div id="stationStatus" class="station-status" aria-label="端末の状態"><p id="ledgerState" role="status" hidden></p><p id="stationCameraState" hidden></p><p id="message" hidden class="message" role="alert">初回はAIモデルの読込にインターネット接続が必要です。Safariでカメラの使用を許可してください。</p><p id="ledgerError" role="alert" class="message error"></p></div>
-<section id="pairingIntro" class="pairing-intro"><h1 id="pairingTitle">受付端末</h1><p id="pairingHint" role="status">新しい端末の登録は休止中です。</p></section>
+<section id="pairingIntro" class="pairing-intro"><h1 id="pairingTitle">受付端末</h1><p id="pairingHint" role="status">計測画面を準備しています。</p></section>
 <button hidden type="button" id="directionShortcut" class="button secondary" data-go="adjust">入口・出口が変わりました。通過方向を確認する →</button>
 <div class="station-workspace" id="stationWorkspace">
 <section class="card count-card" data-screen="capture" hidden>
@@ -58,9 +58,9 @@
             
             
           </div>
-<section class="card station-quick" data-screen="capture" hidden><h2>接続状態</h2><p id="stationApproval">未設定</p><p id="stationControl"></p><button type="button" class="button secondary" data-go="setup">端末設定を開く →</button></section>
+<section class="card station-quick" data-screen="capture" hidden><h2>保存先</h2><p id="stationApproval">未設定</p><p id="stationControl"></p><button type="button" class="button secondary" data-go="setup">端末設定を開く →</button></section>
 <section class="station-panel" data-screen="setup">
-<div id="stationSetupHeading" class="page-heading" hidden><h1>端末設定</h1><p>入口・出口の設定と接続状態を確認できます。</p></div>
+<div id="stationSetupHeading" class="page-heading" hidden><h1>端末設定</h1><p>入口・出口の設定と保存先を確認できます。</p></div>
 <section class="card config-card" id="pairFormCard" hidden><h2 id="pairFormTitle">運用設定</h2><p id="pairLinkSummary" class="hint" hidden></p><form id="ledgerSetup">
           <input id="ledgerEvent" type="hidden"><label id="pairDayField">接続する開催日 <select id="pairDaySelect"><option value="">読み込み中…</option></select></label><p id="pairDirectoryState" class="hint" role="status"></p>
           <label id="pairModeField">運用区分 <select id="ledgerMode"><option value="test">試験</option><option value="live">本番</option></select></label>
@@ -70,7 +70,7 @@
           <label hidden><input id="ledgerVerified" type="checkbox"> 開閉場時は0人で、入口・出口とも同期完了・記録確認済み</label>
 <label id="pairNameField" hidden>端末名<input id="counterStationName"></label><button id="pairSubmit" class="button primary" disabled>設定を保存</button>
         </form></section>
-<section id="pairWaitCard" class="card config-card" hidden><h2>接続状態</h2><fieldset class="area-controls">
+<section id="pairWaitCard" class="card config-card" hidden><h2>保存先</h2><fieldset class="area-controls">
           <legend>接続状況</legend>
 
 
@@ -232,19 +232,19 @@
         <button id="exportLedger" class="button secondary">CSVを出力</button>
         <button id="exportPendingJson" type="button" class="button secondary">未同期記録のJSONを保存</button></details></section>
 <div class="card log-card">
-            <div class="section-head"><h2>端末内の試験記録</h2><button type="button" class="text-button" id="exportButton" disabled>CSV出力</button></div>
-            <p class="hint">試験セッションの累計：<strong id="total">0</strong> 人</p><ul id="history" class="history"><li class="empty">まだ記録がありません</li></ul>
+            <div class="section-head"><h2>このブラウザの計測記録</h2><button type="button" class="text-button" id="exportButton" disabled>CSV出力</button></div>
+            <p class="hint">入場・退場の合計：<strong id="total">0</strong> 人</p><ul id="history" class="history"><li class="empty">まだ記録がありません</li></ul>
             <div class="manual-controls"><button id="addButton" class="button add" disabled type="button">＋1 訂正</button><button id="minusButton" class="button subtract" disabled type="button">－1 訂正</button></div><button type="button" id="resetButton" class="button outline full" disabled>新しい試験を開始（0人に戻す）</button>
           </div>
-<div class="notice"><strong>端末内保存と同期</strong><p>カメラ映像は端末内で解析し、録画・保存・送信や顔認証は行いません。通過記録だけを同期します。Safariのデータ削除で端末内記録が消える可能性があります。</p></div>
+<div class="notice"><strong>端末内保存</strong><p>カメラ映像は端末内で解析し、録画・保存・送信や顔認証は行いません。他の端末には同期しません。Safariのデータ削除で端末内記録が消える可能性があります。</p></div>
 </section>
 </div>
 <footer>人数計測 · 映像は保存しません</footer>
 </main>
 </div>
-<script type="module" src="./ledger-ui.mjs?v=32"></script>
+<script type="module" src="./local-ui.mjs?v=1"></script>
 <script type="module" src="./adaptive-ui.mjs?v=17"></script>
-<script type="module" src="./app.js?v=20"></script>
-<script type="module" src="./station-ui.mjs?v=13"></script>
+<script type="module" src="./app.js?v=21"></script>
+<script type="module" src="./station-ui.mjs?v=14"></script>
 </body>
 </html>

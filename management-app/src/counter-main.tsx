@@ -1,12 +1,16 @@
 import React, {Component, type ReactNode} from "react";
 import { createRoot } from "react-dom/client";
 import { blockEmbeddedApp } from "../../shared/src/browserSecurity";
-import { CounterManagerApp } from "./CounterManagerApp";
+import { CounterManagerApp, PublicCounter } from "./CounterManagerApp";
 import "./counter-management.css";
 import "./counter-workspace.css";
 import "./luxnora/visual.css";
 
 function ManagementRoot() {
+  return new URLSearchParams(location.search).has("managed") ? <ManagedRoot/> : <PublicCounter/>;
+}
+
+function ManagedRoot() {
   const [online,setOnline]=React.useState(navigator.onLine);
   React.useEffect(()=>{
     const update=()=>setOnline(navigator.onLine);

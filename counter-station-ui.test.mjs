@@ -3,17 +3,17 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const base=new URL("./counter-app/public/people-counter/",import.meta.url);
 const read=p=>readFileSync(new URL(p,base),"utf8");
-test("station UI retains unique control IDs and defaults to the pairing screen",()=>{
+test("station UI retains unique control IDs and loads the public station",()=>{
  const html=read("index.html"),ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(new Set(ids).size,ids.length);
  for(const id of ["video","overlay","cameraFrame","startButton","stopButton","ledgerSetup","ledgerEvent","ledgerEdit","adaptiveStart","trialStart","total","history","prepareOffline","ledgerError","ledgerState","stationEventTotals"])assert.ok(ids.includes(id),id);
  for(const page of ["adjust","records"])assert.match(html,new RegExp('data-screen="'+page+'" hidden'));
- assert.match(html,/data-screen="capture adjust" hidden/);assert.match(html,/id="stationNav" hidden/);assert.match(html,/id="pairingIntro"/);
+ assert.match(html,/data-screen="capture adjust" hidden/);assert.match(html,/id="stationNav" hidden/);assert.match(html,/local-ui.mjs/);assert.doesNotMatch(html,/src=".*ledger-ui/);
 });
 test("station screen script and updated ledger shell are available offline",()=>{
- const sw=read("counter-offline.js"),html=read("index.html"),ledger=read("ledger-ui.mjs");
- for(const asset of ["style.css?v=24","ledger-ui.mjs?v=32","station-ui.mjs?v=13"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
- assert.ok(sw.includes("pcs-counter-v34"));assert.ok(ledger.includes("pcs-counter-v34"));
+ const sw=read("counter-offline.js"),html=read("index.html"),ledger=read("local-ui.mjs");
+ for(const asset of ["style.css?v=24","local-ui.mjs?v=1","station-ui.mjs?v=14"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
+ assert.ok(sw.includes("pcs-counter-v35"));assert.ok(ledger.includes("pcs-counter-v35"));
 });
 
 test("count screen distinguishes event totals from the standalone trial counter",()=>{const html=read("index.html"),ui=read("station-ui.mjs"),ledger=read("ledger-ui.mjs");assert.match(html,/id="stationCount"/);assert.match(html,/id="total"/);assert.match(ui,/summary\.exits:summary\.entries/);assert.match(ledger,/resultScope === settings/);});
@@ -51,4 +51,21 @@ test("direction reminder opens adjustment and clears after confirmation",async()
  get("confirmRoleDirection").click();
  assert.equal(state.mode,"live");
  assert.equal(get("roleDirectionNotice").hidden,true);
+});
+
+test("public station opens without a device and shares only local totals",async()=>{
+ const {runInNewContext}=await import("node:vm");
+ const storage=new Map();
+ const window={dispatchEvent(){}};
+ const element={addEventListener(){}};
+ runInNewContext(read("local-ui.mjs").replace(/^import .*$/m,""),{
+   Event,window,navigator:{},document:{getElementById:()=>element},
+   localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
+ });
+ assert.equal(window.counterLedger.paired(),true);
+ assert.equal(window.counterLedger.capture(),undefined);
+ window.counterLedger.update({revision:4,events:[{direction:"in",delta:1},{direction:"out",delta:1},{direction:"out",delta:-1}]});
+ assert.equal(JSON.parse(storage.get("pcs-public-summary-v1")).occupancy,1);
+ window.counterLedger.update({revision:5,events:[]});
+ assert.equal(window.counterLedger.summary().entries,0);
 });

@@ -19,9 +19,15 @@ function show(page){
 }
 function refreshStatus(){
  const approved=paired();
+ const local=window.counterLedger?.local;
  document.querySelector(".station-shell").dataset.paired=String(approved);
  for(const id of ["stationNav","stationSetupHeading","stationOfflineCard","ledgerState","stationCameraState","message","counterRemoteControl","syncLedger","clockState"])$(id).hidden=!approved;
  $("pairingIntro").hidden=approved;
+ if(local){
+   $("syncLedger").hidden=true;
+   $("pairModeField").hidden=true;
+   $("ledgerTitle").closest("section").hidden=true;
+ }
  const needsDirection=approved && window.counterLedger?.directionCheck?.()===true;
  $("roleDirectionNotice").hidden=!needsDirection;
  $("directionShortcut").hidden=!needsDirection || workspace.dataset.page==="adjust";
@@ -52,7 +58,7 @@ $("pairLinkSummary").hidden=true;
  workspace.dataset.mode=configured ? summary?.mode ?? "" : "";
  assign("stationCountMode",configured?(summary?.mode==="live"?"本番":summary?.mode==="test"?"試験":"確認中"):"未設定");
  assign("stationCount",configured?(summary?formatCount(role==="out"?summary.exits:summary.entries):"—"):$("total").textContent);
- assign("stationCountNote",configured?(summary?.mode==="test"?"試験用の集計です。未同期の記録を含みます。":"未同期の記録を含みます。"):"未接続の試験セッションの回数です。");
+ assign("stationCountNote",local?"このブラウザの集計です。":configured?(summary?.mode==="test"?"試験用の集計です。未同期の記録を含みます。":"未同期の記録を含みます。"):"未接続の試験セッションの回数です。");
  assign("stationEventTotals",summary?"入場 "+formatCount(summary.entries)+"人　退場 "+formatCount(summary.exits)+"人　滞在 "+formatCount(summary.occupancy)+"人":"");
 }
 for(const button of document.querySelectorAll("[data-go]"))button.addEventListener("click",()=>{show(button.dataset.go);window.scrollTo({top:0,behavior:"auto"});});

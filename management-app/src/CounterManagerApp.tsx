@@ -762,3 +762,55 @@ function PassageEditor({selected,enabled,now,commit,conflict}:{selected?:Effecti
     <button className="cm-primary" disabled={!enabled}>{selected ? "修正を保存" : "通過を追加"}</button>
   </form>;
 }
+type LocalRecord = {id:string; at:string; direction:string; delta:number; type:string};
+type LocalSnapshot = {entries:number; exits:number; occupancy:number; recent:LocalRecord[]};
+function readLocal(): LocalSnapshot | null {
+  try {
+    const raw=localStorage.getItem("pcs-public-summary-v1");
+    if(!raw)return {entries:0,exits:0,occupancy:0,recent:[]};
+    const data=JSON.parse(raw);
+    return [data.entries,data.exits,data.occupancy].every(Number.isSafeInteger)&&Array.isArray(data.recent)?data:null;
+  } catch { return null; }
+}
+
+export function PublicCounter() {
+  const [data,setData]=useState(readLocal);
+  const [page,setPage]=useState<"home"|"records">("home");
+  useEffect(()=>{
+    const refresh=()=>setData(readLocal());
+    window.addEventListener("storage",refresh);
+    window.addEventListener("pageshow",refresh);
+    return ()=>{window.removeEventListener("storage",refresh);window.removeEventListener("pageshow",refresh);};
+  },[]);
+  const station=base+"people-counter/";
+  return <div className="cm-shell"><div className="cm-main"><main id="cm-content">
+    <header className="cm-workspace-heading">
+      <span className="cm-workspace-brand"><span className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></span><span>人数カウント管理<small>交通研究部</small></span></span>
+      <a href={station}>受付画面を開く →</a>
+    </header>
+    <nav className="cm-workspace-nav cm-local-nav" aria-label="管理メニュー">
+      {(["home","records"] as const).map(id=><button key={id} aria-current={page===id?"page":undefined} onClick={()=>setPage(id)}>
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={pageIcons[id]}/></svg>
+        {id==="home"?"集計":"通過記録"}</button>)}
+    </nav>
+    <div className="cm-home-heading"><h1>{page==="home"?"現在の集計":"通過記録"}</h1></div>
+    <p className="cm-caption">同じブラウザで開いた受付画面の記録を表示します。別端末とは同期しません。</p>
+    {!data?<p role="alert">保存データを読み込めません。ブラウザの保存設定を確認してください。</p>:
+      <div className="cm-home-surface">
+        {page==="home"&&<dl className="cm-metrics">
+          <Metric title="滞在人数" value={data.occupancy.toLocaleString()} unit="人" accent/>
+          <Metric title="累計入場" value={data.entries.toLocaleString()} unit="回"/>
+          <Metric title="累計退場" value={data.exits.toLocaleString()} unit="回"/>
+        </dl>}
+        {data.occupancy<0&&<p className="cm-warning">退場が入場を上回っています。受付画面で記録を確認してください。</p>}
+        <section className="cm-section"><h2>{page==="home"?"直近の記録":"最新100件"}</h2>
+          {!data.recent.length?<p>まだ記録がありません。<a href={station}>受付画面で計測を始める</a></p>:
+            <ul className="cm-local-log">{data.recent.slice(0,page==="home"?5:100).map(row=><li key={row.id}>
+              <time>{new Date(row.at).toLocaleTimeString("ja-JP")}</time>
+              <strong>{row.direction==="out"?"退場":"入場"} {row.delta>0?"＋1":"−1"}</strong>
+              <span>{row.type==="auto"?"カメラ":"手動"}</span></li>)}</ul>}
+          {page==="home"&&data.recent.length>5&&<button onClick={()=>setPage("records")}>通過記録を見る</button>}
+        </section>
+      </div>}
+  </main></div></div>;
+}

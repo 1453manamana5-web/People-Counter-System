@@ -30,11 +30,11 @@ function ledgerContent({synced, ...row}) {
   const snapshot = fields => fields && {...fields,clockWarning:fields.clockWarning ?? '',clockUncertainty:fields.clockUncertainty ?? null};
   return JSON.stringify(canonical({...revision,before:snapshot(revision.before),after:snapshot(revision.after),resolves:revision.resolves ?? []}));
 }
-export async function openRecordStore({ indexedDB = globalThis.indexedDB,
+export async function openRecordStore({ database=DB_NAME, indexedDB = globalThis.indexedDB,
   uuid = () => globalThis.crypto.randomUUID(), legacySession = null, onClose = () => {} } = {}) {
   if (!indexedDB) throw new Error('このブラウザは端末内保存に対応していません。');
   const db = await new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1);
+    const request = indexedDB.open(database, 1);
     request.onupgradeneeded = () => {
       if (!request.result.objectStoreNames.contains('events')) request.result.createObjectStore('events', { keyPath: 'id' });
     };
@@ -78,7 +78,7 @@ export async function openRecordStore({ indexedDB = globalThis.indexedDB,
   return {
     initial,
     read: () => transact('readonly', rows => snapshot(rows)),
-    append: ({ delta, type, expectedSession, owner, now = Date.now(), passage }) => transact('readwrite', (rows, store) => {
+    append: ({ delta, type, direction, expectedSession, owner, now = Date.now(), passage }) => transact('readwrite', (rows, store) => {
       if (![1, -1].includes(delta) || !['auto', 'manual'].includes(type)) throw new Error('記録の内容が不正です。');
       const state = stateFrom(rows), current = snapshot(rows, state);
       if (expectedSession !== state.activeSession) return { status: 'session-changed', snapshot: current };
@@ -88,8 +88,8 @@ export async function openRecordStore({ indexedDB = globalThis.indexedDB,
           return { status: 'lease-lost', snapshot: current };
         }
       }
-      if (delta < 0 && current.total === 0) return { status: 'unchanged', snapshot: current };
-      const record = { id: uuid(), session: expectedSession, delta, type, at: new Date(now).toISOString(), seq: state.revision + 1 };
+      if (delta < 0 && (direction ? totalOf(current.events.filter(item=>item.direction===direction)) : current.total) === 0) return { status: 'unchanged', snapshot: current };
+      const record = { id: uuid(), session: expectedSession, delta, type, ...(direction ? {direction} : {}), at: new Date(now).toISOString(), seq: state.revision + 1 };
       const next = { ...state, revision: state.revision + 1 };
       store.add(record); store.put(next);
       if (passage) {

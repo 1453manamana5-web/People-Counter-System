@@ -1,6 +1,6 @@
-const version = 'pcs-counter-v33';
+const version = 'pcs-counter-v34';
 const assets = 'pcs-counter-model-assets-v1';
-const shell = ['./', 'index.html', 'style.css?v=23', 'app.js?v=20', 'ledger-ui.mjs?v=31', 'station-ui.mjs?v=12',
+const shell = ['./', 'index.html', 'style.css?v=24', 'app.js?v=20', 'ledger-ui.mjs?v=32', 'station-ui.mjs?v=13',
   'ledger.mjs', 'luxnora-mark.svg?v=17', 'luxnora-core.mjs?v=18', 'station-command.mjs?v=17', 'connection.mjs?v=17', 'adaptive-ui.mjs?v=17', 'adaptive-environment.mjs?v=17', 'adaptive-calibration.mjs?v=17', ...['tracker','detection','body-check','vision','records','health','torso','torso-decoder']
     .map(name => name + (name === 'tracker' ? '.mjs?v=18' : '.mjs?v=17'))];
 self.addEventListener('install', event => {

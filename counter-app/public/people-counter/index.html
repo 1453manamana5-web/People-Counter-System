@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#132f5b">
 <meta name="description" content="交通研究部 人数計測アプリ。映像は保存・送信しません。">
 <title>人数計測 | 交通研究部</title>
-<link rel="stylesheet" href="./style.css?v=23">
+<link rel="stylesheet" href="./style.css?v=24">
 </head>
 <body>
 <div class="shell station-shell" data-paired="false">
@@ -14,12 +14,13 @@
 <nav id="stationNav" hidden class="station-nav" aria-label="画面切替">
 <button type="button" data-go="capture" aria-current="page">計測</button>
 <button type="button" data-go="setup">端末設定</button>
-<button type="button" data-go="adjust">認識調整</button>
+<button type="button" data-go="adjust">カメラ調整</button>
 <button type="button" data-go="records">記録</button>
 </nav>
 <main class="station-main">
 <div id="stationStatus" class="station-status" aria-label="端末の状態"><p id="ledgerState" role="status" hidden></p><p id="stationCameraState" hidden></p><p id="message" hidden class="message" role="alert">初回はAIモデルの読込にインターネット接続が必要です。Safariでカメラの使用を許可してください。</p><p id="ledgerError" role="alert" class="message error"></p></div>
 <section id="pairingIntro" class="pairing-intro"><h1 id="pairingTitle">受付端末</h1><p id="pairingHint" role="status">新しい端末の登録は休止中です。</p></section>
+<button hidden type="button" id="directionShortcut" class="button secondary" data-go="adjust">入口・出口が変わりました。通過方向を確認する →</button>
 <div class="station-workspace" id="stationWorkspace">
 <section class="card count-card" data-screen="capture" hidden>
   <div class="section-head"><h1 id="stationCountLabel">端末内の試験回数</h1><span class="local-pill" id="stationCountMode">未設定</span></div>
@@ -57,9 +58,9 @@
             
             
           </div>
-<section class="card station-quick" data-screen="capture" hidden><h2>接続状態</h2><p id="stationApproval">未設定</p><p id="stationControl"></p><button type="button" class="button secondary" data-go="setup">接続を確認</button></section>
+<section class="card station-quick" data-screen="capture" hidden><h2>接続状態</h2><p id="stationApproval">未設定</p><p id="stationControl"></p><button type="button" class="button secondary" data-go="setup">端末設定を開く →</button></section>
 <section class="station-panel" data-screen="setup">
-<div id="stationSetupHeading" class="page-heading" hidden><h1>端末設定</h1><p>開催日・役割の変更と接続の確認。</p></div>
+<div id="stationSetupHeading" class="page-heading" hidden><h1>端末設定</h1><p>入口・出口の設定と接続状態を確認できます。</p></div>
 <section class="card config-card" id="pairFormCard" hidden><h2 id="pairFormTitle">運用設定</h2><p id="pairLinkSummary" class="hint" hidden></p><form id="ledgerSetup">
           <input id="ledgerEvent" type="hidden"><label id="pairDayField">接続する開催日 <select id="pairDaySelect"><option value="">読み込み中…</option></select></label><p id="pairDirectoryState" class="hint" role="status"></p>
           <label id="pairModeField">運用区分 <select id="ledgerMode"><option value="test">試験</option><option value="live">本番</option></select></label>
@@ -80,7 +81,7 @@
 <section id="stationOfflineCard" hidden class="card config-card"><h2>オフライン準備</h2><p class="hint">学校のWi-Fiが切れても計測できるよう、事前にモデルを準備します。</p><button id="prepareOffline" type="button" class="button primary">オフライン準備</button><p id="offlineState" role="status">この端末のオフライン準備を確認中</p></section>
 </section>
 <section class="station-panel" data-screen="adjust" hidden>
-<div class="page-heading"><h1>認識調整</h1><p>設置時にカメラ映像を見ながら調整します。</p><div id="roleDirectionNotice" hidden class="card"><p>入口・出口が変更されました。正方向のラインを確認してください。</p><button id="confirmRoleDirection" type="button" class="button primary">通過方向を確認した</button></div></div>
+<div class="page-heading"><h1>カメラ調整</h1><p>設置時にカメラ映像を見ながら調整します。</p><div id="roleDirectionNotice" hidden class="card"><p>入口・出口が変更されました。正方向のラインを確認してください。</p><button id="confirmRoleDirection" type="button" class="button primary">通過方向を確認した</button></div></div>
 <details class="card config-card" open><summary>通過方向・検出エリア</summary>
             
             <label for="viewMode">カメラの設置</label>
@@ -134,7 +135,7 @@
             <input type="range" id="secondLine" min="52" max="80" value="60" step="1">
             <p class="hint">胴体の形・位置と連続した検出を確認します。人物の黄色い追跡点が、2本のラインをA→Bの順に越えたときだけ+1。人の動きが映像の横方向なら左右、奥行き方向なら上下を選びます。設置・方向・位置を変更すると追跡をリセットします。</p>
           </details>
-<details class="card config-card" open aria-labelledby="adaptiveTitle"><summary id="adaptiveTitle">Luxnora · 設置アシスタント</summary>
+<details class="card config-card" aria-labelledby="adaptiveTitle"><summary id="adaptiveTitle">Luxnora · 設置アシスタント</summary>
         
         <p id="adaptiveCamera" role="status"></p>
         <div class="lux-station">
@@ -241,9 +242,9 @@
 <footer>人数計測 · 映像は保存しません</footer>
 </main>
 </div>
-<script type="module" src="./ledger-ui.mjs?v=31"></script>
+<script type="module" src="./ledger-ui.mjs?v=32"></script>
 <script type="module" src="./adaptive-ui.mjs?v=17"></script>
 <script type="module" src="./app.js?v=20"></script>
-<script type="module" src="./station-ui.mjs?v=12"></script>
+<script type="module" src="./station-ui.mjs?v=13"></script>
 </body>
 </html>

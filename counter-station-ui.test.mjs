@@ -12,8 +12,8 @@ test("station UI retains unique control IDs and defaults to the pairing screen",
 });
 test("station screen script and updated ledger shell are available offline",()=>{
  const sw=read("counter-offline.js"),html=read("index.html"),ledger=read("ledger-ui.mjs");
- for(const asset of ["style.css?v=23","ledger-ui.mjs?v=31","station-ui.mjs?v=12"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
- assert.ok(sw.includes("pcs-counter-v33"));assert.ok(ledger.includes("pcs-counter-v33"));
+ for(const asset of ["style.css?v=24","ledger-ui.mjs?v=32","station-ui.mjs?v=13"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
+ assert.ok(sw.includes("pcs-counter-v34"));assert.ok(ledger.includes("pcs-counter-v34"));
 });
 
 test("count screen distinguishes event totals from the standalone trial counter",()=>{const html=read("index.html"),ui=read("station-ui.mjs"),ledger=read("ledger-ui.mjs");assert.match(html,/id="stationCount"/);assert.match(html,/id="total"/);assert.match(ui,/summary\.exits:summary\.entries/);assert.match(ledger,/resultScope === settings/);});
@@ -21,3 +21,34 @@ test("count screen distinguishes event totals from the standalone trial counter"
 test("new station registration is paused",()=>{assert.doesNotMatch(read("ledger-ui.mjs"),/requestCounterStation|requestPairing/);assert.doesNotMatch(read("index.html"),/申請|counterStationApply/);assert.match(read("station-ui.mjs"),/登録は休止中/);});
 
 test("only existing assignments can be edited",()=>{assert.ok(read("ledger-ui.mjs").includes("if(!wasPaired || settings?.eventId!=="));});
+
+test("direction reminder opens adjustment and clears after confirmation",async()=>{
+ const {runInNewContext}=await import("node:vm");
+ const elements=new Map([...read("index.html").matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,{
+   dataset:{},textContent:"",addEventListener(type,fn){this[type]=fn;}
+ }]));
+ const get=id=>elements.get(id);
+ const shortcut=get("directionShortcut");
+ shortcut.dataset.go="adjust";
+ const handlers={};
+ let check=true,mode="test";
+ const window={scrollTo(){},addEventListener(type,fn){handlers[type]=fn;},counterLedger:{
+   paired:()=>true,configured:()=>true,role:()=>"out",directionCheck:()=>check,
+   confirmDirection(){check=false;handlers["pcs-counter-control-changed"]();},
+   summary:()=>({entries:53,exits:12,occupancy:41,mode})
+ }};
+ runInNewContext(read("station-ui.mjs"),{window,MutationObserver:class{observe(){}},
+   document:{getElementById:get,querySelector:()=>({dataset:{}}),querySelectorAll:q=>q==="[data-go]"?[shortcut]:[]}});
+ const state=get("stationWorkspace").dataset;
+ assert.equal(state.page,"capture");
+ assert.equal(get("stationCount").textContent,"12");
+ assert.equal(state.mode,"test");
+ assert.equal(shortcut.hidden,false);
+ shortcut.click();
+ assert.equal(state.page,"adjust");
+ assert.equal(get("roleDirectionNotice").hidden,false);
+ mode="live";
+ get("confirmRoleDirection").click();
+ assert.equal(state.mode,"live");
+ assert.equal(get("roleDirectionNotice").hidden,true);
+});

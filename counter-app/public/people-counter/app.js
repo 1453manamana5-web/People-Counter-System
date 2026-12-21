@@ -865,7 +865,7 @@ function initialize() {
     configureTracker();
     renderTrials(true);
     try {
-      recordStore = await openRecordStore({ database:"pcs-public-counter-v1", uuid, legacySession: localGet(SESSION_KEY), onClose: () => {
+      recordStore = await openRecordStore({ database:window.counterLedger?.local || !window.counterLedger ? "pcs-public-counter-v1" : undefined, uuid, legacySession: localGet(SESSION_KEY), onClose: () => {
         initialized = false; readyPromise = null; stopCamera(); setStorageBusy(true);
         status("保存接続が終了しました", "bad"); message("画面を再読み込みしてください。", true);
       } });

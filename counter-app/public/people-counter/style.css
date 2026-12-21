@@ -312,3 +312,26 @@ footer { margin-top: 22px; color: var(--muted); font-size: 12px; text-align: cen
 @media (prefers-reduced-motion: reduce) {
   #luxStationState { animation: none !important; }
 }
+
+.station-shell {--navy:#102c42;--blue:#00685d}
+.station-nav button[aria-current="page"] {background:#103c50;color:white}
+.station-shell .card {border-radius:12px;box-shadow:none}
+.count-card {background:#103c50;border-color:#103c50;container-type:inline-size}
+.count-number span {font-size:min(25cqw,110px);overflow-wrap:anywhere}
+[data-mode="live"] .local-pill {background:#c5f4e7;color:#104738}
+[data-mode="test"] .count-card {background:#523817;border-color:#523817}
+[data-mode="test"] .local-pill {background:#fff2cd;color:#694009}
+#directionShortcut {width:100%;margin-bottom:14px;background:#fff2cd;border-color:#dbb351;color:#694009}
+#stopButton:enabled {background:#a92c2c;border-color:#a92c2c;color:white}
+.capture-actions .button {min-height:56px;flex-basis:110px}
+.pairing-intro {padding:24px;background:white;border:1px solid var(--line);border-top:5px solid var(--blue);border-radius:12px}
+.pairing-intro h1 {margin:0;font-size:24px}
+@media (max-width:740px) {
+  .station-shell .count-card {padding:14px}
+  .count-number {margin:8px 0}
+  .count-number span {font-size:min(20cqw,70px)}
+  .count-foot,.station-event-totals {margin-top:7px;padding-top:6px}
+  .station-status {margin-bottom:10px}
+  .station-nav {padding:4px}
+  .station-nav button {font-size:12px}
+}

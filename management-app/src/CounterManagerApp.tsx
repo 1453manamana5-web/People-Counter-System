@@ -34,8 +34,16 @@ const roleTitle = {in:"入口",out:"出口"};
 const statusTitle = {pending:"承認待ち",approved:"登録済み",rejected:"拒否",revoked:"解除済み"};
 const alertTitle: Record<string,string> = {paused:"停止指示あり",setup:"設置設定を確認",recalibrate:"再キャリブレーション",camera:"カメラ要確認",storage:"保存エラー",network:"通信要確認"};
 const modeLabels: Record<string,string> = {baseline:"無補正",detail:"細部優先",lighting:"暗部補助",unknown:"未確認"};
-const pages = {home:"ホーム",analysis:"来場者分析",stations:"端末管理",records:"通過記録",event:"イベント管理",settings:"設定"} as const;
+const pages = {home:"開催状況",analysis:"来場者分析",records:"通過記録",stations:"受付端末",event:"イベント管理",settings:"管理端末"} as const;
 type Page = keyof typeof pages;
+const pageIcons: Record<Page,string> = {
+  home:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  analysis:"M3 3v18h18 M7 16v-4 M13 16V5 M19 16V9",
+  records:"M4 4h16v16H4z M8 9h8 M8 14h6",
+  stations:"M5 2h14v20H5z M11 18h2",
+  event:"M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4",
+  settings:"M3 4h18v12H3z M12 16v4 M7 20h10"
+};
 type AuthState = {kind:"loading"|"ready"|"stale"|"denied"|"error"; manager?:CounterManager; message?:string; code?:string};
 type DataState = {config:CounterSnapshot<CounterConfig|null>; stations:CounterSnapshot<CounterStation[]>; operations:CounterSnapshot<CounterOperation[]>};
 const initialData = (): DataState => ({config:{data:null,source:"pending"},stations:{data:[],source:"pending"},operations:{data:[],source:"pending"}});
@@ -408,7 +416,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           <div className="cm-workspace-account"><span>{admin?"管理者":"副管理者"}</span><button type="button" onClick={lock}>ロック</button></div>
         </header>
         <div className="cm-title"><div>
-          <span className="cm-context-label">選択中のイベント</span><details className="cm-picker" ref={eventMenu}><summary>{eventName}</summary>
+          <span className="cm-context-label">イベントを切り替え</span><details className="cm-picker" ref={eventMenu}><summary>{eventName}</summary>
             <div className="cm-picker-menu">
               <label>イベントを検索<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
               <button className="cm-primary" disabled={!authReady} onClick={()=>{setCreate(true);if(eventMenu.current)eventMenu.current.open=false;}}>新規作成</button>
@@ -431,16 +439,18 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </div>
           <div className="cm-selectors">
             <span className={"cm-health"+(ready?" is-ready":"")} role="status">{status}</span>
-            {eventId&&<label className="cm-mode"><span className="cm-sr">表示する集計</span><select value={mode} onChange={e => choose(eventId,e.target.value as CounterMode)}><option value="live">本番</option><option value="test">試験</option></select></label>}
+            {eventId&&<label className="cm-mode" data-mode={mode}><span>集計</span><select value={mode} onChange={e => choose(eventId,e.target.value as CounterMode)}><option value="live">本番</option><option value="test">試験</option></select></label>}
           </div>
         </div>
         <nav className="cm-workspace-nav" aria-label="管理画面の切り替え">
           {Object.entries(pages).map(([id,title]) => <button key={id} type="button" aria-current={!create&&id===page?"page":undefined}
-            onClick={() => {setCreate(false);navigate(id as Page);}}>
-{title}
+            onClick={() => {setCreate(false);navigate(id as Page);}}> 
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d={pageIcons[id as Page]}/></svg>
+            {title}
           </button>)}
         </nav>
-        {!create&&<div className="cm-home-heading"><h1>{page==="home"?"開催状況":pages[page]}</h1></div>}
+        {!create&&<div className="cm-home-heading"><h1>{pages[page]}</h1></div>}
+        {eventId && mode==="test" && !create && page!=="settings" && <p className="cm-trial-note" role="status">試験データを表示中です。本番の集計は上の「集計」で切り替えられます。</p>}
         {catalogError&&<p role="alert" className="cm-warning">{catalogError} <button onClick={fetchEvents}>再試行</button></p>}
         {eventsError && <p role="alert" className="cm-warning">{eventsError} <button onClick={fetchEvents}>再試行</button></p>}
         {notice && <p role="status" className="cm-notice">{notice}</p>}
@@ -751,4 +761,56 @@ function PassageEditor({selected,enabled,now,commit,conflict}:{selected?:Effecti
     <label>理由<input name="reason" required maxLength={180} disabled={!enabled}/></label>
     <button className="cm-primary" disabled={!enabled}>{selected ? "修正を保存" : "通過を追加"}</button>
   </form>;
+}
+type LocalRecord = {id:string; at:string; direction:string; delta:number; type:string};
+type LocalSnapshot = {entries:number; exits:number; occupancy:number; recent:LocalRecord[]};
+function readLocal(): LocalSnapshot | null {
+  try {
+    const raw=localStorage.getItem("pcs-public-summary-v1");
+    if(!raw)return {entries:0,exits:0,occupancy:0,recent:[]};
+    const data=JSON.parse(raw);
+    return [data.entries,data.exits,data.occupancy].every(Number.isSafeInteger)&&Array.isArray(data.recent)?data:null;
+  } catch { return null; }
+}
+
+export function PublicCounter() {
+  const [data,setData]=useState(readLocal);
+  const [page,setPage]=useState<"home"|"records">("home");
+  useEffect(()=>{
+    const refresh=()=>setData(readLocal());
+    window.addEventListener("storage",refresh);
+    window.addEventListener("pageshow",refresh);
+    return ()=>{window.removeEventListener("storage",refresh);window.removeEventListener("pageshow",refresh);};
+  },[]);
+  const station=base+"people-counter/";
+  return <div className="cm-shell"><div className="cm-main"><main id="cm-content">
+    <header className="cm-workspace-heading">
+      <span className="cm-workspace-brand"><span className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></span><span>人数カウント管理<small>交通研究部</small></span></span>
+      <a href={station}>受付画面を開く →</a>
+    </header>
+    <nav className="cm-workspace-nav cm-local-nav" aria-label="管理メニュー">
+      {(["home","records"] as const).map(id=><button key={id} aria-current={page===id?"page":undefined} onClick={()=>setPage(id)}>
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={pageIcons[id]}/></svg>
+        {id==="home"?"集計":"通過記録"}</button>)}
+    </nav>
+    <div className="cm-home-heading"><h1>{page==="home"?"現在の集計":"通過記録"}</h1></div>
+    <p className="cm-caption">同じブラウザで開いた受付画面の記録を表示します。別端末とは同期しません。</p>
+    {!data?<p role="alert">保存データを読み込めません。ブラウザの保存設定を確認してください。</p>:
+      <div className="cm-home-surface">
+        {page==="home"&&<dl className="cm-metrics">
+          <Metric title="滞在人数" value={data.occupancy.toLocaleString()} unit="人" accent/>
+          <Metric title="累計入場" value={data.entries.toLocaleString()} unit="回"/>
+          <Metric title="累計退場" value={data.exits.toLocaleString()} unit="回"/>
+        </dl>}
+        {data.occupancy<0&&<p className="cm-warning">退場が入場を上回っています。受付画面で記録を確認してください。</p>}
+        <section className="cm-section"><h2>{page==="home"?"直近の記録":"最新100件"}</h2>
+          {!data.recent.length?<p>まだ記録がありません。<a href={station}>受付画面で計測を始める</a></p>:
+            <ul className="cm-local-log">{data.recent.slice(0,page==="home"?5:100).map(row=><li key={row.id}>
+              <time>{new Date(row.at).toLocaleTimeString("ja-JP")}</time>
+              <strong>{row.direction==="out"?"退場":"入場"} {row.delta>0?"＋1":"−1"}</strong>
+              <span>{row.type==="auto"?"カメラ":"手動"}</span></li>)}</ul>}
+          {page==="home"&&data.recent.length>5&&<button onClick={()=>setPage("records")}>通過記録を見る</button>}
+        </section>
+      </div>}
+  </main></div></div>;
 }

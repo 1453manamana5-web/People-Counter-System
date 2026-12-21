@@ -5,9 +5,9 @@ import { PROFILES, peopleFromResult } from "./detection.mjs?v=17";
 import { verifyBodies } from "./body-check.mjs?v=17";
 import { createVisionPipeline } from "./vision.mjs?v=17";
 
-import { openRecordStore, totalOf } from "./records.mjs?v=17";
+import { openRecordStore, totalOf } from "./records.mjs?v=18";
 import { CameraHealth, MAX_INFERENCE_MS, withDeadline } from "./health.mjs?v=17";
-const SESSION_KEY = "pcs-koken-counter-session-v1";
+const SESSION_KEY = "pcs-public-session-v1";
 const OPTIONS_KEY = "pcs-koken-counter-options-v1";
 const adaptive = window.counterAdaptive;
 const $ = id => document.getElementById(id);
@@ -118,6 +118,7 @@ function applySnapshot(snapshot) {
   }
   session = snapshot.session; revision = snapshot.revision; events = snapshot.events;
   localSet(SESSION_KEY, session); // Compatibility hint only; IndexedDB is authoritative.
+  window.counterLedger?.update?.(snapshot);
   if (changed) resetTracking();
   renderRecords();
 }
@@ -168,10 +169,11 @@ function record(delta, type) {
   const owner = activeLeaseOwner;
   const at = Date.now();
   const passage = delta > 0 ? window.counterLedger?.capture(at, type) : undefined;
+  const direction=window.counterLedger?.role?.();
   const ready = initialize();
   eventQueue = eventQueue.then(async () => {
     if (!await ready) return;
-    const result = await recordStore.append({ delta, type, expectedSession: capturedSession || session, owner, now: at, passage });
+    const result = await recordStore.append({ delta, type, direction, expectedSession: capturedSession || session, owner, now: at, passage });
     applySnapshot(result.snapshot);
     if (result.status === "lease-lost" || result.status === "session-changed") {
       stopCamera(); status("計測を停止しました", "bad");
@@ -815,12 +817,12 @@ async function exportCSV() {
   await eventQueue;
   await refreshRecords();
   const rows = [
-    ["session", "timestamp", "kind", "delta", "running_total"],
+    ["session", "timestamp", "direction", "kind", "delta", "running_total"],
   ];
   let sum = 0;
   for (const e of events) {
     sum = Math.max(0, sum + e.delta);
-    rows.push([e.session, e.at, e.type, String(e.delta), String(sum)]);
+    rows.push([e.session, e.at, e.direction==="out"?"退場":"入場", e.type, String(e.delta), String(sum)]);
   }
   const content = "\uFEFF" + rows.map(row => row.map(csvCell).join(",")).join("\r\n");
   const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
@@ -863,7 +865,7 @@ function initialize() {
     configureTracker();
     renderTrials(true);
     try {
-      recordStore = await openRecordStore({ uuid, legacySession: localGet(SESSION_KEY), onClose: () => {
+      recordStore = await openRecordStore({ database:"pcs-public-counter-v1", uuid, legacySession: localGet(SESSION_KEY), onClose: () => {
         initialized = false; readyPromise = null; stopCamera(); setStorageBusy(true);
         status("保存接続が終了しました", "bad"); message("画面を再読み込みしてください。", true);
       } });
@@ -890,7 +892,7 @@ stopButton.addEventListener("click", () => {
 });
 $("addButton").addEventListener("click", () => record(1, "manual"));
 $("minusButton").addEventListener("click", () => {
-  if (window.counterLedger?.configured()) message("通過記録の管理で対象の記録を無効化してください。");
+  if (!window.counterLedger?.local && window.counterLedger?.configured()) message("通過記録の管理で対象の記録を無効化してください。");
   else record(-1, "manual");
 });
 $("exportButton").addEventListener("click", () => void exportCSV());

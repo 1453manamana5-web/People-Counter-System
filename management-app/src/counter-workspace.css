@@ -145,3 +145,47 @@
     .cm-shell .cm-main button,.cm-gate button {transition:none}
   }
 }
+
+@media screen {
+  .cm-shell {--ground:#f3f6f8;--radius:12px}
+  #cm-content .cm-workspace-nav button {display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+  #cm-content .cm-workspace-nav button[aria-current] {background:#153653;color:white}
+  .cm-title .cm-mode {display:flex;align-items:center;gap:8px;font-size:14px}
+  #cm-content .cm-mode[data-mode=test] select,.cm-trial-note {background:#fff2cd;color:#724206;border:1px solid #edcb75}
+  .cm-trial-note {padding:10px 14px;border-radius:9px;font-size:14px;margin:0 0 14px}
+  .cm-home-surface .cm-metric.cm-feature {background:#103c50;border-color:#103c50}
+  .cm-home-surface .cm-metrics .cm-metric:nth-child(2) dt {color:#006958}
+  .cm-home-surface .cm-metrics .cm-metric:nth-child(3) dt {color:#944322}
+  .cm-home-surface .cm-metric dd {font-variant-numeric:tabular-nums}
+  .cm-home-heading h1 {font-size:clamp(22px,2vw,28px)}
+}
+@media screen and (min-width:1100px) {
+  .cm-shell:not(:has(.lux-dock[data-open=true])) .cm-main {margin-left:202px}
+  .cm-shell:not(:has(.lux-dock[data-open=true])) #cm-content .cm-workspace-nav {
+    position:fixed;inset:0 auto 0 0;width:202px;z-index:4;overflow:auto;
+    grid-template-columns:1fr;align-content:start;gap:6px;padding:26px 14px;
+    margin:0;border:0;border-radius:0;background:#102c42;
+  }
+  .cm-shell:not(:has(.lux-dock[data-open=true])) #cm-content .cm-workspace-nav::before {
+    content:"交通研究部";color:#a9c6d7;font-size:13px;letter-spacing:.12em;padding:0 14px 24px;
+  }
+  .cm-shell:not(:has(.lux-dock[data-open=true])) #cm-content .cm-workspace-nav button {
+    background:transparent;color:#d6e6ee;justify-content:flex-start;gap:13px;padding:13px 15px;font-size:15px;
+  }
+  .cm-shell:not(:has(.lux-dock[data-open=true])) #cm-content .cm-workspace-nav button:hover {background:#204660}
+  .cm-shell:not(:has(.lux-dock[data-open=true])) #cm-content .cm-workspace-nav button[aria-current] {background:#c5f4e7;color:#0d423c}
+  .cm-shell:not(:has(.lux-dock[data-open=true])) .cm-workspace-nav button:nth-child(4) {margin-top:20px}
+}
+@media screen and (max-width:920px) {
+  #cm-content .cm-workspace-nav {grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+}
+@media screen and (max-width:480px) {
+  #cm-content .cm-workspace-nav svg {display:none}
+  .cm-title .cm-selectors {flex-wrap:wrap}
+}
+.cm-local-log {list-style:none;padding:0;margin:0}
+.cm-local-log li {display:flex;justify-content:space-between;gap:8px;padding:14px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.cm-local-log li span {color:var(--muted)}
+@media screen and (max-width:1099px) {
+  #cm-content .cm-local-nav {grid-template-columns:1fr 1fr}
+}

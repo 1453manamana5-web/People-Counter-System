@@ -7,7 +7,7 @@
 <meta name="description" content="交通研究部 人数計測アプリ。映像は保存しません。">
 <title>人数計測 | 交通研究部</title>
 <link rel="stylesheet" href="./style.css?v=24">
-<link rel="stylesheet" href="./camera.css?v=1">
+<link rel="stylesheet" href="./camera.css?v=2">
 </head>
 <body>
 <div class="shell station-shell" data-paired="false">
@@ -30,7 +30,7 @@
   <p class="hint" id="stationCountNote">未接続の試験セッションの回数です。</p>
   <div class="count-foot"><span>端末の最新記録</span><strong id="latest">まだありません</strong></div>
   <div class="nudge"><button id="minusButton" aria-label="1人減らす" disabled type="button">−1</button><button id="addButton" aria-label="1人増やす" disabled type="button">＋1</button></div>
-  <div class="venue">会場滞在<strong id="venueCount">—</strong>人</div>
+  <div class="venue">会場滞在<span><strong id="venueCount">—</strong>人</span></div>
   <p id="stationEventTotals" class="station-event-totals"></p>
 </section>
 <div class="card capture-card" data-screen="capture adjust" hidden>
@@ -253,6 +253,6 @@
 <footer>交通研究部　人数計測</footer>
 </main>
 </div>
-<script type="module" src="./station-start.mjs?v=1"></script>
+<script type="module" src="./station-start.mjs?v=2"></script>
 </body>
 </html>

@@ -35,7 +35,7 @@ body .station-shell{max-width:1310px;margin:auto}
 .capturing :is(.count-card,.switcher,.camera-tools,.capture-actions,.station-status,.station-quick,#status,#tuning,#directionShortcut,#endShare){position:fixed;z-index:3;margin:0;color:white}
 .capturing :is(.count-card,.switcher,.camera-tools button,.capture-actions button,#status,#tuning,#endShare){background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:var(--rim);box-shadow:0 4px 16px #0001}
 .capturing :is(.switcher,.camera-tools,.capture-actions,#tuning){display:flex;align-items:center;gap:6px}
-.capturing :is(.switcher,.camera-tools,#status){top:max(14px,env(safe-area-inset-top));border-radius:50px}
+.capturing .switcher,.capturing .camera-tools,.capturing #status{top:max(14px,env(safe-area-inset-top));border-radius:50px}
 .capturing #status{left:16px;padding:10px 16px;font-size:14px;max-width:30%;line-height:1.4}
 .capturing .switcher{left:50%;transform:translateX(-50%);padding:4px}
 .capturing .camera-tools{right:16px}
@@ -51,6 +51,7 @@ body .station-shell{max-width:1310px;margin:auto}
 .capturing .nudge{display:flex;gap:14px;justify-content:center;margin:10px 0 14px}
 .capturing .nudge button{width:48px;height:48px;border:var(--rim);font-size:19px;padding:0}
 .capturing .venue{border-top:var(--rim);padding-top:12px;font-size:14px}
+.capturing .venue span{white-space:nowrap}
 .capturing .venue strong{display:inline-block;margin-left:8px;font-size:20px}
 .capturing .capture-actions{right:18px;top:calc(45% + 128px);width:174px;flex-direction:column;justify-content:center}
 .capturing .capture-actions button{width:100%;min-height:46px;padding:10px}
@@ -83,12 +84,15 @@ body .station-shell{max-width:1310px;margin:auto}
   .capturing .switcher{left:auto;right:7px;transform:none}
   .capturing #status{max-width:52%}
   .capturing .count-card{top:auto;bottom:74px;left:8px;right:8px;width:auto;translate:none;display:flex;gap:8px;justify-content:space-evenly;align-items:center}
+  .capturing .count-number,.capturing .count-number span{font-size:clamp(19px,6vw,28px);white-space:nowrap}
   .capturing .count-card .section-head{display:grid;gap:4px;margin:0}
   .capturing .venue{border:0;padding:0;display:grid;text-align:center}
   .capturing .venue strong{margin:0}
   .capturing .nudge{gap:3px}
   .capturing .capture-actions{width:auto;left:16px;right:16px;top:auto;bottom:20px;flex-direction:row}
+  .capturing #endShare{left:8px;translate:0 0;top:62px;padding:6px 10px;font-size:12px}
   .capturing .station-status{top:110px;bottom:auto;left:8px;right:8px}
+  .station-shell.capturing .capture-actions button{flex:1 1 0;width:auto}
   .capturing .station-quick{left:8px;top:52px;right:150px}
   .capturing #tuning{top:auto;bottom:160px;left:5px;right:5px;flex-wrap:wrap;font-size:11px}
   .capturing .placeholder{font-size:12px}

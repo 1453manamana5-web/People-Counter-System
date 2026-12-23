@@ -12,8 +12,8 @@ test("station UI retains unique control IDs and loads the public station",()=>{
 });
 test("station screen script and updated ledger shell are available offline",()=>{
  const sw=read("counter-offline.js"),html=read("index.html")+read("station-start.mjs"),ledger=read("local-ui.mjs");
- for(const asset of ["style.css?v=24","local-ui.mjs?v=2","station-ui.mjs?v=15","ledger-ui.mjs?v=32","camera.css?v=1","camera-ui.mjs?v=1"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
- assert.ok(sw.includes("pcs-counter-v36"));assert.ok(ledger.includes("pcs-counter-v36"));
+ for(const asset of ["style.css?v=24","local-ui.mjs?v=3","station-ui.mjs?v=15","ledger-ui.mjs?v=33","camera.css?v=2","camera-ui.mjs?v=1"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
+ assert.ok(sw.includes("pcs-counter-v37"));assert.ok(ledger.includes("pcs-counter-v37"));assert.ok(read("ledger-ui.mjs").includes("pcs-counter-v37"));
 });
 
 test("count screen distinguishes event totals from the standalone trial counter",()=>{const html=read("index.html"),ui=read("station-ui.mjs"),ledger=read("ledger-ui.mjs");assert.match(html,/id="stationCount"/);assert.match(html,/id="total"/);assert.match(ui,/summary\.exits:summary\.entries/);assert.match(ledger,/resultScope === settings/);});

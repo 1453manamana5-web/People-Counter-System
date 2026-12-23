@@ -1,5 +1,6 @@
-import { collection, doc, documentId, getDocFromServer, getDocsFromServer, limit, orderBy,
+import { onSnapshot, collection, deleteField, doc, documentId, getDocFromServer, getDocsFromServer, limit, orderBy,
   query, runTransaction, serverTimestamp, startAfter, Timestamp, type QueryConstraint } from "firebase/firestore";
+
 import { ensureFirebaseAuth, getFirebaseDb, getFirebaseUid } from "./firebaseClient";
 
 type Mode = "live" | "test";
@@ -29,6 +30,27 @@ export async function readCounterStation(eventId: string) {
   const ref = doc(getFirebaseDb(), "events", eventId, "counterDevices", uid);
   const snapshot = await getDocFromServer(ref);
   return snapshot.exists() ? snapshot.data() as Station : null;
+}
+
+export async function listCounterEnrollmentDays() {
+  await ensureFirebaseAuth();
+  const rows=await getDocsFromServer(query(collection(getFirebaseDb(),"counterEnrollmentDays"),limit(50)));
+  return rows.docs.flatMap(row=>{
+    const {name,date}=row.data();
+    return typeof name==="string"&&typeof date==="string"&&/^[a-f0-9-]{36}_[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(row.id)?[{id:row.id,name,date}]:[];
+  }).sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name,"ja"));
+}
+
+export async function requestCounterStation(eventId:string,station:Pick<Station,"name"|"device"|"role">) {
+  const uid=await getFirebaseUid(),db=getFirebaseDb();
+  const ref=doc(db,"events",eventId,"counterDevices",uid);
+  await runTransaction(db,async tx=>{
+    const current=await tx.get(ref);
+    if(current.exists()&&current.get("device")!==station.device)throw Error("このSafariには別の端末登録が紐づいています。");
+    if(current.get("status")==="approved"||current.get("status")==="pending")return;
+    if(current.exists())tx.update(ref,{name:station.name,status:"pending",requestedAt:serverTimestamp(),pairingIssuedAt:serverTimestamp(),pairingConfirmed:deleteField()});
+    else tx.set(ref,{...station,status:"pending",requestedAt:serverTimestamp(),pairingIssuedAt:serverTimestamp()});
+  },{maxAttempts:1});
 }
 
 // Approved installations can move only their own assignment into an unoccupied role.
@@ -143,4 +165,22 @@ export async function pullOperations(eventId: string, mode: string, cursor?: Cur
   const last = page.docs.at(-1);
   const at = last?.get("receivedAt") as Timestamp | undefined;
   return {rows, cursor: last && at ? {seconds: at.seconds, nanoseconds: at.nanoseconds, id: last.id} : cursor};
+}
+
+// An offer can be answered only once; never answer a replaced or cached offer.
+export async function watchPreview(day:string, receive:(offer:{id:string;device:string;offer:string;at:Timestamp;answer?:string}|null,
+  respond:(sdp:string)=>Promise<void>)=>void,fail:()=>void){
+  const uid=await getFirebaseUid(),db=getFirebaseDb(),ref=doc(db,"events",day,"counterPreview",uid);
+  return onSnapshot(ref,{includeMetadataChanges:true},snapshot=>{
+    if(snapshot.metadata.hasPendingWrites)return;
+    if(snapshot.metadata.fromCache){if(!navigator.onLine)fail();return;}
+    const data=snapshot.data();
+    receive(data?{id:data.id,device:data.device,offer:data.offer,at:data.at,answer:data.answer}:null,async sdp=>{
+      await runTransaction(db,async tx=>{
+        const stored=await tx.get(ref);
+        if(!data||stored.get("id")!==data.id||stored.get("answer"))throw Error("接続要求が変わりました");
+        tx.update(ref,{answer:sdp});
+      });
+    });
+  },fail);
 }

@@ -1,6 +1,6 @@
 import {analyze, csv, estimateClock, uploadPending} from './ledger.mjs';
 import {initialConnection,observeConnection} from './connection.mjs?v=17';
-import {sameStationScope,stationResults} from './station-command.mjs?v=17';
+import {sameStationScope,stationResults} from './station-command.mjs?v=18';
 import {createVisionPipeline} from './vision.mjs?v=17';
 
 const $ = id => document.getElementById(id);
@@ -19,7 +19,7 @@ let editTimeSource;
 let editing = false;
 let busy = false;
 let retry = 5000;
-let syncTimer;
+let syncTimer, syncDue = Infinity;
 let pending = 0;
 let network = '同期未確認';
 let connection = initialConnection;
@@ -104,14 +104,17 @@ function renderStation() {
     ended:'開催日終了・受付解除', unchecked:'端末登録の状態を未確認', missing:'未申請', pending:'承認待ち', approved:'承認済み',
     rejected:'申請が却下されました', revoked:'端末承認が解除されました', mismatch:'このSafariの登録と端末IDが一致しません',
   };
-  $('counterStationState').textContent = !settings ? '未接続'
+  $('counterStationState').textContent = !settings ? '開催日を選択して申請してください。'
     : (dayEnded ? statuses.ended : (statuses[stationState] ?? statuses.unchecked)) + (assignedRole ? ' · 管理側の指定 ' + (assignedRole === 'out' ? '出口' : '入口') : '') +
       (stationNote ? ' · ' + stationNote : '');
-
+  $('counterStationApply').textContent = '再申請';
+  $('counterStationApply').disabled = pairingBusy || !settings || !device || dayEnded || !['rejected','revoked','missing'].includes(stationState);
+  $('counterPairCode').textContent = '';
+  $('pairExpiry').textContent = '';
   $('counterRemoteControl').textContent = captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
-  return remoteModule ??= await import('./counter-sync.js?v=18&try=' + remoteAttempts++);
+  return remoteModule ??= await import('./counter-sync.js?v=19&try=' + remoteAttempts++);
 }
 function storeControl(config, next) {
   if (settings !== config || (!next && (control?.paused || control?.closed != null))) return;
@@ -307,12 +310,34 @@ function capture(rawAt, source) {
   checkClock(rawAt);
   const usable = clock && !clockChanged;
   return {eventId: settings.eventId, mode: settings.mode, rawAt,
+    ...(source==='manual'?{reason:'受付補正 +1'}:{}),
     ...(Number.isSafeInteger(control?.version) ? {configVersion:control.version} : {}),
     at: rawAt + (usable ? clock.offset : 0), device, station: settings.role, direction: settings.role,
     person: 'visitor', source, invalid: false, clockUncertainty: usable ? clock.uncertainty : null,
     clockWarning: clockChanged ? '端末の時計が変更された疑い' : !usable ? '時刻未補正'
       : rawAt - clock.measured > 3600000 ? '時刻補正が1時間以上前'
       : Math.abs(clock.offset) > 30000 ? '端末時刻差が30秒超（補正済み）' : ''};
+}
+// Only the last unedited passage from this installation may be withdrawn.
+async function subtract(){
+  if(!store||!pairingReady()||captureBlockReason())return error(captureBlockReason()||'接続状態を確認してください。');
+  const current=settings;
+  const rows=await store.ledger();
+  if(current!==settings||!pairingReady()||captureBlockReason())return;
+  const own=analyze(rows,{...current,...control}).effective
+    .filter(r=>r.device===device&&r.direction===current.role&&!r.invalid&&!r.modified&&r.person==='visitor'&&r.at>=control.opened)
+    .sort((a,b)=>b.at-a.at)[0];
+  if(!own)return error('この端末で取り消せる通過記録がありません。');
+  const before={at:own.at,direction:own.direction,person:'visitor',invalid:false,
+    clockWarning:own.clockWarning??null,clockUncertainty:own.clockUncertainty??null};
+  await store.addLedger({id:'edit:'+crypto.randomUUID(),kind:'revision',target:own.originalId,parent:own.originalId,
+    reason:'受付補正 -1',resolves:[],device,station:current.role,source:'manual',rawAt:Date.now(),eventId:current.eventId,
+    mode:current.mode,before,after:{...before,invalid:true},synced:false});
+  error('');await refresh();schedule(500);
+}
+function correction(row){
+  return row.device===device&&row.source==='manual'&&
+    (row.kind==='passage'&&row.reason==='受付補正 +1'||row.kind==='revision'&&row.reason==='受付補正 -1');
 }
 let refreshTimer;
 function changed() {
@@ -326,7 +351,7 @@ async function refresh() {
   pending = rows.filter(r => !r.synced).length;
   activePending = rows.filter(r => !r.synced && r.eventId === config.eventId && r.mode === config.mode).length;
   retainedPending = rows.filter(r => !r.synced && r.eventId === config.eventId && r.mode === config.mode &&
-    (!automaticPassage(r) || (assignedRole && r.station !== assignedRole))).length;
+    (!(automaticPassage(r)||correction(r)) || (assignedRole && r.station !== assignedRole))).length;
   const windowSettings = control ? {...config,...control} : config;
   result = analyze(rows, {...windowSettings, verified: windowSettings.verified && windowSettings.closed != null &&
     lastSuccessfulPull >= windowSettings.closed && network === 'オンライン'});
@@ -367,8 +392,12 @@ function automaticPassage(row) {
   return row.kind === 'passage' && row.source === 'auto' && row.person === 'visitor' && row.device === device && row.station === row.direction;
 }
 function schedule(ms) {
+  // Keep the earliest deadline even when people are passing continuously.
+  const due = performance.now() + ms;
+  if (syncDue <= due) return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => void sync(), ms);
+  syncDue = due;
+  syncTimer = setTimeout(() => {syncDue = Infinity; void sync();}, ms);
 }
 async function sync() {
   if (busy || !store || !settings || !device) return;
@@ -411,6 +440,12 @@ async function sync() {
         }
         const allowed = snapshot.filter(row => automaticPassage(row) && row.station === role);
         await uploadPending(store, allowed, eventId, mode, (...args) => deadline(remote.pushOperations(...args)));
+        // Legacy rules may not allow corrections yet. A rejection must not block camera uploads or pulls.
+        for(const kind of ['passage','revision']){
+          const changes=snapshot.filter(row=>correction(row)&&row.kind===kind&&row.station===role);
+          try{await uploadPending(store,changes,eventId,mode,(...args)=>deadline(remote.pushOperations(...args)));}
+          catch(e){scopeError=e;}
+        }
         if (scope !== activeScope) continue;
         if (loadedScope !== scope) {activeCursor = undefined; loadedScope = scope;}
         do {
@@ -500,7 +535,8 @@ $('ledgerSetup').addEventListener('submit', async event => {
   event.preventDefault();
   if(pairingBusy||roleChangeBusy)return;
   const wasPaired=pairingReady();
-  if(!wasPaired || settings?.eventId!==$("ledgerEvent").value) return;
+  if(wasPaired && settings?.eventId!==$('ledgerEvent').value)return;
+  if(!wasPaired && !$('counterStationName').value.trim())return error('名前を入力してください。');
   if (window.counterAdaptive?.isolated()) return error('認識設定の試験を終了してから運用設定を変更してください。');
   if (! $('stopButton').disabled) return error('カメラを停止してから設定してください。');
   const eventId = $('ledgerEvent').value.trim();
@@ -556,7 +592,7 @@ $('ledgerSetup').addEventListener('submit', async event => {
     editing = false;
     $('ledgerTarget').value = '';
     error('');
-
+    if(!wasPaired){await requestPairing();}
     await refresh();
     selectRecord();
     schedule(0);
@@ -618,7 +654,39 @@ $('exportPendingJson').addEventListener('click', async () => {
     error('');
   } catch (cause) {error('未同期記録を出力できませんでした。 ' + cause.message);}
 });
-
+async function requestPairing() {
+  if (!settings || !device || dayEnded || pairingBusy) return;
+  const config = settings;
+  const name = $('counterStationName').value.trim();
+  if (!name || name.length > 40) return error('名前を1〜40文字で入力してください。');
+  if (navigator.onLine === false) return error('端末登録にはインターネット接続が必要です。');
+  pairingBusy=true;
+  $('counterStationApply').disabled = true;
+  $('pairSubmit').disabled=true;
+  try {
+    const remote = await deadline(remoteApi());
+    // Keep the name already shown to the manager if this request is pending.
+    const existing=await deadline(remote.readCounterStation(config.eventId));
+    if(settings!==config)return;
+    if(existing?.status==='approved'){await checkStation(config,remote);return;}
+    if(existing?.status==='pending'){
+      $('counterStationName').value=existing.name;
+      localStorage.setItem(pairingNameKey(config),JSON.stringify(existing.name));
+      await checkStation(config,remote);
+      return;
+    }
+    await deadline(remote.requestCounterStation(config.eventId,{name,device,role:config.role}));
+    if (settings === config) {
+      localStorage.setItem(pairingNameKey(config),JSON.stringify(name));
+      error('');
+      await checkStation(config,remote);
+      schedule(0);
+    }
+  } catch (e) {
+    if (settings === config) error('端末登録を申請できませんでした。 ' + e.message);
+  } finally { pairingBusy=false;$('pairSubmit').disabled=false;renderStation(); }
+}
+$('counterStationApply').addEventListener('click',()=>{if(!$('counterStationApply').disabled)void requestPairing();});
 $('syncLedger').addEventListener('click', () => schedule(0));
 window.addEventListener('online', () => {renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));scheduleControl(0); schedule(500);});
 window.addEventListener('focus', () => {changed(); scheduleControl(0); schedule(500);});
@@ -644,7 +712,8 @@ function attach(value) {
   schedule(500);
   scheduleControl(500);
 }
-window.counterLedger = {capture, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode} : null, attach, changed, captureBlockReason};
+window.counterLedger = {capture, subtract, preview:async(...args)=>(await remoteApi()).watchPreview(settings.eventId,...args), device:()=>device, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, enrollmentDays: async () => deadline((await deadline(remoteApi())).listCounterEnrollmentDays()), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode,
+    deviceCount:result.effective.filter(r=>r.device===device&&r.direction===settings.role&&!r.invalid&&r.person==="visitor"&&r.at>=(control?.opened??0)).length} : null, attach, changed:()=>{changed();if(!busy&&navigator.onLine)schedule(800)}, captureBlockReason};
 if (window.counterRecordStore) attach(window.counterRecordStore);
 fillRecord();
 renderState();
@@ -657,7 +726,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v34') &&
+      ready = (await caches.keys()).includes('pcs-counter-v32') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

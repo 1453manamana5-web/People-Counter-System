@@ -351,6 +351,35 @@ service cloud.firestore {
           || consumeReservation();
       }
 
+      // Only signaling data. No audio, images, or recordings are stored here.
+      match /counterPreview/{uid} {
+        function station() {
+          return get(/databases/$(database)/documents/events/$(eventId)/counterDevices/$(uid)).data;
+        }
+        function participating() {
+          return signedIn() && uid == request.auth.uid && approvedCounterDevice(eventId);
+        }
+        function validOffer(data) {
+          return counterOperator() && counterDayAcceptsPairing(eventId)
+            && station().status == "approved" && data.device == station().device
+            && data.keys().hasOnly(["owner","id","device","at","offer"])
+            && data.owner == request.auth.uid && counterUuid(data.id) && data.at == request.time
+            && data.offer is string && data.offer.size() < 32000;
+        }
+        function answer(data) {
+          return participating() && resource.data.device == station().device
+            && resource.data.at + duration.value(60,"s") > request.time
+            && !("answer" in resource.data) && data.answer is string && data.answer.size() < 32000
+            && data.diff(resource.data).affectedKeys().hasOnly(["answer"]);
+        }
+        allow get: if participating() || (counterOperator() &&
+          (resource == null || resource.data.owner == request.auth.uid || resource.data.at + duration.value(5,"m") <= request.time));
+        allow create: if validOffer(request.resource.data);
+        allow update: if answer(request.resource.data) ||
+          (validOffer(request.resource.data) && (resource.data.owner == request.auth.uid || resource.data.at + duration.value(5,"m") <= request.time));
+        allow delete: if (counterOperator() && request.auth.uid == resource.data.owner) || participating();
+      }
+
       match /counterCommands/{uid} {
         function currentStation() {
           return get(/databases/$(database)/documents/events/$(eventId)/counterDevices/$(uid)).data;
@@ -367,7 +396,7 @@ service cloud.firestore {
               "id","device","role","mode","configVersion","assignment","action","state","issuedAt","issuedBy"
             ]) && data.id is string && data.id.matches("^[a-f0-9-]{36}$")
             && data.role in ["in","out"] && counterMode(data.mode) && data.configVersion is int
-            && data.action in ["diagnose","sync","stop","camera","engine","recalibrate"]
+            && data.action in ["diagnose","sync","stop","pause","resume","camera","engine","recalibrate"]
             && data.state == "issued" && data.issuedAt == request.time && data.issuedBy == request.auth.uid
             && commandMatchesStation(data);
         }
@@ -531,6 +560,29 @@ service cloud.firestore {
             && (!data.keys().hasAny(["actorUid"]) || data.actorUid == request.auth.uid);
         }
 
+        // Reception corrections are append-only and cannot modify another station or an admin entry.
+        function ownWithdrawal(data) {
+          let original = get(/databases/$(database)/documents/events/$(eventId)/counterRuns/$(mode)/operations/$(data.target)).data.payload;
+          return original.kind == "passage" && original.device == data.device
+            && original.station == data.station && original.direction == data.station
+            && original.person == "visitor" && original.invalid == false
+            && data.parent == data.target && data.resolves.size() == 0
+            && data.before.at == original.at && data.before.direction == original.direction
+            && data.before.person == original.person && data.before.invalid == false
+            && data.before.clockWarning == original.get("clockWarning",null)
+            && data.before.clockUncertainty == original.get("clockUncertainty",null)
+            && data.after.diff(data.before).affectedKeys().hasOnly(["invalid"]) && data.after.invalid;
+        }
+        function receptionCorrection(data) {
+          let device = get(counterDevicePath(eventId)).data;
+          return approvedCounterDevice(eventId) && data.source == "manual"
+            && data.device == device.device && data.station == device.role && !("actorUid" in data)
+            && ((data.kind == "passage" && data.reason == "受付補正 +1" && validCounterPassage(data)
+                && data.person == "visitor" && data.direction == data.station)
+              || (data.kind == "revision" && data.reason == "受付補正 -1"
+                && validCounterRevision(data) && ownWithdrawal(data)));
+        }
+
         function manualCounterOperation(data) {
           return counterOperator() && data.actorUid == request.auth.uid
             && (data.device == managementTerminalId() || data.device == request.auth.uid)
@@ -554,7 +606,8 @@ service cloud.firestore {
           && request.resource.data.receivedAt == request.time
           && validOperation(request.resource.data.payload)
           && ((request.resource.data.keys().hasOnly(["payload","receivedAt"])
-            && (autoCounterOperation(request.resource.data.payload) || manualCounterOperation(request.resource.data.payload)))
+            && (autoCounterOperation(request.resource.data.payload) || manualCounterOperation(request.resource.data.payload)
+              || receptionCorrection(request.resource.data.payload)))
             || (request.resource.data.keys().hasOnly(["payload","receivedAt","restoredByUid"])
               && restoreCounterOperation(request.resource.data.payload)));
       }

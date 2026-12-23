@@ -1,3 +1,8 @@
+import {LiveView} from "./LiveView";
+import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterManagerEnrollment";
+import {Summary,Preferences,Activity,MemberList,stationState} from "./Workspace";
+import {publishCounterEnrollment} from "./counterEvents";
+import {Trend} from "./Trend";
 import {previousOperation} from "./luxnora/adapt";
 import type {Plan} from "./luxnora/language";
 import {LuxnoraBoundary,LuxnoraPanel} from "./luxnora/LuxnoraPanel";
@@ -16,7 +21,7 @@ import {stageLabels,type Day} from "./counterLifecycle";
 import {CounterDayPanel,CounterScheduleEditor,NewCounterEvent,type EventDraft,type LuxnoraEventProvider} from "./CounterEventPanels";
 import {CounterComparison} from "./CounterComparison";
 import {CounterRestorePanel} from "./CounterRestorePanel";
-import {CounterRemotePanel} from "./CounterStationCommands";
+import {CounterRemotePanel,issue} from "./CounterStationCommands";
 import {CounterAnalysisTools} from "./CounterAnalysisTools";
 import type {EffectiveCounterPassage} from "../../counter-app/public/people-counter/ledger.mjs";
 
@@ -34,15 +39,17 @@ const roleTitle = {in:"入口",out:"出口"};
 const statusTitle = {pending:"承認待ち",approved:"登録済み",rejected:"拒否",revoked:"解除済み"};
 const alertTitle: Record<string,string> = {paused:"停止指示あり",setup:"設置設定を確認",recalibrate:"再キャリブレーション",camera:"カメラ要確認",storage:"保存エラー",network:"通信要確認"};
 const modeLabels: Record<string,string> = {baseline:"無補正",detail:"細部優先",lighting:"暗部補助",unknown:"未確認"};
-const pages = {home:"開催状況",analysis:"来場者分析",records:"通過記録",stations:"受付端末",event:"イベント管理",settings:"管理端末"} as const;
+const pages = {home:"ホーム",analysis:"データ",records:"記録",stations:"端末",event:"イベント",settings:"設定"} as const;
+const dataTabs=["分析","比較","記録","レポート"];
+const deviceTabs=["受付端末","管理端末","承認待ち","履歴"];
 type Page = keyof typeof pages;
 const pageIcons: Record<Page,string> = {
-  home:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  home:"M2 11L12 2L22 11V22H15V15H9V22H2Z",
   analysis:"M3 3v18h18 M7 16v-4 M13 16V5 M19 16V9",
   records:"M4 4h16v16H4z M8 9h8 M8 14h6",
   stations:"M5 2h14v20H5z M11 18h2",
   event:"M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4",
-  settings:"M3 4h18v12H3z M12 16v4 M7 20h10"
+  settings:"M9 2h6l1 3 3 1 2 4-2 2 2 3-2 4-3 1-1 2H9l-1-2-3-1-2-4 2-3-2-2 2-4 3-1z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
 };
 type AuthState = {kind:"loading"|"ready"|"stale"|"denied"|"error"; manager?:CounterManager; message?:string; code?:string};
 type DataState = {config:CounterSnapshot<CounterConfig|null>; stations:CounterSnapshot<CounterStation[]>; operations:CounterSnapshot<CounterOperation[]>};
@@ -111,17 +118,21 @@ export function CounterManagerApp({suggest}: {suggest?:LuxnoraEventProvider} = {
       {locked ? <div className="cm-gate-state"><strong>管理画面はロックされています</strong><p>再接続時にこの端末の権限を確認します。</p><button className="cm-primary" onClick={() => lock(false)}>管理画面を開く</button></div>
       : state.kind === "loading" ? <div className="cm-gate-state" role="status"><strong>管理端末の権限を確認しています</strong><p>初回はインターネット接続が必要です。</p></div>
 
+      : uid&&state.code==="manager/grant-missing"?<ManagerEnrollment uid={uid} recheck={retry}/>
       : <div className="cm-gate-state" role="status"><strong>{state.kind==="denied"?"アクセスできません":"サーバーに接続できません"}</strong>
-<p>{state.kind==="denied"?"この端末には利用権限がありません。新規登録は休止中です。":state.message}</p>
+<p>{state.kind==="denied"?"この端末の管理権限を確認できません。":state.message}</p>
         {uid&&<><label htmlFor="cm-device-uid">端末UID</label><input className="cm-device-uid" id="cm-device-uid" readOnly value={uid} onFocus={event=>event.currentTarget.select()}/></>}
         <button className="cm-primary" onClick={()=>{clear();retry();}}>再試行</button></div>}
-      <div className="cm-gate-links"><a href={base + "people-counter/"}>計測端末を開く</a></div>
+      <div className="cm-gate-links"><a href="?local">端末内の記録を見る</a><a href={base + "people-counter/"}>計測端末を開く</a></div>
     </main>
   </div>;
 }
 
 function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterManager;authReady:boolean;recheck:()=>void;lock:()=>void;suggest?:LuxnoraEventProvider}) {
   const [page,setPage] = useState<Page>("home");
+  const [dataTab,setDataTab]=useState(0);
+  const [deviceTab,setDeviceTab]=useState(0);
+  const [inbox,setInbox]=useState(false);
   const [mode,setMode] = useState<CounterMode>("live");
   const [eventId,setEventId] = useState("");
   const [events,setEvents] = useState<CounterEvent[]|null>(null);
@@ -144,6 +155,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   activeScope.current = scope;
   const submitting = useRef(false);
   const admin = manager.role === "admin";
+  const managerInbox=useManagerInbox(admin&&authReady);
 
   const day = activeDay?.id===eventId ? activeDay.row : catalog?.days.find(item=>item.id===eventId);
   const event = events?.find(item => item.id === eventId);
@@ -180,13 +192,14 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   useEffect(()=>{
     if (!nativeDay) return;
     return watchCounterDay(eventId,(row,verified)=>{
-      if (verified) setActiveDay({id:eventId,row,verified});
+      if (verified) {setActiveDay({id:eventId,row,verified});setNow(Date.now());}
       else setActiveDay(prior=>prior?.id===eventId ? {...prior,verified:false} : null);
     },()=>setActiveDay(prior=>prior?.id===eventId ? {...prior,verified:false}:null));
   },[eventId,nativeDay]);
 
   useEffect(() => {
     if (!eventId) return;
+    setNow(Date.now());
     let current = true;
     const setPart = <K extends keyof DataState>(part: K) => (value:DataState[K]) => {
       if (!current) return;
@@ -202,7 +215,11 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const ready = authReady && !denied && !!data && Object.values(data).every(part => part.source === "server");
   const config = denied ? null : data?.config.data ?? null;
   const operations = denied ? undefined : data?.operations.data;
-  const stations = denied ? [] : (data?.stations.data ?? []).filter(row=>row.status==="approved");
+  const allStations = denied ? [] : (data?.stations.data ?? []);
+  const stations=allStations.filter(row=>row.status==="approved");
+  const pendingStations=allStations.filter(s=>s.status==="pending");
+  const requests=pendingStations.length+(managerInbox.requests?.length??0);
+  const problems=stations.filter(row=>stationState(row,now)==="通信未確認"||row.alert==="storage"||row.alert==="camera");
   const scopeStations = stations.filter(station => station.status === "approved" && station.mode === mode);
   const stationsCurrent = (["in","out"] as const).every(role => scopeStations.some(station =>
      station.role === role && station.lastSeen !== undefined && now - station.lastSeen <= freshMs)) &&
@@ -213,7 +230,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const sealed = ready && !invalidRows && pending === 0 && config?.verified === true && config.closed != null &&
     (["in","out"] as const).every(role => scopeStations.some(station => station.role === role)) &&
     scopeStations.every(station => (station.lastSeen ?? 0) >= config.closed!);
-  const analysisTime = config?.closed == null ? now : Math.min(now,config.closed);
+  const analysisTime = Math.min(config?.closed??Infinity,Math.max(now,config?.opened??0,data?.operations.lastChangeAt??0));
   const analysis = useMemo(() => config?.opened != null && operations
     ? analyze(operations,{eventId,mode,opened:config.opened,closed:config.closed,now:analysisTime,verified:sealed}) : null,
     [operations,config,eventId,mode,analysisTime,sealed]);
@@ -241,6 +258,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         ((targetId==="in"||targetId==="out")?document.querySelector<HTMLElement>('[data-lux-focus="stations"]'):null);
       if(!target){if(!document.hidden&&performance.now()-started<1200)frameId=requestAnimationFrame(find);else setFocusMessage("この画面では該当箇所を表示できません。");return;}
       if(focusRequest?.target==="in"||focusRequest?.target==="out") {
+        const detail=target.querySelector<HTMLDetailsElement>(".device-detail");if(detail)detail.open=true;
         const diagnosis=target.querySelector<HTMLDetailsElement>(".cm-station-diagnosis");
         if(diagnosis) diagnosis.open=true;
       }
@@ -297,8 +315,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     if(page==="home") homeScroll.current=window.scrollY;
     setDirection(target==="records"?plan?.role:undefined);
     setViewStation(target==="in"||target==="out"?{scope,role:target}:undefined);
-    if(target==="compare"||target==="graph") setPage("analysis");
-    else if(target==="in"||target==="out"||target==="stations") setPage("stations");
+    if(target==="compare"||target==="graph"){setDataTab(target==="compare"?1:0);setPage("analysis");}
+    else if(target==="in"||target==="out"||target==="stations"){setDeviceTab(0);setPage("stations");}
     else setPage(target==="occupancy"?"home":target);
     setFocusMessage("");
     setFocusRequest({target,plan,stamp:Date.now(),
@@ -363,6 +381,9 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       transitionOrigin.current=selected instanceof HTMLElement&&selected.matches(".cm-row-link,.cm-metric-action,.cm-chart-link,.cm-status-action")
         ?selected.getBoundingClientRect():undefined;
     }
+    if(next==="analysis")setDataTab(0);
+    if(next==="stations")setDeviceTab(0);
+    setInbox(false);
     setDirection(next==="records"&&(detail==="in"||detail==="out")?detail:undefined);
     setViewStation(next==="stations"&&(detail==="in"||detail==="out")?{scope,role:detail}:undefined);
     if(next==="stations"&&(detail==="in"||detail==="out")) setFocusRequest({target:detail,stamp:Date.now()});
@@ -395,12 +416,45 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     try {
       const dayId=await createCounterSeries(draft);
       setEventId(dayId);setMode("live");setPage("event");setCreate(false);
-      setNotice("イベントを作成しました。開催準備を確認してください。");fetchEvents();
+      const published=await publishCounterEnrollment(dayId).then(()=>true,()=>false);
+      setNotice(published?"イベントを作成しました。受付端末から接続を申請できます。":"作成済みです。「端末」で接続申請の受付を開始してください。");fetchEvents();
       return true;
     } catch(error) {
       setNotice(error instanceof Error ? error.message : "イベントを保存できませんでした。");
       return false;
     } finally {creating.current=false;setCreateBusy(false);}
+  }
+  function shortcut(input:string):Promise<string>|undefined{
+    const text=input.normalize("NFKC").replace(/[\s。!?]/g,"");
+    const answer=(msg:string)=>Promise.resolve(msg);
+    if(create)return;
+    if(/^(?:新しい|新規)?イベントを作成して$/.test(text)){
+      setCreate(true);return answer("作成画面を開きました。内容を確認して保存してください。");
+    }
+    if(/^設定(?:画面)?を開いて$/.test(text)){navigate("settings");return answer("設定を開きました。")}
+    if(/^(?:接続)?申請を(?:確認して|見せて)$/.test(text)){
+      navigate("stations");setDeviceTab(2);return answer("承認待ちは"+requests+"件です。");
+    }
+    if(!eventId||denied)return;
+    if(/^(?:受付)?端末の状況を確認して$/.test(text)){
+      navigate("stations");
+      return answer(stations.map(s=>roleTitle[s.role]+"・"+s.name+"　"+stationState(s,now)+"　未同期 "+(s.pending??"不明")+"件").join("\n")||"接続済みの受付端末はありません。");
+    }
+    if(/^(?:認識信頼度|認識精度)が低い端末はある$/.test(text)){
+      const scores=stations.flatMap(st=>{
+        const observed=analysis?.effective.filter(p=>p.device===st.device&&!p.invalid).map(p=>parseFloat(confidence(p))).filter(Number.isFinite)??[];
+        return observed.length?[roleTitle[st.role]+"　平均 "+(observed.reduce((a,b)=>a+b,0)/observed.length).toFixed(1)+"%（"+observed.length+"回）"]:[];
+      });
+      return answer(scores.length?scores.join("\n")+"\n検出モデルの信頼度です。計測の正答率とは異なります。":"信頼度を記録した通過がまだありません。");
+    }
+    const match=/^(入口|出口|すべて|全て|全)(?:の)?(?:受付)?(?:端末)?(?:の)?(?:計測)?(?:を)?(一時停止|再開|同期)(?:して|する|してください)$/.exec(text);
+    if(!match)return;
+    if(!ready||working||!navigator.onLine||!day||day.stage==="finished")return answer("開催状態・通信・権限を確認してから指示してください。");
+    const targets=scopeStations.filter(s=>match[1]==="入口"?s.role==="in":match[1]==="出口"?s.role==="out":true);
+    if(!targets.length)return answer("この集計区分に対応する端末を確認できません。");
+    const action=match[2]==="一時停止"?"pause":match[2]==="再開"?"resume":"sync";
+    if(!window.confirm(eventName+"（"+modeTitle[mode]+"）の"+targets.map(s=>roleTitle[s.role]+"・"+s.name).join("、")+"に「"+match[2]+"」の指示を送りますか？"))return answer("取り消しました。");
+    return Promise.allSettled(targets.map(s=>issue(eventId,s.uid,action,{role:s.role,mode}))).then(results=>results.map((r,i)=>targets[i].name+"　"+(r.status==="fulfilled"?"送信済み。実行結果は遠隔操作で確認できます。":"送信できませんでした。接続と最新の設定を確認してください。")).join("\n"));
   }
   const eventSuggestions:LuxnoraEventProvider=async draft=>previousOperation(catalog,draft);
 
@@ -411,12 +465,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     <a className="cm-skip" href="#cm-content">内容へ移動</a>
     <div className="cm-main">
       <main ref={content} id="cm-content" tabIndex={-1}>
-        <header className="cm-workspace-heading">
-          <span className="cm-workspace-brand"><span className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></span><span>人数カウント管理<small>交通研究部</small></span></span>
-          <div className="cm-workspace-account"><span>{admin?"管理者":"副管理者"}</span><button type="button" onClick={lock}>ロック</button></div>
-        </header>
-        <div className="cm-title"><div>
-          <span className="cm-context-label">イベントを切り替え</span><details className="cm-picker" ref={eventMenu}><summary>{eventName}</summary>
+        <header className="festival-header">
+          <details className="cm-picker" ref={eventMenu}><summary>{eventName}</summary>
             <div className="cm-picker-menu">
               <label>イベントを検索<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
               <button className="cm-primary" disabled={!authReady} onClick={()=>{setCreate(true);if(eventMenu.current)eventMenu.current.open=false;}}>新規作成</button>
@@ -434,23 +484,30 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
               </div>)}
             </div>
           </details>
-          {series&&<p className="cm-venue">{series.venue} · {day?.date}</p>}
-
-        </div>
-          <div className="cm-selectors">
-            <span className={"cm-health"+(ready?" is-ready":"")} role="status">{status}</span>
-            {eventId&&<label className="cm-mode" data-mode={mode}><span>集計</span><select value={mode} onChange={e => choose(eventId,e.target.value as CounterMode)}><option value="live">本番</option><option value="test">試験</option></select></label>}
-          </div>
-        </div>
-        <nav className="cm-workspace-nav" aria-label="管理画面の切り替え">
-          {Object.entries(pages).map(([id,title]) => <button key={id} type="button" aria-current={!create&&id===page?"page":undefined}
-            onClick={() => {setCreate(false);navigate(id as Page);}}> 
-            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d={pageIcons[id as Page]}/></svg>
-            {title}
+          <span className="festival-stage" data-live={ready&&day?.stage==="open"}>{!authReady?"オフライン":!eventId?"":!ready?status:mode==="test"?"試験":day?.stage==="open"?"開催中":day?stageLabels[day.stage]:status}</span>
+          <button className="bell" aria-label="通知" aria-expanded={inbox} onClick={()=>setInbox(!inbox)}>
+            <svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M5 10a7 7 0 0 1 14 0c0 5 3 6 3 8H2c0-2 3-3 3-8M9 20q3 4 6 0"/></svg>
+            {requests+problems.length>0&&<i>{requests+problems.length}</i>}
+          </button>
+          {inbox&&<section className="inbox"><div className="pcs-row"><h2>通知</h2><button onClick={()=>setInbox(false)}>閉じる</button></div>
+            <button onClick={()=>{setCreate(false);navigate("stations");setDeviceTab(2)}}>承認待ち　{requests}件　›</button>
+            {problems.map(s=><button key={s.uid} onClick={()=>{setCreate(false);navigate("stations",s.role)}}>{s.name}　{stationState(s,now)} ›</button>)}
+            <p>{status}　未同期 {pending}件</p></section>}
+        </header>
+        <nav className="glass-nav" aria-label="管理画面の切り替え">
+          {(Object.keys(pages) as Page[]).filter(id=>id!=="records").map(id=><button key={id} type="button" aria-current={id===(create?"event":page==="records"?"analysis":page)?"page":undefined}
+            onClick={()=>{setCreate(false);navigate(id)}}>
+            <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round"><path d={pageIcons[id]}/></svg>
+            {pages[id]}{id==="stations"&&requests>0&&<i>{requests}</i>}
           </button>)}
         </nav>
-        {!create&&<div className="cm-home-heading"><h1>{pages[page]}</h1></div>}
-        {eventId && mode==="test" && !create && page!=="settings" && <p className="cm-trial-note" role="status">試験データを表示中です。本番の集計は上の「集計」で切り替えられます。</p>}
+        {!create&&(page==="analysis"||page==="records"||page==="stations")&&<nav className="subtabs">{(page==="stations"?deviceTabs:dataTabs).map((t,i)=>
+          <button key={t} aria-current={(page==="stations"?deviceTab:page==="records"?2:dataTab)===i?"page":undefined} onClick={()=>{
+            setFocusRequest(null);setNotice("");if(page==="stations")setDeviceTab(i);
+            else{setDirection(undefined);setPage(i===2?"records":"analysis");setDataTab(i);}
+          }}>{t}{page==="stations"&&i===2&&requests>0?" "+requests:""}</button>)}</nav>}
+        {!create&&eventId&&page!=="home"&&page!=="settings"&&<div className="pcs-row context"><span>{day?.date}　{series?.venue}</span><label>集計　<select aria-label="集計" value={mode} onChange={e=>choose(eventId,e.target.value as CounterMode)}><option value="live">本番</option><option value="test">試験</option></select></label></div>}
+                {eventId && mode==="test" && !create && page!=="settings" && <p className="cm-trial-note" role="status">試験データを表示中です。本番の集計は上の「集計」で切り替えられます。</p>}
         {catalogError&&<p role="alert" className="cm-warning">{catalogError} <button onClick={fetchEvents}>再試行</button></p>}
         {eventsError && <p role="alert" className="cm-warning">{eventsError} <button onClick={fetchEvents}>再試行</button></p>}
         {notice && <p role="status" className="cm-notice">{notice}</p>}
@@ -458,8 +515,9 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         <div ref={detailSurface} className={"cm-detail-surface"+(page==="home"&&!create?" cm-home-surface":"")}>
 
         {create ? <NewCounterEvent owner={manager.uid} busy={createBusy} onSave={saveNew} onClose={()=>setCreate(false)} provider={suggest??eventSuggestions}/>
-        : page === "settings" ? <section className="cm-section"><h2>この管理端末</h2><dl className="cm-definition"><dt>名称</dt><dd>{manager.name}</dd><dt>権限</dt><dd>{admin ? "管理者" : "副管理者"}</dd></dl>
-          <p>端末UID：<code>{manager.uid}</code></p></section>
+        : page === "settings" ? <Preferences manager={manager} status={status} lock={lock} open={navigate}/>
+        : page==="stations"&&deviceTab===1?<MemberList manager={manager}/>
+        : page==="stations"&&deviceTab===2&&!eventId&&admin?<ManagerRequestList {...managerInbox} enabled={authReady}/>
         : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>新規イベントを作成</button></>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
         : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();fetchEvents();}}>再確認</button></p>
         : <>
@@ -467,15 +525,18 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {(data?.operations.source === "error" || data?.config.source === "error" || data?.stations.source === "error") &&
             <p className="cm-warning" role="status">イベントの一部を取得できませんでした。 <button onClick={fetchEvents}>再試行</button></p>}
           {invalidRows > 0 && <p className="cm-warning" role="status">読み取れないデータが {invalidRows}件あります。集計を確認してください。</p>}
-          {(page === "home" || page === "analysis") && <Home day={day??undefined} navigate={navigate} detailed={page==="analysis"} analysis={analysis} config={config} stations={stations} mode={mode} now={now}
-            lastUpdate={lastUpdate} prediction={prediction} current={current||sealed} waiting={updating} inspect={luxFocus} />}
-          {page==="analysis"&&analysis&&operations&&config?.opened!=null&&<CounterAnalysisTools key={scope}
+          {(page==="home"||page==="analysis"&&dataTab===0)&&<Summary key={scope} evidence={{scope,sealed,name:eventName,mode,now,config,day,stations,analysis,prediction,current}} details={page==="analysis"} go={navigate}/>}
+          {page==="analysis"&&dataTab===3&&!analysis&&<p>計測を開始するとレポートを作成できます。</p>}
+          {page==="analysis"&&(dataTab===3||focusRequest?.plan?.period)&&analysis&&operations&&config?.opened!=null&&<CounterAnalysisTools key={scope}
             onSelectAt={selectChartAt} luxPeriod={focusRequest?.target==="graph"?focusRequest.plan?.period:undefined} luxStamp={focusRequest?.stamp}
             report={analysis} rows={operations} from={config.opened} to={config.closed??now} mode={mode} scope={eventId}
             name={eventName} venue={series?.venue} current={ready&&!invalidRows&&stationsCurrent&&pending===0}/>}
-          {page==="analysis"&&catalog&&<div data-lux-focus="compare"><CounterComparison key={day?.eventId??"catalog"} catalog={catalog} initialSeriesId={day?.eventId} initialView={focusRequest?.target==="compare"?"year":undefined}/></div>}
+          {page==="analysis"&&dataTab===1&&catalog&&<div data-lux-focus="compare"><CounterComparison key={day?.eventId??"catalog"} catalog={catalog} initialSeriesId={day?.eventId} initialView="year"/></div>}
 
-          {page === "stations" && <StationList stations={stations} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
+          {page==="stations"&&deviceTab===3&&<Activity key={scope} stations={allStations} day={eventId}/>}
+          {page==="stations"&&deviceTab===2&&admin&&<ManagerRequestList {...managerInbox} enabled={authReady}/>}
+          {page==="stations"&&deviceTab===0&&<div className="pcs-row"><h2>受付端末</h2><button disabled={!ready||working||day?.stage==="finished"} onClick={()=>void perform(()=>publishCounterEnrollment(eventId),"接続申請を受け付けています。受付画面で開催日を再確認してください。")}>接続申請を受け付ける</button></div>}
+          {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList totals={analysis?.effective??[]} stations={allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
             loading={data?.stations.source === "pending" || !data} perform={perform} eventId={eventId} version={day?.version} />}
           {page === "records" && <div data-lux-focus="records"><Records key={scope+":"+(direction??"all")} initialDirection={direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
             loading={data?.operations.source==="pending" || !data} perform={perform} now={now} /></div>}
@@ -491,6 +552,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           </section>}
           {page==="records"&&admin&&<CounterRestorePanel key={scope} scope={eventId} mode={mode} name={eventName}
             config={config} rows={operations??[]} enabled={ready&&!working}/>}
+          {page==="event"&&<section className="cm-section"><div className="pcs-row"><h2>イベント管理</h2><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>＋ 新規作成</button></div>
+            {catalog?.days.map(d=><button className="plain" key={d.id} aria-current={d.id===eventId?"true":undefined} onClick={()=>choose(d.id,"live")}>{catalog.series.find(row=>row.id===d.eventId)?.name}　{d.date}　{d.start}–{d.end}　{stageLabels[d.id===eventId&&day?day.stage:d.stage]}</button>)}</section>}
           {page==="event"&&series&&day&&<CounterScheduleEditor key={day.id+"/"+series.name+"/"+series.venue+"/"+day.start+"/"+day.end}
             suggestion={luxProposal?.schedule} suggestionId={focusRequest?.stamp}
             series={series} day={day} enabled={ready&&!working&&activeDay?.id===eventId&&activeDay.verified}
@@ -509,134 +572,27 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </>}</div>
       </main>
     </div>
-    {!denied&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={{scope,sealed,ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server",name:eventName,mode,now,config,day,stations,analysis,prediction,current}} focus={luxFocus} target={focusRequest?.target} focusMessage={focusMessage} cancel={()=>{setFocusRequest(null);setFocusMessage("");}}/></LuxnoraBoundary>}
+    {!denied&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel shortcut={shortcut} operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={{scope,sealed,ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server",name:eventName,mode,now,config,day,stations,analysis,prediction,current}} focus={luxFocus} target={focusRequest?.target} focusMessage={focusMessage} cancel={()=>{setFocusRequest(null);setFocusMessage("");}}/></LuxnoraBoundary>}
   </div>;
 }
 type Analysis = ReturnType<typeof analyze>;
 type Mutation = (task:()=>Promise<unknown>,success:string)=>Promise<void>;
-
-function Home({analysis,config,stations,mode,now,lastUpdate,current,waiting,day,navigate,detailed,prediction,inspect}: {
-  analysis:Analysis|null;config:CounterConfig|null;stations:CounterStation[];mode:CounterMode;now:number;lastUpdate?:number;current:boolean;waiting:boolean;day?:Day;
-  navigate:(page:Page,detail?:"in"|"out"|"peak")=>void;detailed:boolean;prediction:Forecast;inspect:(target:Target)=>void;
-}) {
-  const peak=analysis?.timeline.reduce<{at:number;occupancy:number}|null>((best,row)=>!best||row.occupancy>best.occupancy?row:best,null);
-  const average=analysis?.sumAverage??(current?analysis?.estimate:null);
-  const open=config?.opened;
-  const stage=day?.stage??(config?.closed!=null?"finished":open==null||open>now?"prepare":"open");
-  const label=day?stageLabels[day.stage]:stageLabels[stage];
-  const preparation=stage==="prepare"||stage==="trial"&&mode==="live";
-  const activeStations=stations.filter(row=>row.status==="approved");
-  const issue=activeStations.find(row=>["camera","storage","network","recalibrate"].includes(row.alert??"")&&row.lastSeen!=null&&now-row.lastSeen<=freshMs);
-  const showDashboard=true;
-  const [range,setRange]=useState<"15"|"60"|"day">("day");
-  const end=config?.closed??now;
-  const chartFrom=open==null?null:Math.max(open,range==="day"||detailed?open:end-Number(range)*60000);
-  const chartRows=analysis&&chartFrom!=null&&analysis.timeline.length?[
-    {at:chartFrom,occupancy:analysis.timeline.filter(row=>row.at<=chartFrom).at(-1)?.occupancy??0},
-    ...analysis.timeline.filter(row=>row.at>chartFrom&&row.at<=end)
-  ]:[];
-  const devices=<section className="cm-devices-home" aria-label="受付端末"><div className="cm-group-heading"><h2>受付端末</h2><button className="cm-quiet-action" onClick={()=>navigate("stations")}>端末管理 <Arrow/></button></div><ul className="cm-device-rows">
-    {(["in","out"] as const).map(role=>{
-      const matching=activeStations.filter(row=>row.role===role);
-      const pending=matching.reduce((sum,row)=>sum+(row.pending??0),0);
-      const reported=matching.length>0&&matching.every(row=>row.pending!==undefined&&row.lastSeen!=null&&now-row.lastSeen<=freshMs);
-      const fault=matching.some(row=>["camera","storage","network","recalibrate"].includes(row.alert??""));
-      const state=!matching.length?"未登録":!reported?"通信未確認":fault?"要確認":matching.every(row=>row.camera===true&&row.ai===true)?"計測中":"待機中";
-      return <li key={role}><button className="cm-row-link" onClick={()=>navigate("stations",role)}>
-        <StationBadge role={role}/><span><strong>{matching.length===1?matching[0].name:roleTitle[role]+"端末"}</strong>
-          <small>{matching.length}台 · {reported?pending?"未同期 "+pending+"件":"同期済み":"同期未確認"}</small></span><span className={fault&&reported?"cm-problem":reported?"cm-row-state is-reported":"cm-row-state"}>{state}</span><Arrow/>
-      </button></li>;
-    })}
-  </ul></section>;
-  return <>
-    {!detailed&&<div className="cm-event-strip"><button className={"cm-status-action stage-"+stage} onClick={()=>navigate("event")}>{label} <Arrow/></button>
-      {day&&<span>{day.start} – {day.end}</span>}<span className="cm-updated">最終更新 {stamp(lastUpdate)}</span></div>}
-    {waiting&&<p className="cm-empty" role="status">人数と端末の状況を読み込んでいます。</p>}
-    {!preparation&&showDashboard&&!current&&!waiting&&<p className="cm-warning" role="status">一部の端末状態や同期を確認できていません。人数は取得済みの記録です。</p>}
-    {issue&&<button className="cm-alert-link" onClick={()=>inspect(issue.role)}><strong>{roleTitle[issue.role]}端末に確認事項</strong><span>{alertTitle[issue.alert??""]} · 診断を見る</span><Arrow/></button>}
-    {!detailed&&stage==="closing"&&<section className="cm-section cm-phase"><h2>退場を確認</h2><p>{analysis?"取得済みの滞在 "+count(analysis.occupancy)+"人。":"滞在人数は未取得です。"} 退場を計測中です。</p><button onClick={()=>navigate("event")}>閉場の確認へ <Arrow/></button></section>}
-    {!detailed&&stage==="finished"&&<section className="cm-section cm-phase"><div className="cm-section-top"><div><h2>開催結果</h2><p className="cm-caption">{config?.verified?"集計確定済み":"暫定集計"}</p></div><button onClick={()=>navigate("analysis")}>分析・データ出力 <Arrow/></button></div></section>}
-    {showDashboard&&<>{!detailed&&<dl className="cm-metrics">
-      <Metric title={stage==="finished"?"閉場時の滞在":"現在の滞在"} value={analysis?count(analysis.occupancy):"—"} unit={analysis?"人":""} mark accent drill={!detailed?()=>navigate("analysis"):undefined}/>
-      <Metric title="累計入場" value={analysis?count(analysis.entries):"—"} unit={analysis?"回":""} detail="再入場を含む" drill={()=>navigate("records","in")}/>
-      <Metric title="累計退場" value={analysis?count(analysis.exits):"—"} unit={analysis?"回":""} drill={()=>navigate("records","out")}/>
-    </dl>}
-    <div className={"cm-overview"+(!detailed?" cm-home-overview":"")}>
-      <section className="cm-section cm-occupancy-chart" data-lux-focus="graph">
-        <div className="cm-dashboard-chart-head"><h2>{detailed?"滞在人数の推移":<button className="cm-chart-link" onClick={()=>navigate("analysis")}>滞在人数の推移 <Arrow/></button>}</h2>
-        {!detailed&&<div className="cm-chart-range" aria-label="表示期間">{([["15","15分"],["60","1時間"],["day","本日"]] as const).map(([key,title])=><button key={key} aria-pressed={range===key} onClick={()=>setRange(key)}>{title}</button>)}</div>}</div>
-        {chartRows.length&&chartFrom!=null?<OccupancyChart rows={detailed?analysis!.timeline:chartRows} from={chartFrom} to={end} prediction={prediction} onOpen={detailed?undefined:()=>navigate("analysis")} compact={!detailed}/>:<div className="cm-dashboard-empty"><span>{preparation?"開場後に滞在人数の推移が表示されます。":"まだ表示できる通過記録がありません。"}</span></div>}
-      </section>
-      {!detailed&&<dl className="cm-secondary-metrics">
-      <Metric title="平均滞在" value={average==null?"—":(average/60000).toFixed(1)} unit={average==null?"":"分"}
-        detail={average==null?"算出不可":analysis?.sumAverage==null?"暫定値":"確定値"} drill={!detailed?()=>navigate("analysis"):undefined}/>
-      <Metric title="最大同時滞在" value={peak?count(peak.occupancy):"—"} unit={peak?"人":""} detail={peak?stamp(peak.at):""} drill={peak?()=>navigate("analysis","peak"):undefined}/>
-    </dl>}
-      {detailed&&<section className="cm-section cm-hourly-home"><h2>{detailed?"時間帯別の入退場":<button className="cm-chart-link" onClick={()=>navigate("analysis")}>時間帯別の入退場 <Arrow/></button>}</h2><p className="cm-caption"><span className="cm-legend in">入場</span><span className="cm-legend out">退場</span></p>
-        {analysis?.hours.length?<HourlyChart rows={analysis.hours}/>:<p className="cm-chart-empty">まだ集計できる記録がありません。</p>}
-      </section>}
-    </div></>}
-    {!detailed&&devices}
-    {!detailed&&preparation&&<section className="cm-section cm-phase cm-prep-compact"><h2>開催準備</h2><ul className="cm-device-rows">
-      <li><button className="cm-row-link" onClick={()=>navigate("event")}><strong>開催日程・開場時刻</strong><span>{day?day.start+" – "+day.end:"設定を確認"}</span><Arrow/></button></li>
-      <li><button className="cm-row-link" onClick={()=>navigate("stations")}><strong>計測端末の設置・調整</strong><span>{activeStations.length}台登録</span><Arrow/></button></li>
-      <li><button className="cm-row-link" onClick={()=>navigate("event")}><strong>試験運用・開場前確認</strong><span>{stage==="trial"?"試験実施中":"方向と通過を確認"}</span><Arrow/></button></li>
-    </ul></section>}
-    {analysis?.issues.length?<details className="cm-section"><summary>記録の確認事項 {analysis.issues.length}件</summary><ul>{[...new Set(analysis.issues.map(row=>row.code))].map(item=><li key={item}>{item}</li>)}</ul></details>:null}
-  </>;
-}
-function Arrow(){return <span className="cm-chevron" aria-hidden="true">›</span>;}
-function Metric({title,value,unit,detail,accent,drill,mark}: {title:string;value:string;unit:string;detail?:string;accent?:boolean;drill?:()=>void;mark?:boolean}) {
-  return <div className={accent?"cm-metric cm-feature":"cm-metric"} data-lux-focus={mark?"occupancy":undefined}><dt>{title}</dt>
-    <dd>{value}<small>{unit}</small></dd>{detail&&<p>{detail}</p>}
-    {drill&&<button className="cm-metric-action" onClick={drill} aria-label={title+"の詳細"}><Arrow/></button>}</div>;
-}
-function OccupancyChart({rows,from,to,prediction,onOpen,compact=false}: {rows:Analysis["timeline"];from:number;to:number;prediction:Forecast;onOpen?:()=>void;compact?:boolean}) {
-  const chunk = Math.ceil(rows.length/800);
-  const points = rows.filter((_,i) => i % chunk === 0 || i === rows.length-1);
-  const upper = rows.reduce((max,row) => Math.max(max,row.occupancy),Math.max(1,...prediction.map(row=>row.high)));
-  const limit=prediction.at(-1)?.at??to;
-  const last=rows.at(-1)!.occupancy;
-  const lower = rows.reduce((min,row) => Math.min(min,row.occupancy),0);
-  const px = (at:number) => 36 + 510 * (at-from)/Math.max(1,limit-from);
-  const py = (people:number) => 156 - (people-lower)*130/(upper-lower);
-  const plot = points.map(row => "H"+px(row.at)+"V"+py(row.occupancy)).join("");
-  const initial=rows[0].at===from?rows[0].occupancy:0;
-  const levels=Array.from({length:5},(_,i)=>Math.round(lower+(upper-lower)*i/4)).filter((v,i,all)=>all.indexOf(v)===i);
-  const projected=[{at:to,occupancy:last,low:last,high:last},...prediction];
-  const projection=(key:"occupancy"|"low"|"high",points:typeof projected)=>points.map(row=>px(row.at)+","+py(row[key])).join(" ");
-  return <figure className="cm-plot"><svg className={onOpen?"cm-plot-interactive":undefined} onClick={onOpen} viewBox="0 0 572 190" role="img" aria-label={"滞在人数の時系列。現在 "+rows[rows.length-1].occupancy+"人。"}>
-    {levels.map(value => <g key={value}><path d={"M36 "+py(value)+"H546"} className="cm-axis"/><text x="4" y={py(value)+4}>{value}</text></g>)}
-    <path d={"M36 "+py(initial)+plot+"H"+px(to)+"V"+py(0)+"H36Z"} className="cm-chart-area"/><path d={"M36 "+py(initial)+plot+"H"+px(to)} className="cm-line"/><circle cx={px(to)} cy={py(last)} r="3.5" className="cm-chart-last"/>
-    {!!prediction.length&&<g aria-label="推計の範囲">
-      <polygon points={projection("high",projected)+" "+projection("low",[...projected].reverse())} className="lux-forecast-band"/>
-      <line x1={px(to)} x2={px(to)} y1="26" y2="156" className="lux-forecast-border"/>
-      <polyline points={projection("occupancy",projected)} className="lux-forecast-line"/>
-    </g>}
-    {[0,1,2,3,4].map(i=><text key={i} x={36+510*i/4} y="180" textAnchor={i===0?"start":i===4?"end":"middle"}>{hour(from+(limit-from)*i/4)}</text>)}
-  </svg>{!!prediction.length&&<p className="cm-caption">青紫の破線は滞在人数の予測、帯は直近の変動から算出した目安です。</p>}{!compact&&<details><summary>推移の数値を表示（直近20点）</summary><table><thead><tr><th>時刻</th><th>滞在</th></tr></thead><tbody>
-    {rows.slice(-20).map(row => <tr key={row.at}><td>{stamp(row.at)}</td><td>{row.occupancy}人</td></tr>)}</tbody></table></details>}</figure>;
-}
-function HourlyChart({rows}: {rows:Analysis["hours"]}) {
-  const max = rows.reduce((a,b) => Math.max(a,b.entries,b.exits),1);
-  return <div className="cm-hour-list">{rows.map(row => <div key={row.at} className="cm-hour">
-    <span>{hour(row.at)}</span><div><div className="cm-hour-bar"><i className="in" style={{width:(row.entries/max*100)+"%"}}/><b aria-label={"入場 "+row.entries}>{row.entries}</b></div>
-    <div className="cm-hour-bar"><i className="out" style={{width:(row.exits/max*100)+"%"}}/><b aria-label={"退場 "+row.exits}>{row.exits}</b></div></div></div>)}</div>;
-}
 
 function StationBadge({role}:{role:"in"|"out"}) {return <span className={"cm-role "+role}>{roleTitle[role]}</span>;}
 function DeviceSignal({station,now}:{station:CounterStation;now:number}) {
   const live = station.lastSeen !== undefined && now-station.lastSeen<=freshMs;
   return <span className={live ? "cm-health is-ready":"cm-health"}>{live ? "通信確認済み" : "現在は未確認"}</span>;
 }
-function StationList({stations,mode,now,admin,dedicated,finished,enabled,loading,perform,eventId,version}: {
-  stations:CounterStation[];mode:CounterMode;now:number;admin:boolean;dedicated:boolean;finished:boolean;enabled:boolean;loading:boolean;perform:Mutation;eventId:string;version?:number;
+function StationList({stations,totals,pendingOnly,mode,now,admin,dedicated,finished,enabled,loading,perform,eventId,version}: {
+  pendingOnly:boolean;totals:EffectiveCounterPassage[];stations:CounterStation[];mode:CounterMode;now:number;admin:boolean;dedicated:boolean;finished:boolean;enabled:boolean;loading:boolean;perform:Mutation;eventId:string;version?:number;
 }) {
-return <section className="cm-section" data-lux-focus="stations"><h2>受付端末の一覧</h2>
-    {loading ? <p className="cm-empty">端末を読み込んでいます。</p> : stations.length === 0 ? <p className="cm-empty">登録済みの端末がありません。</p> :
-      <ul className="cm-stations">{[...stations].sort((a,b) => Number(b.status==="pending")-Number(a.status==="pending") || a.name.localeCompare(b.name,"ja")).map(station =>
-        <li key={station.uid} data-lux-focus={station.status==="approved"?station.role:undefined}><div className="cm-device-title">{station.status==="approved"&&<StationBadge role={station.role}/>}<h3>{station.name}</h3><span>{statusTitle[station.status]}</span></div>
-          {<><div className="cm-device-meta"><DeviceSignal station={station} now={now}/><span>最終通信 {stamp(station.lastSeen)}</span>
+const list=stations.filter(row=>row.status===(pendingOnly?"pending":"approved"));
+return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<h2>受付端末の申請</h2>}
+    {loading ? <p className="cm-empty">端末を読み込んでいます。</p> : list.length === 0 ? <p className="cm-empty">申請された端末がありません。</p> :
+      <ul className="cm-stations">{[...list].sort((a,b) => Number(b.status==="pending")-Number(a.status==="pending") || a.name.localeCompare(b.name,"ja")).map(station =>
+        <li key={station.uid} data-lux-focus={station.status==="approved"?station.role:undefined}><details className="device-detail">
+          <summary>{station.name}　{station.status==="approved"?<><StationBadge role={station.role}/>　{stationState(station,now)}　{totals.filter(v=>v.device===station.device&&!v.invalid&&v.person==="visitor").length}人　未同期 {station.pending??"—"}件</>:statusTitle[station.status]}</summary>
+          {station.status==="pending"?<p className="cm-caption">申請日時 {stamp(station.requestedAt)}</p>:<><div className="cm-device-meta"><DeviceSignal station={station} now={now}/><span>最終通信 {stamp(station.lastSeen)}</span>
             <span>{station.mode ? modeTitle[station.mode]+"運用" : "運用未確認"}</span>{station.mode && station.mode !== mode && <span>表示中の運用と異なります</span>}</div>
           <dl className="cm-definition cm-telemetry"><dt>カメラ</dt><dd>{station.camera === undefined ? "—" : station.camera ? "稼働" : "停止"}</dd>
             <dt>AI</dt><dd>{station.ai === undefined ? "—" : station.ai ? "稼働" : "停止"}</dd><dt>認識</dt><dd>{modeLabels[station.profile ?? ""] ?? "—"}</dd>
@@ -651,16 +607,17 @@ return <section className="cm-section" data-lux-focus="stations"><h2>受付端�
               {({camera:"カメラ",inference:"認識処理",storage:"端末内保存"})[station.lux.activity.reason as "camera"|"inference"|"storage"]??"状態未確認"} ·
               {({recovering:"復旧開始",verified:"復旧確認",failed:"現地確認待ち"})[station.lux.activity.state as "recovering"|"verified"|"failed"]??"結果未確認"}</p>}
           </details>}
-          {dedicated&&station.status==="approved"&&<CounterRemotePanel day={eventId} station={station} enabled={enabled} now={now}/>}
-
-{(dedicated||admin) && <form className="cm-inline-form" key={station.uid+":"+station.name+":"+station.role+":"+station.status} onSubmit={event => {
+          {dedicated&&station.status==="approved"&&<><CounterRemotePanel day={eventId} station={station} enabled={enabled} now={now}/><LiveView day={eventId} station={station} enabled={enabled}/></>}
+          {dedicated&&station.status==="pending"&&!admin&&<p className="cm-caption">受付端末の承認は管理者が行います。</p>}
+          {((!dedicated&&admin)||(dedicated&&(station.status==="approved"||station.status==="pending"&&!finished))) && <form className="cm-inline-form" key={station.uid+":"+station.name+":"+station.role+":"+station.status} onSubmit={event => {
             event.preventDefault();
-
+            const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
             const fields = new FormData(event.currentTarget);
             const name = String(fields.get("name") ?? "").trim(), role = fields.get("role") === "out" ? "out":"in";
             if (!name || !enabled) return;
-
-
+            const status = button?.value as "approved" | "rejected" | "revoked" | "" | undefined;
+            if ((status==="approved"||status==="rejected")&&(!admin||!window.confirm(name+"の申請を"+(status==="approved"?roleTitle[role]+"として承認":"却下")+"しますか？")))return;
+            if (status === "revoked" && !window.confirm("旧端末が現地で停止していることを確認してください。同期済み記録は保持されます。承認を解除しますか？")) return;
             if (role !== station.role && station.status === "approved" &&
                 (station.pending !== 0 || station.camera !== false || station.lastSeen == null || now-station.lastSeen>freshMs)) {
               window.alert("端末を停止して同期を完了し、最終通信状態が更新されてから役割を変更してください。");
@@ -668,13 +625,13 @@ return <section className="cm-section" data-lux-focus="stations"><h2>受付端�
             }
             if (role !== station.role && station.status === "approved" &&
                 !window.confirm("役割変更の前に端末を停止し、以前の役割の未同期記録がないことを確認してください。続行しますか？")) return;
-            void perform(() => saveCounterStation(eventId,station.uid,{name,role}),"端末情報を更新しました。");
-          }}><label>端末名<input name="name" defaultValue={station.name} maxLength={60} required disabled={!enabled}/></label>
-            <label>役割<select name="role" defaultValue={station.role} disabled={!enabled||finished}><option value="in">入口</option><option value="out">出口</option></select></label>
-<button disabled={!enabled||finished}>変更を保存</button>
-
-
-          </form>}
+            void perform(() => saveCounterStation(eventId,station.uid,{name,role,...(status ? {status}:{})}),"端末情報を更新しました。");
+          }}><label>名前<input name="name" defaultValue={station.name} maxLength={60} required disabled={!enabled}/></label>
+            <label>役割<select name="role" key={station.status==="pending"?stations.filter(row=>row.status==="approved").map(row=>row.role).sort().join(","):station.role} defaultValue={station.status==="pending"?(stations.some(row=>row.status==="approved"&&row.role==="in")?"out":"in"):station.role} disabled={!enabled||finished}><option value="in">入口</option><option value="out">出口</option></select></label>
+            {station.status === "pending" ? <><button className="cm-primary" disabled={!enabled||finished||!admin||dedicated&&stations.filter(row=>row.status==="approved").length>=2} value="approved">承認</button><button disabled={!enabled||!admin} value="rejected">却下</button></>
+              : station.status === "approved" ? <><button disabled={!enabled}>変更を保存</button>{admin&&<button disabled={!enabled} value="revoked">承認を解除</button>}</>
+              : <button disabled={!enabled} value="approved">再承認</button>}
+          </form>}</details>
         </li>)}</ul>}
   </section>;
 }
@@ -704,6 +661,10 @@ function EventControls({eventId,mode,config,enabled,admin,perform}:{eventId:stri
   </section>;
 }
 
+function confidence(row:EffectiveCounterPassage){
+  const score=row.source==="auto"&&row.reason?.match(/^認識信頼度 (\d{1,3}(?:\.\d+)?)%$/)?.[1];
+  return score?score+"%":"—";
+}
 function Records({eventId,mode,rows,enabled,loading,perform,now,initialDirection}:{
   eventId:string;mode:CounterMode;rows:CounterOperation[];enabled:boolean;loading:boolean;perform:Mutation;now:number;initialDirection?:"in"|"out";
 }) {
@@ -719,21 +680,23 @@ function Records({eventId,mode,rows,enabled,loading,perform,now,initialDirection
   const siblings = conflict && selected ? revisions.filter(row => row.kind === "revision" && row.parent === selected.id).map(row => row.id) : [];
   return <section className="cm-section">
     <div className="cm-section-top"><div><h2>正方向の通過記録</h2><p className="cm-caption">時刻は日本時間 · {sorted.length}件</p></div><div className="cm-record-tools"><label>方向 <select aria-label="通過方向" value={filter} onChange={e=>{setFilter(e.target.value as typeof filter);setPage(0);setTarget("");}}><option value="all">すべて</option><option value="in">入場</option><option value="out">退場</option></select></label><button disabled={!sorted.length} onClick={() => {
-      const content = csv([["記録ID","日時（UTC）","方向","区分","無効"],...sorted.map(row =>
-        [row.originalId,new Date(row.at).toISOString(),row.direction==="in"?"入場":"退場",row.person==="staff"?"部員":"来場者",row.invalid?"無効":""])]);
+      const content = csv([["記録ID","日時（UTC）","方向","区分","無効","認識信頼度"],...sorted.map(row =>
+        [row.originalId,new Date(row.at).toISOString(),row.direction==="in"?"入場":"退場",row.person==="staff"?"部員":"来場者",row.invalid?"無効":"",confidence(row)])]);
       const url = URL.createObjectURL(new Blob([content],{type:"text/csv;charset=utf-8"}));
       const anchor = document.createElement("a");anchor.href=url;anchor.download="counter-"+eventId+"-"+mode+".csv";document.body.append(anchor);anchor.click();anchor.remove();
       setTimeout(() => URL.revokeObjectURL(url),1500);
     }}>CSVを出力</button></div></div>
     {loading ? <p className="cm-empty">記録を読み込んでいます。</p> : sorted.length === 0 ? <p className="cm-empty">保存済みの通過記録がありません。</p> :
-      <div className="cm-table-wrap"><table><thead><tr><th>日時</th><th>方向</th><th>状態</th><th>操作</th></tr></thead><tbody>
+      <div className="cm-table-wrap"><table><thead><tr><th>日時</th><th>方向</th><th>状態</th><th>認識信頼度</th><th>操作</th></tr></thead><tbody>
         {sorted.slice(start,start+25).map(row => <tr key={row.originalId}><td>{stamp(row.at)}</td><td><StationBadge role={row.direction}/></td>
           <td>{row.invalid ? "無効" : row.person==="staff" ? "部員・除外" : row.source==="manual" ? "手動" : "自動"}</td>
-          <td><button onClick={() => setTarget(row.originalId)}>修正</button></td></tr>)}</tbody></table>
+          <td>{confidence(row)}</td><td><button onClick={() => {setTarget(row.originalId);requestAnimationFrame(()=>document.getElementById("record-detail")?.scrollIntoView({block:"center"}))}}>詳細</button></td></tr>)}</tbody></table>
         {sorted.length>25 && <div className="cm-pagination"><button disabled={start===0} onClick={() => setPage(start/25-1)}>前へ</button><span>{start+1}–{Math.min(start+25,sorted.length)} / {sorted.length}</span><button disabled={start+25>=sorted.length} onClick={() => setPage(start/25+1)}>次へ</button></div>}
       </div>}
-    <details open={selected ? true : undefined}><summary>{selected ? "選択した記録を修正" : "未計測の通過を手動追加"}</summary>
-      {selected && <p><button onClick={() => setTarget("")}>選択を解除</button></p>}
+    <details id="record-detail" open={selected ? true : undefined}><summary>{selected ? "記録の詳細・修正" : "未計測の通過を手動追加"}</summary>
+      {selected&&<div className="plain"><strong>{new Date(selected.at).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"})}　{roleTitle[selected.direction]}</strong>
+        <p>認識信頼度　{confidence(selected)}　{selected.source==="manual"?"手動":"自動"}</p><p>端末ID　<code>{selected.device}</code></p>
+        <p>{selected.clockWarning}</p><button onClick={()=>setTarget("")}>選択を解除</button></div>}
       <PassageEditor key={selected?.id??"new"} selected={selected} enabled={enabled} now={now}
         conflict={!!conflict} commit={(form) => {
           if (conflict && (siblings.length < 2 || !window.confirm("競合した修正履歴を保持し、入力した内容を採用しますか？"))) return;
@@ -782,13 +745,13 @@ export function PublicCounter() {
     window.addEventListener("pageshow",refresh);
     return ()=>{window.removeEventListener("storage",refresh);window.removeEventListener("pageshow",refresh);};
   },[]);
-  const station=base+"people-counter/";
+  const station=base+"people-counter/?local";
   return <div className="cm-shell"><div className="cm-main"><main id="cm-content">
-    <header className="cm-workspace-heading">
+    <a href="?managed">Firebaseで管理画面を開く</a><header className="cm-workspace-heading">
       <span className="cm-workspace-brand"><span className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></span><span>人数カウント管理<small>交通研究部</small></span></span>
       <a href={station}>受付画面を開く →</a>
     </header>
-    <nav className="cm-workspace-nav cm-local-nav" aria-label="管理メニュー">
+    <nav className="glass-nav cm-local-nav" aria-label="管理メニュー">
       {(["home","records"] as const).map(id=><button key={id} aria-current={page===id?"page":undefined} onClick={()=>setPage(id)}>
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={pageIcons[id]}/></svg>
         {id==="home"?"集計":"通過記録"}</button>)}
@@ -797,11 +760,10 @@ export function PublicCounter() {
     <p className="cm-caption">同じブラウザで開いた受付画面の記録を表示します。別端末とは同期しません。</p>
     {!data?<p role="alert">保存データを読み込めません。ブラウザの保存設定を確認してください。</p>:
       <div className="cm-home-surface">
-        {page==="home"&&<dl className="cm-metrics">
-          <Metric title="滞在人数" value={data.occupancy.toLocaleString()} unit="人" accent/>
-          <Metric title="累計入場" value={data.entries.toLocaleString()} unit="回"/>
-          <Metric title="累計退場" value={data.exits.toLocaleString()} unit="回"/>
-        </dl>}
+        {page==="home"&&<div className="totals">
+          <div>滞在人数<strong>{count(data.occupancy)}<small>人</small></strong></div>
+          <div>累計入場<strong>{count(data.entries)}<small>回</small></strong></div>
+          <div>累計退場<strong>{count(data.exits)}<small>回</small></strong></div></div>}
         {data.occupancy<0&&<p className="cm-warning">退場が入場を上回っています。受付画面で記録を確認してください。</p>}
         <section className="cm-section"><h2>{page==="home"?"直近の記録":"最新100件"}</h2>
           {!data.recent.length?<p>まだ記録がありません。<a href={station}>受付画面で計測を始める</a></p>:

@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#132f5b">
-<meta name="description" content="交通研究部 人数計測アプリ。映像は保存・送信しません。">
+<meta name="description" content="交通研究部 人数計測アプリ。映像は保存しません。">
 <title>人数計測 | 交通研究部</title>
 <link rel="stylesheet" href="./style.css?v=24">
+<link rel="stylesheet" href="./camera.css?v=1">
 </head>
 <body>
 <div class="shell station-shell" data-paired="false">
@@ -17,6 +18,7 @@
 <button type="button" data-go="adjust">カメラ調整</button>
 <button type="button" data-go="records">記録</button>
 </nav>
+<a class="local-access" href="?local">この端末だけで試す</a>
 <main class="station-main">
 <div id="stationStatus" class="station-status" aria-label="端末の状態"><p id="ledgerState" role="status" hidden></p><p id="stationCameraState" hidden></p><p id="message" hidden class="message" role="alert">初回はAIモデルの読込にインターネット接続が必要です。Safariでカメラの使用を許可してください。</p><p id="ledgerError" role="alert" class="message error"></p></div>
 <section id="pairingIntro" class="pairing-intro"><h1 id="pairingTitle">受付端末</h1><p id="pairingHint" role="status">計測画面を準備しています。</p></section>
@@ -27,6 +29,8 @@
   <div class="count-number"><span id="stationCount">0</span><small>人</small></div>
   <p class="hint" id="stationCountNote">未接続の試験セッションの回数です。</p>
   <div class="count-foot"><span>端末の最新記録</span><strong id="latest">まだありません</strong></div>
+  <div class="nudge"><button id="minusButton" aria-label="1人減らす" disabled type="button">−1</button><button id="addButton" aria-label="1人増やす" disabled type="button">＋1</button></div>
+  <div class="venue">会場滞在<strong id="venueCount">—</strong>人</div>
   <p id="stationEventTotals" class="station-event-totals"></p>
 </section>
 <div class="card capture-card" data-screen="capture adjust" hidden>
@@ -34,10 +38,15 @@
               <h2>カメラ映像</h2>
               <span id="status" class="state" role="status" aria-live="polite">待機中</span>
             </div>
+            <div class="switcher" aria-label="担当の切り替え"><button data-side="in">入口</button><button data-side="out">出口</button></div>
+            <div class="camera-tools"><button id="tune" aria-pressed="false">判定線を調整</button><button data-go="setup" aria-label="端末設定">⚙</button></div>
+            <div class="tuning" hidden id="tuning"><label>通過方向<select id="quickMove"><option value="x+">左 → 右</option><option value="x-">右 → 左</option><option value="y+">上 → 下</option><option value="y-">下 → 上</option></select></label>
+            <small>線や白枠をドラッグ</small><button data-go="adjust">詳細設定</button></div>
             <div class="camera-actions capture-actions">
-              <button type="button" id="startButton" class="button primary" disabled>計測を開始</button>
+              <button type="button" id="pause" hidden>一時停止</button><button type="button" id="startButton" class="button primary" disabled>計測を開始</button>
               <button type="button" id="stopButton" class="button secondary" disabled>計測を停止</button>
             </div>
+            <button type="button" id="endShare" hidden>映像共有を終了</button>
             <div id="cameraFrame" class="camera-frame">
               <video id="video" autoplay playsinline muted aria-label="計測カメラ"></video>
               <canvas id="overlay" aria-hidden="true"></canvas>
@@ -47,7 +56,7 @@
                 <span>「計測を開始」を押してください</span>
               </div>
             </div>
-            <p class="hint">黄色：選択した確認範囲を満たした人物 ／ 灰色：候補（人数に含めません）</p>
+            <p class="hint">黄緑：選択した確認範囲を満たした人物 ／ 灰色：候補（人数に含めません）</p>
             <details id="trackingDetails"><summary>映像上の追跡診断</summary>
             <span id="tracking" class="tracking" role="status">検出待ち</span>
             <span id="fps" class="fps">検出速度 —</span>
@@ -60,21 +69,23 @@
           </div>
 <section class="card station-quick" data-screen="capture" hidden><h2>保存先</h2><p id="stationApproval">未設定</p><p id="stationControl"></p><button type="button" class="button secondary" data-go="setup">端末設定を開く →</button></section>
 <section class="station-panel" data-screen="setup">
+<div id="shareCard" hidden class="card"><h2>遠隔調整</h2><label><input type="checkbox" id="shareAllowed"> 管理端末とのカメラ共有を許可</label>
+<p>接続中の映像は直接送信し、録画しません。共有は5分で終了します。</p><p id="shareNote" role="status"></p></div>
 <div id="stationSetupHeading" class="page-heading" hidden><h1>端末設定</h1><p>入口・出口の設定と保存先を確認できます。</p></div>
-<section class="card config-card" id="pairFormCard" hidden><h2 id="pairFormTitle">運用設定</h2><p id="pairLinkSummary" class="hint" hidden></p><form id="ledgerSetup">
-          <input id="ledgerEvent" type="hidden"><label id="pairDayField">接続する開催日 <select id="pairDaySelect"><option value="">読み込み中…</option></select></label><p id="pairDirectoryState" class="hint" role="status"></p>
-          <label id="pairModeField">運用区分 <select id="ledgerMode"><option value="test">試験</option><option value="live">本番</option></select></label>
+<section class="card config-card" id="pairFormCard"><h2 id="pairFormTitle">接続先を設定</h2><p id="pairLinkSummary" class="hint" hidden></p><form id="ledgerSetup">
+          <input id="ledgerEvent" type="hidden"><label id="pairDayField">イベント <select id="pairDaySelect"><option value="">読み込み中…</option></select></label><p id="pairDirectoryState" class="hint" role="status"></p>
+          <label id="pairModeField">運用区分 <select id="ledgerMode"><option value="test">試験</option><option value="live" selected>本番</option></select></label>
           <label id="pairRoleField">この端末 <select id="ledgerRole"><option value="in">入口</option><option value="out">出口</option></select></label>
           <label hidden>開場日時 <input id="ledgerOpen" type="datetime-local"></label>
           <label hidden>閉場日時 <input id="ledgerClose" type="datetime-local"></label>
           <label hidden><input id="ledgerVerified" type="checkbox"> 開閉場時は0人で、入口・出口とも同期完了・記録確認済み</label>
-<label id="pairNameField" hidden>端末名<input id="counterStationName"></label><button id="pairSubmit" class="button primary" disabled>設定を保存</button>
+          <label id="pairNameField">名前 <input id="counterStationName" maxlength="40" placeholder="例：山田 太郎" autocomplete="off"></label><button id="pairSubmit" class="button primary" disabled>申請する</button><button id="pairReload" type="button" class="button secondary">開催日を再確認</button>
         </form></section>
-<section id="pairWaitCard" class="card config-card" hidden><h2>保存先</h2><fieldset class="area-controls">
+<section id="pairWaitCard" class="card config-card" hidden><h2 id="pairWaitTitle">管理アプリで接続を承認</h2><fieldset class="area-controls">
           <legend>接続状況</legend>
-
-
-<p id="counterStationState" class="hint" role="status"></p>
+          <button id="counterStationApply" class="button secondary" type="button" disabled>再申請</button>
+          <p id="pairCodeGuide" class="hint">管理者が端末管理で許可すると、自動で計測画面が開きます。</p><p id="counterPairCode" class="hint" hidden></p><p id="pairExpiry" class="hint" hidden></p>
+          <p id="counterStationState" class="hint" role="status"></p><button id="pairRefresh" type="button" class="button secondary">承認状況を確認</button><button id="pairEdit" type="button" class="button secondary">開催日を選び直す</button>
           <p id="counterRemoteControl" hidden class="hint" role="status"></p>
           <a href="../counter-management/" target="_blank" rel="noopener noreferrer">管理アプリを開く</a>
         </fieldset><button hidden id="syncLedger" type="button" class="button secondary">今すぐ同期</button><p hidden id="clockState" class="hint"></p></section>
@@ -133,7 +144,7 @@
             <input type="range" id="firstLine" min="20" max="48" value="40" step="1">
             <div class="slider-row"><label for="secondLine">ライン B：通過確定</label><span id="secondValue">60%</span></div>
             <input type="range" id="secondLine" min="52" max="80" value="60" step="1">
-            <p class="hint">胴体の形・位置と連続した検出を確認します。人物の黄色い追跡点が、2本のラインをA→Bの順に越えたときだけ+1。人の動きが映像の横方向なら左右、奥行き方向なら上下を選びます。設置・方向・位置を変更すると追跡をリセットします。</p>
+            <p class="hint">胴体の形・位置と連続した検出を確認します。人物の黄緑の追跡点が、2本のラインをA→Bの順に越えたときだけ+1。人の動きが映像の横方向なら左右、奥行き方向なら上下を選びます。設置・方向・位置を変更すると追跡をリセットします。</p>
           </details>
 <details class="card config-card" aria-labelledby="adaptiveTitle"><summary id="adaptiveTitle">Luxnora · 設置アシスタント</summary>
         
@@ -213,7 +224,7 @@
 </section>
 <section class="station-panel" data-screen="records" hidden>
 <div class="page-heading"><h1>記録</h1><p>集計の詳細と試験結果を確認します。</p></div>
-<section class="card config-card"><h2 id="ledgerTitle">イベントの集計</h2><pre id="ledgerSummary" class="diagnostics"></pre><details><summary>整合性の確認</summary><ul id="ledgerIssues"></ul></details><details><summary>記録の訂正・出力</summary><form id="ledgerEdit">
+<section class="card config-card"><h2 id="ledgerTitle">イベントの集計</h2><pre id="ledgerSummary" class="diagnostics"></pre><details><summary>整合性の確認</summary><ul id="ledgerIssues"></ul></details><details><summary>記録の訂正・出力</summary><form hidden id="ledgerEdit">
           <label>対象 <select id="ledgerTarget"><option value="">新規通過記録</option></select></label>
           <label>通過日時（補正後） <input id="editAt" type="datetime-local" step="0.001" required></label>
           <label>通過方向 <select id="editDirection"><option value="in">入場</option><option value="out">退場</option></select></label>
@@ -234,17 +245,14 @@
 <div class="card log-card">
             <div class="section-head"><h2>このブラウザの計測記録</h2><button type="button" class="text-button" id="exportButton" disabled>CSV出力</button></div>
             <p class="hint">入場・退場の合計：<strong id="total">0</strong> 人</p><ul id="history" class="history"><li class="empty">まだ記録がありません</li></ul>
-            <div class="manual-controls"><button id="addButton" class="button add" disabled type="button">＋1 訂正</button><button id="minusButton" class="button subtract" disabled type="button">－1 訂正</button></div><button type="button" id="resetButton" class="button outline full" disabled>新しい試験を開始（0人に戻す）</button>
+<button type="button" id="resetButton" class="button outline full" disabled>新しい試験を開始（0人に戻す）</button>
           </div>
-<div class="notice"><strong>端末内保存</strong><p>カメラ映像は端末内で解析し、録画・保存・送信や顔認証は行いません。他の端末には同期しません。Safariのデータ削除で端末内記録が消える可能性があります。</p></div>
+<div class="notice">映像は端末内で解析し、録画しません。端末内データの消去前に同期を確認してください。</div>
 </section>
 </div>
-<footer>人数計測 · 映像は保存しません</footer>
+<footer>交通研究部　人数計測</footer>
 </main>
 </div>
-<script type="module" src="./local-ui.mjs?v=1"></script>
-<script type="module" src="./adaptive-ui.mjs?v=17"></script>
-<script type="module" src="./app.js?v=21"></script>
-<script type="module" src="./station-ui.mjs?v=14"></script>
+<script type="module" src="./station-start.mjs?v=1"></script>
 </body>
 </html>

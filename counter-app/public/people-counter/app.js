@@ -1,11 +1,11 @@
 import {recoveryLabels,appendActivity,recoveryBudget,recoveryDecision,signals} from "./luxnora-core.mjs?v=18";
-import { LineTracker } from "./tracker.mjs?v=18";
+import { LineTracker } from "./tracker.mjs?v=19";
 import { PROFILES, peopleFromResult } from "./detection.mjs?v=17";
 
 import { verifyBodies } from "./body-check.mjs?v=17";
 import { createVisionPipeline } from "./vision.mjs?v=17";
 
-import { openRecordStore, totalOf } from "./records.mjs?v=18";
+import { openRecordStore, totalOf } from "./records.mjs?v=19";
 import { CameraHealth, MAX_INFERENCE_MS, withDeadline } from "./health.mjs?v=17";
 const SESSION_KEY = "pcs-public-session-v1";
 const OPTIONS_KEY = "pcs-koken-counter-options-v1";
@@ -163,17 +163,19 @@ function renderRecords() {
     list.append(li);
   }
 }
-function record(delta, type) {
+function record(delta, type, confidence) {
+  if(type==="manual"&&window.counterLedger?.captureBlockReason?.()){message(window.counterLedger.captureBlockReason(),true);return Promise.resolve()}
   if (window.counterLedger?.paired?.() === false || adaptive?.isolated() || (type === "auto" && window.counterLedger?.captureBlockReason?.())) return Promise.resolve();
   const capturedSession = session || null;
   const owner = activeLeaseOwner;
   const at = Date.now();
   const passage = delta > 0 ? window.counterLedger?.capture(at, type) : undefined;
+  if (passage && Number.isFinite(confidence)) passage.reason = "認識信頼度 " + (confidence*100).toFixed(1) + "%";
   const direction=window.counterLedger?.role?.();
   const ready = initialize();
   eventQueue = eventQueue.then(async () => {
     if (!await ready) return;
-    const result = await recordStore.append({ delta, type, direction, expectedSession: capturedSession || session, owner, now: at, passage });
+    const result = await recordStore.append({ delta, type, confidence, direction, expectedSession: capturedSession || session, owner, now: at, passage });
     applySnapshot(result.snapshot);
     if (result.status === "lease-lost" || result.status === "session-changed") {
       stopCamera(); status("計測を停止しました", "bad");
@@ -297,8 +299,8 @@ function configureTracker() {
     ? "胴体から太もも・すね・足先まで、見えている片側を追加確認します。足先まで映るように設置してください。脚や足が隠れると数えない場合があります。"
     : "肩〜腰の胴体で確認します。脚・足先が画面外でも使用できます。";
   $("viewHint").textContent = settings.profile === "side"
-    ? "真横では肩〜腰の胴体が映る距離に固定し、左右へ歩いてください。頭は必須ではありません。脚・足先の条件は下で選べます。見えている側の胴体を確認し、黄色い点がA→Bを越えると加算します。灰色の候補は数えません。重なりや体の見切れで数え漏れる場合があります。"
-    : "斜め上から撮る場合の標準設定です。肩〜腰の胴体が映るように設置してください。頭は必須ではありません。脚・足先の条件は下で選べます。胴体を確認した黄色い点がA→Bを越えると加算します。灰色の候補は数えません。";
+    ? "真横では肩〜腰の胴体が映る距離に固定し、左右へ歩いてください。頭は必須ではありません。脚・足先の条件は下で選べます。見えている側の胴体を確認し、黄緑の点がA→Bを越えると加算します。灰色の候補は数えません。重なりや体の見切れで数え漏れる場合があります。"
+    : "斜め上から撮る場合の標準設定です。肩〜腰の胴体が映るように設置してください。頭は必須ではありません。脚・足先の条件は下で選べます。胴体を確認した黄緑の点がA→Bを越えると加算します。灰色の候補は数えません。";
   $("firstLine").value = String(settings.first);
   $("secondLine").value = String(settings.second);
   for (const edge of areaEdges) {
@@ -311,10 +313,10 @@ function configureTracker() {
   renderDirections();
   syncAdaptiveScope();
 }
-const tracker = new LineTracker(({trackId}) => {
+const tracker = new LineTracker(({trackId,confidence}) => {
   if (adaptive?.isolated()) return adaptive.count();
   $("lastPassage").textContent = "ID " + trackId + " · A→Bを通過し、人物確認の条件を満たしました。";
-  if (!trial) return record(1, "auto");
+  if (!trial) return record(1, "auto",confidence);
   if (!trial.ended) {
     trial.count++;
     testDirections.forward = true;
@@ -333,8 +335,8 @@ function drawOverlay(detections, tracks = []) {
     (settings.right - settings.left) * w / 100, (settings.bottom - settings.top) * h / 100);
   const {start, end} = directionSides();
   const lines = [
-    { at: tracker.lineAt(tracker.first), name: "A " + start, color: "#3b82f6", labelY: 26 },
-    { at: tracker.lineAt(tracker.second), name: "B " + end, color: "#00b79a", labelY: 50 },
+    { at: tracker.lineAt(tracker.first), name: "A " + start, color: "#09ccff", labelY: 26 },
+    { at: tracker.lineAt(tracker.second), name: "B " + end, color: "#ffa312", labelY: 50 },
   ];
   ctx.lineWidth = Math.max(2, w / 420);
   ctx.font = "bold " + Math.max(16, w / 42) + "px sans-serif";
@@ -361,7 +363,7 @@ function drawOverlay(detections, tracks = []) {
   const debug = $("showTracking").checked;
   const ids = debug ? new Map(tracks.map(track => [track.observation?.box, track.id])) : null;
   for (const d of detections) {
-    const color = d.bodyVerified ? "#f9dc72" : "#a8b4c0";
+    const color = d.bodyVerified ? "#b4f66b" : "#a8b4c0";
     ctx.strokeStyle = color;
     ctx.lineWidth = Math.max(2, w / 330);
     ctx.strokeRect(d.box.originX * sx, d.box.originY * sy, d.box.width * sx, d.box.height * sy);
@@ -394,7 +396,18 @@ function discardDetector(model = detector, pending = inferencePending) {
   if (pending) void Promise.resolve(pending).then(close, close);
   else close();
 }
+let paused=false;
+function pause(value){
+  if(!running||trial||adaptive?.isolated()||checkRemoteCapture()||(!value&&!areaContainsLines()))return false;
+  paused=value;
+  resetTracking();
+  if($("pause"))$("pause").textContent=paused?"再開":"一時停止";
+  status(paused?"一時停止中":"計測中");
+  return true;
+}
 function stopCamera() {
+  paused=false;
+  if($("pause"))$("pause").textContent="一時停止";
   if(remoteRecoveryResult) {
     remoteRecoveryResult(false);
     remoteRecoveryResult=null;
@@ -510,8 +523,8 @@ function frameStats(result, candidates, accepted, tracks, visibleTracks) {
     total:counter, bodyRan:result.parts != null, fps:recentTimes.length / 2, sampleMs:PROFILES[settings.profile].sampleMs};
 }
 function drawAnalysis() {
-  const mode = adaptive?.engine();
-  if (mode) {
+  const mode = adaptive?.isolated() ? adaptive.engine() : {width:736,lighting:false};
+  if (mode && video.videoWidth && video.videoHeight) {
     const width = Math.min(mode.width,video.videoWidth);
     if (analysisFrame.width !== width) {
       analysisFrame.width = width;
@@ -554,7 +567,7 @@ async function tick(now) {
     const candidates = peopleFromResult(result.objects, analysisFrame.width, analysisFrame.height, settings.profile);
     const { annotated, accepted } = verifyBodies(candidates, result.parts, analysisFrame.width, analysisFrame.height, settings.bodyMode);
     const eligible = accepted.filter(inArea);
-    const tracks = trial?.ended || !areaContainsLines() ? [] : tracker.update(eligible, now);
+    const tracks = paused || trial?.ended || !areaContainsLines() ? [] : tracker.update(eligible, now);
     const visibleTracks = tracks.filter(t => t.lastSeen === now);
     if (testDirections && !testDirections.reverse && visibleTracks.some(t => t.reverseSeen)) {
       testDirections.reverse = true;
@@ -623,9 +636,15 @@ async function loadDetector() {
     else { try { loaded.close(); } catch {} }
   } finally { if (detectorLoading === pending) detectorLoading = null; }
 }
+let lastBlock;
 function checkRemoteCapture() {
   const reason = window.counterLedger?.captureBlockReason?.();
-  if (!reason) return false;
+  if (!reason){
+    if(lastBlock&&$("message").textContent===lastBlock){message("");status("待機中");}
+    lastBlock=undefined;
+    return false;
+  }
+  lastBlock=reason;
   if (running || stream || activeLeaseOwner || recoveryTimer || startButton.disabled) stopCamera();
   status("計測待機", "bad");
   message(reason, true);
@@ -633,8 +652,8 @@ function checkRemoteCapture() {
 }
 window.counterStationCamera = () => ({
   camera: Boolean(stream?.getTracks().some(track => track.readyState === "live")),
-  ai: running && Boolean(detector),
-  profile: adaptive?.stationStatus?.().profile,
+  ai: running && !paused && Boolean(detector),
+  profile: adaptive?.isolated() ? adaptive.stationStatus?.().profile : "detail",
   fps:stationFps, inferenceMs:stationInference,
   activity:(()=>{
     const signal=stationActivity.findLast(item=>["recovering","verified","failed","attention","verification"].includes(item.state));
@@ -668,6 +687,7 @@ $("luxStationCheck")?.addEventListener("click",()=>{
 });
 window.counterStationAction = async action => {
   if (document.hidden) return "local";
+  if (action==="pause"||action==="resume")return pause(action==="pause")?"ok":"local";
   if (action === "diagnose") {
     showLuxDiagnosis();
     checkCameraHealth();
@@ -777,7 +797,7 @@ async function startCamera({automaticRetry = false,verifyRecovery=false} = {}) {
     health = new CameraHealth(performance.now(), video.currentTime);
     healthTimer = setInterval(checkCameraHealth, 500);
     status("自動計測中", "good");
-    message("黄色は胴体を確認した人物です。A→Bの通過で+1。記録は端末に保存します。");
+    message("黄緑の枠が確認済みの人物です。A→Bの通過で+1。記録は端末に保存します。");
     raf = requestAnimationFrame(tick);
   } catch (error) {
     if (attempt !== startAttempt) return;
@@ -786,6 +806,23 @@ async function startCamera({automaticRetry = false,verifyRecovery=false} = {}) {
     message("開始に失敗しました: " + (error?.message || String(error)), true);
   }
 }
+window.counterTuning={
+  read:()=>({...settings}),
+  pause,
+  apply(value){
+    if(!running||trial||adaptive?.isolated()||!paused)return false;
+    const bounds={first:[20,48],second:[52,80],left:[0,100],right:[0,100],top:[0,100],bottom:[0,100]};
+    if(!value||!Object.entries(bounds).every(([key,[a,b]])=>Number.isInteger(value[key])&&value[key]>=a&&value[key]<=b)||
+       value.second-value.first<10||value.right-value.left<10||value.bottom-value.top<10||
+       !["x+","x-","y+","y-"].includes(value.movement))return false;
+    const prev=settings;
+    settings={...settings,movement:value.movement,...Object.fromEntries(Object.keys(bounds).map(k=>[k,value[k]]))};
+    configureTracker();
+    if(!areaContainsLines()||!localSet(OPTIONS_KEY,JSON.stringify(settings))){settings=prev;configureTracker();return false}
+    return true;
+  },
+  paused:()=>paused
+};
 function updateSettings(event) {
   if (trial || adaptive?.isolated()) return;
   let first = Number($("firstLine").value), second = Number($("secondLine").value);
@@ -892,7 +929,9 @@ stopButton.addEventListener("click", () => {
 });
 $("addButton").addEventListener("click", () => record(1, "manual"));
 $("minusButton").addEventListener("click", () => {
-  if (!window.counterLedger?.local && window.counterLedger?.configured()) message("通過記録の管理で対象の記録を無効化してください。");
+  if (window.counterLedger?.subtract) {
+    eventQueue=eventQueue.then(()=>window.counterLedger.subtract()).catch(storageFailure);
+  }
   else record(-1, "manual");
 });
 $("exportButton").addEventListener("click", () => void exportCSV());

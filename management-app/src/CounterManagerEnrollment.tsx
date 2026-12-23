@@ -34,15 +34,15 @@ export function ManagerEnrollment({uid, recheck}: {uid: string; recheck: () => v
   }
 
   return <div className="cm-gate-state">
-    <strong>管理端末の利用申請</strong>
+    <strong>管理端末の接続申請</strong>
     <p role="status">{connection === "loading" ? "申請状況を確認しています。" : connection === "error" ? "申請状況を確認できません。" :
       status === "pending" ? `「${request!.name}」で申請済みです。管理者が承認すると自動で管理画面が開きます。` :
       status === "approved" ? "承認済みです。管理画面への接続を確認しています。" :
-      status === "rejected" ? "申請は却下されました。端末名を確認して再申請できます。" :
+      status === "rejected" ? "申請は却下されました。名前を確認して再申請できます。" :
       "申請すると、承認済みの管理者の「端末管理」に届きます。"}</p>
     {connection === "ready" && status !== "pending" && status !== "approved" &&
       <form className="cm-form" onSubmit={event => {event.preventDefault(); void submit();}}>
-        <label>端末名<input autoComplete="off" value={name} maxLength={40} required onChange={event => setName(event.target.value)} placeholder="例：本部のiPad"/></label>
+        <label>名前<input autoComplete="off" value={name} maxLength={40} required onChange={event => setName(event.target.value)} placeholder="例：山田 太郎"/></label>
         <button className="cm-primary" disabled={busy || !name.trim()}>{busy ? "送信中…" : status === "rejected" ? "再申請" : "申請する"}</button>
       </form>}
     {notice && <p className="cm-warning" role="alert">{notice}</p>}
@@ -53,7 +53,7 @@ export function ManagerEnrollment({uid, recheck}: {uid: string; recheck: () => v
       <summary>端末UIDを確認</summary>
       <label className="cm-sr" htmlFor="cm-device-uid">端末UID</label>
       <input className="cm-device-uid" id="cm-device-uid" readOnly value={uid} onFocus={event => event.currentTarget.select()}/>
-      <p className="cm-caption">端末名が同じ場合は、このUIDを管理者に伝えてください。最初の管理者はFirebaseで登録します。</p>
+      <p className="cm-caption">名前が同じ場合は、このUIDを管理者に伝えてください。最初の管理者はFirebaseで登録します。</p>
       {!status && connection === "ready" && <button type="button" onClick={recheck}>管理者権限を再確認</button>}
     </details>
   </div>;
@@ -77,6 +77,7 @@ export function ManagerRequestList({requests, failed, retry, enabled}: ReturnTyp
   const [notice, setNotice] = useState("");
   async function decide(request: ManagerRequest, status: "approved" | "rejected") {
     if (!enabled || busy) return;
+    if(!window.confirm(request.name+"の申請を"+(status==="approved"?"副管理者として承認":"却下")+"しますか？"))return;
     setBusy(request.uid);
     setNotice("");
     try {
@@ -91,7 +92,7 @@ export function ManagerRequestList({requests, failed, retry, enabled}: ReturnTyp
   }
   return <section className="cm-section" aria-labelledby="cm-manager-enrollment">
     <h2 id="cm-manager-enrollment">管理端末の申請{requests?.length ? ` · 承認待ち ${requests.length}件` : ""}</h2>
-    <p className="cm-caption">端末名とUIDを確認して承認すると、副管理者として使えるようになります。</p>
+    <p className="cm-caption">名前とUIDを確認して承認すると、副管理者として使えるようになります。</p>
     {notice && <p className="cm-notice" role="status">{notice}</p>}
     {!enabled ? <p className="cm-empty">管理者の権限を確認できると、申請を処理できます。</p> :
       failed ? <p className="cm-warning" role="status">申請一覧を取得できませんでした。 <button type="button" onClick={retry}>再試行</button></p> :

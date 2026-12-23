@@ -119,7 +119,7 @@ export class LineTracker {
         // subsequent frame without losing the completed crossing or counting twice.
         if (track.pending && current >= this.second && verified) {
           track.counted = true; track.armedAt = null; track.pending = false;
-          this.onCount({ trackId: track.id, at: now });
+          this.onCount({ trackId: track.id, at: now, confidence: track.scoreSum / track.hits });
         }
       }
       track.vx = track.vx * 0.35 + ((point.x - track.x) / dt) * 0.65;

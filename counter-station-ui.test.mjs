@@ -8,20 +8,22 @@ test("station UI retains unique control IDs and loads the public station",()=>{
  assert.equal(new Set(ids).size,ids.length);
  for(const id of ["video","overlay","cameraFrame","startButton","stopButton","ledgerSetup","ledgerEvent","ledgerEdit","adaptiveStart","trialStart","total","history","prepareOffline","ledgerError","ledgerState","stationEventTotals"])assert.ok(ids.includes(id),id);
  for(const page of ["adjust","records"])assert.match(html,new RegExp('data-screen="'+page+'" hidden'));
- assert.match(html,/data-screen="capture adjust" hidden/);assert.match(html,/id="stationNav" hidden/);assert.match(html,/local-ui.mjs/);assert.doesNotMatch(html,/src=".*ledger-ui/);
+ assert.match(html,/data-screen="capture adjust" hidden/);assert.match(html,/id="stationNav" hidden/);assert.match(html,/station-start.mjs/);assert.match(read("station-start.mjs"),/local-ui.mjs/);
 });
 test("station screen script and updated ledger shell are available offline",()=>{
- const sw=read("counter-offline.js"),html=read("index.html"),ledger=read("local-ui.mjs");
- for(const asset of ["style.css?v=24","local-ui.mjs?v=1","station-ui.mjs?v=14"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
- assert.ok(sw.includes("pcs-counter-v35"));assert.ok(ledger.includes("pcs-counter-v35"));
+ const sw=read("counter-offline.js"),html=read("index.html")+read("station-start.mjs"),ledger=read("local-ui.mjs");
+ for(const asset of ["style.css?v=24","local-ui.mjs?v=2","station-ui.mjs?v=15","ledger-ui.mjs?v=32","camera.css?v=1","camera-ui.mjs?v=1"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
+ assert.ok(sw.includes("pcs-counter-v36"));assert.ok(ledger.includes("pcs-counter-v36"));
 });
 
 test("count screen distinguishes event totals from the standalone trial counter",()=>{const html=read("index.html"),ui=read("station-ui.mjs"),ledger=read("ledger-ui.mjs");assert.match(html,/id="stationCount"/);assert.match(html,/id="total"/);assert.match(ui,/summary\.exits:summary\.entries/);assert.match(ledger,/resultScope === settings/);});
 
-test("new station registration is paused",()=>{assert.doesNotMatch(read("ledger-ui.mjs"),/requestCounterStation|requestPairing/);assert.doesNotMatch(read("index.html"),/申請|counterStationApply/);assert.match(read("station-ui.mjs"),/登録は休止中/);});
-
-test("only existing assignments can be edited",()=>{assert.ok(read("ledger-ui.mjs").includes("if(!wasPaired || settings?.eventId!=="));});
-
+test("requests need a name and are separate from approved assignment edits",()=>{
+ assert.match(read("ledger-ui.mjs"),/requestCounterStation/);
+ assert.match(read("index.html"),/申請する/);
+ assert.ok(read("ledger-ui.mjs").includes("if(wasPaired && settings?.eventId!=="));
+ assert.match(read("station-ui.mjs"),/pairRoleField"\).hidden=!approved/);
+});
 test("direction reminder opens adjustment and clears after confirmation",async()=>{
  const {runInNewContext}=await import("node:vm");
  const elements=new Map([...read("index.html").matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,{
@@ -37,7 +39,7 @@ test("direction reminder opens adjustment and clears after confirmation",async()
    confirmDirection(){check=false;handlers["pcs-counter-control-changed"]();},
    summary:()=>({entries:53,exits:12,occupancy:41,mode})
  }};
- runInNewContext(read("station-ui.mjs"),{window,MutationObserver:class{observe(){}},
+ runInNewContext(read("station-ui.mjs"),{window,URLSearchParams,MutationObserver:class{observe(){}},
    document:{getElementById:get,querySelector:()=>({dataset:{}}),querySelectorAll:q=>q==="[data-go]"?[shortcut]:[]}});
  const state=get("stationWorkspace").dataset;
  assert.equal(state.page,"capture");

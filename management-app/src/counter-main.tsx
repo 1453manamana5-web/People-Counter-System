@@ -5,9 +5,10 @@ import { CounterManagerApp, PublicCounter } from "./CounterManagerApp";
 import "./counter-management.css";
 import "./counter-workspace.css";
 import "./luxnora/visual.css";
+import "./festival.css";
 
 function ManagementRoot() {
-  return new URLSearchParams(location.search).has("managed") ? <ManagedRoot/> : <PublicCounter/>;
+  return new URLSearchParams(location.search).has("local") ? <PublicCounter/> : <ManagedRoot/>;
 }
 
 function ManagedRoot() {
@@ -30,6 +31,7 @@ class ScreenBoundary extends Component<{children: ReactNode}, {failed: boolean}>
       : this.props.children;
   }
 }
+try{document.body.toggleAttribute("data-calm",localStorage.getItem("pcs-calm")==="true")}catch{}
 const host = document.getElementById("counter-root");
 if (host && !blockEmbeddedApp(host,window)) {
   if(import.meta.env.PROD&&"serviceWorker" in navigator) {

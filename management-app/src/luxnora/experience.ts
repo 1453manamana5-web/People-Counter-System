@@ -31,7 +31,7 @@ export function useExperience(evidence:Evidence,processing:Processing,autoStage:
     lastAlert.current=alert;
     if(!alert||alert.severity==="minor") return;
     const newAlert=alert.severity!==previous?.severity||alert.messages.some(message=>!previous?.messages.includes(message));
-    if(newAlert){setOpen(true);setSize(size=>Math.max(2,size??autoStage));}
+    if(newAlert&&alert.severity==="critical"){setOpen(true);setSize(size=>Math.max(2,size??autoStage));}
   },[alertIdentity,autoStage]); // Report identity excludes repeated snapshots.
 
   const stage=size??autoStage;

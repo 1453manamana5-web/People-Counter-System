@@ -78,7 +78,7 @@ export async function openRecordStore({ database=DB_NAME, indexedDB = globalThis
   return {
     initial,
     read: () => transact('readonly', rows => snapshot(rows)),
-    append: ({ delta, type, direction, expectedSession, owner, now = Date.now(), passage }) => transact('readwrite', (rows, store) => {
+    append: ({ delta, type, confidence, direction, expectedSession, owner, now = Date.now(), passage }) => transact('readwrite', (rows, store) => {
       if (![1, -1].includes(delta) || !['auto', 'manual'].includes(type)) throw new Error('記録の内容が不正です。');
       const state = stateFrom(rows), current = snapshot(rows, state);
       if (expectedSession !== state.activeSession) return { status: 'session-changed', snapshot: current };
@@ -89,7 +89,7 @@ export async function openRecordStore({ database=DB_NAME, indexedDB = globalThis
         }
       }
       if (delta < 0 && (direction ? totalOf(current.events.filter(item=>item.direction===direction)) : current.total) === 0) return { status: 'unchanged', snapshot: current };
-      const record = { id: uuid(), session: expectedSession, delta, type, ...(direction ? {direction} : {}), at: new Date(now).toISOString(), seq: state.revision + 1 };
+      const record = { id: uuid(), session: expectedSession, delta, type, ...(Number.isFinite(confidence)?{confidence}:{}), ...(direction ? {direction} : {}), at: new Date(now).toISOString(), seq: state.revision + 1 };
       const next = { ...state, revision: state.revision + 1 };
       store.add(record); store.put(next);
       if (passage) {

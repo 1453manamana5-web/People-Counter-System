@@ -66,7 +66,7 @@ export class LuxnoraBoundary extends Component<{children:ReactNode},{failed:bool
   }
 }
 
-export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="preview",view,target,focusMessage="",preview}:{view?:ViewState;operator?:string;evidence:Evidence;catalog?:SeriesAndDays|null;focus:(target:Target,plan?:Plan)=>void;cancel:()=>void;target?:Target;focusMessage?:string;preview?:PreviewState}) {
+export function LuxnoraPanel({shortcut,evidence,catalog=null,focus,cancel,operator="preview",view,target,focusMessage="",preview}:{shortcut?:(text:string)=>Promise<string>|undefined;view?:ViewState;operator?:string;evidence:Evidence;catalog?:SeriesAndDays|null;focus:(target:Target,plan?:Plan)=>void;cancel:()=>void;target?:Target;focusMessage?:string;preview?:PreviewState}) {
   const [input,setInput]=useState("");
   const scope=evidence.scope??"";
   const [memoryVisible,setMemoryVisible]=useState(false);
@@ -176,7 +176,9 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
   }
   function submit(event:FormEvent) {
     event.preventDefault();
-    const text=input.trim();
+    send(input.trim());
+  }
+  function send(text:string){
     if(!text) return;
     if(preview){const plan=interpret(text);const rich=plan.plans.filter(goal=>goal.chart).map(goal=>insights(goal,evidence));addReply(text,rich.length?rich.map(item=>({text:(item?.title??"分析")+"（模擬）"})):[{text:"検証用です。グラフまたは報告書を指定してください。"}],[],rich);setInput("");return;}
     const cancellation=recognizeCancellation(text);
@@ -186,6 +188,12 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
       setInput("");
       return;
     }
+    const immediate=shortcut?.(text);
+    if(immediate){
+      setInput("");
+      void immediate.then(message=>addReply(text,[{text:message}]),()=>addReply(text,[{text:"処理できませんでした。通信状況と端末の権限を確認してください。"}]));
+      return;
+    }
     const status=queue.current?.enqueue(profile+":"+text.normalize("NFKC"),{text,profile});
     if(status==="full") {setQueueNotice("待機中の依頼が4件あります。完了するか、取り消してから送信してください。");return;}
     cancel();
@@ -193,6 +201,14 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
     setQueueNotice(status==="duplicate"?"同じ依頼を処理中です。":"");
     setInput("");
   }
+  const drag=useRef<{id:number;x:number;y:number}|null>(null);
+  const [pos,place]=useState<{left:number;top:number}|null>(null);
+  useEffect(()=>{
+    const reset=()=>place(null);
+    reset();
+    window.addEventListener("resize",reset);
+    return ()=>window.removeEventListener("resize",reset);
+  },[open,stage]);
   return <aside ref={dock} className="lux-dock lux-motion"
     data-open={open} data-stage={open?stage:0} data-phase={experience.phase} data-alert={channels.alert}
     data-model={experience.model} data-material={visualProfile.material} data-theme={rendering.dark?"dark":"light"}
@@ -200,10 +216,21 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
     data-core={channels.core} data-interface={channels.interface} data-ambient={channels.ambient}
     data-context={channels.context} data-transition={channels.transition} aria-label={visualProfile.name}>
     <div className="lux-screen-aura" aria-hidden="true"/>
-    <section id="lux-panel" className="lux-panel" inert={!open} aria-hidden={!open} aria-label={visualProfile.name+"との会話"} onKeyDown={e=>{
+    <section style={pos?{...pos,translate:"none",maxHeight:"calc(100dvh - "+(pos.top+16)+"px)"}:undefined} id="lux-panel" className="lux-panel" inert={!open} aria-hidden={!open} aria-label={visualProfile.name+"との会話"} onKeyDown={e=>{
       if(e.key==="Escape"){e.stopPropagation();changeOpen(false);}
     }}>
-      <header>
+      <header onPointerDown={e=>{
+        if((e.target as Element).closest("button"))return;
+        const box=e.currentTarget.parentElement!.getBoundingClientRect();
+        drag.current={id:e.pointerId,x:e.clientX-box.x,y:e.clientY-box.y};
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }} onLostPointerCapture={()=>drag.current=null} onPointerMove={e=>{
+        const d=drag.current;
+        if(!d||d.id!==e.pointerId)return;
+        const panel=e.currentTarget.parentElement!;
+        place({left:Math.max(4,Math.min(innerWidth-panel.offsetWidth-4,e.clientX-d.x)),
+          top:Math.max(4,Math.min(innerHeight-panel.offsetHeight-18,e.clientY-d.y))});
+      }}>
         <span className="lux-panel-brand"><span className="lux-header-mark"><img alt="" width="42" height="36" src={visualProfile.logo}/></span><strong>{visualProfile.name}</strong></span>
         <div className="lux-panel-controls">
           <button type="button" disabled={stage===1} onClick={()=>setSize(stage-1)} aria-label="パネルを縮小">−</button>
@@ -219,6 +246,8 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
         <button type="button" onClick={()=>focus("stations")}>端末を確認</button>
       </div>}
       <div ref={replies} className="lux-answers" role="log" aria-label="会話">
+        {!notes.length&&!working&&<div className="lux-welcome"><strong>何をお手伝いしましょうか？</strong>
+          {(evidence.day?["去年の同じ時間と比べて","受付端末の状況を確認して"]:["新しいイベントを作成して","設定を開いて"]).map(t=><button key={t} onClick={()=>send(t)}>{t}<span>›</span></button>)}</div>}
         {(working||queueState.paused||queueState.waiting>0)&&<div className="lux-progress">
           <p role="status">{queueState.paused?"中断中":working?"依頼を確認しています…":"待機中"}{queueState.waiting>0?"（待機 "+queueState.waiting+"件）":""}</p>
           <button type="button" onClick={()=>queueState.paused?queue.current?.resume():queue.current?.pause()}>{queueState.paused?"再開":"中断"}</button>
@@ -255,15 +284,15 @@ export function LuxnoraPanel({evidence,catalog=null,focus,cancel,operator="previ
       {monitor&&<button onClick={()=>{setMonitor(null);setActivity(rows=>[...rows.slice(-5),"見守りを終了しました。"]);}}>見守りを終了</button>}
       {!!activity.length&&<div className="lux-activity" aria-live="polite">{activity.map((text,i)=><p key={i}>{text}</p>)}</div>}
       <form className="lux-composer" onSubmit={event=>void submit(event)}>
-        <input ref={prompt} aria-label="Luxnoraへの依頼" placeholder="何をしましょうか？" value={input} onChange={e=>setInput(e.target.value)} maxLength={320} autoComplete="off"/>
+        <input ref={prompt} aria-label="Luxnoraへの依頼" placeholder="質問や指示を入力" value={input} onChange={e=>setInput(e.target.value)} maxLength={320} autoComplete="off"/>
         <button type="submit" className="lux-send" aria-label="送信" disabled={!input.trim()}>
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
         </button>
       </form>
     </section>
-    <button ref={trigger} className="lux-trigger" aria-label={alert?visualProfile.name+"・"+severityLabel[alert.severity]:visualProfile.name} aria-expanded={open} tabIndex={open?-1:0} aria-hidden={open||undefined} aria-controls="lux-panel" onClick={()=>changeOpen(!open)}>
+    <button ref={trigger} className="lux-trigger" aria-label={alert?visualProfile.name+"・"+severityLabel[alert.severity]:visualProfile.name} aria-expanded={open}  aria-controls="lux-panel" onClick={()=>changeOpen(!open)}>
       {alert&&<span className="lux-trigger-alert" aria-hidden="true">!</span>}
-      <img className="lux-mark" alt="" width="43" height="37" src={visualProfile.logo}/>
+      <img className="lux-mark" alt="" width="23" height="23" src={visualProfile.logo}/>Luxnora
     </button>
   </aside>;
 }

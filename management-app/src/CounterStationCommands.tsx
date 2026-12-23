@@ -22,13 +22,13 @@ function describe(command:Command,now:number) {
   if (command.state==="running") return now-(command.startedAt?.toMillis()??now)>=240000?"実行結果未確認":"端末受信・実行中";
   return now-command.issuedAt.toMillis()>=120000?"期限切れ":"端末の受信待ち";
 }
-async function issue(day:string,stationUid:string,action:Action) {
+export async function issue(day:string,stationUid:string,action:Action,expected?:{role:string;mode:string}) {
   const db=getFirebaseDb(),uid=await getFirebaseUid(),ref=scope(day,stationUid),id=crypto.randomUUID();
   await runTransaction(db,async tx=>{
     const [state,previous]=await Promise.all([
       tx.get(doc(db,"events",day,"counterDevices",stationUid)),tx.get(ref)]);
     const station=state.data(),previousData=previous.data(),old=readCommand(previousData);
-    if (!station || station.status!=="approved" || !station.mode || !station.updatedAt ||
+    if (!station || expected&&(station.role!==expected.role||station.mode!==expected.mode) || station.status!=="approved" || !station.mode || !station.updatedAt ||
         !(station.lastSeen instanceof Timestamp) || Date.now()-station.lastSeen.toMillis()>90000)
       throw new Error("端末の通信と割り当てを確認してください。");
     const config=await tx.get(doc(db,"events",day,"counterConfig",station.mode));
@@ -58,7 +58,7 @@ export function CounterRemotePanel({day,station,enabled,now}:{day:string;station
     },()=>setNote("端末への指示を確認できません。"));
   },[open,day,station.uid]);
   async function send() {
-    if (["stop","camera","engine"].includes(action)&&!window.confirm("計測が止まる可能性があります。入口・出口の状況を確認して指示を送りますか？")) return;
+    if (["stop","camera","engine","pause","resume"].includes(action)&&!window.confirm("「"+station.name+"」に「"+stationActions[action]+"」を送りますか？")) return;
     setBusy(true);setNote("");
     try {await issue(day,station.uid,action);setHistory(null);}
     catch(e){setNote(e instanceof Error&&!("code" in e)?e.message:"指示を送信できませんでした。最新の端末状態を確認してください。");}

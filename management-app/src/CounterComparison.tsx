@@ -1,3 +1,4 @@
+import {Trend,type Line} from "./Trend";
 import {useEffect,useRef,useState} from "react";
 import type {SeriesAndDays} from "./counterEvents";
 import type {Day} from "./counterLifecycle";
@@ -56,6 +57,7 @@ export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog
   useEffect(()=>{if(initialView)setView(initialView);},[initialView]);
   const [eventKey,setEventKey]=useState(initialSeriesId??"");
   const [annualKeys,setAnnualKeys]=useState<[string,string]>(["",""]);
+  const [average,setAverage]=useState(false);
   const [allDays,setAllDays]=useState(false);
   const [snapshot,setSnapshot]=useState<Snapshot|null>(null);
   const [pending,setPending]=useState(false);
@@ -63,8 +65,8 @@ export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog
   const flight=useRef<AbortController|null>(null);
   useEffect(()=>()=>flight.current?.abort(),[]);
   const selected=events.find(item=>item.key===eventKey)??events[0];
-  const primary=annual.find(item=>item.key===annualKeys[0])??annual[0];
-  const alternatives=annual.filter(item=>item.year!==primary?.year);
+  const primary=annual.find(item=>item.key===annualKeys[0])??annual.find(item=>item.key===item.year+'/'+initialSeriesId)??annual[0];
+  const alternatives=annual.filter(item=>item.key!==primary?.key);
   const secondary=alternatives.find(item=>item.key===annualKeys[1])??alternatives[0];
   const appointment=[selected,primary,secondary].map(item=>item?.key+":"+item?.title+":"+item?.days.map(day=>day.id).join(",")).join("|");
   useEffect(()=>{clear();},[appointment]);
@@ -89,6 +91,14 @@ export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog
         if (controller.signal.aborted) return;
         groups.push({key:item.key,title:item.title,days});
       }
+      if(average&&view==="year"){
+        const loaded=new Map(groups.flatMap(g=>g.days).map(d=>[d.id,d]));
+        const earlier=catalog.days.filter(d=>d.stage==="finished"&&d.date<primary.days[0].date);
+        const extra=await readComparisonDays(earlier.filter(d=>!loaded.has(d.id)),controller.signal);
+        if(controller.signal.aborted)return;
+        for(const d of extra)loaded.set(d.id,d);
+        groups.push({key:"mean",title:"過去平均",days:earlier.map(d=>loaded.get(d.id)!)});
+      }
       setSnapshot({at:Date.now(),groups});
     } catch {
       if (!controller.signal.aborted) setError("集計を取得できませんでした。通信を確認して再試行してください。");
@@ -96,7 +106,7 @@ export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog
       if (flight.current===controller) {flight.current=null;setPending(false);}
     }
   }
-  const rows=snapshot?.groups.flatMap(group=>view==="day"&&!allDays
+  const rows=snapshot?.groups.filter(g=>g.key!=="mean").flatMap(group=>view==="day"&&!allDays
     ? group.days.map(day=>({key:day.id,title:day.date,days:[day]})): [group])??[];
   const summaries=rows.map(row=>({...row,result:coverage(row)}));
   const maxRate=Math.max(1,...summaries.map(({result})=>result.rate??0));
@@ -117,12 +127,13 @@ export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog
 
   return <section className="cm-section" aria-labelledby="cm-comparison-title">
     <h2 id="cm-comparison-title">開催日・年度の比較</h2>
+    {view==="year"&&<label><input type="checkbox" checked={average} onChange={e=>{clear();setAverage(e.target.checked)}}/> 過去平均を重ねる（基準の開催日より前に終了した全開催日の記録を取得）</label>}
     <p className="cm-caption">人数カウントの本番記録を使用します。入退場は再入場を含む回数です。</p>
     {!events.length?<p className="cm-empty">人数カウント専用イベントを作成すると比較できます。</p>:<>
       <div className="cm-form">
         <label>比較方法
           <select value={view} onChange={event=>{clear();setView(event.target.value==="year"?"year":"day");}}>
-            <option value="day">開催日別・全日程</option><option value="year">年度別</option>
+            <option value="day">開催日別・全日程</option><option value="year">2つのイベント・年度</option>
           </select>
         </label>
         {view==="day"?<label>対象イベント<select value={selected?.key??""}
@@ -135,7 +146,7 @@ export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog
           </select></label>
           <label>比較する年度・イベント<select value={secondary?.key??""} disabled={!alternatives.length}
             onChange={event=>{clear();setAnnualKeys([annualKeys[0],event.target.value]);}}>
-            {!alternatives.length&&<option value="">他年度のイベントがありません</option>}
+            {!alternatives.length&&<option value="">比較できる別のイベントがありません</option>}
             {alternatives.map(item=><option key={item.key} value={item.key}>{item.title}</option>)}
           </select></label>
         </>}
@@ -143,7 +154,7 @@ export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog
           {pending?"取得中…":snapshot?"最新の記録で再集計":"比較を表示"}
         </button>
       </div>
-      {view==="year"&&<p className="cm-caption">年度は4月から翌年3月です。年度ごとに選んだイベントを、実際の開場時間で比較します。</p>}
+      {view==="year"&&<p className="cm-caption">年度は4月から翌年3月です。選んだ2つのイベントを、実際の開場時間で比較します。</p>}
       {error&&<p role="alert" className="cm-warning">{error}</p>}
       {pending&&<p role="status" className="cm-caption">開催日ごとの集計を取得しています。</p>}
     </>}
@@ -154,7 +165,7 @@ export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog
         </select></label>}
         <button type="button" onClick={exportCsv}>比較結果のCSV</button>
       </div>
-      <p className="cm-caption">取得日時 {dateTime.format(snapshot.at)}（日本時間）</p>
+      <ComparisonPlot groups={snapshot.groups}/><p className="cm-caption">取得日時 {dateTime.format(snapshot.at)}（日本時間）</p>
       {summaries.some(({result})=>result.verified<result.expected)&&<p className="cm-warning" role="status">
         暫定値を含みます。取得できた開場日の小計を表示し、未同期・欠損・未開場の記録がある場合は変わることがあります。
       </p>}
@@ -179,4 +190,29 @@ export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog
       <p className="cm-caption">平均滞在時間は、対象の全開催日が確定した場合に、総滞在時間を累計入場回数で割って計算します。</p>
     </>}
   </section>;
+}
+
+// Align by the time on the event clock in Japan. Outside opening hours there is
+// no sample, so closed venues do not dilute the mean.
+function ComparisonPlot({groups}:{groups:DisplayRow[]}){
+  const lines:Line[]=[];
+  const minute=60000;
+  for(const [i,group] of groups.entries()){
+    const sums=new Map<number,{sum:number;n:number}>();
+    for(const day of group.days){
+      if(!("bounds" in day)||!day.bounds||!day.timeline)continue;
+      const midnight=Date.parse(day.date+"T00:00:00+09:00");
+      let pos=0,count=0;
+      for(let t=Math.ceil((day.bounds.from-midnight)/minute)*minute;t<=Math.min(86400000,day.bounds.to-midnight);t+=minute){
+        while(pos<day.timeline.length&&day.timeline[pos].at<=midnight+t)count=day.timeline[pos++].occupancy;
+        const at=t-32400000,row=sums.get(at)??{sum:0,n:0};
+        sums.set(at,{sum:row.sum+count,n:row.n+1});
+      }
+    }
+    const points=[...sums].sort(([a],[b])=>a-b).map(([at,v])=>({at,occupancy:Math.round(v.sum/v.n*10)/10}));
+    if(points.length)lines.push({name:group.title,points,color:["#075af7","#098078","#7757b2"][i],dashed:group.key==="mean"});
+  }
+  if(!lines.length)return null;
+  return <><Trend title="同じ時刻の滞在人数" lines={lines} from={Math.min(...lines.map(l=>l.points[0].at))} to={Math.max(...lines.map(l=>l.points.at(-1)!.at))}/>
+    <p className="cm-caption">開場中の各日を1分ごとに集計。複数日ある場合は同時刻の平均値です。{groups.length!==lines.length?"表示できない系列があります。":""}</p></>;
 }

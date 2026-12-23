@@ -121,3 +121,42 @@ test("an applicant may retry a rejected request, but existing or disabled manage
  await assertFails(setDoc(ref(manager("revoked"),"revoked"),pending("無効端末")));
  await assertFails(setDoc(ref(manager("deputy"),"deputy"),pending("既存端末")));
 });
+
+async function approveReception(){
+ const db=manager(),batch=writeBatch(db),audit={updatedAt:serverTimestamp(),updatedByUid:"admin"};
+ batch.update(doc(db,"events",day,"counterDevices","station"),{status:"approved",...audit});
+ batch.set(doc(db,"events",day,"counterAssignments","in"),{uid:"station",...audit});
+ await assertSucceeds(batch.commit());
+}
+test("live preview signaling is restricted to the requesting manager and the approved station",async()=>{
+ const ref=db=>doc(db,"events",day,"counterPreview","station");
+ const admin=manager(),s=anon(),other=anon("other");
+ const offer={owner:"admin",device:station,id:crypto.randomUUID(),offer:"session",at:serverTimestamp()};
+ await assertFails(setDoc(ref(admin),offer));
+ await approveReception();
+ await assertFails(setDoc(ref(s),offer));
+ await assertSucceeds(setDoc(ref(admin),offer));
+ await assertFails(getDoc(ref(other)));
+ await assertFails(getDoc(ref(manager("deputy"))));
+ await assertSucceeds(getDoc(ref(s)));
+ await assertFails(updateDoc(ref(s),{owner:"station",answer:"changed"}));
+ await assertSucceeds(updateDoc(ref(s),{answer:"answer"}));
+ await assertFails(updateDoc(ref(s),{answer:"another"}));
+});
+test("reception +1 and -1 are constrained to the assigned device and original direction",async()=>{
+ const row={id:"ledger:"+crypto.randomUUID(),kind:"passage",device:station,eventId:day,mode:"live",rawAt:123,
+   source:"manual",at:123,person:"visitor",station:"in",direction:"in",invalid:false,reason:"受付補正 +1"};
+ const send=(db,payload)=>setDoc(doc(db,"events",day,"counterRuns","live","operations",payload.id),{payload,receivedAt:serverTimestamp()});
+ const s=anon();
+ await assertFails(send(s,row));
+ await approveReception();
+ await assertFails(send(s,{...row,direction:"out"}));
+ await assertFails(send(s,{...row,device:"other"}));
+ await assertSucceeds(send(s,row));
+ const before={at:123,direction:"in",person:"visitor",invalid:false,clockWarning:null,clockUncertainty:null};
+ const revision={id:"edit:"+crypto.randomUUID(),kind:"revision",target:row.id,parent:row.id,resolves:[],device:station,
+   eventId:day,mode:"live",rawAt:124,source:"manual",station:"in",reason:"受付補正 -1",before,after:{...before,invalid:true}};
+ await assertFails(send(s,{...revision,after:{...revision.after,direction:"out"}}));
+ await assertFails(send(anon("unapproved"),revision));
+ await assertSucceeds(send(s,revision));
+});

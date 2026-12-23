@@ -1,6 +1,8 @@
 export const stationActions = Object.freeze({
   diagnose: "端末診断",
   sync: "通信・データ同期の再試行",
+  pause:"計測を一時停止",
+  resume:"計測を再開",
   stop: "計測を停止",
   camera: "カメラを再取得",
   engine: "認識エンジンを再初期化",

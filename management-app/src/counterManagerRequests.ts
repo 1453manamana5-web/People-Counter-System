@@ -37,7 +37,7 @@ export function watchPendingManagerRequests(next: (requests: ManagerRequest[]) =
 
 export async function requestManagerAccess(expectedUid: string, rawName: string) {
   const uid = await getFirebaseUid(), name = rawName.trim();
-  if (uid !== expectedUid || !name || name.length > 40) throw Error("端末名と端末の認証状態を確認してください。");
+  if (uid !== expectedUid || !name || name.length > 40) throw Error("名前と端末の認証状態を確認してください。");
   const db = getFirebaseDb(), reference = doc(db, requestCollection, uid);
   await runTransaction(db, async tx => {
     const existing = await tx.get(reference);

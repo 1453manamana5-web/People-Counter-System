@@ -3,6 +3,7 @@
 文化祭の入退場を数えるための管理・受付アプリです。
 
 - [管理画面](https://1453manamana5-web.github.io/People-Counter-System/counter-management/) で開催日を作成し、申請を承認して開場します。管理者と副管理者がイベントを作成できます。
+- 初回登録を有効にすると、最初の管理端末が管理者になります。権限を渡すには「端末」→「管理端末」から承認済みの副管理者を選びます。引き継ぎ後、元の端末はログアウトし、再申請が必要です。
 - [受付画面](https://1453manamana5-web.github.io/People-Counter-System/people-counter/) で名前を入力して申請します。承認後は入口・出口の担当と映像の通過方向を確かめてから計測を開始します。各開催日の入口・出口は各1台です。
 - 端末だけで試す場合は [受付の単体モード](https://1453manamana5-web.github.io/People-Counter-System/people-counter/?local) を開きます。[同じブラウザの管理画面](https://1453manamana5-web.github.io/People-Counter-System/counter-management/?local) で確認できます。このモードの記録は Firebase に同期されません。
 

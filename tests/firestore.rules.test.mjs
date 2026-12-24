@@ -16,11 +16,11 @@ beforeEach(async()=>{await env.clearFirestore();await env.withSecurityRulesDisab
 const manager=(id="admin")=>env.authenticatedContext(id,{firebase:{sign_in_provider:"anonymous"}}).firestore();
 const legacyPassword=(id="admin")=>env.authenticatedContext(id,{email:"legacy@example.test",email_verified:true,firebase:{sign_in_provider:"password"}}).firestore();
 const anon=(id="station")=>env.authenticatedContext(id,{firebase:{sign_in_provider:"anonymous"}}).firestore();
-test("only console-approved anonymous manager installations may list events",async()=>{
+test("only approved anonymous manager installations may list events",async()=>{
  for(const db of [manager(),manager("deputy"),manager("unverified"),manager("unverifiedDeputy")])await assertSucceeds(getDocs(collection(db,"counterEvents")));
  for(const db of [manager("revoked"),manager("stranger"),manager("badRole"),anon(),legacyPassword(),env.unauthenticatedContext().firestore()])await assertFails(getDocs(collection(db,"counterEvents")));
 });
-test("privileges cannot be granted or altered from any browser",async()=>{
+test("browsers cannot grant or alter privileges unilaterally",async()=>{
  await assertFails(setDoc(doc(manager("stranger"),"counterManagers","stranger"),{name:"stranger",role:"admin",enabled:true}));
  await assertFails(updateDoc(doc(manager("deputy"),"counterManagers","deputy"),{role:"admin"}));
  await assertFails(updateDoc(doc(manager(),"counterManagers","deputy"),{role:"admin"}));
@@ -159,4 +159,73 @@ test("reception +1 and -1 are constrained to the assigned device and original di
  await assertFails(send(s,{...revision,after:{...revision.after,direction:"out"}}));
  await assertFails(send(anon("unapproved"),revision));
  await assertSucceeds(send(s,revision));
+});
+
+const setupRef=db=>doc(db,"counterAdministration","initial");
+const grantRef=(db,id)=>doc(db,"counterManagers",id);
+const firstGrant={name:"管理者",role:"admin",enabled:true};
+const reserve=firstUid=>env.withSecurityRulesDisabled(async ctx=>setDoc(setupRef(ctx.firestore()),{firstUid}));
+function claim(db,uid,data=firstGrant){
+ const batch=writeBatch(db);
+ batch.set(setupRef(db),{claimed:true});
+ batch.set(grantRef(db,uid),data);
+ return batch.commit();
+}
+test("first admin setup is owner-opened, optionally reserved, atomic and permanently consumed",async()=>{
+ await env.clearFirestore();
+ const a=anon("first"), b=anon("other");
+ await assertFails(claim(a,"first"));
+ await assertFails(setDoc(setupRef(a),{firstUid:"*"}));
+ await reserve("first");
+ await assertFails(getDoc(setupRef(b)));
+ await assertFails(claim(b,"other"));
+ await assertFails(claim(legacyPassword("first"),"first"));
+ await assertFails(claim(a,"other"));
+ await assertFails(claim(a,"first",{...firstGrant,extra:true}));
+ await assertFails(setDoc(grantRef(a,"first"),firstGrant));
+ await assertFails(setDoc(setupRef(a),{claimed:true}));
+ await assertSucceeds(claim(a,"first"));
+ await assertFails(setDoc(setupRef(a),{firstUid:"*"}));
+ await assertFails(claim(b,"other"));
+ await assertSucceeds(getDocs(collection(a,"counterManagers")));
+});
+test("even an open setup rejects revoked devices, existing deputies and applicants",async()=>{
+ await reserve("*");
+ await assertFails(claim(anon("revoked"),"revoked"));
+ await assertFails(claim(anon("deputy"),"deputy"));
+ const db=anon("applicant");
+ await setDoc(doc(db,"counterManagerRequests","applicant"),{name:"申請",status:"pending",requestedAt:serverTimestamp()});
+ await assertFails(claim(db,"applicant"));
+});
+const retire=uid=>({role:"transferred",enabled:false,transferredTo:uid,transferredAt:serverTimestamp()});
+function handover(db,from,to,overrides={},other={}){
+ const batch=writeBatch(db);
+ batch.update(grantRef(db,from),{...retire(to),...overrides});
+ batch.update(grantRef(db,to),{role:"admin",...other});
+ return batch.commit();
+}
+test("handover requires the actual administrator, a single enabled deputy, and exact paired changes",async()=>{
+ const a=manager(), d=manager("deputy");
+ await env.withSecurityRulesDisabled(async ctx=>updateDoc(grantRef(ctx.firestore(),"revoked"),{role:"subAdmin"}));
+ await assertFails(updateDoc(grantRef(a,"admin"),retire("deputy")));
+ await assertFails(updateDoc(grantRef(a,"deputy"),{role:"admin"}));
+ await assertFails(handover(d,"admin","deputy"));
+ await assertFails(handover(d,"deputy","unverifiedDeputy"));
+ await assertFails(handover(a,"unverified","deputy"));
+ await assertFails(handover(a,"admin","revoked"));
+ await assertFails(handover(a,"admin","unverified"));
+ await assertFails(handover(a,"admin","deputy",{transferredAt:new Date(0)}));
+ await assertFails(handover(a,"admin","deputy",{transferredTo:"unverifiedDeputy"}));
+ await assertFails(handover(a,"admin","deputy",{enabled:true}));
+ await assertFails(handover(a,"admin","deputy",{}, {name:"unexpected"}));
+ const batch=writeBatch(a);
+ batch.update(grantRef(a,"admin"),retire("deputy"));
+ for(const uid of ["deputy","unverifiedDeputy"])batch.update(grantRef(a,uid),{role:"admin"});
+ await assertFails(batch.commit());
+ await assertSucceeds(handover(a,"admin","deputy"));
+ await assertFails(getDocs(collection(a,"counterEvents")));
+ await assertFails(getDocs(collection(a,"counterManagers")));
+ await assertFails(updateDoc(grantRef(a,"admin"),{enabled:true,role:"admin"}));
+ await assertSucceeds(getDocs(collection(d,"counterManagers")));
+ await assertFails(handover(d,"deputy","admin"));
 });

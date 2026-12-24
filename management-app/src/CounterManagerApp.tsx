@@ -10,7 +10,7 @@ import {canOpenTarget,matchesProposal} from "./luxnora/application";
 import {diagnose,type Target} from "./luxnora/assistant";
 import {forecast,type Forecast} from "./luxnora/forecast";
 import {useCallback, useEffect, useMemo, useRef, useState, type FormEvent} from "react";
-import {bounded, counterEvents, authCode, permissionDenied, verifyManager, watchCounterAuth, type CounterEvent, type CounterManager} from "./counterAuth";
+import {bounded, counterEvents, authCode, permissionDenied, verifyManager, watchCounterAuth, watchManagerRole, type CounterEvent, type CounterManager} from "./counterAuth";
 
 import {
   addCounterPassage, analyze, csv, pauseCounterEvent, reviseCounterPassage, saveCounterConfig, saveCounterStation,
@@ -58,6 +58,7 @@ const initialData = (): DataState => ({config:{data:null,source:"pending"},stati
 function useManager(locked: boolean) {
   const [state,setState] = useState<AuthState>({kind:"loading"});
   const [request,refresh] = useState(0);
+  const firstOpen = useRef(true);
   const [uid,setUid] = useState<string|null>(null);
   useEffect(() => {
     if (locked) return;
@@ -67,7 +68,10 @@ function useManager(locked: boolean) {
       if (loading && !force) return;
       loading = true;
       const generation = ++version;
-      void bounded(verifyManager()).then(manager => {
+      // A tab already open before a reset must not claim admin on a background poll.
+      const canClaim = firstOpen.current && document.visibilityState === "visible";
+      if (canClaim) firstOpen.current = false;
+      void bounded(verifyManager(canClaim)).then(manager => {
         if (active && generation === version) setState({kind:"ready",manager});
       }).catch(error => {
         if (active && generation === version) setState(previous =>
@@ -82,22 +86,34 @@ function useManager(locked: boolean) {
       setUid(uid);
       setState({kind:"loading"});
       verify(true);
-    }).then(stop => {if (active) unsubscribe = stop; else stop();}).catch(() => {});
-    verify();
+    }).then(stop => {if (active) unsubscribe = stop; else stop();}).catch(() => {
+      if (active) setState({kind:"error",message:"端末の認証に失敗しました。通信状況を確認してください。"});
+    });
+    const startup = setTimeout(() => {
+      if (active && currentUid === undefined) setState({kind:"error",message:"サーバーとの接続を確認してください。"});
+    },12000);
     const update = () => verify();
+    const visible = () => { if (firstOpen.current && document.visibilityState === "visible") verify(true); };
     const offline = () => setState(prev => prev.manager ? {kind:"stale",manager:prev.manager} : prev);
     const interval = setInterval(update,45000);
+    document.addEventListener("visibilitychange",visible);
     window.addEventListener("focus",update);
     window.addEventListener("online",update);
     window.addEventListener("offline",offline);
     return () => {
-      active = false; unsubscribe?.(); clearInterval(interval);
+      active = false; unsubscribe?.(); clearTimeout(startup); clearInterval(interval);
+      document.removeEventListener("visibilitychange",visible);
       window.removeEventListener("focus",update);
       window.removeEventListener("online",update);
       window.removeEventListener("offline",offline);
     };
   },[locked,request]);
   const retry = useCallback(() => refresh(n => n + 1), []);
+  const role = state.manager?.role;
+  const verifiedUid = state.manager?.uid ?? (state.code === "manager/grant-missing" ? uid : null);
+  useEffect(() => {
+    if (!locked && verifiedUid) return watchManagerRole(verifiedUid, role, retry);
+  }, [locked, verifiedUid, role, retry]);
   return {state,uid,retry,clear:() => setState({kind:"loading"})};
 }
 
@@ -118,7 +134,7 @@ export function CounterManagerApp({suggest}: {suggest?:LuxnoraEventProvider} = {
       {locked ? <div className="cm-gate-state"><strong>管理画面はロックされています</strong><p>再接続時にこの端末の権限を確認します。</p><button className="cm-primary" onClick={() => lock(false)}>管理画面を開く</button></div>
       : state.kind === "loading" ? <div className="cm-gate-state" role="status"><strong>管理端末の権限を確認しています</strong><p>初回はインターネット接続が必要です。</p></div>
 
-      : uid&&state.code==="manager/grant-missing"?<ManagerEnrollment uid={uid} recheck={retry}/>
+      : uid&&state.code==="manager/grant-missing"?<ManagerEnrollment key={uid} uid={uid} recheck={retry}/>
       : <div className="cm-gate-state" role="status"><strong>{state.kind==="denied"?"アクセスできません":"サーバーに接続できません"}</strong>
 <p>{state.kind==="denied"?"この端末の管理権限を確認できません。":state.message}</p>
         {uid&&<><label htmlFor="cm-device-uid">端末UID</label><input className="cm-device-uid" id="cm-device-uid" readOnly value={uid} onFocus={event=>event.currentTarget.select()}/></>}
@@ -516,7 +532,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
 
         {create ? <NewCounterEvent owner={manager.uid} busy={createBusy} onSave={saveNew} onClose={()=>setCreate(false)} provider={suggest??eventSuggestions}/>
         : page === "settings" ? <Preferences manager={manager} status={status} lock={lock} open={navigate}/>
-        : page==="stations"&&deviceTab===1?<MemberList manager={manager}/>
+        : page==="stations"&&deviceTab===1?<MemberList key={manager.role} manager={manager} enabled={authReady && !working}/>
         : page==="stations"&&deviceTab===2&&!eventId&&admin?<ManagerRequestList {...managerInbox} enabled={authReady}/>
         : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>新規イベントを作成</button></>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
         : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();fetchEvents();}}>再確認</button></p>

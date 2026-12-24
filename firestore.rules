@@ -30,16 +30,56 @@ service cloud.firestore {
       return data.keys().hasOnly(["name", "role", "enabled"])
         && data.name == name && data.role == "subAdmin" && data.enabled == true;
     }
-    // The first administrator and any additional admin grants are console-managed.
+    // Only the project owner can open setup. Missing or consumed setup is closed.
+    function initialAdminPath() {
+      return /databases/$(database)/documents/counterAdministration/initial;
+    }
+    function setupOpen() {
+      return exists(initialAdminPath())
+        && get(initialAdminPath()).data.get("firstUid", "") in ["*", request.auth.uid]
+        && get(initialAdminPath()).data.keys().hasOnly(["firstUid"]);
+    }
+    function initialAdminGrant() {
+      return anonymousManagerSession() && setupOpen()
+        && !exists(counterManagerPath()) && !exists(managerRequestPath(request.auth.uid))
+        && getAfter(initialAdminPath()).data == {"claimed": true}
+        && getAfter(counterManagerPath()).data == {"name": "管理者", "role": "admin", "enabled": true};
+    }
+    match /counterAdministration/initial {
+      allow get: if anonymousManagerSession() && (!exists(initialAdminPath())
+        || resource.data == {"claimed": true} || setupOpen());
+      allow update: if initialAdminGrant();
+    }
+    // Bind both changes to one recipient. Neither operation can be replayed.
+    function transfersTo(uid) {
+      let old = get(counterManagerPath()).data;
+      let retired = getAfter(counterManagerPath()).data;
+      return uid is string && uid.matches('^[a-zA-Z0-9_-]{1,128}$') && uid != request.auth.uid
+        && retired.diff(old).affectedKeys().hasOnly(["role","enabled","transferredTo","transferredAt"])
+        && retired.role == "transferred" && retired.enabled == false
+        && retired.transferredTo == uid && retired.transferredAt == request.time;
+    }
+    function promotesDeputy(uid) {
+      let deputy = get(managerGrantPath(uid)).data;
+      let promoted = getAfter(managerGrantPath(uid)).data;
+      return deputy.enabled == true && deputy.role == "subAdmin"
+        && promoted.diff(deputy).affectedKeys().hasOnly(["role"]) && promoted.role == "admin";
+    }
     match /counterManagers/{uid} {
-      allow get: if anonymousManagerSession() && request.auth.uid == uid;
+      allow get: if anonymousManagerSession() && (request.auth.uid == uid || counterAdministrator());
       allow list: if counterAdministrator();
+      allow create: if anonymousManagerSession() && request.auth.uid == uid && initialAdminGrant();
       allow create: if counterAdministrator() && request.auth.uid != uid
         && get(managerRequestPath(uid)).data.status == "pending"
         && getAfter(managerRequestPath(uid)).data.status == "approved"
         && getAfter(managerRequestPath(uid)).data.decidedAt == request.time
         && getAfter(managerRequestPath(uid)).data.decidedBy == request.auth.uid
         && validDeputyGrant(request.resource.data, get(managerRequestPath(uid)).data.name);
+      allow update: if counterAdministrator() && (
+        (request.auth.uid == uid && transfersTo(request.resource.data.transferredTo)
+          && promotesDeputy(request.resource.data.transferredTo))
+        || (request.auth.uid != uid && transfersTo(uid) && promotesDeputy(uid))
+      );
     }
     match /counterManagerRequests/{uid} {
       function ownRequest() {

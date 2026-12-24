@@ -1,6 +1,7 @@
 import {useEffect,useState} from "react";
-import {collection,getDocsFromServer,orderBy,query,limit} from "firebase/firestore";
-import {getFirebaseDb} from "../../counter-app/src/managerFirebaseClient";
+import {collection,getDocsFromServer,onSnapshot,orderBy,query,limit} from "firebase/firestore";
+import {transferManager} from "./counterManagerRequests";
+import {getFirebaseDb,signOutTransferredManager} from "../../counter-app/src/managerFirebaseClient";
 import type {CounterManager} from "./counterAuth";
 import type {CounterStation} from "./counterManagementData";
 import {commandLabels,type Command} from "./counterLifecycle";
@@ -46,20 +47,50 @@ export function Summary({evidence,details,go}:{evidence:Evidence;details:boolean
       {!!r.issues.length&&<details><summary>確認が必要な記録 {r.issues.length}件</summary>{[...new Set(r.issues.map(p=>p.code))].map(c=><p key={c}>{c}</p>)}</details>}</>}
   </>;
 }
-export function MemberList({manager}:{manager:CounterManager}){
+export function MemberList({manager,enabled}:{manager:CounterManager;enabled:boolean}){
   const [rows,setRows]=useState<CounterManager[]>([manager]);
   const [error,setError]=useState("");
+  const [busy,setBusy]=useState("");
+  const [current,setCurrent]=useState(false);
+  const admin=manager.role==="admin";
   useEffect(()=>{
-    if(manager.role!=="admin")return;
-    let active=true;
-    getDocsFromServer(collection(getFirebaseDb(),"counterManagers")).then(list=>{
-      if(active)setRows(list.docs.filter(s=>s.get("enabled")===true).map(s=>({uid:s.id,terminalId:s.id,name:String(s.get("name")??"管理端末"),role:s.get("role")})));
-    }).catch(()=>setError("一覧を取得できません。"));
-    return ()=>{active=false};
-  },[manager.uid,manager.role]);
-  return <section className="cm-section"><h2>管理端末</h2><p role="status">{error}</p>
-    {rows.map(p=><details className="plain" key={p.uid}><summary>{p.name}{p.uid===manager.uid?"（この端末）":""}　{p.role==="admin"?"管理者":"副管理者"}</summary>
-      <p>端末UID　<code>{p.uid}</code></p><p>イベントの作成・運営、記録の修正{p.role==="admin"?"、端末の承認":""}</p></details>)}
+    if(!admin)return;
+    return onSnapshot(collection(getFirebaseDb(),"counterManagers"),{includeMetadataChanges:true},list=>{
+      if(list.metadata.fromCache||list.metadata.hasPendingWrites){setCurrent(false);return;}
+      setRows(list.docs.filter(s=>s.get("enabled")===true&&["admin","subAdmin"].includes(s.get("role")))
+        .map(s=>({uid:s.id,terminalId:s.id,name:String(s.get("name")??"管理端末"),role:s.get("role")})));
+      setCurrent(true);
+    },()=>{setError("一覧を取得できません。管理端末を開き直してください。");setCurrent(false);});
+  },[manager.uid,admin]);
+
+  async function handOver(person:CounterManager){
+    if(!admin||busy||!enabled||!current||!navigator.onLine||person.uid===manager.uid||person.role!=="subAdmin")return;
+    if(!window.confirm("「"+person.name+"」（UID末尾 "+person.uid.slice(-6)+"）に管理者権限を渡しますか？\n\nこの端末はログアウトし、接続申請画面に戻ります。再度使うには新しい管理者の承認が必要です。"))return;
+    setBusy(person.uid);
+    setError("");
+    try {
+      await transferManager(manager.uid,person);
+    } catch {
+      setBusy("");
+      setError("引き継ぎを確認できませんでした。通信状況と相手の権限を確認してください。");
+      return;
+    }
+    try {await signOutTransferredManager(manager.uid);}
+    catch {setError("引き継ぎは完了しました。再読み込みしてログアウトを完了してください。");}
+  }
+
+  return <section className="cm-section"><h2>管理端末</h2>
+    {admin&&current&&!rows.some(p=>p.role==="subAdmin")&&<p className="cm-caption">権限を渡すには「承認待ち」で相手を副管理者として承認してください。</p>}
+    {error&&<p role="alert">{error}</p>}
+    {rows.map(p=><details className="plain" key={p.uid}><summary>{p.uid===manager.uid&&p.name==="管理者"?"この端末":p.name+(p.uid===manager.uid?"（この端末）":"")}　{p.role==="admin"?"管理者":"副管理者"}</summary>
+      <p>端末UID　<code>{p.uid}</code></p><p>イベントの作成・運営、記録の修正{p.role==="admin"?"、端末の承認":""}</p>
+      {admin&&p.uid!==manager.uid&&p.role==="subAdmin"&&<>
+        <p className="cm-caption">権限を渡すと、この端末はログアウトします。</p>
+        <button type="button" disabled={!enabled||!current||!!busy} onClick={()=>void handOver(p)}>
+          {busy===p.uid?"引き継ぎ中…":"管理者権限を渡す"}
+        </button>
+      </>}
+    </details>)}
   </section>
 }
 export function Activity({day,stations}:{day:string;stations:CounterStation[]}){

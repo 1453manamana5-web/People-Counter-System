@@ -14,3 +14,15 @@ export function ensureFirebaseAuth():Promise<Auth>{
  })().finally(()=>{pending=undefined;});
 }
 export async function getFirebaseUid(){const a=await ensureFirebaseAuth();if(!a.currentUser?.isAnonymous)throw Object.assign(new Error("端末認証が必要です。"),{code:"permission-denied"});return a.currentUser.uid;}
+
+// A delayed acknowledgement must never sign out a replacement session.
+let retiring:{uid:string;done:Promise<void>}|undefined;
+export function signOutTransferredManager(uid:string){
+ if(retiring?.uid===uid)return retiring.done;
+ const auth=counterAuth("manager");
+ if(auth.currentUser?.uid!==uid)return Promise.resolve();
+ try{sessionStorage.setItem("pcs-manager-transferred","1");}catch{/* optional confirmation */}
+ const done=signOut(auth).finally(()=>{if(retiring?.uid===uid)retiring=undefined;});
+ retiring={uid,done};
+ return done;
+}

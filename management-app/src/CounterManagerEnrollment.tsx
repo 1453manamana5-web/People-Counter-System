@@ -3,6 +3,9 @@ import {permissionDenied} from "./counterAuth";
 import {decideManagerRequest, requestManagerAccess, watchOwnManagerRequest, watchPendingManagerRequests, type ManagerRequest} from "./counterManagerRequests";
 
 export function ManagerEnrollment({uid, recheck}: {uid: string; recheck: () => void}) {
+  const [transferred] = useState(() => {
+    try {return sessionStorage.getItem("pcs-manager-transferred") === "1";} catch {return false;}
+  });
   const [request, setRequest] = useState<ManagerRequest | null>(null);
   const [connection, setConnection] = useState<"loading" | "ready" | "error">("loading");
   const [name, setName] = useState("");
@@ -39,7 +42,8 @@ export function ManagerEnrollment({uid, recheck}: {uid: string; recheck: () => v
       status === "pending" ? `「${request!.name}」で申請済みです。管理者が承認すると自動で管理画面が開きます。` :
       status === "approved" ? "承認済みです。管理画面への接続を確認しています。" :
       status === "rejected" ? "申請は却下されました。名前を確認して再申請できます。" :
-      "申請すると、承認済みの管理者の「端末管理」に届きます。"}</p>
+      transferred ? "管理者権限を渡し、この端末をログアウトしました。もう一度使うには再申請してください。" :
+      "名前を入力して申請してください。管理者が承認すると、副管理者として利用できます。"}</p>
     {connection === "ready" && status !== "pending" && status !== "approved" &&
       <form className="cm-form" onSubmit={event => {event.preventDefault(); void submit();}}>
         <label>名前<input autoComplete="off" value={name} maxLength={40} required onChange={event => setName(event.target.value)} placeholder="例：山田 太郎"/></label>
@@ -53,7 +57,7 @@ export function ManagerEnrollment({uid, recheck}: {uid: string; recheck: () => v
       <summary>端末UIDを確認</summary>
       <label className="cm-sr" htmlFor="cm-device-uid">端末UID</label>
       <input className="cm-device-uid" id="cm-device-uid" readOnly value={uid} onFocus={event => event.currentTarget.select()}/>
-      <p className="cm-caption">名前が同じ場合は、このUIDを管理者に伝えてください。最初の管理者はFirebaseで登録します。</p>
+      <p className="cm-caption">名前が同じ場合は、このUIDを管理者に伝えてください。</p>
       {!status && connection === "ready" && <button type="button" onClick={recheck}>管理者権限を再確認</button>}
     </details>
   </div>;

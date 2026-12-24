@@ -60,3 +60,43 @@ export async function decideManagerRequest(request: ManagerRequest, status: Deci
     }
   });
 }
+
+// Only the management app attempts setup. The server serializes the two writes
+// on the single-use setup document, including when multiple tabs race.
+export async function claimFirstManager(expectedUid: string) {
+  const db = getFirebaseDb(), uid = await getFirebaseUid();
+  if (uid !== expectedUid) return false;
+  const setup = doc(db, "counterAdministration", "initial");
+  const grant = doc(db, "counterManagers", uid);
+  try {
+    return await runTransaction(db, async tx => {
+      const initial = await tx.get(setup);
+      if (!["*", uid].includes(initial.get("firstUid"))) return false;
+      if ((await tx.get(grant)).exists() || (await tx.get(doc(db, requestCollection, uid))).exists()) return false;
+      tx.set(setup, {claimed: true});
+      tx.set(grant, {name: "管理者", role: "admin", enabled: true});
+      return true;
+    });
+  } catch (error) {
+    // A reservation for a different device is private. Ordinary enrollment
+    // also stays available while an older ruleset is still deployed.
+    if ((error as {code?: string}).code === "permission-denied") return false;
+    throw error;
+  }
+}
+
+export async function transferManager(expectedUid: string, target: {uid: string; name: string}) {
+  const db = getFirebaseDb(), uid = await getFirebaseUid();
+  if (uid !== expectedUid || uid === target.uid) throw Error("引き継ぎ元の管理端末を確認してください。");
+  const outgoing = doc(db, "counterManagers", uid), incoming = doc(db, "counterManagers", target.uid);
+  await runTransaction(db, async tx => {
+    const from = await tx.get(outgoing);
+    if (from.get("enabled") !== true || from.get("role") !== "admin") throw Error("管理者権限が必要です。");
+    const to = await tx.get(incoming);
+    if (to.get("enabled") !== true || to.get("role") !== "subAdmin" || to.get("name") !== target.name) {
+      throw Error("引き継ぎ先の登録が変わりました。管理端末の一覧を確認してください。");
+    }
+    tx.update(outgoing, {enabled: false, role: "transferred", transferredTo: target.uid, transferredAt: serverTimestamp()});
+    tx.update(incoming, {role: "admin"});
+  });
+}

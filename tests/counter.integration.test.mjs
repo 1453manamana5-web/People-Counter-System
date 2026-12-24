@@ -196,3 +196,40 @@ test("real modules: manager application reaches the inbox and approval grants ac
   await firestore.getDocsFromServer(firestore.collection(applicantDb,"counterEvents"));
  } finally {await env.cleanup();}
 });
+
+test("two first managers race, hand over once, then the signed-out installation must reapply", {timeout:45000}, async()=>{
+ const env=await initializeTestEnvironment({projectId:"demo-people-counter",firestore:{rules:readFileSync("firestore.rules","utf8")}});
+ try {
+  await env.clearFirestore();
+  const ctx=uid=>{const db=dbFor(env,uid);return {uid,db,api:managerRequests(db,uid)}};
+  const devices=[ctx("device1"),ctx("device2")];
+  await env.withSecurityRulesDisabled(async admin=>firestore.setDoc(firestore.doc(admin.firestore(),"counterAdministration","initial"),{firstUid:"*"}));
+  const results=await Promise.all(devices.map(({uid,api})=>api.claimFirstManager(uid)));
+  assert.equal(results.filter(Boolean).length,1);
+  const first=devices[results.indexOf(true)], next=devices[results.indexOf(false)];
+  const managers=ctx=>firestore.getDocsFromServer(firestore.collection(ctx.db,"counterManagers"));
+  assert.equal((await managers(first)).size,1);
+  assert.equal(await next.api.claimFirstManager(next.uid),false);
+  const approve=async(admin,applicant,name)=>{
+   await applicant.api.requestManagerAccess(applicant.uid,name);
+   const [request]=await takeSnapshot(admin.api.watchPendingManagerRequests,rows=>rows.length===1);
+   await admin.api.decideManagerRequest(request,"approved");
+  };
+  await approve(first,next,"次の管理者");
+  const recipient={uid:next.uid,name:"次の管理者"};
+  await assert.rejects(first.api.transferManager(first.uid,{...recipient,name:"違う人"}),/登録が変わりました/);
+  await assert.rejects(first.api.transferManager(first.uid,{uid:first.uid,name:"管理者"}),/引き継ぎ元/);
+  await assert.rejects(first.api.transferManager("different",recipient),/引き継ぎ元/);
+  await first.api.transferManager(first.uid,recipient);
+  await assert.rejects(first.api.transferManager(first.uid,recipient),/権限が必要/);
+  await assert.rejects(managers(first),{code:"permission-denied"});
+  const list=await managers(next);
+  assert.deepEqual(list.docs.filter(d=>d.get("enabled")).map(d=>d.id),[next.uid]);
+  assert.equal(list.docs.find(d=>d.id===first.uid).get("transferredTo"),next.uid);
+  const fresh=ctx("freshSignIn");
+  assert.equal(await fresh.api.claimFirstManager(fresh.uid),false);
+  await assert.rejects(managers(fresh),{code:"permission-denied"});
+  await approve(next,fresh,"元の端末");
+  assert.equal((await firestore.getDocFromServer(firestore.doc(fresh.db,"counterManagers",fresh.uid))).get("role"),"subAdmin");
+ } finally {await env.cleanup();}
+});

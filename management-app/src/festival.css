@@ -120,20 +120,37 @@
     display:flex;gap:6px;justify-content:center;box-shadow:0 2px 6px #17598c0a;font-weight:650}
   .lux-dock .lux-monogram{display:block;flex:none;width:23px;height:23px}
   .cm-shell .lux-dock.lux-motion .lux-panel{position:fixed;inset:clamp(16px,9vh,78px) auto auto 50%;translate:-50% 0;transform-origin:50% top;
-    width:min(94vw,max(455px,var(--lux-width)));max-height:min(76dvh,calc(var(--lux-viewport,100vh) - 94px));border-radius:26px;
-    padding:14px 20px 18px;background:linear-gradient(125deg,#f6fbfff2,#f2f5ffda);border:1px solid #c5ddff;box-shadow:0 12px 44px #18337923,inset 0 1px white;
+    width:min(94vw,max(455px,var(--lux-width)));max-height:min(76dvh,calc(var(--lux-viewport,100vh) - 94px));border-radius:24px;
+    padding:6px;gap:4px;border:1px solid #ffffffed;
+    background:linear-gradient(115deg,#fffffffa,#f3f9ffed 65%,#e5f1ffe8);
+    box-shadow:0 0 0 1px #356cbb20,0 3px 8px #163c7710,0 16px 36px -10px #123d813d;
     backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%)}
   .cm-shell .lux-dock.lux-motion[data-open=false] .lux-panel{transform:translateY(-110%) scale(.97)}
-  .cm-shell .lux-dock.lux-motion .lux-panel{padding:6px;border-radius:28px;gap:4px}
   .cm-shell .lux-dock.lux-motion .lux-panel:has(.lux-answers:empty){
-    width:min(92vw,480px);border-radius:40px;padding:4px}
+    width:min(calc(100vw - 32px),480px);border-radius:22px}
+  .cm-shell .lux-dock.lux-motion .lux-panel:focus-within{
+    box-shadow:0 0 0 1px #5599ed59,0 4px 10px #1655a512,0 18px 40px -12px #174c9f52}
   .cm-shell .lux-motion .lux-panel form.lux-composer{
-    margin:0;padding:0 0 0 12px;min-height:44px;background:transparent;border:0;box-shadow:none}
+    margin:0;padding:0 0 0 13px;min-height:44px;background:transparent;border:0;box-shadow:none}
   .cm-shell .lux-motion .lux-panel .lux-composer input{
-    padding:0 4px;min-height:44px;font-size:16px;box-shadow:none;color:var(--ink)}
+    padding:0;min-height:44px;font-size:16px;letter-spacing:.02em;box-shadow:none;color:var(--ink);caret-color:#0968ee}
+  .cm-shell .lux-motion .lux-panel .lux-composer input::placeholder{color:#59708f;font-weight:400}
   .cm-shell .lux-motion .lux-panel .lux-answers:not(:empty){margin:8px 8px 0;padding:4px 6px 10px;border-bottom:1px solid var(--line)}
-  .cm-shell .lux-motion .lux-panel .lux-composer .lux-send:disabled{opacity:.36}
-  .cm-shell .lux-motion .lux-panel button.lux-send{background:var(--blue);border-radius:100%;color:white}
+  .cm-shell .lux-motion .lux-panel form.lux-composer button.lux-send{
+    isolation:isolate;position:relative;border-radius:16px;background:#dceafe;color:#fff;
+    box-shadow:0 3px 8px #0a59de35;transition:color .18s,box-shadow .18s,transform .16s}
+  .cm-shell .lux-motion .lux-panel .lux-send::before{
+    content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+    background:linear-gradient(150deg,#278bff,#1054db 78%);box-shadow:inset 0 1px 1px #ffffff59;transition:opacity .18s}
+  .cm-shell .lux-motion .lux-panel form.lux-composer button.lux-send:disabled{opacity:1;color:#456b9e;box-shadow:none}
+  .cm-shell .lux-motion .lux-panel .lux-send:disabled::before{opacity:0}
+  .cm-shell .lux-motion .lux-panel .lux-send svg{width:22px;height:22px;stroke-width:2.2;transition:transform .2s}
+  .cm-shell .lux-motion .lux-panel .lux-send:enabled:hover svg{transform:translateY(-2px)}
+  .cm-shell .lux-motion .lux-panel .lux-send:enabled:active{transform:scale(.93)}
+  @media(prefers-reduced-motion:reduce){
+    .cm-shell .lux-motion .lux-panel form.lux-composer button.lux-send,
+    .cm-shell .lux-motion .lux-panel .lux-send::before,
+    .cm-shell .lux-motion .lux-panel .lux-send svg{transition:none;transform:none!important}}
   .cm-shell .lux-motion .lux-screen-aura{box-shadow:none;opacity:0;transition:opacity .4s}
   .cm-shell .lux-motion .lux-screen-aura:before{display:none}
   .cm-shell .lux-motion[data-open=true] .lux-screen-aura{opacity:1;box-shadow:inset 0 3px 16px #739cff54,inset 5px -3px 12px #54deff40,inset -6px -1px 15px #aa69ff4d;animation:edge-breathe 5s ease-in-out infinite alternate}

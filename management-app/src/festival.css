@@ -283,17 +283,34 @@
   .cm-shell .lux-panel .lx-controls button{min-height:38px;min-width:38px;padding:0;background:transparent;color:#375488;box-shadow:none;border:none;font-size:23px}
   .lx-title{flex:1;color:#112f64;font-size:16px}
   .cm-shell .lux-panel .lx-controls .lx-switch{font-size:13px;padding:0 6px}
-  .cm-shell .lux-panel .lx-models{display:grid;grid-template-columns: .78fr 1fr 1.18fr;gap:2px;
-    flex:none;margin:2px 4px 5px;padding:3px;background:#deebfb;border-radius:17px}
+  .cm-shell .lux-dock.lux-motion .lux-panel:has(.lx-models):not(:has(.lx-log)){
+    width:min(calc(100vw - 32px),460px);padding:7px;gap:5px;border-radius:25px}
+  .cm-shell .lux-panel .lx-models{
+    position:relative;isolation:isolate;display:grid;flex:none;grid-template-columns:repeat(3,1fr);
+    padding:3px;border-radius:30px;background:linear-gradient(130deg,#eff7ffa8,#cde3ff70);
+    box-shadow:inset 0 0 0 1px #fff9,0 1px 4px #17487812;touch-action:manipulation}
+  .lx-models[data-selected=luxnora]{--index:1}
+  .lx-models[data-selected=apeir]{--index:2}
+  .lx-models::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/3);
+    border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,#a9d7ff88,#8fc1ff55);
+    box-shadow:inset 0 1px 1px #fffd,0 1px 4px #1259ad12;transform:translateX(calc(var(--index,0) * 100%))}
   .cm-shell .lux-panel .lx-models button{
-    display:grid;align-content:center;justify-items:center;gap:2px;min-width:0;padding:5px 0;
-    min-height:45px;font-size:14px;line-height:1.2;letter-spacing:0;font-weight:650;
-    background:transparent;border:0;border-radius:14px;box-shadow:none;color:#405778}
-  .cm-shell .lux-panel .lx-models button small{font-size:10px;font-weight:500;color:inherit;white-space:nowrap}
-  .cm-shell .lux-panel .lx-models button[aria-pressed=true]{background:white;color:#124fc3;box-shadow:0 1px 5px #1f437624}
+    position:relative;display:flex;justify-content:center;align-items:center;gap:5px;min-width:0;
+    height:31px;min-height:31px;padding:0;border-radius:24px;font-size:13px;line-height:1;
+    font-weight:600;background:transparent;border:0;box-shadow:none;color:#425b79;-webkit-tap-highlight-color:transparent}
+  .cm-shell .lux-panel .lx-models button[aria-pressed=true]{color:#0757c7}
+  .lx-models button[aria-pressed=true]::after{content:"";width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-1px) rotate(45deg)}
+  .lx-models button[aria-expanded=true]::after{transform:translateY(1px) rotate(225deg)}
   .cm-shell .lux-panel .lx-models button:focus-visible{outline:2px solid #1a64db;outline-offset:-2px}
   @media(prefers-reduced-motion:no-preference){
-    .cm-shell .lux-panel .lx-models button{transition:background-color .16s,color .16s,box-shadow .16s}
+    .lx-models::before{transition:transform .29s cubic-bezier(.22,.85,.24,1.06)}
+    .cm-shell .lux-panel .lx-models button,#cm-content .glass-nav button{
+      transition:transform .25s cubic-bezier(.22,1.55,.36,1),color .16s,background-color .16s}
+    .cm-shell .lux-panel .lx-models button:enabled:active,
+    #cm-content .glass-nav:not([data-dragging]) button:active,
+    #cm-content .glass-nav[data-dragging] button[data-preview]{
+      transform:translateY(-2px) scale(1.14);z-index:2;background:#e4f3ffed;color:#0757c7;
+      box-shadow:0 3px 9px #16589422,inset 0 1px #fff;transition-duration:.11s}
   }
   .cm-shell .lux-panel .lx-context button,.cm-shell .lux-panel .lx-log button {
     color:#284b99;background:transparent;box-shadow:none;border:0;padding:7px 10px;

@@ -69,6 +69,7 @@ export class LuxnoraBoundary extends Component<{children:ReactNode},{failed:bool
 export function LuxnoraPanel({screen,shortcut,evidence,catalog=null,focus,cancel,operator="preview",view,target,focusMessage="",preview}:{screen?:ScreenView;shortcut?:(text:string)=>Promise<string>|undefined;view?:ViewState;operator?:string;evidence:Evidence;catalog?:SeriesAndDays|null;focus:(target:Target,plan?:Plan)=>void;cancel:()=>void;target?:Target;focusMessage?:string;preview?:PreviewState}) {
   const [input,setInput]=useState("");
   const [cloud,setCloud]=useState(Boolean(screen));
+  const [toolsOpen,setToolsOpen]=useState(false);
   const [cloudBusy,setCloudBusy]=useState(false);
   const [model,setModel]=useState<CloudModel>("auto");
   const scope=evidence.scope??"";
@@ -101,6 +102,7 @@ export function LuxnoraPanel({screen,shortcut,evidence,catalog=null,focus,cancel
     isOpen.current=next;
     setOpen(next);
     if(!next){
+      setToolsOpen(false);
       if(!working&&!queueState.waiting&&!monitor){
         setNotes([]);setOffered(null);setQueueNotice("");setActivity([]);
       }
@@ -231,15 +233,15 @@ export function LuxnoraPanel({screen,shortcut,evidence,catalog=null,focus,cancel
     <section id="lux-panel" className="lux-panel" inert={!open} aria-hidden={!open} aria-label={visualProfile.name+"との会話"} onKeyDown={e=>{
       if(e.key==="Escape"&&!e.nativeEvent.isComposing){e.stopPropagation();changeOpen(false);}
     }}>
-      {screen&&<div className="lx-controls">
+      {screen&&(!cloud||toolsOpen)&&<div className="lx-controls">
         <strong className="lx-title">{cloud?"Luxnora":"従来の操作"}</strong>
         <button type="button" className="lx-switch" disabled={cloudBusy||working||!!queueState.waiting}
-          onClick={()=>setCloud(!cloud)}>{cloud?"従来の操作":"AIに戻る"}</button>
+          onClick={()=>{setToolsOpen(false);setCloud(!cloud)}}>{cloud?"従来の操作":"AIに戻る"}</button>
         <button type="button" aria-label="会話を閉じる" onClick={()=>changeOpen(false)}>×</button>
       </div>}
       {cloud&&screen?<>
         {focusMessage&&<small role="status">{focusMessage}</small>}
-        <CloudChat evidence={evidence} screen={screen} operator={operator} model={model} onModelChange={setModel} ready={!!view?.ready}
+        <CloudChat evidence={evidence} screen={screen} operator={operator} model={model} onModelChange={setModel} toolsOpen={toolsOpen} toggleTools={()=>setToolsOpen(v=>!v)} ready={!!view?.ready}
           focus={focus} show={setOpen} open={open} prompt={prompt} busy={setCloudBusy}/>
       </>:<>
       <div ref={replies} className="lux-answers" role="log" aria-label="会話">

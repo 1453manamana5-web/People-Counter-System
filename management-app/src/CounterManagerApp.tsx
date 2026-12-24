@@ -65,10 +65,13 @@ function GlassNav({children,local=false}:{children:ReactNode;local?:boolean}) {
     const button=(e.target as Element).closest("button");
     if(!button)return;
     const buttons=Array.from(e.currentTarget.querySelectorAll("button"));
-    const rect=buttons[0].getBoundingClientRect();
-    if(!rect.width)return;
+    // Measure the track, since the pressed button grows during a gesture.
+    const nav=e.currentTarget,style=getComputedStyle(nav);
+    const left=nav.getBoundingClientRect().left+nav.clientLeft+parseFloat(style.paddingLeft);
+    const width=(nav.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))/buttons.length;
+    if(!width)return;
     button.setPointerCapture(e.pointerId);
-    gesture.current={id:e.pointerId,start:e.clientX,buttons,center:rect.left+rect.width/2,width:rect.width,moving:false};
+    gesture.current={id:e.pointerId,start:e.clientX,buttons,center:left+width/2,width,moving:false};
   }
   function track(e:NavPointer<HTMLElement>){
     const g=gesture.current;

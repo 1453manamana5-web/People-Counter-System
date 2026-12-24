@@ -8,6 +8,7 @@ import {describeScreen,destinations,items,safeTarget,timeAt,type Destination,typ
 export type CloudModel = "auto"|"luxnora"|"apeir";
 type Turn = {label:string;question:string;answer:string;target?:Destination;model:string};
 type Props = {
+  toolsOpen:boolean; toggleTools:()=>void;
   evidence:Evidence; screen:ScreenView; operator:string; model:CloudModel; onModelChange:(next:CloudModel)=>void; ready:boolean;
   focus:(target:Target)=>void; show:(next:boolean)=>void; open:boolean;
   prompt:RefObject<HTMLInputElement|null>; busy:(value:boolean)=>void;
@@ -19,12 +20,15 @@ const failures:Record<number,string>={
   502:"回答を読み取れませんでした。質問を短くして試してください。",
 };
 
-export function CloudChat({screen,evidence,operator,model,onModelChange,ready,focus,open,show,prompt,busy}:Props) {
+export function CloudChat({toolsOpen,toggleTools,screen,evidence,operator,model,onModelChange,ready,focus,open,show,prompt,busy}:Props) {
   const [draft,setDraft]=useState("");
+  const [collapsed,collapse]=useState(true);
+
   const [turns,setTurns]=useState<Turn[]>([]);
   const [problem,setProblem]=useState("");
   const [online,setOnline]=useState(()=>typeof navigator==="undefined"||navigator.onLine!==false);
   const [pending,setPending]=useState("");
+  useEffect(()=>{if(!open&&!pending)collapse(true);},[open]);
   const active=useRef<AbortController|null>(null);
   const log=useRef<HTMLDivElement>(null);
   const [picking,setPicking]=useState(false);
@@ -52,7 +56,7 @@ export function CloudChat({screen,evidence,operator,model,onModelChange,ready,fo
     if(!available) active.current?.abort();
     if(!ready) {setTurns([]);setDraft("");setPicking(false);}
   },[available,ready]);
-  useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight;},[turns,pending,open,problem]);
+  useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight;},[turns,pending,open,problem,toolsOpen]);
 
   // While choosing, consume the underlying click so tapping a tile never runs its normal action.
   useEffect(()=>{
@@ -86,6 +90,7 @@ export function CloudChat({screen,evidence,operator,model,onModelChange,ready,fo
   async function send(){
     const question=draft.trim();
     if(!question||!available||active.current||picking)return;
+    collapse(false);
     if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
       setProblem("メールアドレスや識別子らしき文字列を取り除いてください。");return;
     }
@@ -120,14 +125,14 @@ export function CloudChat({screen,evidence,operator,model,onModelChange,ready,fo
   return <>
     {picking&&createPortal(<div className="lx-hint" role="status">青紫の枠から選択
       <button onClick={()=>{setPicking(false);show(true);}}>キャンセル</button></div>,document.body)}
-    <div className="lx-context">
+    {toolsOpen&&<div className="lx-context">
       <strong>{include?snapshot.label:"画面を共有しない"}</strong>
       {choice&&<button onClick={()=>choose(undefined)}>解除</button>}
       {include&&!screen.create&&screen.hasEvent&&["home","analysis","stations","event","records"].includes(screen.page)&&
         !(screen.page==="stations"&&screen.tab!==0)&&!(screen.page==="analysis"&&screen.tab===3)&&
         <button disabled={!!pending} onClick={()=>{setProblem("");setPicking(true);show(false);}}>画面から選ぶ</button>}
-    </div>
-    <div ref={log} className="lux-answers lx-log" aria-live="polite">
+    </div>}
+    {(toolsOpen||pending||(!collapsed&&(turns.length>0||problem)))&&<div ref={log} className="lux-answers lx-log" aria-live="polite">
       {!turns.length&&!pending&&<>
         {include&&(!available||selected)&&<p className="lx-summary">{summary.join("\n")}</p>}
         {available&&<button className="lx-suggest" onClick={()=>{setDraft(include?snapshot.suggestion:"どんな操作を案内できる？");prompt.current?.focus();}}>
@@ -142,8 +147,8 @@ export function CloudChat({screen,evidence,operator,model,onModelChange,ready,fo
       </div>)}
       {pending&&<p role="status">{pending}<br/>回答を作成中…</p>}
       {problem&&<p role="alert">{problem}</p>}
-    </div>
-    <details className="lx-privacy">
+    </div>}
+    {toolsOpen&&<details className="lx-privacy">
       <summary>送信内容を確認 · {include?"画面情報あり":"画面情報なし"}{history.length?" · 会話"+history.length+"件":""}</summary>
       <label><input type="checkbox" checked={include} onChange={e=>setInclude(e.target.checked)}/> 今の画面情報</label>
       {include&&<p>{screenText}</p>}
@@ -151,17 +156,20 @@ export function CloudChat({screen,evidence,operator,model,onModelChange,ready,fo
       {history.map((t,i)=><p key={i}>{t.label}　{t.question}{"\n"}{t.answer}</p>)}
       <p>質問と選択した情報をCloudflareに送ります。個人情報は書かないでください。映像や画面画像は送りません。</p>
       {!!turns.length&&<button disabled={!!pending} onClick={()=>setTurns([])}>会話を消去</button>}
-    </details>
-    <div className="lx-models" role="group" aria-label="AIモデル">
+    </details>}
+    <div className="lx-models" data-selected={model} role="group" aria-label="AIモデル">
       {([["auto","Auto","自動選択"],["luxnora","Luxnora","Gemma 4"],["apeir","Apeir","GPT-OSS 120B"]] as const).map(([id,label,detail])=>
         <button type="button" key={id} aria-pressed={model===id} disabled={!!pending}
-          onMouseDown={e=>e.preventDefault()} onClick={()=>onModelChange(id)}>
-          {label}<small>{detail}</small>
+          title={model===id?"画面選択・送信設定・従来の操作":detail}
+          aria-expanded={model===id?toolsOpen:undefined}
+          aria-label={label+" · "+detail+(model===id?" · メニュー":"")}
+          onMouseDown={e=>e.preventDefault()} onClick={()=>model===id?toggleTools():onModelChange(id)}>
+          {label}
         </button>)}
     </div>
     {!available?<small role="status">{!online?"オフラインのためAIは停止中です。":!ready?"管理端末の権限を確認中です。":"クラウド未接続です。画面情報の確認と画面移動を使えます。"}</small>:
     <form className="lux-composer" onSubmit={e=>{e.preventDefault();void send();}}>
-      <input enterKeyHint="send" ref={prompt} aria-label="画面について質問" placeholder={include?"ここについて聞く":"質問を入力"} maxLength={500}
+      <input enterKeyHint="send" ref={prompt} aria-label="画面について質問" placeholder={include?"画面について質問":"質問を入力"} maxLength={500}
         readOnly={!!pending} autoComplete="off" value={draft} onChange={e=>setDraft(e.target.value)}/>
       {pending?<button type="button" onClick={()=>active.current?.abort()}>中止</button>:
         <button className="lux-send" type="submit" disabled={!draft.trim()} aria-label="クラウドに送信"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>}

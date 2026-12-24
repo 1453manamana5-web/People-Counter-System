@@ -76,7 +76,7 @@ export default {
       const task = input(await req.json().catch(()=>null));
       if (!task) return reply(400);
       if (!(await manager(req.headers.get("authorization")))) return reply(403);
-      const raw = await env.AI.run(models[task.model],{messages:task.messages,max_tokens:1024});
+      const raw = await env.AI.run(models[task.model],{messages:task.messages,max_tokens:1024,...(task.model==="luxnora"?{chat_template_kwargs:{enable_thinking:false}}:{})});
       const parsed = result(raw);
       return parsed ? reply(200,{...parsed,model:task.model}) : reply(502);
     } catch (error) {

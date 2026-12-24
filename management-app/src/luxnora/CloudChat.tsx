@@ -1,0 +1,154 @@
+import {useEffect,useRef,useState,type RefObject} from "react";
+import {createPortal} from "react-dom";
+import {luxnoraOrigin} from "../../../shared/luxnoraEndpoint";
+import {counterAuth} from "../../../counter-app/src/firebaseConfig";
+import type {Evidence,Target} from "./assistant";
+import {describeScreen,destinations,items,safeTarget,type Destination,type Pick,type ScreenView} from "./screen";
+
+export type CloudModel = "auto"|"luxnora"|"apeir";
+type Turn = {label:string;question:string;answer:string;target?:Destination;model:string};
+type Props = {
+  evidence:Evidence; screen:ScreenView; operator:string; model:CloudModel; ready:boolean;
+  focus:(target:Target)=>void; show:(next:boolean)=>void; open:boolean;
+  prompt:RefObject<HTMLInputElement|null>; busy:(value:boolean)=>void;
+};
+const selector="[data-lux-ask],[data-lux-focus]";
+const failures:Record<number,string>={
+  403:"管理端末の承認を確認できません。接続状態と権限を確認してください。",
+  429:"利用上限に達しました。時間をおいてから試してください。自動再送はしません。",
+  502:"回答を読み取れませんでした。質問を短くして試してください。",
+};
+
+export function CloudChat({screen,evidence,operator,model,ready,focus,open,show,prompt,busy}:Props) {
+  const [draft,setDraft]=useState("");
+  const [turns,setTurns]=useState<Turn[]>([]);
+  const [problem,setProblem]=useState("");
+  const [online,setOnline]=useState(()=>typeof navigator==="undefined"||navigator.onLine!==false);
+  const [pending,setPending]=useState("");
+  const active=useRef<AbortController|null>(null);
+  const log=useRef<HTMLDivElement>(null);
+  const [picking,setPicking]=useState(false);
+  const [choice,choose]=useState<Pick>();
+  const [include,setInclude]=useState(true);
+  const [shareHistory,setShareHistory]=useState(true);
+  const selected=choice??screen.selected;
+  const snapshot=describeScreen(evidence,{...screen,selected});
+  const available=!!luxnoraOrigin&&ready&&online;
+  const history=shareHistory?turns.slice(-2).map(({question,answer,label})=>({question,answer:answer.slice(0,700),label})):[];
+  const screenText=include?snapshot.lines.join("\n"):"画面共有なし。現在の画面は不明。";
+  const viewKey=[screen.page,screen.tab,screen.create,screen.selected?.item,screen.selected?.at,screen.direction].join("/");
+  useEffect(()=>{choose(undefined);setPicking(false);},[viewKey]);
+  useEffect(()=>{
+    const update=()=>setOnline(navigator.onLine!==false);
+    window.addEventListener("online",update);window.addEventListener("offline",update);
+    return ()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update);active.current?.abort();};
+  },[]);
+  useEffect(()=>{
+    if(!available) active.current?.abort();
+    if(!ready) {setTurns([]);setDraft("");setPicking(false);}
+  },[available,ready]);
+  useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight;},[turns,pending,open,problem]);
+
+  // While choosing, consume the underlying click so tapping a tile never runs its normal action.
+  useEffect(()=>{
+    if(!picking)return;
+    if(open){setPicking(false);return;}
+    const main=document.getElementById("cm-content");
+    if(!main)return;
+    main.classList.add("lx-picking");
+    const done=()=>{setPicking(false);show(true);};
+    const escape=(e:KeyboardEvent)=>{if(e.key==="Escape")done();};
+    const click=(e:MouseEvent)=>{
+      if(!(e.target instanceof Element))return;
+      e.preventDefault();e.stopPropagation();
+      const el=e.target.closest<HTMLElement>(selector);
+      const key=el?.dataset.luxAsk??el?.dataset.luxFocus;
+      if(!el||!key||!Object.hasOwn(items,key))return;
+      const at=Number(el.dataset.luxAt);
+      choose({item:key as Pick["item"],at:Number.isFinite(at)?at:undefined});
+      el.classList.add("lux-highlight");
+      window.setTimeout(()=>el.classList.remove("lux-highlight"),2400);
+      done();
+    };
+    main.addEventListener("click",click,true);window.addEventListener("keydown",escape);
+    return ()=>{main.classList.remove("lx-picking");main.removeEventListener("click",click,true);window.removeEventListener("keydown",escape);};
+  },[picking,open,show]);
+
+  async function send(){
+    const question=draft.trim();
+    if(!question||!available||active.current)return;
+    if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
+      setProblem("メールアドレスや識別子らしき文字列を取り除いてください。");return;
+    }
+    const user=counterAuth("manager").currentUser;
+    if(!user?.isAnonymous||user.uid!==operator){setProblem(failures[403]);return;}
+    const controller=new AbortController();
+    active.current=controller;setPending(question);busy(true);setProblem("");
+    let timedOut=false;
+    const timer=window.setTimeout(()=>{timedOut=true;controller.abort();},45000);
+    try {
+      const token=await user.getIdToken();
+      if(controller.signal.aborted || counterAuth("manager").currentUser?.uid!==operator)throw Error();
+      const response=await fetch(luxnoraOrigin+"/ask",{
+        method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+        body:JSON.stringify({model,question,screen:screenText,history}),credentials:"omit",redirect:"error",
+        cache:"no-store",signal:controller.signal,
+      });
+      if(!response.ok){setProblem(failures[response.status]??"クラウドが応答できません。時間をおいて試してください。");return;}
+      const result=await response.json();
+      if(typeof result?.answer!=="string"||!result.answer.trim())throw Error();
+      if(controller.signal.aborted||counterAuth("manager").currentUser?.uid!==operator)return;
+      const turn={question,answer:result.answer.slice(0,2400),label:include?snapshot.label:"画面なし",
+        target:safeTarget(result.target),model:result.model==="apeir"?"Apeir":"Luxnora"};
+      setTurns(prev=>[...prev.slice(-9),turn]);setDraft("");
+    }catch{
+      setProblem(timedOut?"応答が遅いため待機を終了しました。":controller.signal.aborted?"回答の待機を中止しました。":"接続できません。ネットワークとクラウド設定を確認してください。");
+    }finally{clearTimeout(timer);active.current=null;setPending("");busy(false);}
+  }
+  const viewTarget=selected?.item==="in"||selected?.item==="out"?selected.item:
+    screen.page==="home"?"stations":screen.page==="analysis"?"records":"occupancy";
+  function visit(target:Destination){focus(target);show(false);}
+  return <>
+    {picking&&createPortal(<div className="lx-hint" role="status">青紫の枠から選択
+      <button onClick={()=>{setPicking(false);show(true);}}>キャンセル</button></div>,document.body)}
+    <div className="lx-context">
+      <strong>{include?snapshot.label:"画面を共有しない"}</strong>
+      {choice&&<button onClick={()=>choose(undefined)}>解除</button>}
+      {include&&!screen.create&&screen.hasEvent&&["home","analysis","stations","event","records"].includes(screen.page)&&
+        !(screen.page==="stations"&&screen.tab!==0)&&!(screen.page==="analysis"&&screen.tab===3)&&
+        <button disabled={!!pending} onClick={()=>{setPicking(true);show(false);}}>画面から選ぶ</button>}
+    </div>
+    <div ref={log} className="lux-answers lx-log" aria-live="polite">
+      {!turns.length&&!pending&&<>
+        {include&&<p className="lx-summary">{snapshot.lines.slice(1,5).join("\n")}</p>}
+        {available&&<button className="lx-suggest" onClick={()=>{setDraft(include?snapshot.suggestion:"どんな操作を案内できる？");prompt.current?.focus();}}>
+          {include?snapshot.suggestion:"どんな操作を案内できる？"}</button>}
+        {!screen.create&&screen.hasEvent&&<button onClick={()=>visit(viewTarget)}>{destinations[viewTarget]}を開く ›</button>}
+      </>}
+      {turns.map((row,i)=><div className="lux-turn" key={i}>
+        <p className="lux-question">{row.question}</p>
+        <small>{row.model} · {row.label}</small><p className="lux-response">{row.answer}</p>
+        {row.target&&!screen.create&&(screen.hasEvent||row.target==="settings")&&
+          <button onClick={()=>visit(row.target!)}>{destinations[row.target]}を開く ›</button>}
+      </div>)}
+      {pending&&<p role="status">{pending}<br/>回答を作成中…</p>}
+      {problem&&<p role="alert">{problem}</p>}
+    </div>
+    <details className="lx-privacy">
+      <summary>送信内容を確認 · {include?"画面情報あり":"画面情報なし"}{history.length?" · 会話"+history.length+"件":""}</summary>
+      <label><input type="checkbox" checked={include} onChange={e=>setInclude(e.target.checked)}/> 今の画面情報</label>
+      {include&&<p>{screenText}</p>}
+      <label><input type="checkbox" checked={shareHistory} onChange={e=>setShareHistory(e.target.checked)}/> 直近の会話（最大2往復）</label>
+      {history.map((t,i)=><p key={i}>{t.label}　{t.question}{"\n"}{t.answer}</p>)}
+      <p>質問と選択した情報をCloudflareに送ります。個人情報は書かないでください。映像や画面画像は送りません。</p>
+      {!!turns.length&&<button disabled={!!pending} onClick={()=>setTurns([])}>会話を消去</button>}
+    </details>
+    {!available?<small role="status">{!online?"オフラインのためAIは停止中です。":!ready?"管理端末の権限を確認中です。":"クラウド未接続です。画面情報の確認と画面移動を使えます。"}</small>:
+    <form className="lux-composer" onSubmit={e=>{e.preventDefault();void send();}}>
+      <input ref={prompt} aria-label="画面について質問" placeholder={include?"ここについて聞く":"質問を入力"} maxLength={500}
+        readOnly={!!pending} autoComplete="off" value={draft} onChange={e=>setDraft(e.target.value)}/>
+      {pending?<button type="button" onClick={()=>active.current?.abort()}>中止</button>:
+        <button className="lux-send" type="submit" disabled={!draft.trim()} aria-label="クラウドに送信">↑</button>}
+    </form>}
+  </>;
+}

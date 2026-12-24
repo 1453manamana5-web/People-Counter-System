@@ -73,7 +73,7 @@ export function Home({evidence,requests,openInbox,go,peak,connected}:{
         const active=connected&&state==="計測中"&&station?.mode===mode&&started&&!config.paused&&config.closed==null;
         const label=!connected?"通信未確認":state!=="計測中"?state:!station?.mode?"運用未確認":station.mode!==mode?"モード不一致":
           !started?"待機中":config.closed!=null?"計測終了":config.paused?"一時停止中":"稼働中";
-        return <button className="home-camera" key={side} onClick={()=>go("stations",station?side:undefined)}>
+        return <button className="home-camera" data-lux-ask={side} key={side} onClick={()=>go("stations",station?side:undefined)}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 6.5h4L9 4h6l2 2.5h4a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 18V8A1.5 1.5 0 0 1 3 6.5Z"/><circle cx="12" cy="13" r="4"/>
           </svg>
@@ -85,8 +85,8 @@ export function Home({evidence,requests,openInbox,go,peak,connected}:{
     </section>
     <section className="home-list">
       <h2>本日の記録</h2>
-      <button onClick={()=>go("analysis","peak")}>ピーク<strong>{count(peak?.occupancy??(r?0:undefined))}{clock&&<small>（{clock}）</small>}</strong></button>
-      <button onClick={()=>go("records","in")}>累計入場<strong>{count(r?.entries)}</strong></button>
+      <button data-lux-ask="peak" onClick={()=>go("analysis","peak")}>ピーク<strong>{count(peak?.occupancy??(r?0:undefined))}{clock&&<small>（{clock}）</small>}</strong></button>
+      <button data-lux-ask="entries" onClick={()=>go("records","in")}>累計入場<strong>{count(r?.entries)}</strong></button>
     </section>
     {r&&!current&&!sealed&&<p className="cm-caption">暫定値　端末の通信・同期状況を確認してください。</p>}
   </div>;
@@ -101,14 +101,14 @@ export function Summary({evidence,go}:{evidence:Evidence;go:(page:"event")=>void
   const max=Math.max(1,...(r?.hours??[]).map(p=>Math.max(p.entries,p.exits)));
   return <>
     <div className="totals four" data-lux-focus="occupancy">
-      <div>累計入場<strong>{fmt(r?.entries)}<small>回</small></strong></div><div>累計退場<strong>{fmt(r?.exits)}<small>回</small></strong></div>
-      <div>最大滞在人数<strong>{fmt(peak)}<small>人</small></strong></div>
-      <div>平均滞在人数<strong>{fmt(mean)}<small>人</small></strong></div>
+      <div data-lux-ask="entries">累計入場<strong>{fmt(r?.entries)}<small>回</small></strong></div><div data-lux-ask="exits">累計退場<strong>{fmt(r?.exits)}<small>回</small></strong></div>
+      <div data-lux-ask="peak">最大滞在人数<strong>{fmt(peak)}<small>人</small></strong></div>
+      <div data-lux-ask="mean">平均滞在人数<strong>{fmt(mean)}<small>人</small></strong></div>
     </div>
     {start!=null&&r?<><Trend lines={[{name:"滞在人数",points},...(prediction.length?[{name:"予測",points:[points.at(-1)!,...prediction],color:"#6857c7",dashed:true}]:[])]} from={start} to={prediction.at(-1)?.at??end}/>
       {!current&&!sealed&&<p className="cm-caption">暫定値　通信状況や未同期の記録により変わります。</p>}
     </>:<div className="empty-action"><p>{config?"計測開始後に滞在人数の推移が表示されます。":"集計の設定を確認しています。"}</p><button onClick={()=>go("event")}>開催状況を確認</button></div>}
-    {r&&<><h2>時間帯別の入退場</h2><p className="cm-caption">入場（青）・退場（水色）</p><div className="bars">{r.hours.map(p=><div key={p.at}>
+    {r&&<><h2>時間帯別の入退場</h2><p className="cm-caption">入場（青）・退場（水色）</p><div className="bars">{r.hours.map(p=><div key={p.at} data-lux-ask="graph" data-lux-at={p.at}>
       <i style={{height:110*p.entries/max}}>{p.entries}</i><i style={{height:110*p.exits/max}}>{p.exits}</i>
       <small>{new Date(p.at).toLocaleTimeString("ja-JP",{timeZone:"Asia/Tokyo",hour:"numeric"})}</small></div>)}</div>
       {!!r.issues.length&&<details><summary>確認が必要な記録 {r.issues.length}件</summary>{[...new Set(r.issues.map(p=>p.code))].map(c=><p key={c}>{c}</p>)}</details>}</>}
@@ -178,7 +178,7 @@ export function Activity({day,stations}:{day:string;stations:CounterStation[]}){
 }
 export function Preferences({manager,lock,status,open}:{manager:CounterManager;lock:()=>void;status:string;open:(page:"stations"|"records"|"event")=>void}){
   const [motion,setMotion]=useState(()=>localStorage.getItem("pcs-calm")==="true");
-  return <section><h1>設定</h1><div className="pcs-row totals"><b>{manager.name}　{manager.role==="admin"?"管理者":"副管理者"}</b><button onClick={lock}>ロック</button></div>
+  return <section data-lux-focus="settings"><h1>設定</h1><div className="pcs-row totals"><b>{manager.name}　{manager.role==="admin"?"管理者":"副管理者"}</b><button onClick={lock}>ロック</button></div>
     <div className="preferences"><div><h2>この端末のみ</h2>
       <details className="plain"><summary>一般</summary>端末UID　<code>{manager.uid}</code></details>
       <details className="plain"><summary>外観</summary><label><input type="checkbox" checked={motion} onChange={e=>{setMotion(e.target.checked);document.body.toggleAttribute("data-calm",e.target.checked);localStorage.setItem("pcs-calm",String(e.target.checked))}}/> 光と動きを抑える</label></details>

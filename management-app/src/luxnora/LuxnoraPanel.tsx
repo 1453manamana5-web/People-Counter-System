@@ -1,4 +1,6 @@
 import {Component,useEffect,useRef,useState,type FormEvent,type ReactNode} from "react";
+import {CloudChat,type CloudModel} from "./CloudChat";
+import type {ScreenView} from "./screen";
 import {InsightView} from "./InsightView";
 import {insights,type Insight} from "./insights";
 import {ModelTransitionView} from "./ModelTransition";
@@ -66,12 +68,15 @@ export class LuxnoraBoundary extends Component<{children:ReactNode},{failed:bool
   }
 }
 
-export function LuxnoraPanel({shortcut,evidence,catalog=null,focus,cancel,operator="preview",view,target,focusMessage="",preview}:{shortcut?:(text:string)=>Promise<string>|undefined;view?:ViewState;operator?:string;evidence:Evidence;catalog?:SeriesAndDays|null;focus:(target:Target,plan?:Plan)=>void;cancel:()=>void;target?:Target;focusMessage?:string;preview?:PreviewState}) {
+export function LuxnoraPanel({screen,shortcut,evidence,catalog=null,focus,cancel,operator="preview",view,target,focusMessage="",preview}:{screen?:ScreenView;shortcut?:(text:string)=>Promise<string>|undefined;view?:ViewState;operator?:string;evidence:Evidence;catalog?:SeriesAndDays|null;focus:(target:Target,plan?:Plan)=>void;cancel:()=>void;target?:Target;focusMessage?:string;preview?:PreviewState}) {
   const [input,setInput]=useState("");
+  const [cloud,setCloud]=useState(Boolean(screen));
+  const [cloudBusy,setCloudBusy]=useState(false);
+  const [model,setModel]=useState<CloudModel>("auto");
   const scope=evidence.scope??"";
   const [memoryVisible,setMemoryVisible]=useState(false);
   const [profile,setProfile]=useState<Profile>(()=>{
-    if(preview)return "swift";try {return loadMemory(localStorage,operator,scope,Date.now()).profile??"auto";}catch{return "auto";}
+    if(preview||screen)return "swift";try {return loadMemory(localStorage,operator,scope,Date.now()).profile??"auto";}catch{return "auto";}
   });
   const [notes,setNotes]=useState<{prompt:string;response:Answer[];previews:(Preview|null)[];insights:(Insight|null)[]}[]>([]);
   const [monitor,setMonitor]=useState<{role?:Plan["role"];until:number}|null>(null);
@@ -93,11 +98,11 @@ export function LuxnoraPanel({shortcut,evidence,catalog=null,focus,cancel,operat
   const working=queueState.active;
   const last=notes.at(-1);
   const detailed=last?.previews.some(Boolean)||last?.insights.some(Boolean)||last?.response.some(row=>row.target==="compare"||row.target==="graph"||row.text.length>150);
-  const experience=useExperience(evidence,working?"analysis":notes.length?"complete":"idle",detailed?3:(notes.length>1||monitor||offered)?2:1,target,preview);
+  const experience=useExperience(evidence,working||cloudBusy?"analysis":notes.length?"complete":"idle",cloud?2:detailed?3:(notes.length>1||monitor||offered)?2:1,target,preview);
   const {dock,open,setOpen,stage,setSize,support:setting,alert,recovery,profile:visualProfile,rendering,channels}=experience;
   const isOpen=useRef(open);
   useEffect(()=>{isOpen.current=open;},[open]);
-  function changeOpen(next:boolean){isOpen.current=next;setOpen(next);requestAnimationFrame(()=>{if(isOpen.current!==next)return;if(next)(window.matchMedia("(pointer: coarse)").matches?closeButton:prompt).current?.focus({preventScroll:true});else trigger.current?.focus({preventScroll:true});});}
+  function changeOpen(next:boolean){isOpen.current=next;setOpen(next);requestAnimationFrame(()=>{if(isOpen.current!==next)return;if(next)(window.matchMedia("(pointer: coarse)").matches||!prompt.current?closeButton:prompt).current?.focus({preventScroll:true});else trigger.current?.focus({preventScroll:true});});}
   useEffect(()=>{if(replies.current) replies.current.scrollTop=replies.current.scrollHeight;},[notes,open,queueState.active]);
   const [queueNotice,setQueueNotice]=useState("");
   const [historyMemo]=useState(createHistoryMemo);
@@ -220,7 +225,7 @@ export function LuxnoraPanel({shortcut,evidence,catalog=null,focus,cancel,operat
       if(e.key==="Escape"){e.stopPropagation();changeOpen(false);}
     }}>
       <header onPointerDown={e=>{
-        if((e.target as Element).closest("button"))return;
+        if((e.target as Element).closest("button,select"))return;
         const box=e.currentTarget.parentElement!.getBoundingClientRect();
         drag.current={id:e.pointerId,x:e.clientX-box.x,y:e.clientY-box.y};
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -231,7 +236,9 @@ export function LuxnoraPanel({shortcut,evidence,catalog=null,focus,cancel,operat
         place({left:Math.max(4,Math.min(innerWidth-panel.offsetWidth-4,e.clientX-d.x)),
           top:Math.max(4,Math.min(innerHeight-panel.offsetHeight-18,e.clientY-d.y))});
       }}>
-        <span className="lux-panel-brand"><span className="lux-header-mark"><img alt="" width="42" height="36" src={visualProfile.logo}/></span><strong>{visualProfile.name}</strong></span>
+        <span className="lux-panel-brand"><span className="lux-header-mark"><img alt="" width="42" height="36" src={visualProfile.logo}/></span>{cloud?<select className="lx-model" aria-label="Luxnoraのモデル" disabled={cloudBusy} value={model} onChange={e=>setModel(e.target.value as CloudModel)}>
+          <option value="auto">Luxnora Auto</option><option value="luxnora">Luxnora · Gemma 4</option><option value="apeir">Apeir · GPT-OSS</option>
+        </select>:<strong>{screen?"操作ガイド":visualProfile.name}</strong>}</span>
         <div className="lux-panel-controls">
           <button type="button" disabled={stage===1} onClick={()=>setSize(stage-1)} aria-label="パネルを縮小">−</button>
           <button type="button" disabled={stage===3} onClick={()=>setSize(stage+1)} aria-label="パネルを拡大">＋</button>
@@ -245,6 +252,15 @@ export function LuxnoraPanel({shortcut,evidence,catalog=null,focus,cancel,operat
         {alert.messages.map(message=><p key={message}>{message}</p>)}
         <button type="button" onClick={()=>focus("stations")}>端末を確認</button>
       </div>}
+      {screen&&<div className="lx-tabs">
+        <button aria-pressed={cloud} disabled={working||!!queueState.waiting} onClick={()=>setCloud(true)}>画面に質問</button>
+        <button aria-pressed={!cloud} disabled={cloudBusy} onClick={()=>setCloud(false)}>従来の操作</button>
+      </div>}
+      {cloud&&screen?<>
+        {focusMessage&&<small role="status">{focusMessage}</small>}
+        <CloudChat evidence={evidence} screen={screen} operator={operator} model={model} ready={!!view?.ready}
+          focus={focus} show={setOpen} open={open} prompt={prompt} busy={setCloudBusy}/>
+      </>:<>
       <div ref={replies} className="lux-answers" role="log" aria-label="会話">
         {!notes.length&&!working&&<div className="lux-welcome"><strong>何をお手伝いしましょうか？</strong>
           {(evidence.day?["去年の同じ時間と比べて","受付端末の状況を確認して"]:["新しいイベントを作成して","設定を開いて"]).map(t=><button key={t} onClick={()=>send(t)}>{t}<span>›</span></button>)}</div>}
@@ -259,11 +275,11 @@ export function LuxnoraPanel({shortcut,evidence,catalog=null,focus,cancel,operat
 
       {!!recovery.length&&<div className="lux-activity" role="status">{recovery.map(item=><p key={item.id}>{item.text}</p>)}</div>}
       {focusMessage&&<small role="status">{focusMessage}</small>}
-      <details className="lux-support"><summary>支援設定</summary><p>Luxnora 6.1 · ビルド {import.meta.env.VITE_LUXNORA_BUILD ?? "local"}<br/>処理方式 {profile === "swift" ? "Swift・端末内ルール" : "Auto・端末内ルールとRuri（利用可能時）"}<br/>Ruriは必要時に準備します。取得済みデータの分析はオフラインでも使用できます。</p><label className="lux-setting">支援 <select value={setting} onChange={e=>experience.changeSupport(e.target.value as typeof setting)}><option value="onRequest">指示したときのみ</option><option value="smart">スマートサポート</option><option value="active">積極的なサポート</option></select></label><label className="lux-setting">描画品質 <select value={experience.quality} onChange={e=>experience.changeQuality(e.target.value as QualitySetting)}>{qualitySettings.map(value=><option key={value} value={value}>{value==="auto"?"自動":value}</option>)}</select></label><label className="lux-setting">処理モード <select value={profile} onChange={e=>{
+      <details className="lux-support"><summary>支援設定</summary><p>Luxnora 6.1 · ビルド {import.meta.env.VITE_LUXNORA_BUILD ?? "local"}<br/>処理方式 {screen?"定型操作・クラウド送信なし":profile === "swift" ? "Swift・端末内ルール" : "Auto・端末内ルールとRuri（利用可能時）"}</p><label className="lux-setting">支援 <select value={setting} onChange={e=>experience.changeSupport(e.target.value as typeof setting)}><option value="onRequest">指示したときのみ</option><option value="smart">スマートサポート</option><option value="active">積極的なサポート</option></select></label><label className="lux-setting">描画品質 <select value={experience.quality} onChange={e=>experience.changeQuality(e.target.value as QualitySetting)}>{qualitySettings.map(value=><option key={value} value={value}>{value==="auto"?"自動":value}</option>)}</select></label>{!screen&&<label className="lux-setting">処理モード <select value={profile} onChange={e=>{
         const next=e.target.value==="swift"?"swift":"auto";
         setProfile(next);
         try {saveProfile(localStorage,operator,scope,next,Date.now());}catch{}
-      }}><option value="auto">Luxnora Auto</option><option value="swift">Luxnora Swift</option></select></label><button type="button" onClick={()=>setMemoryVisible(!memoryVisible)}>この開催区分の記憶</button>
+      }}><option value="auto">Luxnora Auto</option><option value="swift">Luxnora Swift</option></select></label>}<button type="button" onClick={()=>setMemoryVisible(!memoryVisible)}>この開催区分の記憶</button>
         {memoryVisible&&<div>
           <p>処理モード {profile==="swift"?"Swift":"Auto"}</p>
           {(() => {
@@ -273,7 +289,7 @@ export function LuxnoraPanel({shortcut,evidence,catalog=null,focus,cancel,operat
           })()}
           <button type="button" onClick={()=>{
             cancelRequest();
-            try {clearMemory(localStorage,operator,scope);previous.current={topics:{}};historyMemo.clear();setProfile("auto");setNotes([]);}
+            try {clearMemory(localStorage,operator,scope);previous.current={topics:{}};historyMemo.clear();setProfile(screen?"swift":"auto");setNotes([]);}
             catch {setQueueNotice("記憶を削除できませんでした。");}
           }}>この開催区分の記憶を初期化</button>
         </div>}
@@ -289,6 +305,7 @@ export function LuxnoraPanel({shortcut,evidence,catalog=null,focus,cancel,operat
           <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
         </button>
       </form>
+      </>}
     </section>
     <button ref={trigger} className="lux-trigger" aria-label={alert?visualProfile.name+"・"+severityLabel[alert.severity]:visualProfile.name} aria-expanded={open}  aria-controls="lux-panel" onClick={()=>changeOpen(!open)}>
       {alert&&<span className="lux-trigger-alert" aria-hidden="true">!</span>}

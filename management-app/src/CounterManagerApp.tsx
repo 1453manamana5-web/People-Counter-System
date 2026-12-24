@@ -430,6 +430,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     if (eventMenu.current) eventMenu.current.open=false;
   };
   const homeScroll=useRef(0);
+  const [recordFilter,setRecordFilter]=useState<"in"|"out"|"all">("all");
   const [viewStation,setViewStation]=useState<{scope:string;role:"in"|"out"}>();
   const [chartSelection,setChartSelection]=useState<{scope:string;at:number|undefined}>();
   const selectChartAt=useCallback((at:number|undefined)=>{
@@ -579,7 +580,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </GlassNav>
         {!create&&(page==="analysis"||page==="records"||page==="stations")&&<nav className="subtabs">{(page==="stations"?deviceTabs:dataTabs).map((t,i)=>
           <button key={t} aria-current={(page==="stations"?deviceTab:page==="records"?2:dataTab)===i?"page":undefined} onClick={()=>{
-            setFocusRequest(null);setNotice("");if(page==="stations")setDeviceTab(i);
+            setFocusRequest(null);setNotice("");setViewStation(undefined);if(page==="stations")setDeviceTab(i);
             else{setDirection(undefined);setPage(i===2?"records":"analysis");setDataTab(i);}
           }}>{t}{page==="stations"&&i===2&&requests>0?" "+requests:""}</button>)}</nav>}
         {!create&&eventId&&page!=="home"&&page!=="settings"&&<div className="pcs-row context"><span>{day?.date}　{series?.venue}</span><label>集計　<select aria-label="集計" value={mode} onChange={e=>choose(eventId,e.target.value as CounterMode)}><option value="live">本番</option><option value="test">試験</option></select></label></div>}
@@ -613,9 +614,9 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {page==="stations"&&deviceTab===3&&<Activity key={scope} stations={allStations} day={eventId}/>}
           {page==="stations"&&deviceTab===2&&admin&&<ManagerRequestList {...managerInbox} enabled={authReady}/>}
           {page==="stations"&&deviceTab===0&&<div className="pcs-row"><h2>受付端末</h2><button disabled={!ready||working||day?.stage==="finished"} onClick={()=>void perform(()=>publishCounterEnrollment(eventId),"接続申請を受け付けています。受付画面で開催日を再確認してください。")}>接続申請を受け付ける</button></div>}
-          {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList totals={analysis?.effective??[]} stations={allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
+          {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList onDetail={(role,open)=>setViewStation(prior=>open?{scope,role}:prior?.role===role?undefined:prior)} totals={analysis?.effective??[]} stations={allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
             loading={data?.stations.source === "pending" || !data} perform={perform} eventId={eventId} version={day?.version} />}
-          {page === "records" && <div data-lux-focus="records"><Records key={scope+":"+(direction??"all")} initialDirection={direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
+          {page === "records" && <div data-lux-focus="records"><Records onFilter={setRecordFilter} key={scope+":"+(direction??"all")} initialDirection={direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
             loading={data?.operations.source==="pending" || !data} perform={perform} now={now} /></div>}
           {page==="records"&&admin&&config?.verified&&<section className="cm-section">
             <h2>確定済みの集計を再確認</h2>
@@ -649,7 +650,11 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </>}</div>
       </main>
     </div>
-    {!denied&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel shortcut={shortcut} operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={{scope,sealed,ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server",name:eventName,mode,now,config,day,stations,analysis,prediction,current}} focus={luxFocus} target={focusRequest?.target} focusMessage={focusMessage} cancel={()=>{setFocusRequest(null);setFocusMessage("");}}/></LuxnoraBoundary>}
+    {!denied&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel screen={{page,create,tab:page==="stations"?deviceTab:page==="analysis"?dataTab:0,
+      hasEvent:Boolean(eventId),requests,invalid:invalidRows,direction:recordFilter,
+      selected:create?undefined:page==="stations"&&deviceTab===0&&viewStation?.scope===scope?{item:viewStation.role}:
+        page==="analysis"&&(dataTab===3||focusRequest?.plan?.period)&&chartSelection?.scope===scope&&chartSelection.at!=null
+          ?{item:"graph",at:chartSelection.at}:undefined}} shortcut={shortcut} operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={{scope,sealed,ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server",name:eventName,mode,now,config,day,stations,analysis,prediction,current}} focus={luxFocus} target={focusRequest?.target} focusMessage={focusMessage} cancel={()=>{setFocusRequest(null);setFocusMessage("");}}/></LuxnoraBoundary>}
   </div>;
 }
 type Analysis = ReturnType<typeof analyze>;
@@ -660,14 +665,15 @@ function DeviceSignal({station,now}:{station:CounterStation;now:number}) {
   const live = station.lastSeen !== undefined && now-station.lastSeen<=freshMs;
   return <span className={live ? "cm-health is-ready":"cm-health"}>{live ? "通信確認済み" : "現在は未確認"}</span>;
 }
-function StationList({stations,totals,pendingOnly,mode,now,admin,dedicated,finished,enabled,loading,perform,eventId,version}: {
+function StationList({onDetail,stations,totals,pendingOnly,mode,now,admin,dedicated,finished,enabled,loading,perform,eventId,version}: {
+  onDetail:(role:"in"|"out",open:boolean)=>void;
   pendingOnly:boolean;totals:EffectiveCounterPassage[];stations:CounterStation[];mode:CounterMode;now:number;admin:boolean;dedicated:boolean;finished:boolean;enabled:boolean;loading:boolean;perform:Mutation;eventId:string;version?:number;
 }) {
 const list=stations.filter(row=>row.status===(pendingOnly?"pending":"approved"));
 return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<h2>受付端末の申請</h2>}
     {loading ? <p className="cm-empty">端末を読み込んでいます。</p> : list.length === 0 ? <p className="cm-empty">申請された端末がありません。</p> :
       <ul className="cm-stations">{[...list].sort((a,b) => Number(b.status==="pending")-Number(a.status==="pending") || a.name.localeCompare(b.name,"ja")).map(station =>
-        <li key={station.uid} data-lux-focus={station.status==="approved"?station.role:undefined}><details className="device-detail">
+        <li key={station.uid} data-lux-focus={station.status==="approved"?station.role:undefined}><details className="device-detail" onToggle={e=>{if(station.status==="approved")onDetail(station.role,e.currentTarget.open);}}>
           <summary>{station.name}　{station.status==="approved"?<><StationBadge role={station.role}/>　{stationState(station,now)}　{totals.filter(v=>v.device===station.device&&!v.invalid&&v.person==="visitor").length}人　未同期 {station.pending??"—"}件</>:statusTitle[station.status]}</summary>
           {station.status==="pending"?<p className="cm-caption">申請日時 {stamp(station.requestedAt)}</p>:<><div className="cm-device-meta"><DeviceSignal station={station} now={now}/><span>最終通信 {stamp(station.lastSeen)}</span>
             <span>{station.mode ? modeTitle[station.mode]+"運用" : "運用未確認"}</span>{station.mode && station.mode !== mode && <span>表示中の運用と異なります</span>}</div>
@@ -742,13 +748,15 @@ function confidence(row:EffectiveCounterPassage){
   const score=row.source==="auto"&&row.reason?.match(/^認識信頼度 (\d{1,3}(?:\.\d+)?)%$/)?.[1];
   return score?score+"%":"—";
 }
-function Records({eventId,mode,rows,enabled,loading,perform,now,initialDirection}:{
+function Records({eventId,mode,rows,enabled,loading,perform,now,initialDirection,onFilter}:{
+  onFilter:(value:"in"|"out"|"all")=>void;
   eventId:string;mode:CounterMode;rows:CounterOperation[];enabled:boolean;loading:boolean;perform:Mutation;now:number;initialDirection?:"in"|"out";
 }) {
   const operations = useMemo(() => analyze(rows,{eventId,mode,opened:0,closed:null,now}),[rows,eventId,mode,now]);
   const [target,setTarget] = useState("");
   const [page,setPage] = useState(0);
   const [filter,setFilter]=useState<"in"|"out"|"all">(initialDirection??"all");
+  useEffect(()=>onFilter(filter),[filter,onFilter]);
   const sorted = useMemo(() => operations.effective.filter(row=>filter==="all"||row.direction===filter).sort((a,b) => b.at-a.at),[operations.effective,filter]);
   const selected = sorted.find(row => row.originalId === target);
   const start = Math.min(page,Math.max(0,Math.ceil(sorted.length/25)-1))*25;

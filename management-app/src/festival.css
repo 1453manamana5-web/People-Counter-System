@@ -222,3 +222,33 @@
     .home-overview strong{font-size:48px}
   }
 }
+
+@media screen {
+  .lux-panel .lux-panel-brand {min-width:0;flex:1}
+  .cm-shell .lux-panel .lx-model {min-width:0;width:min(182px,100%);border:0;background:transparent;
+    font:inherit;font-weight:650;color:#213f91;cursor:pointer;touch-action:manipulation}
+  .lx-tabs,.lx-context {display:flex;align-items:center;gap:5px}
+  .lx-tabs {padding:3px;border-radius:14px;background:#eaf0fd}
+  .cm-shell .lux-panel .lx-tabs button,.cm-shell .lux-panel .lx-context button,.cm-shell .lux-panel .lx-log button {
+    color:#284b99;background:transparent;box-shadow:none;border:0;padding:7px 10px;
+    font-size:14px;line-height:1.4;border-radius:11px;min-height:40px}
+  .cm-shell .lux-panel .lx-tabs button {flex:1;font-weight:600}
+  .cm-shell .lux-panel .lx-tabs button[aria-pressed=true] {background:#fff;box-shadow:0 2px 7px #21387914}
+  .lx-context {font-size:14px;color:#324985;flex-wrap:wrap}
+  .lx-context strong {flex:1;min-width:88px;overflow-wrap:anywhere}
+  .lx-context strong:before {content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#675bee;box-shadow:0 0 0 4px #756cf41a}
+  .lx-privacy {font-size:13px;color:#41567b;line-height:1.55}
+  .lx-privacy summary {cursor:pointer;padding:7px 0}
+  .lx-privacy label {display:flex;align-items:center;gap:5px}
+  .lux-panel .lx-privacy input[type=checkbox] {width:18px;height:18px;min-height:0}
+  .lx-privacy p {white-space:pre-line;overflow-wrap:anywhere}
+  .cm-shell .lux-panel .lx-log {min-height:100px;line-height:1.6;font-size:15px}
+  .lx-log .lx-summary {font-variant-numeric:tabular-nums;padding:12px 14px;background:#f4f7ff;border-radius:15px;color:#263d6a}
+  .cm-shell .lux-panel .lx-log .lx-suggest {background:#e9ebff;color:#403aa5}
+  .lx-log .lux-turn small {display:block;color:#48578d;font-size:12px;margin-top:10px}
+  .lx-picking :is([data-lux-ask],[data-lux-focus]) {outline:2px solid #6855ff;outline-offset:2px;cursor:crosshair;border-radius:12px}
+  .lx-hint {position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:999;
+    display:flex;align-items:center;gap:12px;white-space:nowrap;background:#182950;color:white;
+    border-radius:22px;padding:6px 8px 6px 18px;box-shadow:0 8px 28px #14185840;font-size:14px}
+  .lx-hint button {background:#eceeff;color:#344389;font:inherit;border:0;padding:11px;border-radius:16px}
+}

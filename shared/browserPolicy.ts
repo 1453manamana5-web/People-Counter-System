@@ -1,3 +1,4 @@
+import {luxnoraOrigin} from "./luxnoraEndpoint";
 import type {Plugin} from 'vite';
 
 /** Build-only: development keeps Vite's local refresh/WebSocket behavior. */
@@ -15,7 +16,7 @@ export function productionBrowserPolicy(): Plugin {
           "img-src 'self' data: blob:", "font-src 'self' data:", "media-src 'self' blob:",
           "worker-src 'self' blob:", "manifest-src 'self'",
           `frame-src 'self'${authDomain ? ' https://' + authDomain : ''}`,
-          "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com",
+          "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firebaseinstallations.googleapis.com" + (luxnora && luxnoraOrigin ? " " + luxnoraOrigin : ""),
           "object-src 'none'", "base-uri 'none'", "form-action 'none'",
         ].join('; ');
         return [

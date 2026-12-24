@@ -73,7 +73,7 @@ export function CounterRemotePanel({day,station,enabled,now}:{day:string;station
   return <details onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary>遠隔操作</summary>
     <p className="cm-caption">カメラ・認識エンジンの再起動は、稼働中で通過追跡や設置試験がない場合に実行します。端末で許可が必要な場合は現地で操作してください。</p>
-    <form className="cm-form" onSubmit={e=>{e.preventDefault();void send();}}>
+    <form aria-busy={busy} className="cm-form" onSubmit={e=>{e.preventDefault();void send();}}>
       <label>操作<select value={action} onChange={e=>setAction(e.target.value as Action)}>
         {Object.entries(stationActions).map(([id,label])=><option key={id} value={id}>{label}</option>)}
       </select></label>

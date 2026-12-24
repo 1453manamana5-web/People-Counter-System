@@ -529,7 +529,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   return <div className="cm-shell">
     <a className="cm-skip" href="#cm-content">内容へ移動</a>
     <div className="cm-main">
-      <main ref={content} id="cm-content" tabIndex={-1}>
+      <main ref={content} aria-busy={working||createBusy} data-editing={create||undefined} id="cm-content" tabIndex={-1}>
         <header className="festival-header">
           <details className="cm-picker" ref={eventMenu}><summary>{eventName}</summary>
             <div className="cm-picker-menu">

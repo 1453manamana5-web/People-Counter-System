@@ -66,7 +66,7 @@ export function CounterRestorePanel({scope,mode,name,config,rows,enabled}:{
     } finally {working.current=false;setBusy(false);}
   }
 
-  return <section className="cm-section">
+  return <section className="cm-section" aria-busy={busy}>
     <div className="cm-section-top"><div><h2>JSONバックアップの復元</h2>
       <p className="cm-caption">選択中の開催日・運用区分に、未登録の通過記録と修正履歴を追加します。</p></div></div>
     <label>バックアップファイル <input type="file" accept=".json,application/json" onChange={e=>void choose(e)} disabled={busy}/></label>

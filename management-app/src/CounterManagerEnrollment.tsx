@@ -45,7 +45,7 @@ export function ManagerEnrollment({uid, recheck}: {uid: string; recheck: () => v
       transferred ? "管理者権限を渡し、この端末をログアウトしました。もう一度使うには再申請してください。" :
       "名前を入力して申請してください。管理者が承認すると、副管理者として利用できます。"}</p>
     {connection === "ready" && status !== "pending" && status !== "approved" &&
-      <form className="cm-form" onSubmit={event => {event.preventDefault(); void submit();}}>
+      <form aria-busy={busy} className="cm-form" onSubmit={event => {event.preventDefault(); void submit();}}>
         <label>名前<input autoComplete="off" value={name} maxLength={40} required onChange={event => setName(event.target.value)} placeholder="例：山田 太郎"/></label>
         <button className="cm-primary" disabled={busy || !name.trim()}>{busy ? "送信中…" : status === "rejected" ? "再申請" : "申請する"}</button>
       </form>}
@@ -94,7 +94,7 @@ export function ManagerRequestList({requests, failed, retry, enabled}: ReturnTyp
       setBusy(null);
     }
   }
-  return <section className="cm-section" aria-labelledby="cm-manager-enrollment">
+  return <section className="cm-section" aria-busy={busy!==null} aria-labelledby="cm-manager-enrollment">
     <h2 id="cm-manager-enrollment">管理端末の申請{requests?.length ? ` · 承認待ち ${requests.length}件` : ""}</h2>
     <p className="cm-caption">名前とUIDを確認して承認すると、副管理者として使えるようになります。</p>
     {notice && <p className="cm-notice" role="status">{notice}</p>}

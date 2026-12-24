@@ -79,7 +79,7 @@ export function MemberList({manager,enabled}:{manager:CounterManager;enabled:boo
     catch {setError("引き継ぎは完了しました。再読み込みしてログアウトを完了してください。");}
   }
 
-  return <section className="cm-section"><h2>管理端末</h2>
+  return <section className="cm-section" aria-busy={!!busy}><h2>管理端末</h2>
     {admin&&current&&!rows.some(p=>p.role==="subAdmin")&&<p className="cm-caption">権限を渡すには「承認待ち」で相手を副管理者として承認してください。</p>}
     {error&&<p role="alert">{error}</p>}
     {rows.map(p=><details className="plain" key={p.uid}><summary>{p.uid===manager.uid&&p.name==="管理者"?"この端末":p.name+(p.uid===manager.uid?"（この端末）":"")}　{p.role==="admin"?"管理者":"副管理者"}</summary>

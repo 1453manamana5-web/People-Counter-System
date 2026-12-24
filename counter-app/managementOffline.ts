@@ -19,6 +19,9 @@ export function managementOffline():Plugin {
           digest.update(output.type==="asset"?output.source:output.code);
         }
         const version=digest.digest("hex").slice(0,16);
+        const index=bundle[shell];
+        if(index.type!=="asset"||typeof index.source!=="string")throw Error("Missing manager HTML");
+        index.source=index.source.replace("</head>",`<meta name="pcs-release" content="${version}"></head>`);
         this.emitFile({type:"asset",fileName:"counter-management/offline.js",source:
           `const version=${JSON.stringify(version)}, files=${JSON.stringify(files)};\n${source}`});
       },

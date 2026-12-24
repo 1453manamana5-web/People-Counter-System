@@ -6,7 +6,11 @@ const assets = new Set(files.map(path => new URL(path, root).href));
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll([...assets].map(url => new Request(url, {cache:"reload"})))));
+    cache.addAll([...assets].map(url => new Request(url, {cache:"reload"})))).then(() => self.skipWaiting()));
+});
+// Only announce releases whose complete offline shell installed successfully.
+self.addEventListener("message", event => {
+  if (event.data === "pcs-release") event.source?.postMessage({type:"pcs-release", version});
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -22,7 +26,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.mode === "navigate" && (url.href.split(/[?#]/)[0] === shell ||
       url.href.split(/[?#]/)[0] === self.registration.scope)) {
-    event.respondWith(fetch(request).catch(async () => (await caches.open(cacheName)).match(shell)));
+    event.respondWith(fetch(request, {cache:"no-cache"}).catch(async () => (await caches.open(cacheName)).match(shell)));
   } else if (assets.has(url.href)) {
     const cached = () => caches.open(cacheName).then(cache => cache.match(url.href, {ignoreVary:true}));
     event.respondWith(url.pathname.endsWith("/people-counter/counter-sync.js")

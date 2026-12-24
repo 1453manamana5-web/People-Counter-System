@@ -1,6 +1,6 @@
 import {LiveView} from "./LiveView";
 import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterManagerEnrollment";
-import {Summary,Preferences,Activity,MemberList,stationState} from "./Workspace";
+import {Home,Summary,Preferences,Activity,MemberList,stationState} from "./Workspace";
 import {publishCounterEnrollment} from "./counterEvents";
 import {Trend} from "./Trend";
 import {previousOperation} from "./luxnora/adapt";
@@ -458,7 +458,9 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     } else setFocusRequest(null);
     setPage(next);setNotice("");
   };
-  const peakPoint=analysis?.timeline.reduce<{at:number;occupancy:number}|null>((best,row)=>!best||row.occupancy>best.occupancy?row:best,null)?.at;
+  const peak=useMemo(()=>analysis?.timeline.reduce<{at:number;occupancy:number}|null>(
+    (best,row)=>row.occupancy>(best?.occupancy??0)?row:best,null),[analysis]);
+  const peakPoint=peak?.at;
   useEffect(()=>{
     if(page==="home"&&!focusRequest) window.scrollTo(0,homeScroll.current);
     else if(!focusRequest) {window.scrollTo(0,0);content.current?.focus({preventScroll:true});}
@@ -526,7 +528,13 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const updating = Object.values(data ?? initialData()).some(part => part.source === "pending");
   const status = denied ? "権限を再確認中" : ready ? "接続済み" : updating ? "同期を確認中" : "現在の同期を確認できません";
 
-  return <div className="cm-shell">
+  const home=page==="home"&&!create;
+  const live=ready&&mode==="live"&&(day?day.stage==="open":config?.opened!=null&&config.closed==null);
+  const remaining=live&&day?Math.ceil((Date.parse(day.date+"T"+day.end+":00+09:00")-now)/60000):0;
+  const stage=!authReady?"オフライン":!eventId?"":!ready?status:mode==="test"?"試験":live?"開催中":day?stageLabels[day.stage]:config?.closed!=null?"計測終了":status;
+  const openRequests=()=>{setCreate(false);navigate("stations");setDeviceTab(2);};
+  const summaryData={scope,sealed,name:eventName,mode,now,config,day,stations,analysis,prediction,current};
+  return <div className="cm-shell" data-home={home||undefined}>
     <a className="cm-skip" href="#cm-content">内容へ移動</a>
     <div className="cm-main">
       <main ref={content} aria-busy={working||createBusy} data-editing={create||undefined} id="cm-content" tabIndex={-1}>
@@ -549,16 +557,19 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
               </div>)}
             </div>
           </details>
-          <span className="festival-stage" data-live={ready&&day?.stage==="open"}>{!authReady?"オフライン":!eventId?"":!ready?status:mode==="test"?"試験":day?.stage==="open"?"開催中":day?stageLabels[day.stage]:status}</span>
+          {!home&&<span className="festival-stage" data-live={live}>{stage}</span>}
           <button className="bell" aria-label="通知" aria-expanded={inbox} onClick={()=>setInbox(!inbox)}>
             <svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M5 10a7 7 0 0 1 14 0c0 5 3 6 3 8H2c0-2 3-3 3-8M9 20q3 4 6 0"/></svg>
             {requests+problems.length>0&&<i>{requests+problems.length}</i>}
           </button>
           {inbox&&<section className="inbox"><div className="pcs-row"><h2>通知</h2><button onClick={()=>setInbox(false)}>閉じる</button></div>
-            <button onClick={()=>{setCreate(false);navigate("stations");setDeviceTab(2)}}>承認待ち　{requests}件　›</button>
+            <button onClick={openRequests}>承認待ち　{requests}件　›</button>
             {problems.map(s=><button key={s.uid} onClick={()=>{setCreate(false);navigate("stations",s.role)}}>{s.name}　{stationState(s,now)} ›</button>)}
             <p>{status}　未同期 {pending}件</p></section>}
         </header>
+        {home&&eventId&&<button className="home-stage" data-live={live} onClick={()=>navigate("event")}>
+          <b>{stage}</b>{remaining>0&&<span>終了まで {remaining>=60?Math.floor(remaining/60)+"時間":""}{remaining%60||remaining<60?remaining%60+"分":""}</span>}
+        </button>}
         <GlassNav>
           {(Object.keys(pages) as Page[]).filter(id=>id!=="records").map(id=><button key={id} type="button" aria-current={id===(create?"event":page==="records"?"analysis":page)?"page":undefined}
             onClick={()=>{setCreate(false);navigate(id)}}>
@@ -572,7 +583,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             else{setDirection(undefined);setPage(i===2?"records":"analysis");setDataTab(i);}
           }}>{t}{page==="stations"&&i===2&&requests>0?" "+requests:""}</button>)}</nav>}
         {!create&&eventId&&page!=="home"&&page!=="settings"&&<div className="pcs-row context"><span>{day?.date}　{series?.venue}</span><label>集計　<select aria-label="集計" value={mode} onChange={e=>choose(eventId,e.target.value as CounterMode)}><option value="live">本番</option><option value="test">試験</option></select></label></div>}
-                {eventId && mode==="test" && !create && page!=="settings" && <p className="cm-trial-note" role="status">試験データを表示中です。本番の集計は上の「集計」で切り替えられます。</p>}
+                {eventId && mode==="test" && !create && page!=="settings" && <p className="cm-trial-note" role="status">試験データを表示中です。本番の集計は「データ」画面の「集計」で切り替えられます。</p>}
         {catalogError&&<p role="alert" className="cm-warning">{catalogError} <button onClick={fetchEvents}>再試行</button></p>}
         {eventsError && <p role="alert" className="cm-warning">{eventsError} <button onClick={fetchEvents}>再試行</button></p>}
         {notice && <p role="status" className="cm-notice">{notice}</p>}
@@ -586,11 +597,12 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>新規イベントを作成</button></>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
         : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();fetchEvents();}}>再確認</button></p>
         : <>
-          {mode === "test" && <p className="cm-test">試験運用　ここで表示・修正した内容は本番集計に含まれません。</p>}
+          {mode === "test" && !home && <p className="cm-test">試験運用　ここで表示・修正した内容は本番集計に含まれません。</p>}
           {(data?.operations.source === "error" || data?.config.source === "error" || data?.stations.source === "error") &&
             <p className="cm-warning" role="status">イベントの一部を取得できませんでした。 <button onClick={fetchEvents}>再試行</button></p>}
           {invalidRows > 0 && <p className="cm-warning" role="status">読み取れないデータが {invalidRows}件あります。集計を確認してください。</p>}
-          {(page==="home"||page==="analysis"&&dataTab===0)&&<Summary key={scope} evidence={{scope,sealed,name:eventName,mode,now,config,day,stations,analysis,prediction,current}} details={page==="analysis"} go={navigate}/>}
+          {page==="home"&&<Home key={scope} evidence={summaryData} requests={requests} openInbox={openRequests} go={navigate} peak={peak} connected={ready}/>}
+          {page==="analysis"&&dataTab===0&&<Summary key={scope} evidence={summaryData} go={navigate}/>}
           {page==="analysis"&&dataTab===3&&!analysis&&<p>計測を開始するとレポートを作成できます。</p>}
           {page==="analysis"&&(dataTab===3||focusRequest?.plan?.period)&&analysis&&operations&&config?.opened!=null&&<CounterAnalysisTools key={scope}
             onSelectAt={selectChartAt} luxPeriod={focusRequest?.target==="graph"?focusRequest.plan?.period:undefined} luxStamp={focusRequest?.stamp}

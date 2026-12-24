@@ -157,3 +157,68 @@
   }
 }
 @media print{.glass-nav,.festival-header,.subtabs,.trend,.lux-dock,.context{display:none!important}}
+
+/* Management home */
+@media screen {
+  .cm-shell[data-home] {
+    --ink:#091f49;--line:#d5e5f4;
+    background:linear-gradient(180deg,#eaf5ff 0,#f5faff 145px,#fbfdff 64%,#edf7ff);
+    min-height:100dvh;
+  }
+  [data-home] #cm-content .festival-header{margin:0;min-height:72px}
+  [data-home] #cm-content .cm-picker>summary{font-size:clamp(21px,3vw,27px)}
+  [data-home] #cm-content .bell{top:15px}
+  [data-home] .lux-dock.lux-motion .lux-trigger{background:transparent;border:0;box-shadow:none}
+  [data-home] #cm-content .home-stage,
+  #cm-content .festival-home button{
+    display:flex;align-items:center;width:100%;justify-content:space-between;
+    text-align:left;min-width:0;border:0;background:transparent;color:var(--ink);margin:0;
+    border-radius:0;box-shadow:none;font-size:16px;font-weight:550;line-height:1.4;letter-spacing:0;
+    padding:0 15px;min-height:48px;gap:10px
+  }
+  [data-home] #cm-content .home-stage{justify-content:flex-start;min-height:40px;font-size:14px;
+    border-radius:10px;background:#e7f1fc;margin:0 0 16px;gap:15px}
+  [data-home] #cm-content .home-stage[data-live=true]{background:#e1f5f4}
+  .home-stage b,.home-health{display:flex;align-items:center;gap:7px}
+  .home-stage b:before,.home-health:before{content:"";background:#89a0b8;width:9px;height:9px;border-radius:50%}
+  .home-stage[data-live=true] b:before,.home-health[data-live=true]:before{background:#10b84e}
+  .festival-home{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+  #cm-content .festival-home .home-overview,.festival-home .home-list{
+    border-radius:14px;border:1px solid var(--line);background:#ffffffa8;overflow:hidden}
+  #cm-content .festival-home .home-overview{min-height:113px;padding:16px;font-weight:650;background:linear-gradient(110deg,#f1f8ff,#ffffff9e)}
+  .festival-home strong{display:block;font-size:23px;line-height:1.2;white-space:nowrap;font-weight:700;letter-spacing:-.025em}
+  .festival-home strong small{font-size:15px;letter-spacing:0;margin-left:2px;font-weight:600;color:inherit}
+  .home-overview strong{margin-top:5px;font-size:clamp(38px,10vw,46px)}
+  .home-overview strong small{font-size:20px}
+  .home-trend{width:46%;height:auto;min-width:0;max-height:92px;color:#0865f9}
+  .home-wait{color:var(--muted);font-size:14px}
+  #cm-content .festival-home .home-requests{border-radius:11px;background:#dcefff;color:#0059d8;justify-content:flex-start;font-weight:650}
+  .home-requests span{margin-left:auto;font:500 28px/1 system-ui}
+  #cm-content .home-list h2{margin:0;background:#e6f2fe;font-size:18px;padding:10px 15px;line-height:1.35;color:var(--ink);font-weight:700}
+  #cm-content .home-list button+button{border-top:1px solid var(--line)}
+  #cm-content .home-list .home-camera{justify-content:flex-start;min-height:75px;font-weight:650;gap:12px}
+  .home-camera svg{flex:none}
+  .home-camera-type{font-size:14px;font-weight:500}
+  .home-health{margin-top:5px;font-size:13px;font-weight:500}
+  .home-count{margin-left:auto;text-align:right;min-width:31%;border-left:1px solid var(--line);padding-left:12px;font-size:13px;font-weight:500}
+  .home-count strong{margin-top:3px;font-size:24px}
+  .festival-home .cm-caption{margin:0}
+  #cm-content .festival-home button:active{background-color:#d9ecff}
+  #cm-content .home-list button:focus-visible{outline-offset:-4px}
+  @media(max-width:370px){
+    #cm-content .home-list .home-camera{gap:8px;padding:0 10px}
+    .home-camera-type,.home-wait{font-size:12px}
+    .home-count{padding-left:6px}
+    .home-count strong{font-size:21px}
+    #cm-content .festival-home .home-overview{padding:12px}
+    [data-home] #cm-content .festival-header{padding-right:139px}
+  }
+  @media(min-width:820px){
+    .festival-home{grid-template-columns:1fr 1fr;gap:20px}
+    .festival-home>:is(.home-overview,.home-requests,.cm-caption){grid-column:1/-1}
+    .home-list{display:grid;grid-template-rows:auto 1fr 1fr}
+    #cm-content .festival-home .home-overview{padding:20px 26px}
+    .home-trend{width:50%;max-height:118px}
+    .home-overview strong{font-size:48px}
+  }
+}

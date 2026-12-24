@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {useEffect,useState,useId} from "react";
 import {collection,getDocsFromServer,onSnapshot,orderBy,query,limit} from "firebase/firestore";
 import {transferManager} from "./counterManagerRequests";
 import {getFirebaseDb,signOutTransferredManager} from "../../counter-app/src/managerFirebaseClient";
@@ -17,31 +17,98 @@ export function stationState(row:CounterStation|undefined,now:number){
   if(row.alert==="storage"||row.alert==="network"||row.alert==="camera")return "要確認";
   return row.camera&&row.ai?"計測中":"待機中";
 }
-export function Summary({evidence,details,go}:{evidence:Evidence;details:boolean;go:(page:"stations"|"event"|"analysis",side?:"in"|"out")=>void}){
-  const {analysis:r,config,now,stations,mode,current,sealed,prediction}=evidence;
+type VisitPoint={at:number;occupancy:number};
+function MiniTrend({rows,start,end}:{rows:VisitPoint[];start:number;end:number}){
+  const id=useId();
+  // Keep both extrema in each time interval, even on very busy days.
+  const bins=new Map<number,{low:VisitPoint;high:VisitPoint}>();
+  const duration=Math.max(1,end-start);
+  let low=0,high=0;
+  for(const row of rows){
+    low=Math.min(low,row.occupancy);high=Math.max(high,row.occupancy);
+    const slot=Math.floor(48*(row.at-start)/duration);
+    const pair=bins.get(slot);
+    if(!pair)bins.set(slot,{low:row,high:row});
+    else if(row.occupancy<pair.low.occupancy)pair.low=row;
+    else if(row.occupancy>pair.high.occupancy)pair.high=row;
+  }
+  const points=Array.from(bins.values()).flatMap(b=>b.low===b.high?[b.low]:b.low.at<b.high.at?[b.low,b.high]:[b.high,b.low]);
+  const y=(v:number)=>54-46*(v-low)/Math.max(1,high-low);
+  const last=y(rows.at(-1)?.occupancy??0);
+  const line=["M2 "+y(0),...points.map(p=>"L"+(2+152*(p.at-start)/duration)+" "+y(p.occupancy)),"L154 "+last].join(" ");
+  return <svg viewBox="0 0 160 62" aria-hidden="true" className="home-trend">
+    <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+      <stop stopColor="#318bff" stopOpacity=".34"/><stop offset="1" stopColor="#83ccff" stopOpacity=".03"/>
+    </linearGradient></defs>
+    <path d={line+" V61 H2 Z"} fill={"url(#"+id+")"}/>
+    <path d={line} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round"/>
+    <circle cx="154" cy={last} r="4" fill="currentColor"/>
+  </svg>;
+}
+
+export function Home({evidence,requests,openInbox,go,peak,connected}:{
+  evidence:Evidence;requests:number;openInbox:()=>void;peak?:VisitPoint|null;connected:boolean;
+  go:(page:"event"|"stations"|"records"|"analysis",detail?:"in"|"out"|"peak")=>void;
+}){
+  const {analysis:r,config,stations,mode,now,current,sealed}=evidence;
+  const peakAt=peak?.at;
+  const clock=peakAt==null?null:new Date(peakAt).toLocaleTimeString("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
+  const count=(value?:number)=><>{fmt(value)}{value!=null&&<small>人</small>}</>;
+  const started=r!=null&&config?.opened!=null;
+  return <div className="festival-home">
+    <button className="home-overview" data-lux-focus="occupancy" onClick={()=>go(started?"analysis":"event")}>
+      <span>現在の滞在人数<strong>{count(r?.occupancy)}</strong></span>
+      {started?<MiniTrend rows={r.timeline} start={config.opened!} end={config.closed??now}/>:
+        <span className="home-wait">{connected?"計測開始前":"集計を確認中"}　›</span>}
+    </button>
+    {requests>0&&<button className="home-requests" onClick={openInbox}>
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-11v2"/></svg>
+      接続申請　{requests}件<span aria-hidden="true">›</span>
+    </button>}
+    <section className="home-list">
+      <h2>受付端末</h2>
+      {(["in","out"] as const).map(side=>{
+        const station=stations.find(s=>s.role===side&&s.status==="approved");
+        const state=stationState(station,now);
+        const active=connected&&state==="計測中"&&station?.mode===mode&&started&&!config.paused&&config.closed==null;
+        const label=!connected?"通信未確認":state!=="計測中"?state:!station?.mode?"運用未確認":station.mode!==mode?"モード不一致":
+          !started?"待機中":config.closed!=null?"計測終了":config.paused?"一時停止中":"稼働中";
+        return <button className="home-camera" key={side} onClick={()=>go("stations",station?side:undefined)}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 6.5h4L9 4h6l2 2.5h4a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 18V8A1.5 1.5 0 0 1 3 6.5Z"/><circle cx="12" cy="13" r="4"/>
+          </svg>
+          <span>{names[side]}<span className="home-camera-type">（{side==="in"?"入場":"退場"}カメラ）</span>
+            <span className="home-health" data-live={active}>{label}</span></span>
+          <span className="home-count">累計{side==="in"?"入場":"退場"}<strong>{count(side==="in"?r?.entries:r?.exits)}</strong></span>
+        </button>
+      })}
+    </section>
+    <section className="home-list">
+      <h2>本日の記録</h2>
+      <button onClick={()=>go("analysis","peak")}>ピーク<strong>{count(peak?.occupancy??(r?0:undefined))}{clock&&<small>（{clock}）</small>}</strong></button>
+      <button onClick={()=>go("records","in")}>累計入場<strong>{count(r?.entries)}</strong></button>
+    </section>
+    {r&&!current&&!sealed&&<p className="cm-caption">暫定値　端末の通信・同期状況を確認してください。</p>}
+  </div>;
+}
+
+export function Summary({evidence,go}:{evidence:Evidence;go:(page:"event")=>void}){
+  const {analysis:r,config,now,current,sealed,prediction}=evidence;
   const peak=r?.timeline.reduce((n,p)=>Math.max(p.occupancy,n),0);
   const end=config?.closed??now,start=config?.opened;
   const mean=r?.area!=null&&start!=null&&end>start?Math.round(r.area/(end-start)):undefined;
   const points=start==null||!r?[]:[{at:start,occupancy:0},...r.timeline,{at:end,occupancy:r.occupancy}];
   const max=Math.max(1,...(r?.hours??[]).map(p=>Math.max(p.entries,p.exits)));
   return <>
-    <div className={"totals"+(details?" four":"")} data-lux-focus="occupancy">
-      {details?<><div>累計入場<strong>{fmt(r?.entries)}<small>回</small></strong></div><div>累計退場<strong>{fmt(r?.exits)}<small>回</small></strong></div></>:<div>現在の滞在人数<strong>{fmt(r?.occupancy)}<small>人</small></strong></div>}
-      <div>{details?"最大滞在人数":"本日のピーク"}<strong>{fmt(peak)}<small>人</small></strong></div>
-      {details&&<div>平均滞在人数<strong>{fmt(mean)}<small>人</small></strong></div>}
+    <div className="totals four" data-lux-focus="occupancy">
+      <div>累計入場<strong>{fmt(r?.entries)}<small>回</small></strong></div><div>累計退場<strong>{fmt(r?.exits)}<small>回</small></strong></div>
+      <div>最大滞在人数<strong>{fmt(peak)}<small>人</small></strong></div>
+      <div>平均滞在人数<strong>{fmt(mean)}<small>人</small></strong></div>
     </div>
-    {!details&&(["in","out"] as const).map(side=>{
-      const s=stations.find(v=>v.role===side&&v.status==="approved");
-      const status=stationState(s,now);
-      return <button className="gate-row" key={side} onClick={()=>s?go("stations",side):go("stations")}>
-        <svg width="28" height="32" viewBox="0 0 24 28" stroke="currentColor" strokeWidth="1.8" fill="none" style={{transform:side==="in"?"none":"scaleX(-1)"}}><path d="M4 5L20 2V26L4 23Z"/><circle cx="15" cy="14" r=".9"/></svg>
-        {names[side]}<span className="signal" data-live={status==="計測中"&&s?.mode===mode}>{s&&s.mode&&s.mode!==mode?(s.mode==="test"?"試験":"本番"):status}</span>
-        <strong>{fmt(side==="in"?r?.entries:r?.exits)}回</strong><span>›</span></button>
-    })}
-    {start!=null&&r?<><Trend lines={[{name:"滞在人数",points},...(details&&prediction.length?[{name:"予測",points:[points.at(-1)!,...prediction],color:"#6857c7",dashed:true}]:[])]} from={start} to={details?prediction.at(-1)?.at??end:end}/>
+    {start!=null&&r?<><Trend lines={[{name:"滞在人数",points},...(prediction.length?[{name:"予測",points:[points.at(-1)!,...prediction],color:"#6857c7",dashed:true}]:[])]} from={start} to={prediction.at(-1)?.at??end}/>
       {!current&&!sealed&&<p className="cm-caption">暫定値　通信状況や未同期の記録により変わります。</p>}
     </>:<div className="empty-action"><p>{config?"計測開始後に滞在人数の推移が表示されます。":"集計の設定を確認しています。"}</p><button onClick={()=>go("event")}>開催状況を確認</button></div>}
-    {details&&r&&<><h2>時間帯別の入退場</h2><p className="cm-caption">入場（青）・退場（水色）</p><div className="bars">{r.hours.map(p=><div key={p.at}>
+    {r&&<><h2>時間帯別の入退場</h2><p className="cm-caption">入場（青）・退場（水色）</p><div className="bars">{r.hours.map(p=><div key={p.at}>
       <i style={{height:110*p.entries/max}}>{p.entries}</i><i style={{height:110*p.exits/max}}>{p.exits}</i>
       <small>{new Date(p.at).toLocaleTimeString("ja-JP",{timeZone:"Asia/Tokyo",hour:"numeric"})}</small></div>)}</div>
       {!!r.issues.length&&<details><summary>確認が必要な記録 {r.issues.length}件</summary>{[...new Set(r.issues.map(p=>p.code))].map(c=><p key={c}>{c}</p>)}</details>}</>}

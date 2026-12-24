@@ -3,7 +3,15 @@ import {getFirebaseDb,getFirebaseUid} from "../../counter-app/src/managerFirebas
 import {emptyDay,scheduleValid,stationConfig,transition,stageLabels,type Day,type DaySchedule,type Command} from "./counterLifecycle";
 
 export type CounterSeries = {id:string;name:string;venue:string};
-export type SeriesAndDays = {series:CounterSeries[];days:Day[]};
+export type ArchivedSeries = CounterSeries & {dates:string[]};
+export type SeriesAndDays = {series:CounterSeries[];days:Day[];trash?:ArchivedSeries[]};
+// This visible, reserved label keeps the existing Firestore schema compatible.
+// Keep the original name intact and never truncate a long name when archiving.
+const trashLabel="【ゴミ箱】";
+const archived=(value:unknown)=>typeof value==="string"&&value.startsWith(trashLabel);
+function checkName(name:string){
+  if(archived(name))throw Error("イベント名の先頭に「【ゴミ箱】」は使用できません。");
+}
 const scopeId = (eventId:string,date:string) => eventId+"_"+date;
 const audit = (uid:string) => ({updatedByUid:uid,updatedAt:serverTimestamp()});
 function readDay(id:string,data:Record<string,unknown>|undefined): Day | null {
@@ -23,9 +31,44 @@ export async function listCounterSeries(): Promise<SeriesAndDays> {
     const {name,venue} = row.data();
     return typeof name==="string" && typeof venue==="string" ? [{id:row.id,name,venue}] : [];
   });
-  return {series,days:days.docs.flatMap(row => {
-    const day = readDay(row.id,row.data()); return day ? [day] : [];
-  })};
+  const allDays=days.docs.flatMap(row=>{
+    const day=readDay(row.id,row.data());return day?[day]:[];
+  });
+  const active=series.filter(row=>!archived(row.name));
+  const ids=new Set(active.map(row=>row.id));
+  const trash=series.filter(row=>archived(row.name)).map(row=>({
+    ...row,name:row.name.slice(trashLabel.length),
+    dates:allDays.filter(d=>d.eventId===row.id).map(d=>d.date).sort()
+  }));
+  return {series:active,days:allDays.filter(day=>ids.has(day.eventId)),trash};
+}
+
+export function watchSeriesChanges(refresh:()=>void){
+  return onSnapshot(collection(getFirebaseDb(),"counterEvents"),snap=>{
+    if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites)refresh();
+  },()=>{/* The initial server read and manual retry remain available. */});
+}
+
+export async function changeEventTrash(event:ArchivedSeries,restore:boolean){
+  const db=getFirebaseDb(),uid=await getFirebaseUid();
+  const ref=doc(db,"counterEvents",event.id);
+  const name=restore?event.name:trashLabel+event.name;
+  if(Array.from(name).length>100)throw Error("イベント名を95文字以内に短くしてから削除してください。");
+  if(!event.dates.length)throw Error("開催日を確認できません。再読み込みしてください。");
+  await runTransaction(db,async tx=>{
+    const current=await tx.get(ref);
+    if(current.get("name")!==(restore?trashLabel+event.name:event.name)||current.get("venue")!==event.venue)
+      throw Error("イベント情報が変更されました。最新の一覧を確認してください。");
+    const ids=event.dates.map(date=>scopeId(event.id,date));
+    for(const id of ids){
+      const day=readDay(id,(await tx.get(doc(db,"counterDays",id))).data());
+      if(!day||day.eventId!==event.id)throw Error("開催日が変更されました。");
+      if(!restore&&day.stage!=="prepare"&&day.stage!=="finished")
+        throw Error("全日程を準備中または終了済みにしてから削除してください。");
+    }
+    if(!restore)for(const id of ids)tx.delete(doc(db,"counterEnrollmentDays",id));
+    tx.update(ref,{name,...audit(uid)});
+  });
 }
 
 export function watchCounterDay(id:string, next:(data:Day|null,verified:boolean)=>void, error:(cause:unknown)=>void) {
@@ -35,6 +78,7 @@ export function watchCounterDay(id:string, next:(data:Day|null,verified:boolean)
 
 export async function createCounterSeries(details:{name:string;venue:string;days:DaySchedule[]}) {
   const name=details.name.trim(),venue=details.venue.trim(),schedules=details.days;
+  checkName(name);
   if (!name || name.length>100 || !venue || venue.length>100 || !schedules.length || schedules.length>7 ||
       !schedules.every(scheduleValid) || new Set(schedules.map(d=>d.date)).size!==schedules.length) {
     throw new Error("イベント名、会場、日程を確認してください。同じ開催日は一度だけ入力できます。");
@@ -61,7 +105,7 @@ export async function publishCounterEnrollment(id:string) {
     const day=readDay(id,(await tx.get(doc(db,"counterDays",id))).data());
     if(!day||day.stage==="finished")throw Error("終了した開催日は申請を受け付けられません。");
     const series=(await tx.get(doc(db,"counterEvents",day.eventId))).data();
-    if(typeof series?.name!=="string")throw Error("イベント名を確認できません。");
+    if(typeof series?.name!=="string"||archived(series.name))throw Error("イベント名を確認できません。");
     const current=await tx.get(ref);
     if(current.get("name")!==series.name||current.get("date")!==day.date)tx.set(ref,{name:series.name,date:day.date});
   });
@@ -73,6 +117,8 @@ export async function operateCounterDay(id:string, expected:number, command:Comm
   await runTransaction(db,async transaction=>{
     const snap=await transaction.get(ref), current=readDay(id,snap.data());
     if (!current || current.version!==expected) throw new Error("他の管理端末で状態が更新されました。最新の表示を確認してください。");
+    const event=await transaction.get(doc(db,"counterEvents",current.eventId));
+    if(!event.exists()||archived(event.get("name")))throw Error("削除されたイベントは操作できません。");
     const {id:_id,...fields}=current;
     const next=transition(current,command,Date.now(),review);
     const version=current.version+1;
@@ -100,6 +146,7 @@ export async function operateCounterDay(id:string, expected:number, command:Comm
 
 export async function editCounterSchedule(series:CounterSeries, day:Day, fields:{name:string;venue:string;start:string;end:string}) {
   const {start,end}=fields,name=fields.name.trim(),venue=fields.venue.trim();
+  checkName(name);
   if (!name || name.length>100 || !venue || venue.length>100 || !scheduleValid({...day,start,end}))
     throw new Error("イベント情報と開場・閉場予定を確認してください。");
   const uid=await getFirebaseUid(),db=getFirebaseDb();

@@ -22,9 +22,36 @@
   .festival-stage:not(:empty){display:flex;align-items:center;font-size:14px;flex:none;font-weight:bold;gap:7px;border-left:1px solid #bbcee4;padding-left:18px}
   .festival-stage:not(:empty):before,.signal:before{content:"";width:9px;height:9px;background:#8495ac;border-radius:50%}
   .festival-stage[data-live=true]:before,.signal[data-live=true]:before{background:#08b847}
-  #cm-content .bell{position:absolute;top:17px;right:0;border:none;background:none;padding:9px;display:flex}
-  .glass-nav i,.bell i{position:absolute;background:#e43c48;color:white;border-radius:15px;font:600 12px/18px system-ui;min-width:18px;padding:0 4px;right:5%;top:1px}
-  .inbox{position:absolute;right:0;top:65px;padding:18px;border-radius:18px;background:white;box-shadow:0 10px 50px #10265225;border:1px solid var(--line);display:grid;gap:12px;width:min(345px,100%)}
+  #cm-content .festival-header .bell{
+    position:absolute;top:16px;right:0;display:grid;place-items:center;width:44px;height:44px;
+    min-width:44px;min-height:44px;padding:0;border-radius:50%;color:#194987;
+    background:linear-gradient(145deg,#ffffffef,#f5faffbd);border:1px solid #cfe3ff;
+    box-shadow:0 2px 6px #17598c0a;transition:transform .16s,color .18s,background-color .18s}
+  #cm-content .bell svg{width:21px;height:21px;stroke-linejoin:round;stroke-linecap:round;fill:#dcecff}
+  #cm-content .festival-header .bell:active{transform:scale(.94)}
+  #cm-content .festival-header .bell[aria-expanded=true]{color:white;background:#165dd7;border-color:#165dd7}
+  #cm-content .bell[aria-expanded=true] svg{fill:#ffffff30}
+  .glass-nav i{position:absolute;background:#e43c48;color:white;border-radius:15px;font:600 12px/18px system-ui;min-width:18px;padding:0 4px;right:5%;top:1px}
+  #cm-content .bell i{position:absolute;right:-5px;top:-4px;min-width:19px;padding:0 5px;border-radius:14px;
+    background:#d62e4d;color:white;box-shadow:0 0 0 2px #f2f8ff;font:700 11px/19px system-ui;text-align:center}
+  #cm-content .inbox{
+    position:absolute;right:0;top:68px;width:min(344px,100%);box-sizing:border-box;max-height:calc(100dvh - 170px);
+    overflow:auto;overscroll-behavior:contain;padding:4px 16px 0;border-radius:22px;
+    background:#ffffffef;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+    border:1px solid #d5e5f8;box-shadow:0 5px 12px #103c7510,0 18px 44px -12px #103c7538;
+    transform-origin:95% 0}
+  #cm-content .inbox .pcs-row{display:flex;align-items:center;justify-content:space-between;margin:0;min-height:52px}
+  #cm-content .inbox h2{font-size:17px;letter-spacing:.03em;margin:0}
+  #cm-content .inbox .pcs-row button{border:none;background:transparent;box-shadow:none;font-size:13px;color:#195bc2;padding:0 8px;margin-right:-8px;min-height:44px}
+  #cm-content .inbox>button{display:block;text-align:left;width:100%;min-height:52px;border:none;border-top:1px solid #dfebf8;
+    border-radius:0;background:transparent;box-shadow:none;padding:10px 0;font-size:15px;font-weight:550;overflow-wrap:anywhere}
+  #cm-content .inbox>button:active{color:#135acd;background:#eef6ff}
+  #cm-content .inbox>p{margin:0 -16px;padding:12px 16px;background:#eff6fe;color:#46617f;font-size:12px;overflow-wrap:anywhere}
+  @media(prefers-reduced-motion:no-preference){
+    #cm-content .inbox{animation:inbox-open .18s ease-out}
+    @keyframes inbox-open{from{opacity:0;transform:translateY(-5px) scale(.98)}}
+  }
+  @media(prefers-reduced-motion:reduce){#cm-content .festival-header .bell{transition:none}}
   #cm-content .glass-nav{
     --rim:5px;--tabs:5;--offset:0%;
     position:fixed;z-index:15;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
@@ -118,18 +145,39 @@
   .cm-shell .lux-dock .lux-trigger,.cm-shell .lux-dock .lux-trigger:hover:not(:disabled){width:auto;min-height:44px;height:44px;
     padding:0 13px;background:#ffffffb0;color:#091d43;border:1px solid #cfe3ff;border-radius:40px;opacity:1;visibility:visible;pointer-events:auto;
     display:flex;gap:6px;justify-content:center;box-shadow:0 2px 6px #17598c0a;font-weight:650}
-  .lux-dock .lux-trigger img,.lux-dock .lux-header-mark img{display:none}
-  .lux-dock .lux-trigger:before,.lux-header-mark:before{content:"✦";font-size:25px;line-height:1;background:linear-gradient(40deg,#09c2ff,#3158ff,#c589ff);background-clip:text;color:transparent}
+  .lux-dock .lux-monogram{display:block;flex:none;width:23px;height:23px}
   .cm-shell .lux-dock.lux-motion .lux-panel{position:fixed;inset:clamp(16px,9vh,78px) auto auto 50%;translate:-50% 0;transform-origin:50% top;
-    width:min(94vw,max(455px,var(--lux-width)));max-height:min(76dvh,calc(var(--lux-viewport,100vh) - 94px));border-radius:26px;
-    padding:14px 20px 18px;background:linear-gradient(125deg,#f6fbfff2,#f2f5ffda);border:1px solid #c5ddff;box-shadow:0 12px 44px #18337923,inset 0 1px white;
+    width:min(94vw,max(455px,var(--lux-width)));max-height:min(76dvh,calc(var(--lux-viewport,100vh) - 94px));border-radius:24px;
+    padding:6px;gap:4px;border:1px solid #ffffffed;
+    background:linear-gradient(115deg,#fffffffa,#f3f9ffed 65%,#e5f1ffe8);
+    box-shadow:0 0 0 1px #356cbb20,0 3px 8px #163c7710,0 16px 36px -10px #123d813d;
     backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%)}
   .cm-shell .lux-dock.lux-motion[data-open=false] .lux-panel{transform:translateY(-110%) scale(.97)}
-  .lux-panel header{cursor:grab;touch-action:none;user-select:none}
-  .lux-welcome{display:grid;gap:8px}
-  .lux-welcome strong{text-align:center;font-size:19px;margin:5px 0}
-  .cm-shell .lux-motion .lux-panel .lux-welcome button{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#ffffff9c;border:1px solid white;box-shadow:0 2px 5px #1637680d;color:#112954;font-size:15px;border-radius:13px}
-  .cm-shell .lux-motion .lux-panel button.lux-send{background:var(--blue);border-radius:100%;color:white}
+  .cm-shell .lux-dock.lux-motion .lux-panel:has(.lux-answers:empty){
+    width:min(calc(100vw - 32px),480px);border-radius:22px}
+  .cm-shell .lux-dock.lux-motion .lux-panel:focus-within{
+    box-shadow:0 0 0 1px #5599ed59,0 4px 10px #1655a512,0 18px 40px -12px #174c9f52}
+  .cm-shell .lux-motion .lux-panel form.lux-composer{
+    margin:0;padding:0 0 0 13px;min-height:44px;background:transparent;border:0;box-shadow:none}
+  .cm-shell .lux-motion .lux-panel .lux-composer input{
+    padding:0;min-height:44px;font-size:16px;letter-spacing:.02em;box-shadow:none;color:var(--ink);caret-color:#0968ee}
+  .cm-shell .lux-motion .lux-panel .lux-composer input::placeholder{color:#59708f;font-weight:400}
+  .cm-shell .lux-motion .lux-panel .lux-answers:not(:empty){margin:8px 8px 0;padding:4px 6px 10px;border-bottom:1px solid var(--line)}
+  .cm-shell .lux-motion .lux-panel form.lux-composer button.lux-send{
+    isolation:isolate;position:relative;border-radius:16px;background:#dceafe;color:#fff;
+    box-shadow:0 3px 8px #0a59de35;transition:color .18s,box-shadow .18s,transform .16s}
+  .cm-shell .lux-motion .lux-panel .lux-send::before{
+    content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+    background:linear-gradient(150deg,#278bff,#1054db 78%);box-shadow:inset 0 1px 1px #ffffff59;transition:opacity .18s}
+  .cm-shell .lux-motion .lux-panel form.lux-composer button.lux-send:disabled{opacity:1;color:#456b9e;box-shadow:none}
+  .cm-shell .lux-motion .lux-panel .lux-send:disabled::before{opacity:0}
+  .cm-shell .lux-motion .lux-panel .lux-send svg{width:22px;height:22px;stroke-width:2.2;transition:transform .2s}
+  .cm-shell .lux-motion .lux-panel .lux-send:enabled:hover svg{transform:translateY(-2px)}
+  .cm-shell .lux-motion .lux-panel .lux-send:enabled:active{transform:scale(.93)}
+  @media(prefers-reduced-motion:reduce){
+    .cm-shell .lux-motion .lux-panel form.lux-composer button.lux-send,
+    .cm-shell .lux-motion .lux-panel .lux-send::before,
+    .cm-shell .lux-motion .lux-panel .lux-send svg{transition:none;transform:none!important}}
   .cm-shell .lux-motion .lux-screen-aura{box-shadow:none;opacity:0;transition:opacity .4s}
   .cm-shell .lux-motion .lux-screen-aura:before{display:none}
   .cm-shell .lux-motion[data-open=true] .lux-screen-aura{opacity:1;box-shadow:inset 0 3px 16px #739cff54,inset 5px -3px 12px #54deff40,inset -6px -1px 15px #aa69ff4d;animation:edge-breathe 5s ease-in-out infinite alternate}
@@ -139,12 +187,12 @@
   [data-calm] .lux-screen-aura{display:none}
   @media(prefers-reduced-motion:reduce){.cm-shell .lux-motion *{animation:none!important;transition:none!important}}
   @media(max-width:680px){
-    .festival-header{padding-right:152px;gap:0;margin-bottom:6px}
+    .festival-header{padding-right:174px;gap:0;margin-bottom:6px}
     .festival-header .cm-picker>summary{font-size:17px}
     .festival-stage{position:absolute;top:57px;font-size:11px!important;border:none!important;padding:0!important}
     #cm-content .glass-nav{--rim:4px;width:calc(100% - 18px);bottom:calc(8px + env(safe-area-inset-bottom))}
     #cm-content .glass-nav button{font-size:11px;padding:7px 0}
-    .cm-shell .lux-dock.lux-motion{right:56px}
+    .cm-shell .lux-dock.lux-motion{right:max(68px,calc(3vw + 52px))}
     .cm-shell .lux-dock .lux-trigger{font-size:14px;padding:0 9px}
     .preferences{grid-template-columns:1fr;gap:12px}
     #cm-content button.gate-row{gap:10px}
@@ -167,7 +215,6 @@
   }
   [data-home] #cm-content .festival-header{margin:0;min-height:72px}
   [data-home] #cm-content .cm-picker>summary{font-size:clamp(21px,3vw,27px)}
-  [data-home] #cm-content .bell{top:15px}
   [data-home] .lux-dock.lux-motion .lux-trigger{background:transparent;border:0;box-shadow:none}
   [data-home] #cm-content .home-stage,
   #cm-content .festival-home button{
@@ -211,7 +258,7 @@
     .home-count{padding-left:6px}
     .home-count strong{font-size:21px}
     #cm-content .festival-home .home-overview{padding:12px}
-    [data-home] #cm-content .festival-header{padding-right:139px}
+    [data-home] #cm-content .festival-header{padding-right:174px}
   }
   @media(min-width:820px){
     .festival-home{grid-template-columns:1fr 1fr;gap:20px}
@@ -222,22 +269,26 @@
     .home-overview strong{font-size:48px}
   }
 }
+@media screen{
+  #cm-content .event-remove{margin:16px 0;overflow-wrap:anywhere}
+  #cm-content .event-remove button{color:#b31c33;background:#fff6f6;border:1px solid #f3cbd0}
+  #cm-content .event-trash{margin-top:16px;border-block:1px solid var(--line);overflow-wrap:anywhere}
+  #cm-content .event-trash summary{padding:14px 0;cursor:pointer;font-weight:600}
+  #cm-content .event-trash .pcs-row{padding:10px 0;border-top:1px solid var(--line)}
+  #cm-content .event-trash .pcs-row>div{flex:1;min-width:140px}
+}
 
 @media screen {
-  .lux-panel .lux-panel-brand {min-width:0;flex:1}
-  .cm-shell .lux-panel .lx-model {min-width:0;width:min(182px,100%);border:0;background:transparent;
-    font:inherit;font-weight:650;color:#213f91;cursor:pointer;touch-action:manipulation}
-  .lx-tabs,.lx-context {display:flex;align-items:center;gap:5px}
-  .lx-tabs {padding:3px;border-radius:14px;background:#eaf0fd}
-  .cm-shell .lux-panel .lx-tabs button,.cm-shell .lux-panel .lx-context button,.cm-shell .lux-panel .lx-log button {
+  .lx-controls,.lx-context{display:flex;align-items:center;gap:6px;padding-inline:10px}
+  .cm-shell .lux-panel .lx-controls button{min-height:38px;min-width:38px;padding:0;background:transparent;color:#375488;box-shadow:none;border:none;font-size:23px}
+  .cm-shell .lux-panel .lx-model{min-width:0;flex:1;color:#213f91;font-weight:650;background:transparent;border:0;font-size:15px;cursor:pointer}
+  .cm-shell .lux-panel .lx-context button,.cm-shell .lux-panel .lx-log button {
     color:#284b99;background:transparent;box-shadow:none;border:0;padding:7px 10px;
     font-size:14px;line-height:1.4;border-radius:11px;min-height:40px}
-  .cm-shell .lux-panel .lx-tabs button {flex:1;font-weight:600}
-  .cm-shell .lux-panel .lx-tabs button[aria-pressed=true] {background:#fff;box-shadow:0 2px 7px #21387914}
   .lx-context {font-size:14px;color:#324985;flex-wrap:wrap}
   .lx-context strong {flex:1;min-width:88px;overflow-wrap:anywhere}
   .lx-context strong:before {content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#675bee;box-shadow:0 0 0 4px #756cf41a}
-  .lx-privacy {font-size:13px;color:#41567b;line-height:1.55}
+  .lx-privacy {margin-inline:12px;font-size:13px;color:#41567b;line-height:1.55}
   .lx-privacy summary {cursor:pointer;padding:7px 0}
   .lx-privacy label {display:flex;align-items:center;gap:5px}
   .lux-panel .lx-privacy input[type=checkbox] {width:18px;height:18px;min-height:0}

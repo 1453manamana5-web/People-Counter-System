@@ -129,7 +129,7 @@ export function CloudChat({screen,evidence,operator,model,ready,focus,open,show,
     </div>
     <div ref={log} className="lux-answers lx-log" aria-live="polite">
       {!turns.length&&!pending&&<>
-        {include&&<p className="lx-summary">{summary.join("\n")}</p>}
+        {include&&(!available||selected)&&<p className="lx-summary">{summary.join("\n")}</p>}
         {available&&<button className="lx-suggest" onClick={()=>{setDraft(include?snapshot.suggestion:"どんな操作を案内できる？");prompt.current?.focus();}}>
           {include?snapshot.suggestion:"どんな操作を案内できる？"}</button>}
         {!screen.create&&screen.hasEvent&&<button onClick={()=>visit(viewTarget)}>{destinations[viewTarget]}を開く ›</button>}
@@ -154,10 +154,10 @@ export function CloudChat({screen,evidence,operator,model,ready,focus,open,show,
     </details>
     {!available?<small role="status">{!online?"オフラインのためAIは停止中です。":!ready?"管理端末の権限を確認中です。":"クラウド未接続です。画面情報の確認と画面移動を使えます。"}</small>:
     <form className="lux-composer" onSubmit={e=>{e.preventDefault();void send();}}>
-      <input ref={prompt} aria-label="画面について質問" placeholder={include?"ここについて聞く":"質問を入力"} maxLength={500}
+      <input enterKeyHint="send" ref={prompt} aria-label="画面について質問" placeholder={include?"ここについて聞く":"質問を入力"} maxLength={500}
         readOnly={!!pending} autoComplete="off" value={draft} onChange={e=>setDraft(e.target.value)}/>
       {pending?<button type="button" onClick={()=>active.current?.abort()}>中止</button>:
-        <button className="lux-send" type="submit" disabled={!draft.trim()} aria-label="クラウドに送信">↑</button>}
+        <button className="lux-send" type="submit" disabled={!draft.trim()} aria-label="クラウドに送信"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>}
     </form>}
   </>;
 }

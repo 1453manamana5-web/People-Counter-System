@@ -1,7 +1,7 @@
 import {LiveView} from "./LiveView";
 import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterManagerEnrollment";
 import {Home,Summary,Preferences,Activity,MemberList,stationState} from "./Workspace";
-import {publishCounterEnrollment} from "./counterEvents";
+import {publishCounterEnrollment,changeEventTrash,watchSeriesChanges,type ArchivedSeries} from "./counterEvents";
 import {Trend} from "./Trend";
 import {previousOperation} from "./luxnora/adapt";
 import type {Plan} from "./luxnora/language";
@@ -248,10 +248,14 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     void bounded(listCounterSeries()).then(next=>{
       if (!current) return;
       setCatalog(next);
-      setEventId(prior=>prior || [...next.days].sort((a,b)=>b.date.localeCompare(a.date))[0]?.id || "");
+      setEventId(prior=>prior&&!next.trash?.some(row=>prior.startsWith(row.id+"_"))?prior:[...next.days].sort((a,b)=>b.date.localeCompare(a.date))[0]?.id || "");
     }).catch(()=>{if(current)setCatalogError("人数カウントのイベント一覧を取得できませんでした。");});
     return ()=>{current=false;};
   },[authReady,revision,manager.uid]);
+
+  useEffect(()=>{
+    if(authReady)return watchSeriesChanges(()=>setRevision(n=>n+1));
+  },[authReady,manager.uid]);
 
   const nativeDay = !!catalog?.days.some(item=>item.id===eventId);
   useEffect(()=>{
@@ -492,6 +496,34 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       return false;
     } finally {creating.current=false;setCreateBusy(false);}
   }
+  async function moveEvent(item:ArchivedSeries,restore:boolean){
+    if(!authReady||submitting.current||!navigator.onLine)return;
+    const description="「"+item.name+"」"+String.fromCharCode(10)+item.venue+"　"+item.dates.join("、");
+    if(!window.confirm(description+(restore?
+      "\nイベントを復元しますか？ 受付の再開は「端末」から行えます。":
+      "\n全日程をゴミ箱に移しますか？ 受付の接続申請を停止し、記録は復元用に残します。")))return;
+    submitting.current=true;setWorking(true);setNotice("");
+    try{
+      await changeEventTrash(item,restore);
+      if(restore)choose(item.id+"_"+item.dates[0],"live");
+      else choose(catalog?.days.find(d=>d.eventId!==item.id)?.id??"","live");
+      setNotice(restore?"イベントを復元しました。":"ゴミ箱に移しました。イベント管理から復元できます。");
+      fetchEvents();
+    }catch(err){
+      setNotice(err instanceof Error&&!("code" in err)?err.message:"変更を確認できません。通信状況と権限を確認してください。");
+      fetchEvents();
+    }finally{submitting.current=false;setWorking(false);}
+  }
+  const eventDays=catalog?.days.filter(d=>d.eventId===series?.id)??[];
+  const blocked=eventDays.some(d=>!["prepare","finished"].includes(d.id===day?.id?day.stage:d.stage));
+  const trashPanel=!!catalog?.trash?.length&&<details className="event-trash">
+    <summary>ゴミ箱（{catalog.trash.length}件）</summary>
+    {catalog.trash.map(item=><div key={item.id} className="pcs-row">
+      <div><strong>{item.name}</strong><p className="cm-caption">{item.venue}　{item.dates.join("、")}</p></div>
+      <button disabled={!authReady||working} onClick={()=>void moveEvent(item,true)}>復元</button>
+    </div>)}
+  </details>;
+
   function shortcut(input:string):Promise<string>|undefined{
     const text=input.normalize("NFKC").replace(/[\s。!?]/g,"");
     const answer=(msg:string)=>Promise.resolve(msg);
@@ -595,7 +627,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         : page === "settings" ? <Preferences manager={manager} status={status} lock={lock} open={navigate}/>
         : page==="stations"&&deviceTab===1?<MemberList key={manager.role} manager={manager} enabled={authReady && !working}/>
         : page==="stations"&&deviceTab===2&&!eventId&&admin?<ManagerRequestList {...managerInbox} enabled={authReady}/>
-        : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>新規イベントを作成</button></>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
+        : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>新規イベントを作成</button>{page==="event"&&trashPanel}</>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
         : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();fetchEvents();}}>再確認</button></p>
         : <>
           {mode === "test" && !home && <p className="cm-test">試験運用　ここで表示・修正した内容は本番集計に含まれません。</p>}
@@ -631,7 +663,12 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {page==="records"&&admin&&<CounterRestorePanel key={scope} scope={eventId} mode={mode} name={eventName}
             config={config} rows={operations??[]} enabled={ready&&!working}/>}
           {page==="event"&&<section className="cm-section"><div className="pcs-row"><h2>イベント管理</h2><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>＋ 新規作成</button></div>
-            {catalog?.days.map(d=><button className="plain" key={d.id} aria-current={d.id===eventId?"true":undefined} onClick={()=>choose(d.id,"live")}>{catalog.series.find(row=>row.id===d.eventId)?.name}　{d.date}　{d.start}–{d.end}　{stageLabels[d.id===eventId&&day?day.stage:d.stage]}</button>)}</section>}
+            {catalog?.days.map(d=><button className="plain" key={d.id} aria-current={d.id===eventId?"true":undefined} onClick={()=>choose(d.id,"live")}>{catalog.series.find(row=>row.id===d.eventId)?.name}　{d.date}　{d.start}–{d.end}　{stageLabels[d.id===eventId&&day?day.stage:d.stage]}</button>)}
+            {series&&<div className="event-remove">
+              <button disabled={!authReady||working||blocked||!ready} onClick={()=>void moveEvent({...series,dates:eventDays.map(d=>d.date).sort()},false)}>このイベントを削除</button>
+              <p className="cm-caption">{blocked?"全日程が準備中または終了済みのときに削除できます。":"「"+series.name+"」の全日程が対象です。削除後はゴミ箱から復元できます。"}</p>
+            </div>}
+            {trashPanel}</section>}
           {page==="event"&&series&&day&&<CounterScheduleEditor key={day.id+"/"+series.name+"/"+series.venue+"/"+day.start+"/"+day.end}
             suggestion={luxProposal?.schedule} suggestionId={focusRequest?.stamp}
             series={series} day={day} enabled={ready&&!working&&activeDay?.id===eventId&&activeDay.verified}

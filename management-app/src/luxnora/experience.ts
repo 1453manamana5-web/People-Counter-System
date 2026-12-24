@@ -15,7 +15,6 @@ function preference<T extends string>(key:string,options:readonly T[],fallback:T
 export function useExperience(evidence:Evidence,processing:Processing,autoStage:number,target?:Target,preview?:PreviewState) {
   const dock=useRef<HTMLElement>(null);
   const [open,setOpen]=useState(false);
-  const [size,setSize]=useState<number|null>(null);
   const [support,setSupport]=useState(()=>preference("pcs-counter-lux-support",["onRequest","smart","active"],"smart"));
   const [quality,setQuality]=useState(()=>preference("pcs-lxf-quality",qualitySettings,"auto"));
   const phase=preview?.phase??processing;
@@ -24,17 +23,7 @@ export function useExperience(evidence:Evidence,processing:Processing,autoStage:
   const rawAlert=visualAlert(evidence);
   const alert=support==="onRequest"&&rawAlert?.severity!=="critical"?null:rawAlert;
   const recovery=support==="onRequest"?[]:recoveryReports(evidence);
-  const lastAlert=useRef<typeof alert>(null);
-  const alertIdentity=alert&&[alert.severity,...alert.messages].sort().join("\n");
-  useEffect(()=>{
-    const previous=lastAlert.current;
-    lastAlert.current=alert;
-    if(!alert||alert.severity==="minor") return;
-    const newAlert=alert.severity!==previous?.severity||alert.messages.some(message=>!previous?.messages.includes(message));
-    if(newAlert&&alert.severity==="critical"){setOpen(true);setSize(size=>Math.max(2,size??autoStage));}
-  },[alertIdentity,autoStage]); // Report identity excludes repeated snapshots.
-
-  const stage=size??autoStage;
+  const stage=autoStage;
   const rendering=useRenderer(dock,open,preview?.quality??quality,[model,phase,stage,alert?.severity,target].join(":"));
   const [settledModel,setSettledModel]=useState<Model>("luxnora");
   const [reconstructed,setReconstructed]=useState(()=>!!preview&&
@@ -59,7 +48,7 @@ export function useExperience(evidence:Evidence,processing:Processing,autoStage:
     finishTransition();
   },[model,transition,activeTransition,open,rendering.reduced,rendering.hidden,rendering.quality,alert?.severity]);
 
-  return {dock,open,setOpen,stage,setSize,support,quality,phase,model,profile,availability,alert,recovery,rendering,channels,
+  return {dock,open,setOpen,stage,support,quality,phase,model,profile,availability,alert,recovery,rendering,channels,
     transition:activeTransition,finishTransition,
     changeSupport(value:typeof support) {
       setSupport(value);

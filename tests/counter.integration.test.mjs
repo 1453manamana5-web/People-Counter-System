@@ -233,3 +233,29 @@ test("two first managers race, hand over once, then the signed-out installation 
   assert.equal((await firestore.getDocFromServer(firestore.doc(fresh.db,"counterManagers",fresh.uid))).get("role"),"subAdmin");
  } finally {await env.cleanup();}
 });
+
+test("event trash removes all enrollment days, blocks stale operations and restores the same event", {timeout:45000}, async()=>{
+ const env=await initializeTestEnvironment({projectId:"demo-people-counter",firestore:{rules:readFileSync("firestore.rules","utf8")}});
+ try {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async ctx=>firestore.setDoc(firestore.doc(ctx.firestore(),"counterManagers","owner"),{name:"Owner",role:"admin",enabled:true}));
+  const api=managerModules(dbFor(env,"owner"),"owner").events;
+  const station=stationModule(dbFor(env,"door"),"door","123456");
+  const dates=["2027-11-13","2027-11-14"];
+  const first=await api.createCounterSeries({name:"文化祭",venue:"教室",days:dates.map(date=>({date,start:"09:00",end:"15:00"}))});
+  const before=await api.listCounterSeries(),item={...before.series[0],dates};
+  for(const d of before.days)await api.publishCounterEnrollment(d.id);
+  assert.equal((await station.listCounterEnrollmentDays()).length,2);
+  await assert.rejects(api.changeEventTrash({...item,name:"stale"},false));
+  await api.changeEventTrash(item,false);
+  const deleted=await api.listCounterSeries();
+  assert.deepEqual(deleted,{series:[],days:[],trash:[item]});
+  assert.deepEqual(await station.listCounterEnrollmentDays(),[]);
+  await assert.rejects(api.publishCounterEnrollment(first));
+  await assert.rejects(api.operateCounterDay(first,0,"trial",{empty:false,synced:false}),/削除/);
+  await api.changeEventTrash(deleted.trash[0],true);
+  assert.deepEqual(await api.listCounterSeries(),before);
+  await api.operateCounterDay(first,0,"trial",{empty:false,synced:false});
+  await assert.rejects(api.changeEventTrash(item,false),/準備中/);
+ } finally {await env.cleanup();}
+});

@@ -232,22 +232,14 @@ export function LuxnoraPanel({screen,shortcut,evidence,catalog=null,focus,cancel
       if(e.key==="Escape"&&!e.nativeEvent.isComposing){e.stopPropagation();changeOpen(false);}
     }}>
       {screen&&<div className="lx-controls">
-        <select className="lx-model" aria-label="Luxnoraのモデル" value={cloud?model:"controls"}
-          disabled={cloudBusy||working||!!queueState.waiting} onChange={e=>{
-            const value=e.target.value;
-            setCloud(value!=="controls");
-            if(value!=="controls")setModel(value as CloudModel);
-          }}>
-          <option value="auto">Luxnora Auto</option>
-          <option value="luxnora">Luxnora · Gemma 4</option>
-          <option value="apeir">Apeir · GPT-OSS</option>
-          <option value="controls">従来の操作</option>
-        </select>
+        <strong className="lx-title">{cloud?"Luxnora":"従来の操作"}</strong>
+        <button type="button" className="lx-switch" disabled={cloudBusy||working||!!queueState.waiting}
+          onClick={()=>setCloud(!cloud)}>{cloud?"従来の操作":"AIに戻る"}</button>
         <button type="button" aria-label="会話を閉じる" onClick={()=>changeOpen(false)}>×</button>
       </div>}
       {cloud&&screen?<>
         {focusMessage&&<small role="status">{focusMessage}</small>}
-        <CloudChat evidence={evidence} screen={screen} operator={operator} model={model} ready={!!view?.ready}
+        <CloudChat evidence={evidence} screen={screen} operator={operator} model={model} onModelChange={setModel} ready={!!view?.ready}
           focus={focus} show={setOpen} open={open} prompt={prompt} busy={setCloudBusy}/>
       </>:<>
       <div ref={replies} className="lux-answers" role="log" aria-label="会話">

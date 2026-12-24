@@ -8,7 +8,7 @@ import {describeScreen,destinations,items,safeTarget,timeAt,type Destination,typ
 export type CloudModel = "auto"|"luxnora"|"apeir";
 type Turn = {label:string;question:string;answer:string;target?:Destination;model:string};
 type Props = {
-  evidence:Evidence; screen:ScreenView; operator:string; model:CloudModel; ready:boolean;
+  evidence:Evidence; screen:ScreenView; operator:string; model:CloudModel; onModelChange:(next:CloudModel)=>void; ready:boolean;
   focus:(target:Target)=>void; show:(next:boolean)=>void; open:boolean;
   prompt:RefObject<HTMLInputElement|null>; busy:(value:boolean)=>void;
 };
@@ -19,7 +19,7 @@ const failures:Record<number,string>={
   502:"回答を読み取れませんでした。質問を短くして試してください。",
 };
 
-export function CloudChat({screen,evidence,operator,model,ready,focus,open,show,prompt,busy}:Props) {
+export function CloudChat({screen,evidence,operator,model,onModelChange,ready,focus,open,show,prompt,busy}:Props) {
   const [draft,setDraft]=useState("");
   const [turns,setTurns]=useState<Turn[]>([]);
   const [problem,setProblem]=useState("");
@@ -152,6 +152,13 @@ export function CloudChat({screen,evidence,operator,model,ready,focus,open,show,
       <p>質問と選択した情報をCloudflareに送ります。個人情報は書かないでください。映像や画面画像は送りません。</p>
       {!!turns.length&&<button disabled={!!pending} onClick={()=>setTurns([])}>会話を消去</button>}
     </details>
+    <div className="lx-models" role="group" aria-label="AIモデル">
+      {([["auto","Auto","自動選択"],["luxnora","Luxnora","Gemma 4"],["apeir","Apeir","GPT-OSS 120B"]] as const).map(([id,label,detail])=>
+        <button type="button" key={id} aria-pressed={model===id} disabled={!!pending}
+          onMouseDown={e=>e.preventDefault()} onClick={()=>onModelChange(id)}>
+          {label}<small>{detail}</small>
+        </button>)}
+    </div>
     {!available?<small role="status">{!online?"オフラインのためAIは停止中です。":!ready?"管理端末の権限を確認中です。":"クラウド未接続です。画面情報の確認と画面移動を使えます。"}</small>:
     <form className="lux-composer" onSubmit={e=>{e.preventDefault();void send();}}>
       <input enterKeyHint="send" ref={prompt} aria-label="画面について質問" placeholder={include?"ここについて聞く":"質問を入力"} maxLength={500}

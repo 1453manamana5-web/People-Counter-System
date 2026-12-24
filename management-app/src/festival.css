@@ -281,7 +281,20 @@
 @media screen {
   .lx-controls,.lx-context{display:flex;align-items:center;gap:6px;padding-inline:10px}
   .cm-shell .lux-panel .lx-controls button{min-height:38px;min-width:38px;padding:0;background:transparent;color:#375488;box-shadow:none;border:none;font-size:23px}
-  .cm-shell .lux-panel .lx-model{min-width:0;flex:1;color:#213f91;font-weight:650;background:transparent;border:0;font-size:15px;cursor:pointer}
+  .lx-title{flex:1;color:#112f64;font-size:16px}
+  .cm-shell .lux-panel .lx-controls .lx-switch{font-size:13px;padding:0 6px}
+  .cm-shell .lux-panel .lx-models{display:grid;grid-template-columns: .78fr 1fr 1.18fr;gap:2px;
+    flex:none;margin:2px 4px 5px;padding:3px;background:#deebfb;border-radius:17px}
+  .cm-shell .lux-panel .lx-models button{
+    display:grid;align-content:center;justify-items:center;gap:2px;min-width:0;padding:5px 0;
+    min-height:45px;font-size:14px;line-height:1.2;letter-spacing:0;font-weight:650;
+    background:transparent;border:0;border-radius:14px;box-shadow:none;color:#405778}
+  .cm-shell .lux-panel .lx-models button small{font-size:10px;font-weight:500;color:inherit;white-space:nowrap}
+  .cm-shell .lux-panel .lx-models button[aria-pressed=true]{background:white;color:#124fc3;box-shadow:0 1px 5px #1f437624}
+  .cm-shell .lux-panel .lx-models button:focus-visible{outline:2px solid #1a64db;outline-offset:-2px}
+  @media(prefers-reduced-motion:no-preference){
+    .cm-shell .lux-panel .lx-models button{transition:background-color .16s,color .16s,box-shadow .16s}
+  }
   .cm-shell .lux-panel .lx-context button,.cm-shell .lux-panel .lx-log button {
     color:#284b99;background:transparent;box-shadow:none;border:0;padding:7px 10px;
     font-size:14px;line-height:1.4;border-radius:11px;min-height:40px}

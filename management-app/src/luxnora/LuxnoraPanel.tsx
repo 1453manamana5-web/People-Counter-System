@@ -249,7 +249,11 @@ export function LuxnoraPanel({shortcut,evidence,catalog=null,focus,cancel,operat
     </section>
     <button ref={trigger} className="lux-trigger" aria-label={alert?visualProfile.name+"・"+severityLabel[alert.severity]:visualProfile.name} aria-expanded={open}  aria-controls="lux-panel" onClick={()=>changeOpen(!open)}>
       {alert&&<span className="lux-trigger-alert" aria-hidden="true">!</span>}
-      <img className="lux-mark" alt="" width="23" height="23" src={visualProfile.logo}/>Luxnora
+      <svg className="lux-monogram" aria-hidden="true" width="23" height="23" viewBox="0 0 24 24">
+        <path d="M6.5 4 4 15.5Q3 20 8 20H19" fill="none" stroke="#1853bf" strokeWidth="4" strokeLinecap="round"/>
+        <path d="M10.5 14.5Q15 14.5 17 10" fill="none" stroke="#309af4" strokeWidth="3.5" strokeLinecap="round"/>
+        <circle cx="18.5" cy="4.5" r="2.4" fill="#309af4"/>
+      </svg>Luxnora
     </button>
   </aside>;
 }

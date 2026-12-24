@@ -91,6 +91,7 @@ test("Origin, rate, authorization, token isolation and one inference per request
   t.mock.method(globalThis,"fetch",async()=>access("admin",enabled));
   const env={LIMIT:{limit:async()=>({success:!limited})},AI:{run:async(model,params)=>{
     calls++;assert.equal(model,"@cf/google/gemma-4-26b-a4b-it");
+    assert.deepEqual(params.chat_template_kwargs,{enable_thinking:false});
     assert.ok(!JSON.stringify(params).includes(auth));return {response:"確認 [[stations]]"};
   }}};
   assert.equal((await worker.fetch(request("https://example.com"),env)).status,403);

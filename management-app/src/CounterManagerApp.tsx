@@ -9,7 +9,7 @@ import {LuxnoraBoundary,LuxnoraPanel} from "./luxnora/LuxnoraPanel";
 import {canOpenTarget,matchesProposal} from "./luxnora/application";
 import {diagnose,type Target} from "./luxnora/assistant";
 import {forecast,type Forecast} from "./luxnora/forecast";
-import {useCallback, useEffect, useMemo, useRef, useState, type FormEvent} from "react";
+import {useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as NavPointer, type ReactNode} from "react";
 import {bounded, counterEvents, authCode, permissionDenied, verifyManager, watchCounterAuth, watchManagerRole, type CounterEvent, type CounterManager} from "./counterAuth";
 
 import {
@@ -54,6 +54,55 @@ const pageIcons: Record<Page,string> = {
 type AuthState = {kind:"loading"|"ready"|"stale"|"denied"|"error"; manager?:CounterManager; message?:string; code?:string};
 type DataState = {config:CounterSnapshot<CounterConfig|null>; stations:CounterSnapshot<CounterStation[]>; operations:CounterSnapshot<CounterOperation[]>};
 const initialData = (): DataState => ({config:{data:null,source:"pending"},stations:{data:[],source:"pending"},operations:{data:[],source:"pending"}});
+
+// Track the pill independently of the committed page until the finger lifts.
+function GlassNav({children,local=false}:{children:ReactNode;local?:boolean}) {
+  const gesture=useRef<{id:number;start:number;buttons:HTMLButtonElement[];center:number;width:number;moving:boolean}|null>(null);
+  const blockClick=useRef(false);
+  function start(e:NavPointer<HTMLElement>){
+    if(!e.isPrimary||e.button!==0||gesture.current)return;
+    blockClick.current=false;
+    const button=(e.target as Element).closest("button");
+    if(!button)return;
+    const buttons=Array.from(e.currentTarget.querySelectorAll("button"));
+    const rect=buttons[0].getBoundingClientRect();
+    if(!rect.width)return;
+    button.setPointerCapture(e.pointerId);
+    gesture.current={id:e.pointerId,start:e.clientX,buttons,center:rect.left+rect.width/2,width:rect.width,moving:false};
+  }
+  function track(e:NavPointer<HTMLElement>){
+    const g=gesture.current;
+    if(!g||g.id!==e.pointerId||(!g.moving&&Math.abs(e.clientX-g.start)<5))return;
+    g.moving=true;
+    const pos=Math.max(0,Math.min(g.buttons.length-1,(e.clientX-g.center)/g.width));
+    const target=g.buttons[Math.round(pos)];
+    e.currentTarget.style.setProperty("--drag-x",pos*g.width+"px");
+    e.currentTarget.dataset.dragging="true";
+    if(!target.hasAttribute("data-preview")){
+      g.buttons.forEach(b=>b.toggleAttribute("data-preview",b===target));
+    }
+    return target;
+  }
+  function finish(e:NavPointer<HTMLElement>,commit:boolean){
+    const g=gesture.current;
+    if(!g||g.id!==e.pointerId)return;
+    const target=commit&&g.moving?track(e):undefined;
+    gesture.current=null;
+    if(!g.moving)return;
+    blockClick.current=true;
+    e.currentTarget.style.removeProperty("--drag-x");
+    delete e.currentTarget.dataset.dragging;
+    g.buttons.forEach(b=>b.removeAttribute("data-preview"));
+    if(target&&!target.hasAttribute("aria-current"))target.click();
+  }
+  return <nav className={local?"glass-nav cm-local-nav":"glass-nav"} aria-label={local?"管理メニュー":"管理画面の切り替え"}
+    onPointerDown={start} onPointerMove={track} onPointerUp={e=>finish(e,true)}
+    onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>finish(e,false)}
+    onClickCapture={e=>{
+      // A captured drag can generate a second click on its starting button.
+      if(blockClick.current&&e.detail>0){e.preventDefault();e.stopPropagation();blockClick.current=false;}
+    }}>{children}</nav>;
+}
 
 function useManager(locked: boolean) {
   const [state,setState] = useState<AuthState>({kind:"loading"});
@@ -510,13 +559,13 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             {problems.map(s=><button key={s.uid} onClick={()=>{setCreate(false);navigate("stations",s.role)}}>{s.name}　{stationState(s,now)} ›</button>)}
             <p>{status}　未同期 {pending}件</p></section>}
         </header>
-        <nav className="glass-nav" aria-label="管理画面の切り替え">
+        <GlassNav>
           {(Object.keys(pages) as Page[]).filter(id=>id!=="records").map(id=><button key={id} type="button" aria-current={id===(create?"event":page==="records"?"analysis":page)?"page":undefined}
             onClick={()=>{setCreate(false);navigate(id)}}>
             <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round"><path d={pageIcons[id]}/></svg>
             {pages[id]}{id==="stations"&&requests>0&&<i>{requests}</i>}
           </button>)}
-        </nav>
+        </GlassNav>
         {!create&&(page==="analysis"||page==="records"||page==="stations")&&<nav className="subtabs">{(page==="stations"?deviceTabs:dataTabs).map((t,i)=>
           <button key={t} aria-current={(page==="stations"?deviceTab:page==="records"?2:dataTab)===i?"page":undefined} onClick={()=>{
             setFocusRequest(null);setNotice("");if(page==="stations")setDeviceTab(i);
@@ -767,11 +816,11 @@ export function PublicCounter() {
       <span className="cm-workspace-brand"><span className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></span><span>人数カウント管理<small>交通研究部</small></span></span>
       <a href={station}>受付画面を開く →</a>
     </header>
-    <nav className="glass-nav cm-local-nav" aria-label="管理メニュー">
+    <GlassNav local>
       {(["home","records"] as const).map(id=><button key={id} aria-current={page===id?"page":undefined} onClick={()=>setPage(id)}>
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={pageIcons[id]}/></svg>
         {id==="home"?"集計":"通過記録"}</button>)}
-    </nav>
+    </GlassNav>
     <div className="cm-home-heading"><h1>{page==="home"?"現在の集計":"通過記録"}</h1></div>
     <p className="cm-caption">同じブラウザで開いた受付画面の記録を表示します。別端末とは同期しません。</p>
     {!data?<p role="alert">保存データを読み込めません。ブラウザの保存設定を確認してください。</p>:

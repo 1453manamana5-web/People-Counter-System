@@ -182,7 +182,6 @@ export function Preferences({manager,lock,status,open}:{manager:CounterManager;l
     <div className="preferences"><div><h2>この端末のみ</h2>
       <details className="plain"><summary>一般</summary>端末UID　<code>{manager.uid}</code></details>
       <details className="plain"><summary>外観</summary><label><input type="checkbox" checked={motion} onChange={e=>{setMotion(e.target.checked);document.body.toggleAttribute("data-calm",e.target.checked);localStorage.setItem("pcs-calm",String(e.target.checked))}}/> 光と動きを抑える</label></details>
-      <details className="plain"><summary>Luxnora・通知</summary><p>右上のLuxnoraから「支援設定」で通知の頻度を選べます。</p></details>
       <details className="plain"><summary>システム情報</summary>People Counter System · 交通研究部<p>日本標準時（JST）</p></details>
       <a className="plain" href="?local">端末内の記録を開く</a></div>
       <div><h2>運営・データ</h2>

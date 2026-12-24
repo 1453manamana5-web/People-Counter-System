@@ -118,17 +118,22 @@
   .cm-shell .lux-dock .lux-trigger,.cm-shell .lux-dock .lux-trigger:hover:not(:disabled){width:auto;min-height:44px;height:44px;
     padding:0 13px;background:#ffffffb0;color:#091d43;border:1px solid #cfe3ff;border-radius:40px;opacity:1;visibility:visible;pointer-events:auto;
     display:flex;gap:6px;justify-content:center;box-shadow:0 2px 6px #17598c0a;font-weight:650}
-  .lux-dock .lux-trigger img,.lux-dock .lux-header-mark img{display:none}
-  .lux-dock .lux-trigger:before,.lux-header-mark:before{content:"✦";font-size:25px;line-height:1;background:linear-gradient(40deg,#09c2ff,#3158ff,#c589ff);background-clip:text;color:transparent}
+  .lux-dock .lux-trigger img{display:none}
+  .lux-dock .lux-trigger:before{content:"✦";font-size:25px;line-height:1;background:linear-gradient(40deg,#09c2ff,#3158ff,#c589ff);background-clip:text;color:transparent}
   .cm-shell .lux-dock.lux-motion .lux-panel{position:fixed;inset:clamp(16px,9vh,78px) auto auto 50%;translate:-50% 0;transform-origin:50% top;
     width:min(94vw,max(455px,var(--lux-width)));max-height:min(76dvh,calc(var(--lux-viewport,100vh) - 94px));border-radius:26px;
     padding:14px 20px 18px;background:linear-gradient(125deg,#f6fbfff2,#f2f5ffda);border:1px solid #c5ddff;box-shadow:0 12px 44px #18337923,inset 0 1px white;
     backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%)}
   .cm-shell .lux-dock.lux-motion[data-open=false] .lux-panel{transform:translateY(-110%) scale(.97)}
-  .lux-panel header{cursor:grab;touch-action:none;user-select:none}
-  .lux-welcome{display:grid;gap:8px}
-  .lux-welcome strong{text-align:center;font-size:19px;margin:5px 0}
-  .cm-shell .lux-motion .lux-panel .lux-welcome button{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#ffffff9c;border:1px solid white;box-shadow:0 2px 5px #1637680d;color:#112954;font-size:15px;border-radius:13px}
+  .cm-shell .lux-dock.lux-motion .lux-panel{padding:6px;border-radius:28px;gap:4px}
+  .cm-shell .lux-dock.lux-motion .lux-panel:has(.lux-answers:empty){
+    width:min(92vw,480px);border-radius:40px;padding:4px}
+  .cm-shell .lux-motion .lux-panel form.lux-composer{
+    margin:0;padding:0 0 0 12px;min-height:44px;background:transparent;border:0;box-shadow:none}
+  .cm-shell .lux-motion .lux-panel .lux-composer input{
+    padding:0 4px;min-height:44px;font-size:16px;box-shadow:none;color:var(--ink)}
+  .cm-shell .lux-motion .lux-panel .lux-answers:not(:empty){margin:8px 8px 0;padding:4px 6px 10px;border-bottom:1px solid var(--line)}
+  .cm-shell .lux-motion .lux-panel .lux-composer .lux-send:disabled{opacity:.36}
   .cm-shell .lux-motion .lux-panel button.lux-send{background:var(--blue);border-radius:100%;color:white}
   .cm-shell .lux-motion .lux-screen-aura{box-shadow:none;opacity:0;transition:opacity .4s}
   .cm-shell .lux-motion .lux-screen-aura:before{display:none}

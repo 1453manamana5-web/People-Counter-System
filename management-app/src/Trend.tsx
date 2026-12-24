@@ -43,7 +43,7 @@ export function Trend({lines,from,to,title="滞在人数の推移"}:{lines:Line[
     const step=Math.max(1,Math.ceil((top-bottom)/4));
     const x=(at:number)=>4+92*(at-start)/(finish-start);
     const y=(v:number)=>90-80*(v-bottom)/(4*step);
-    return <div className="trend-plot" role="img" aria-label={title}>
+    return <div className="trend-plot" data-lux-start={start} data-lux-end={finish} role="img" aria-label={title}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id={key} x2="0" y2="1"><stop stopColor="#258aff" stopOpacity=".32"/><stop offset="1" stopColor="#258aff" stopOpacity=".02"/></linearGradient></defs>
         {[0,1,2,3,4].map(v=><path key={v} d={"M4 "+(90-v*20)+"H96"} stroke="#cfdff2" vectorEffect="non-scaling-stroke"/>)}

@@ -7,7 +7,7 @@ async function moduleAt(path) {
   const {outputFiles}=buildSync({entryPoints:[path],bundle:true,write:false,format:"esm",platform:"node"});
   return import("data:text/javascript;base64,"+Buffer.from(outputFiles[0].contents).toString("base64"));
 }
-const {describeScreen,safeTarget}=await moduleAt("management-app/src/luxnora/screen.ts");
+const {describeScreen,safeTarget,timeAt}=await moduleAt("management-app/src/luxnora/screen.ts");
 const {workerOrigin}=await moduleAt("shared/luxnoraEndpoint.ts");
 const t=Date.parse("2026-12-24T10:00:00+09:00"), hour=3600000;
 const evidence={
@@ -26,6 +26,15 @@ test("Only send aggregates, the selected JST hour and neighbours",()=>{
   assert.doesNotMatch(text,/08:00|private/);
   assert.match(text,/暫定/);assert.match(text,/試験/);assert.match(text,/運用不一致/);
   assert.match(text,/現在未確認/);
+});
+test("Trend cursor uses the rendered axis, including its padding, not a future measurement",()=>{
+  assert.equal(timeAt(t,t+hour,0),t);
+  assert.equal(timeAt(t,t+hour,.5),t+hour/2);
+  assert.equal(timeAt(t,t+hour,.96),t+hour);
+  assert.equal(timeAt(t,t,1),undefined);
+  const describe=at=>describeScreen(evidence,{...view,selected:{item:"graph",at}}).lines.join("\n");
+  assert.match(describe(t+5*60000),/09:50に0人 → 10:05に10人/);
+  assert.match(describe(t+2*hour),/予測区間/);
 });
 test("Station selection, tabs, missing readings, and editing boundaries",()=>{
   const station=describeScreen({...evidence,analysis:null},{...view,page:"stations",selected:{item:"out"}});

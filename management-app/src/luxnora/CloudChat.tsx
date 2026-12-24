@@ -1,9 +1,9 @@
-import {useEffect,useRef,useState,type RefObject} from "react";
+import {useEffect,useMemo,useRef,useState,type RefObject} from "react";
 import {createPortal} from "react-dom";
 import {luxnoraOrigin} from "../../../shared/luxnoraEndpoint";
 import {counterAuth} from "../../../counter-app/src/firebaseConfig";
 import type {Evidence,Target} from "./assistant";
-import {describeScreen,destinations,items,safeTarget,type Destination,type Pick,type ScreenView} from "./screen";
+import {describeScreen,destinations,items,safeTarget,timeAt,type Destination,type Pick,type ScreenView} from "./screen";
 
 export type CloudModel = "auto"|"luxnora"|"apeir";
 type Turn = {label:string;question:string;answer:string;target?:Destination;model:string};
@@ -32,7 +32,12 @@ export function CloudChat({screen,evidence,operator,model,ready,focus,open,show,
   const [include,setInclude]=useState(true);
   const [shareHistory,setShareHistory]=useState(true);
   const selected=choice??screen.selected;
-  const snapshot=describeScreen(evidence,{...screen,selected});
+  const snapshot=useMemo(()=>describeScreen(evidence,{...screen,selected}),[evidence,screen,selected]);
+  const summary=snapshot.lines.slice(1).filter((line,i)=>i<4||
+    line.startsWith("滞在人数　")||line.startsWith("予測区間")||
+    (line.startsWith("時間帯別")&&selected?.at!=null)||
+    (line.startsWith("入口　")&&selected?.item==="in")||
+    (line.startsWith("出口　")&&selected?.item==="out"));
   const available=!!luxnoraOrigin&&ready&&online;
   const history=shareHistory?turns.slice(-2).map(({question,answer,label})=>({question,answer:answer.slice(0,700),label})):[];
   const screenText=include?snapshot.lines.join("\n"):"画面共有なし。現在の画面は不明。";
@@ -64,8 +69,12 @@ export function CloudChat({screen,evidence,operator,model,ready,focus,open,show,
       const el=e.target.closest<HTMLElement>(selector);
       const key=el?.dataset.luxAsk??el?.dataset.luxFocus;
       if(!el||!key||!Object.hasOwn(items,key))return;
-      const at=Number(el.dataset.luxAt);
-      choose({item:key as Pick["item"],at:Number.isFinite(at)?at:undefined});
+      const plot=e.target.closest<HTMLElement>("[data-lux-start]");
+      const bounds=plot?.getBoundingClientRect();
+      const at=plot&&bounds&&bounds.width&&e.detail>0 ?
+        timeAt(Number(plot.dataset.luxStart),Number(plot.dataset.luxEnd),(e.clientX-bounds.left)/bounds.width)
+        :Number(el.dataset.luxAt);
+      choose({item:key as Pick["item"],at:at!=null&&Number.isFinite(at)?at:undefined,hourly:el.dataset.luxAt!=null});
       el.classList.add("lux-highlight");
       window.setTimeout(()=>el.classList.remove("lux-highlight"),2400);
       done();
@@ -76,7 +85,7 @@ export function CloudChat({screen,evidence,operator,model,ready,focus,open,show,
 
   async function send(){
     const question=draft.trim();
-    if(!question||!available||active.current)return;
+    if(!question||!available||active.current||picking)return;
     if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
       setProblem("メールアドレスや識別子らしき文字列を取り除いてください。");return;
     }
@@ -116,11 +125,11 @@ export function CloudChat({screen,evidence,operator,model,ready,focus,open,show,
       {choice&&<button onClick={()=>choose(undefined)}>解除</button>}
       {include&&!screen.create&&screen.hasEvent&&["home","analysis","stations","event","records"].includes(screen.page)&&
         !(screen.page==="stations"&&screen.tab!==0)&&!(screen.page==="analysis"&&screen.tab===3)&&
-        <button disabled={!!pending} onClick={()=>{setPicking(true);show(false);}}>画面から選ぶ</button>}
+        <button disabled={!!pending} onClick={()=>{setProblem("");setPicking(true);show(false);}}>画面から選ぶ</button>}
     </div>
     <div ref={log} className="lux-answers lx-log" aria-live="polite">
       {!turns.length&&!pending&&<>
-        {include&&<p className="lx-summary">{snapshot.lines.slice(1,5).join("\n")}</p>}
+        {include&&<p className="lx-summary">{summary.join("\n")}</p>}
         {available&&<button className="lx-suggest" onClick={()=>{setDraft(include?snapshot.suggestion:"どんな操作を案内できる？");prompt.current?.focus();}}>
           {include?snapshot.suggestion:"どんな操作を案内できる？"}</button>}
         {!screen.create&&screen.hasEvent&&<button onClick={()=>visit(viewTarget)}>{destinations[viewTarget]}を開く ›</button>}

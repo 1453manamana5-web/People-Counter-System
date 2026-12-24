@@ -14,13 +14,27 @@ export const items = {
   mean:"平均滞在人数", in:"入口端末", out:"出口端末", graph:"滞在人数の推移",
   records:"通過記録", event:"開催状況", stations:"受付端末", settings:"設定", compare:"比較",
 } as const;
-export type Pick = {item:keyof typeof items; at?:number};
+export type Pick = {item:keyof typeof items; at?:number; hourly?:boolean};
 export type ScreenView = {
   page:ViewState["page"]; create:boolean; tab:number; selected?:Pick;
   direction?:"in"|"out"|"all"; requests:number; invalid:number; hasEvent:boolean;
 };
 const clock = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 const hour = 3600000;
+// Trend.tsx draws the time axis between 4% and 96% of the plot width.
+export function timeAt(start:number,end:number,fraction:number) {
+  if(![start,end,fraction].every(Number.isFinite)||end<=start)return undefined;
+  const relative=Math.max(0,Math.min(1,(fraction-.04)/.92));
+  return Math.round(start+(end-start)*relative);
+}
+function valueAt(rows:{at:number;occupancy:number}[],at:number){
+  let lo=0,hi=rows.length;
+  while(lo<hi){
+    const mid=Math.floor((lo+hi)/2);
+    if(rows[mid].at<=at)lo=mid+1;else hi=mid;
+  }
+  return lo===0?0:rows[lo-1].occupancy;
+}
 const flags:Record<string,string> = {none:"なし",paused:"停止指示",network:"通信",camera:"カメラ",storage:"保存",setup:"設置",recalibrate:"再調整"};
 const on = (v?:boolean) => v==null?"不明":v?"稼働":"停止";
 const titles = {home:"ホーム",records:"通過記録",settings:"設定",event:"イベント管理",
@@ -36,7 +50,7 @@ export function screenTitle(v:ScreenView) {
 export function describeScreen(e:Evidence,v:ScreenView) {
   const title=screenTitle(v), a=e.analysis, pick=v.selected;
   const selectedTime=pick?.at!=null && Number.isFinite(pick.at) ? pick.at : undefined;
-  const selected=pick ? items[pick.item]+(selectedTime==null?"":"・"+clock.format(selectedTime)) : "";
+  const selected=pick ? items[pick.item]+(selectedTime==null?"":"・"+(pick.hourly?clock.format(selectedTime).slice(0,2)+"時台":clock.format(selectedTime))) : "";
   const label=title+(selected?" › "+selected:"");
   const lines=["画面　"+label,"集計　"+(e.mode==="test"?"試験":"本番")+"　"+clock.format(e.now)+" JST"];
   if(v.create) lines.push("作成フォームを編集中。入力内容は共有されていません。");
@@ -58,6 +72,14 @@ export function describeScreen(e:Evidence,v:ScreenView) {
         const start=e.config?.opened,end=e.config?.closed??e.now;
         if(start!=null&&end>start&&a.area!=null) lines.push("平均滞在人数 "+Math.round(a.area/(end-start))+"人");
         if(v.page==="analysis"||v.page==="home") {
+          if(selectedTime!=null&&!pick?.hourly&&start!=null) {
+            if(selectedTime>end) lines.push("予測区間を選択。選択時刻の実測値はまだありません。");
+            else if(selectedTime>=start) {
+              const prior=Math.max(start,selectedTime-15*60000);
+              const before=valueAt(a.timeline,prior),after=valueAt(a.timeline,selectedTime);
+              lines.push("滞在人数　"+clock.format(prior)+"に"+before+"人 → "+clock.format(selectedTime)+"に"+after+"人（差 "+(after-before)+"人）");
+            }
+          }
           const slot=selectedTime==null?null:Math.floor(selectedTime/hour)*hour;
           const rows=slot==null?a.hours.slice(-12):a.hours.filter(row=>Math.abs(row.at-slot)<=hour);
           if(rows.length) lines.push("時間帯別（入場 / 退場、各時台の記録分）　"+rows.map(r=>

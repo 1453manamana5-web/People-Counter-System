@@ -172,6 +172,24 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
   }
   const viewTarget=selected?.item==="in"||selected?.item==="out"?selected.item:
     screen.page==="home"?"stations":screen.page==="analysis"?"records":"occupancy";
+  const modelPicker=<div role="group" aria-label="AIモデル" style={{display:"flex",alignItems:"center",flexShrink:0,gap:0}}>
+    <label style={{position:"relative",display:"flex",alignItems:"center",margin:0}}>
+      <select aria-label="AIモデルを選択" title={{auto:"自動選択",luxnora:"Gemma 4",apeir:"GPT-OSS 120B"}[model]} value={model} disabled={!!pending}
+        onChange={e=>onModelChange(e.currentTarget.value as CloudModel)}
+        style={{appearance:"none",WebkitAppearance:"none",width:"auto",height:44,padding:"0 22px 0 6px",border:0,
+          background:"transparent",color:"inherit",fontSize:16,fontWeight:600,cursor:"pointer"}}>
+        <option value="auto">Auto</option>
+        <option value="luxnora">Luxnora</option>
+        <option value="apeir">Apeir</option>
+      </select>
+      <svg aria-hidden="true" style={{position:"absolute",right:4,pointerEvents:"none"}} width="14" height="14" viewBox="0 0 16 16">
+        <path d="M3 6l5 5 5-5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round"/>
+      </svg>
+    </label>
+    <button type="button" aria-label="画面選択・送信設定・従来の操作" aria-expanded={toolsOpen}
+      disabled={!!pending} onMouseDown={e=>e.preventDefault()} onClick={toggleTools}
+      style={{width:44,height:44,padding:0,background:toolsOpen?"#787aff33":"transparent",color:"inherit",fontSize:20}}>⋯</button>
+  </div>;
   function visit(target:Destination){focus(target);show(false);}
   return <>
     {picking&&createPortal(<div className="lx-hint" role="status">青紫の枠から選択
@@ -238,19 +256,11 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
       {shareHistory&&last&&<p>直前に指示を送った側を端末内で最大5分間参照します。</p>}
       {(!!turns.length||!!last||!!waiting)&&<button disabled={!!pending} onClick={()=>{setTurns([]);remember(undefined);askSide(undefined);}}>会話を消去</button>}
     </details>}
-    <div className="lx-models" data-selected={model} role="group" aria-label="AIモデル">
-      {([["auto","Auto","自動選択"],["luxnora","Luxnora","Gemma 4"],["apeir","Apeir","GPT-OSS 120B"]] as const).map(([id,label,detail])=>
-        <button type="button" key={id} aria-pressed={model===id} disabled={!!pending}
-          title={model===id?"画面選択・送信設定・従来の操作":detail}
-          aria-expanded={model===id?toolsOpen:undefined}
-          aria-label={label+" · "+detail+(model===id?" · メニュー":"")}
-          onMouseDown={e=>e.preventDefault()} onClick={()=>model===id?toggleTools():onModelChange(id)}>
-          {label}
-        </button>)}
-    </div>
+    {!available&&modelPicker}
     {!available?<small role="status">{!online?"オフラインのためAIは停止中です。":!ready?"管理端末の権限を確認中です。":"クラウド未接続です。画面情報の確認と画面移動を使えます。"}</small>:
-    <form className="lux-composer" onSubmit={e=>{e.preventDefault();void send();}}>
-      <input enterKeyHint="send" ref={prompt} aria-label="質問や操作を入力" placeholder={waiting&&shareHistory?"対象を入力":"質問や操作を入力"} maxLength={500}
+    <form className="lux-composer" style={{display:"flex",alignItems:"center",gap:4,flexWrap:"nowrap"}} onSubmit={e=>{e.preventDefault();void send();}}>
+      {modelPicker}
+      <input style={{flex:"1 1 auto",minWidth:0,width:0}} enterKeyHint="send" ref={prompt} aria-label="質問や操作を入力" placeholder={waiting&&shareHistory?"対象を入力":"質問や操作を入力"} maxLength={500}
         readOnly={!!pending} autoComplete="off" value={draft} onChange={e=>setDraft(e.target.value)}/>
       {pending?<button type="button" onClick={()=>active.current?.abort()}>中止</button>:
         <button className="lux-send" type="submit" disabled={!draft.trim()} aria-label="クラウドに送信"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>}

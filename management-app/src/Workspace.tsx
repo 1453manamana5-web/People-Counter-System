@@ -1,5 +1,6 @@
 import {useEffect,useState,useId} from "react";
-import {collection,getDocsFromServer,onSnapshot,orderBy,query,limit} from "firebase/firestore";
+import {collection,getDocsFromServer,onSnapshot,orderBy,query,where,limit} from "firebase/firestore";
+import {activeManagers,managerAccounts} from "./managerAccounts";
 import {transferManager} from "./counterManagerRequests";
 import {getFirebaseDb,signOutTransferredManager} from "../../counter-app/src/managerFirebaseClient";
 import type {CounterManager} from "./counterAuth";
@@ -114,25 +115,38 @@ export function Summary({evidence,go}:{evidence:Evidence;go:(page:"event")=>void
       {!!r.issues.length&&<details><summary>確認が必要な記録 {r.issues.length}件</summary>{[...new Set(r.issues.map(p=>p.code))].map(c=><p key={c}>{c}</p>)}</details>}</>}
   </>;
 }
+function useManagerDirectory(manager:CounterManager,all:boolean){
+  const scope=manager.role==="admin"?(all?"*":manager.accountId):undefined;
+  const [data,setData]=useState<{scope:string;rows:CounterManager[];current:boolean;failed?:boolean}>();
+  useEffect(()=>{
+    if(!scope)return;
+    const grants=collection(getFirebaseDb(),"counterManagers");
+    const source=scope==="*"?grants:query(grants,where("accountId","==",scope));
+    return onSnapshot(source,{includeMetadataChanges:true},list=>{
+      if(list.metadata.fromCache||list.metadata.hasPendingWrites){
+        setData(last=>last&&{...last,current:false});
+        return;
+      }
+      setData({scope,rows:activeManagers(list.docs),current:true});
+    },()=>setData({scope,rows:[],current:false,failed:true}));
+  },[scope,manager.uid]);
+  const result=scope&&data?.scope===scope?data:undefined;
+  const rows=result&&!result.failed?result.rows:[manager];
+  const accounts=managerAccounts(rows);
+  const own=accounts.find(a=>a.devices.some(d=>d.uid===manager.uid));
+  return {accounts,own,rows,current:!!result?.current,failed:result?.failed};
+}
+
 export function MemberList({manager,enabled}:{manager:CounterManager;enabled:boolean}){
-  const [rows,setRows]=useState<CounterManager[]>([manager]);
+  const {accounts,own,rows,current,failed}=useManagerDirectory(manager,true);
   const [error,setError]=useState("");
   const [busy,setBusy]=useState("");
-  const [current,setCurrent]=useState(false);
   const admin=manager.role==="admin";
-  useEffect(()=>{
-    if(!admin)return;
-    return onSnapshot(collection(getFirebaseDb(),"counterManagers"),{includeMetadataChanges:true},list=>{
-      if(list.metadata.fromCache||list.metadata.hasPendingWrites){setCurrent(false);return;}
-      setRows(list.docs.filter(s=>s.get("enabled")===true&&["admin","subAdmin"].includes(s.get("role")))
-        .map(s=>({uid:s.id,terminalId:s.id,name:String(s.get("name")??"管理端末"),role:s.get("role")})));
-      setCurrent(true);
-    },()=>{setError("一覧を取得できません。管理端末を開き直してください。");setCurrent(false);});
-  },[manager.uid,admin]);
+  const handoverNote=(own?.devices.length??0)>1?"同じアカウントのほかの端末には管理者権限が残ります。":"";
 
   async function handOver(person:CounterManager){
     if(!admin||busy||!enabled||!current||!navigator.onLine||person.uid===manager.uid||person.role!=="subAdmin")return;
-    if(!window.confirm("「"+person.name+"」（UID末尾 "+person.uid.slice(-6)+"）に管理者権限を渡しますか？\n\nこの端末はログアウトし、接続申請画面に戻ります。再度使うには新しい管理者の承認が必要です。"))return;
+    if(!window.confirm("「"+person.name+"」（UID末尾 "+person.uid.slice(-6)+"）に管理者権限を渡しますか？\n\nこの端末はログアウトし、接続申請画面に戻ります。再度使うには新しい管理者の承認が必要です。"+handoverNote))return;
     setBusy(person.uid);
     setError("");
     try {
@@ -147,17 +161,26 @@ export function MemberList({manager,enabled}:{manager:CounterManager;enabled:boo
   }
 
   return <section className="cm-section" aria-busy={!!busy}><h2>管理端末</h2>
+    {admin&&current&&<p className="cm-caption">{accounts.length}アカウント・{rows.length}台</p>}
+    {failed&&<p role="alert">一覧を取得できません。管理端末を開き直してください。</p>}
     {admin&&current&&!rows.some(p=>p.role==="subAdmin")&&<p className="cm-caption">権限を渡すには「承認待ち」で相手を副管理者として承認してください。</p>}
     {error&&<p role="alert">{error}</p>}
-    {rows.map(p=><details className="plain" key={p.uid}><summary>{p.uid===manager.uid&&p.name==="管理者"?"この端末":p.name+(p.uid===manager.uid?"（この端末）":"")}　{p.role==="admin"?"管理者":"副管理者"}</summary>
-      <p>端末UID　<code>{p.uid}</code></p><p>イベントの作成・運営、記録の修正{p.role==="admin"?"、端末の承認":""}</p>
+    {accounts.map(({key,accountId,name,devices})=>{
+      const p=devices[0];
+      return <details className="plain" key={key}>
+      <summary>{accountId?name:(p.uid===manager.uid&&name==="管理者"?"この端末":name+(p.uid===manager.uid?"（この端末）":""))}　{p.role==="admin"?"管理者":"副管理者"}{accountId&&current&&"・"+devices.length+"台"}</summary>
+      {devices.map(device=><p key={device.uid}>
+        {accountId&&<strong>{device.uid===manager.uid?"この端末":"端末 "+device.uid.slice(-6)}<br/></strong>}
+        端末UID　<code>{device.uid}</code>
+      </p>)}
+      <p>イベントの作成・運営、記録の修正{p.role==="admin"?"、端末の承認":""}</p>
       {admin&&p.uid!==manager.uid&&p.role==="subAdmin"&&<>
-        <p className="cm-caption">権限を渡すと、この端末はログアウトします。</p>
+        <p className="cm-caption">権限を渡すと、この端末はログアウトします。{handoverNote}</p>
         <button type="button" disabled={!enabled||!current||!!busy} onClick={()=>void handOver(p)}>
           {busy===p.uid?"引き継ぎ中…":"管理者権限を渡す"}
         </button>
       </>}
-    </details>)}
+    </details>;})}
   </section>
 }
 export function Activity({day,stations}:{day:string;stations:CounterStation[]}){
@@ -204,9 +227,13 @@ export function betaEnabled(){
   try{return localStorage.getItem(betaKey)==="true";}catch{return false;}
 }
 export function Preferences({manager,lock,status,open,onBetaChange}:{onBetaChange:(checked:boolean)=>void;manager:CounterManager;lock:()=>void;status:string;open:(page:"stations"|"records"|"event")=>void}){
-  return <section data-lux-focus="settings"><h1>設定</h1><div className="pcs-row totals"><b>{manager.name}　{manager.role==="admin"?"管理者":"副管理者"}</b><button onClick={lock}>ロック</button></div>
+  const {own,current}=useManagerDirectory(manager,false);
+  return <section data-lux-focus="settings"><h1>設定</h1><div className="pcs-row totals"><b>{own?.name??manager.name}　{manager.role==="admin"?"管理者":"副管理者"}</b><button onClick={lock}>ロック</button></div>
     <div className="preferences"><div><h2>この端末のみ</h2>
-      <details className="plain"><summary>一般</summary>端末UID　<code>{manager.uid}</code></details>
+      <details className="plain"><summary>一般</summary>
+        {manager.accountId&&<p>管理者アカウント{current&&own&&"・"+own.devices.length+"台"}<br/><code>{manager.accountId}</code></p>}
+        <p>この端末のUID<br/><code>{manager.uid}</code></p>
+      </details>
       <details className="plain"><summary>外観</summary>
         <DeviceCheckbox storageKey="pcs-calm" label="光と動きを抑える" onSave={checked=>document.body.toggleAttribute("data-calm",checked)}/>
       </details>

@@ -5,7 +5,8 @@ import {counterAuth} from "../../../counter-app/src/firebaseConfig";
 import type {Evidence,Target} from "./assistant";
 import {describeScreen,destinations,items,safeTarget,timeAt,type Destination,type Pick,type ScreenView} from "./screen";
 
-import {requestFor,findingText,type Controls} from "./operations";
+import {intentInput,parseIntent,caution,type Clarification} from "./intent";
+import {requestFor,findingText,remoteNames,assignmentKey,type Controls,type Remote,type PlanRequest} from "./operations";
 import {Review,type Proposal} from "./Review";
 
 export type CloudModel = "auto"|"luxnora"|"apeir";
@@ -25,9 +26,12 @@ const failures:Record<number,string>={
 
 export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operator,model,onModelChange,ready,focus,open,show,prompt,busy}:Props) {
   const [proposal,propose]=useState<Proposal|null>(null);
+  const [source,setSource]=useState("");
+  const [waiting,askSide]=useState<Clarification>();
+  const [last,remember]=useState<{remote:Remote;key:string;at:number}>();
   const [local,setLocal]=useState("");
   const [health,showHealth]=useState(false);
-  useEffect(()=>{if(!open||!ready){propose(null);setLocal("");showHealth(false);}},[open,ready]);
+  useEffect(()=>{if(!open||!ready){askSide(undefined);propose(null);setLocal("");showHealth(false);}},[open,ready]);
   const [draft,setDraft]=useState("");
   const [collapsed,collapse]=useState(true);
 
@@ -53,7 +57,14 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
   const history=shareHistory?turns.slice(-2).map(({question,answer,label})=>({question,answer:answer.slice(0,700),label})):[];
   const screenText=include?snapshot.lines.join("\n"):"画面共有なし。現在の画面は不明。";
   const viewKey=[screen.page,screen.tab,screen.create,screen.selected?.item,screen.selected?.at,screen.direction].join("/");
-  useEffect(()=>{choose(undefined);setPicking(false);},[viewKey]);
+  const live=useRef({viewKey,evidence,shareHistory,include,open});
+  live.current={viewKey,evidence,shareHistory,include,open};
+  useEffect(()=>{
+    choose(undefined);setPicking(false);askSide(undefined);propose(null);
+    active.current?.abort();
+  },[viewKey]);
+  useEffect(()=>{if(!open)active.current?.abort();},[open]);
+  useEffect(()=>{if(!shareHistory||!ready)remember(undefined);},[shareHistory,ready]);
   useEffect(()=>{
     const update=()=>setOnline(navigator.onLine!==false);
     window.addEventListener("online",update);window.addEventListener("offline",update);
@@ -94,24 +105,31 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
     return ()=>{main.classList.remove("lx-picking");main.removeEventListener("click",click,true);window.removeEventListener("keydown",escape);};
   },[picking,open,show]);
 
+  function present(action:PlanRequest|Clarification,origin=""){
+    collapse(true);setDraft("");setSource(origin);askSide(undefined);
+    if(toolsOpen)toggleTools();
+    if(action.kind==="visit"){
+      if(screen.create)setLocal("編集中のイベントを保存するか、作成画面を閉じてください。");
+      else if(!screen.hasEvent&&action.target!=="settings")setLocal("先に開催日を選択してください。");
+      else visit(action.target);
+    }else if(action.kind==="health")showHealth(true);
+    else if(action.kind==="help")setLocal(action.message);
+    else if(!controls||screen.create)setLocal("編集中の画面を閉じてから操作してください。");
+    else if(action.kind==="choose")askSide(action);
+    else propose(action);
+  }
+
   async function send(){
     const question=draft.trim();
-    if(!question||!available||active.current||picking)return;
-    if(proposal)return;
+    if(!question||!available||active.current||picking||proposal)return;
     setLocal("");setProblem("");showHealth(false);
-    const action=requestFor(question,Date.now(),include?selected:undefined);
-    if(action){
-      collapse(true);
-      if(action.kind==="visit"){
-        if(screen.create)setLocal("編集中のイベントを保存するか、作成画面を閉じてください。");
-        else if(!screen.hasEvent&&action.target!=="settings")setLocal("先に開催日を選択してください。");
-        else visit(action.target);
-      }else if(action.kind==="health"){
-        showHealth(true);
-      }else if(action.kind==="help")setLocal(action.message);
-      else if(!controls||screen.create)setLocal("編集中の画面を閉じてから操作してください。");
-      else {if(toolsOpen)toggleTools();propose(action);}
-      setDraft("");return;
+    const now=Date.now();
+    const action=requestFor(question,now,include?selected:undefined);
+    // Keep familiar shortcuts local. Pass free-form event descriptions to the model
+    // even when the shortcut parser could guess part of the draft.
+    const simpleEvent=/^(今日|明日|明後日)の?\d{1,2}時から\d{1,2}時まで(文化祭|学園祭|体育祭)(のイベント)?を作って[。!]*$/.test(question.normalize("NFKC"));
+    if(action&&action.kind!=="help"&&(action.kind!=="event"||simpleEvent)&&!caution(question)){
+      present(action);return;
     }
     collapse(false);
     if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
@@ -120,6 +138,8 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
     const user=counterAuth("manager").currentUser;
     if(!user?.isAnonymous||user.uid!==operator){setProblem(failures[403]);return;}
     const controller=new AbortController();
+    const context=shareHistory?waiting:undefined;
+    askSide(undefined);
     active.current=controller;setPending(question);busy(true);setProblem("");
     let timedOut=false;
     const timer=window.setTimeout(()=>{timedOut=true;controller.abort();},45000);
@@ -128,15 +148,23 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
       if(controller.signal.aborted || counterAuth("manager").currentUser?.uid!==operator)throw Error();
       const response=await fetch(luxnoraOrigin+"/ask",{
         method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
-        body:JSON.stringify({model,question,screen:screenText,history}),credentials:"omit",redirect:"error",
+        body:JSON.stringify({model,...intentInput(question,screenText,now,context),history}),credentials:"omit",redirect:"error",
         cache:"no-store",signal:controller.signal,
       });
       if(!response.ok){setProblem(failures[response.status]??"クラウドが応答できません。時間をおいて試してください。");return;}
       const result=await response.json();
       if(typeof result?.answer!=="string"||!result.answer.trim())throw Error();
       if(controller.signal.aborted||counterAuth("manager").currentUser?.uid!==operator)return;
-      const turn={question,answer:result.answer.slice(0,2400),label:include?snapshot.label:"画面なし",
-        target:safeTarget(result.target),model:result.model==="apeir"?"Apeir":"Luxnora"};
+      const current=live.current;
+      if(!current.open||current.viewKey!==viewKey||current.shareHistory!==shareHistory||current.include!==include)return;
+      const previous=shareHistory&&last&&Date.now()-last.at<300000&&
+        assignmentKey(current.evidence,last.remote)===last.key?last.remote.side:undefined;
+      const intent=parseIntent(result.answer,question,now,include?selected:undefined,previous);
+      if(intent&&intent.kind!=="visit"){
+        present(intent,question);return;
+      }
+      const turn={question,answer:intent?.kind==="visit"?destinations[intent.target]+"を表示できます。":result.answer.slice(0,2400),label:include?snapshot.label:"画面なし",
+        target:intent?.kind==="visit"?intent.target:safeTarget(result.target),model:result.model==="apeir"?"Apeir":"Luxnora"};
       setTurns(prev=>[...prev.slice(-9),turn]);setDraft("");
     }catch{
       setProblem(timedOut?"応答が遅いため待機を終了しました。":controller.signal.aborted?"回答の待機を中止しました。":"接続できません。ネットワークとクラウド設定を確認してください。");
@@ -148,9 +176,20 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
   return <>
     {picking&&createPortal(<div className="lx-hint" role="status">青紫の枠から選択
       <button onClick={()=>{setPicking(false);show(true);}}>キャンセル</button></div>,document.body)}
-    {proposal&&controls?<Review proposal={proposal} controls={controls} evidence={evidence} busy={busy}
+    {proposal&&controls?<Review proposal={proposal} source={source} controls={controls} evidence={evidence} busy={busy}
       cancel={()=>{propose(null);setLocal("取り消しました。");}}
-      complete={text=>{propose(null);setLocal(text);}}/>:<>
+      complete={(text,sent)=>{
+        if(proposal.kind==="remote")remember(sent&&shareHistory?
+          {remote:proposal,key:assignmentKey(evidence,proposal),at:Date.now()}:undefined);
+        propose(null);setLocal(text);
+      }}/>:<>
+    {waiting&&<div className="lx-local" role="group" aria-label="対象を選択">
+      「{remoteNames[waiting.action]}」の対象はどちらですか？
+      {(["in","out","all"] as const).map(side=><button type="button" key={side}
+        onClick={()=>present({kind:"remote",action:waiting.action,side},source)}>
+        {side==="in"?"入口":side==="out"?"出口":"入口と出口の両方"} ›</button>)}
+      <button type="button" onClick={()=>askSide(undefined)}>キャンセル</button>
+    </div>}
     {health&&<div className="lx-local" role="status">
       {!screen.hasEvent?"開催日を選択してください。":screen.findings?.length?screen.findings.map((f,i)=>
         <button type="button" key={i} disabled={screen.create} onClick={()=>visit(f.target)}>{findingText(f)} ›</button>):
@@ -189,13 +228,15 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
     </div>}
     {toolsOpen&&<details className="lx-privacy">
       <summary>送信内容を確認 · {include?"画面情報あり":"画面情報なし"}{history.length?" · 会話"+history.length+"件":""}</summary>
-      <label><input type="checkbox" checked={include} onChange={e=>setInclude(e.target.checked)}/> 今の画面情報</label>
+      <label><input type="checkbox" checked={include} disabled={!!pending} onChange={e=>setInclude(e.target.checked)}/> 今の画面情報</label>
       {include&&<p>{screenText}</p>}
-      <label><input type="checkbox" checked={shareHistory} onChange={e=>setShareHistory(e.target.checked)}/> 直近の会話（最大2往復）</label>
+      <label><input type="checkbox" checked={shareHistory} disabled={!!pending} onChange={e=>setShareHistory(e.target.checked)}/> 直近の会話（最大2往復）</label>
       {history.map((t,i)=><p key={i}>{t.label}　{t.question}{"\n"}{t.answer}</p>)}
-      <p>対応する定型指示は端末内で処理します。それ以外の入力はAIに送ります。</p>
+      <p>一部の短い指示は端末内で処理します。それ以外はAIが質問や操作の意図を読み取ります。変更には確認が必要です。</p>
       <p>AIへの質問と選択した情報をCloudflareに送ります。個人情報は書かないでください。映像や画面画像は送りません。</p>
-      {!!turns.length&&<button disabled={!!pending} onClick={()=>setTurns([])}>会話を消去</button>}
+      {shareHistory&&waiting&&<p>聞き返し中の操作「{remoteNames[waiting.action]}」も送ります。</p>}
+      {shareHistory&&last&&<p>直前に指示を送った側を端末内で最大5分間参照します。</p>}
+      {(!!turns.length||!!last||!!waiting)&&<button disabled={!!pending} onClick={()=>{setTurns([]);remember(undefined);askSide(undefined);}}>会話を消去</button>}
     </details>}
     <div className="lx-models" data-selected={model} role="group" aria-label="AIモデル">
       {([["auto","Auto","自動選択"],["luxnora","Luxnora","Gemma 4"],["apeir","Apeir","GPT-OSS 120B"]] as const).map(([id,label,detail])=>
@@ -209,7 +250,7 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
     </div>
     {!available?<small role="status">{!online?"オフラインのためAIは停止中です。":!ready?"管理端末の権限を確認中です。":"クラウド未接続です。画面情報の確認と画面移動を使えます。"}</small>:
     <form className="lux-composer" onSubmit={e=>{e.preventDefault();void send();}}>
-      <input enterKeyHint="send" ref={prompt} aria-label="画面について質問" placeholder={include?"画面について質問":"質問を入力"} maxLength={500}
+      <input enterKeyHint="send" ref={prompt} aria-label="質問や操作を入力" placeholder={waiting&&shareHistory?"対象を入力":"質問や操作を入力"} maxLength={500}
         readOnly={!!pending} autoComplete="off" value={draft} onChange={e=>setDraft(e.target.value)}/>
       {pending?<button type="button" onClick={()=>active.current?.abort()}>中止</button>:
         <button className="lux-send" type="submit" disabled={!draft.trim()} aria-label="クラウドに送信"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>}

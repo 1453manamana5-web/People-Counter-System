@@ -8,7 +8,7 @@ export type Remote={kind:"remote";side:"in"|"out"|"all";action:keyof typeof remo
 export type PlanRequest=Remote|{kind:"event";draft:EventDraft}|{kind:"help";message:string}|{kind:"health"}|{kind:"visit";target:Destination};
 export type Controls={
   create:(draft:EventDraft)=>Promise<boolean>;
-  dispatch:(request:Remote,expected:string)=>Promise<string>;
+  dispatch:(request:Remote,expected:string)=>Promise<{sent:boolean;text:string}>;
   allowed:boolean;
 };
 const pad=(n:number)=>String(n).padStart(2,"0");
@@ -18,7 +18,7 @@ function clock(text:string){
   const h=m[1]?Number(m[2])%12+(m[1]==="午後"?12:0):Number(m[2]);
   return pad(h)+":"+(text.endsWith("半")?"30":pad(Number(m[3]??m[4]??0)));
 }
-// Only the user's own, explicit command can propose a write. Never parse an AI reply.
+// Fast path for explicit local requests. Never feed generated prose into this parser.
 export function requestFor(question:string,now:number,pick?:Pick):PlanRequest|undefined {
   const text=question.normalize("NFKC").trim().replace(/[。!]+$/,"").trim();
   const compact=text.replace(/\s/g,"");

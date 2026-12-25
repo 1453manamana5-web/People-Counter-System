@@ -1,4 +1,5 @@
 import test from "node:test";
+import {input,result} from "./luxnora-worker/worker.mjs";
 import assert from "node:assert/strict";
 import {buildSync} from "esbuild";
 async function mod(name){
@@ -56,4 +57,56 @@ test("Screen breakdown counts visitors in the selected interval only; no station
   assert.match(describeScreen(e,{...view,selected:undefined}).lines.join(" "),/最大の純増/);
   const hours=[{at:now-3600000,entries:3,exits:4},{at:now,entries:6,exits:2}];
   assert.match(describeScreen({...e,analysis:{...e.analysis,hours}},{...view,selected:{...view.selected,hourly:true}}).lines.join(" "),/前の時台との差　入場 3回・退場 -2回/);
+});
+
+const {intentInput,parseIntent}=await mod("intent");
+const classify=(intent,q="入ってくる側、ちょっと止めて",pick,prev)=>parseIntent(JSON.stringify(intent),q,now,pick,prev);
+const pause={intent:"remote",action:"pause",side:"in"};
+
+test("Free-form requests pass the deployed /ask contract, preserving Auto and the full utterance",()=>{
+  for(const q of ["入ってくる側、ちょっと止めて","先週との比較を見たい","あ".repeat(500)]){
+    const data=intentInput(q,"画面情報".repeat(1000),now);
+    const task=input({...data,model:"auto",history:[]});
+    assert.equal(task.model,q.includes("比較")?"apeir":"luxnora");
+    assert.ok(task.messages.at(-1).content.endsWith(q));
+    assert.match(data.screen,/2026-12-31/);
+    assert.match(data.screen,/意図分類/);
+  }
+  assert.match(intentInput("入る側","共有なし",now,{kind:"choose",action:"sync"}).screen,/同期を再試行/);
+});
+test("Both Worker result envelopes produce only a review proposal. Ordinary advice stays text",()=>{
+  const json=JSON.stringify(pause);
+  for(const raw of [{response:json+"\n[[in]]"},{output:[{type:"message",content:[{type:"output_text",text:"```json\n"+json+"\n```"}]}]}]){
+    const answer=result(raw).answer;
+    assert.deepEqual(parseIntent(answer,"入ってくる側、ちょっと止めて",now),{kind:"remote",action:"pause",side:"in"});
+  }
+  assert.equal(parseIntent("入口を一時停止して","止め方は？",now),undefined);
+  assert.equal(parseIntent("例 "+json,"例は？",now).kind,"help");
+  assert.equal(classify({intent:"visit",target:"records"},"通った人の履歴に飛んで").target,"records");
+  assert.equal(classify({intent:"health"},"おかしい所、一覧にして").kind,"health");
+});
+test("Unknown, stale, mismatched or implicit broad targets need clarification",()=>{
+  const q="さっきの端末、また動かして";
+  const prev={intent:"remote",action:"resume",side:"previous"};
+  assert.deepEqual(classify(prev,q,undefined,"out"),{kind:"remote",action:"resume",side:"out"});
+  for(const r of [classify(prev,q),classify(prev,q,undefined,"all"),classify(pause,q),
+    classify(pause,"出口お願い"),classify({...pause,side:"unknown"}),classify({...pause,side:"all"}),
+    classify({...pause,side:"selected"},"これ止めて")])assert.equal(r.kind,"choose");
+  assert.equal(classify({...pause,side:"selected"},"これ止めて",{item:"in"}).side,"in");
+  assert.equal(classify({...pause,side:"all"},"どっちも止めて").side,"all");
+});
+test("Free-form event draft resolves relative dates in JST and leaves missing fields empty",()=>{
+  const draft={intent:"event",name:"発表会",venue:"体育館",date:"明日",start:"09:00",end:""};
+  const q="明日の朝九時から体育館で発表会をやるから登録お願い";
+  assert.deepEqual(classify(draft,q).draft,{name:"発表会",venue:"体育館",days:[{date:"2027-01-01",start:"09:00",end:""}]});
+  for(const bad of [{venue:"x".repeat(101)},{date:"2027-02-29"},{start:"24:00"},{end:null},{name:"\n"}])
+    assert.equal(classify({...draft,...bad},q).kind,"help");
+});
+test("Unsupported actions, arbitrary targets, malformed output, negation and hypothetical requests fail closed",()=>{
+  for(const bad of [{...pause,action:"delete"},{...pause,side:"root"},{...pause,uid:"x"},
+      {...pause,action:"toString"},{intent:"visit",target:"javascript:void(0)"},{intent:"admin"}])
+    assert.equal(classify(bad).kind,"help");
+  for(const q of ["入口は止めないで","入口を止めたらどうなる？","入口を止める方法は？","削除して","管理者にして","停止してから再開して"])
+    assert.equal(classify(pause,q).kind,"help");
+  assert.equal(parseIntent('{"intent":"remote"',"入口止めて",now).kind,"help");
 });

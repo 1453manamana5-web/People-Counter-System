@@ -4,8 +4,8 @@ import type {Evidence} from "./assistant";
 import {assignmentKey,recipients,remoteNames,type Controls,type PlanRequest} from "./operations";
 
 export type Proposal=Extract<PlanRequest,{kind:"remote"|"event"}>;
-export function Review({proposal,evidence,controls,cancel,complete,busy}:{
-  proposal:Proposal;evidence:Evidence;controls:Controls;cancel:()=>void;complete:(text:string)=>void;busy:(value:boolean)=>void;
+export function Review({proposal,source,evidence,controls,cancel,complete,busy}:{
+  proposal:Proposal;source?:string;evidence:Evidence;controls:Controls;cancel:()=>void;complete:(text:string,sent?:boolean)=>void;busy:(value:boolean)=>void;
 }){
   const [key]=useState(()=>proposal.kind==="remote"?assignmentKey(evidence,proposal):"");
   const [event,setEvent]=useState(()=>proposal.kind==="event"?proposal.draft:null);
@@ -25,7 +25,10 @@ export function Review({proposal,evidence,controls,cancel,complete,busy}:{
     }
     lock.current=true;setSaving(true);busy(true);setError("");
     try{
-      if(remote)complete(await controls.dispatch(remote,key));
+      if(remote){
+        const result=await controls.dispatch(remote,key);
+        complete(result.text,result.sent);
+      }
       if(event){
         if(await controls.create(event))complete("イベントを作成しました。");
         else setError("保存を確認できません。イベント一覧と通信状態を確認してください。");
@@ -34,6 +37,7 @@ export function Review({proposal,evidence,controls,cancel,complete,busy}:{
     finally{setSaving(false);lock.current=false;busy(false);}
   }
   return <div className="lx-review" role="group" aria-label="実行前の確認">
+    {source&&<small>AIの提案　「{source}」</small>}
     {event&&<>
       <strong>イベントを作成</strong>
       <label>イベント名<input disabled={saving} maxLength={100} value={event.name} onChange={e=>setEvent({...event,name:e.target.value})}/></label>
@@ -45,7 +49,7 @@ export function Review({proposal,evidence,controls,cancel,complete,busy}:{
     </>}
     {remote&&<>
       <strong>{evidence.name} · {evidence.mode==="live"?"本番":"試験"}</strong>
-      <p>{evidence.day?.date}　{remoteNames[remote.action]}</p>
+      <p>{evidence.day?.date}　{remote.side==="all"?"入口と出口":remote.side==="in"?"入口":"出口"} · {remoteNames[remote.action]}</p>
       {targets.map(s=><p key={s.uid}>{s.role==="in"?"入口":"出口"}　{s.name}</p>)}
       {remote.action==="pause"&&<small>一時停止中の通過は自動計測されません。</small>}
     </>}

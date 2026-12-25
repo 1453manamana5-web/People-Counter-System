@@ -579,12 +579,12 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     async dispatch(request,expected){
       if(!ready||working||create||!navigator.onLine||!day||day.stage==="finished"||
         !activeDay?.verified||activeDay.id!==eventId||activeScope.current!==scope||
-        expected!==assignmentKey(summaryData,request))return "状態が変わったため送信していません。最新の端末と開催状態を確認してください。";
+        expected!==assignmentKey(summaryData,request))return {sent:false,text:"状態が変わったため送信していません。最新の端末と開催状態を確認してください。"};
       const targets=recipients(stations,mode,request);
-      if(!targets.length)return "対象の端末がありません。";
+      if(!targets.length)return {sent:false,text:"対象の端末がありません。"};
       const results=await Promise.allSettled(targets.map(s=>issue(eventId,s.uid,request.action,
         {role:s.role,mode,device:s.device,assignment:s.updatedAt,version:s.configVersion})));
-      return results.map((result,i)=>targets[i].name+"　"+(result.status==="fulfilled"?"指示を送信しました。実行結果は端末の遠隔操作で確認してください。":"送信できませんでした。端末の通信と設定を確認してください。")).join("\n");
+      return {sent:results.every(r=>r.status==="fulfilled"),text:results.map((result,i)=>targets[i].name+"　"+(result.status==="fulfilled"?"指示を送信しました。実行結果は端末の遠隔操作で確認してください。":"送信できませんでした。端末の通信と設定を確認してください。")).join("\n")};
     }
   };
   return <div className="cm-shell" data-home={home||undefined}>

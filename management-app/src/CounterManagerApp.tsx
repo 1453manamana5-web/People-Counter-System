@@ -1,3 +1,4 @@
+import {detect,recipients,assignmentKey,type Controls} from "./luxnora/operations";
 import {LiveView} from "./LiveView";
 import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterManagerEnrollment";
 import {Home,Summary,Preferences,Activity,MemberList,stationState} from "./Workspace";
@@ -291,7 +292,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const stations=allStations.filter(row=>row.status==="approved");
   const pendingStations=allStations.filter(s=>s.status==="pending");
   const requests=pendingStations.length+(managerInbox.requests?.length??0);
-  const problems=stations.filter(row=>stationState(row,now)==="通信未確認"||row.alert==="storage"||row.alert==="camera");
+
   const scopeStations = stations.filter(station => station.status === "approved" && station.mode === mode);
   const stationsCurrent = (["in","out"] as const).every(role => scopeStations.some(station =>
      station.role === role && station.lastSeen !== undefined && now - station.lastSeen <= freshMs)) &&
@@ -569,7 +570,23 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const remaining=live&&day?Math.ceil((Date.parse(day.date+"T"+day.end+":00+09:00")-now)/60000):0;
   const stage=!authReady?"オフライン":!eventId?"":!ready?status:mode==="test"?"試験":live?"開催中":day?stageLabels[day.stage]:config?.closed!=null?"計測終了":status;
   const openRequests=()=>{setCreate(false);navigate("stations");setDeviceTab(2);};
-  const summaryData={scope,sealed,name:eventName,mode,now,config,day,stations,analysis,prediction,current};
+  const summaryData={scope,sealed,name:eventName,mode,now,config,day,stations,analysis,prediction,current,
+    ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server"};
+  const problems=useMemo(()=>detect(summaryData,invalidRows),[data,analysis,mode,now,invalidRows]);
+  const controls:Controls={
+    allowed:authReady&&!working&&!create&&!createBusy,
+    create:saveNew,
+    async dispatch(request,expected){
+      if(!ready||working||create||!navigator.onLine||!day||day.stage==="finished"||
+        !activeDay?.verified||activeDay.id!==eventId||activeScope.current!==scope||
+        expected!==assignmentKey(summaryData,request))return "状態が変わったため送信していません。最新の端末と開催状態を確認してください。";
+      const targets=recipients(stations,mode,request);
+      if(!targets.length)return "対象の端末がありません。";
+      const results=await Promise.allSettled(targets.map(s=>issue(eventId,s.uid,request.action,
+        {role:s.role,mode,device:s.device,assignment:s.updatedAt,version:s.configVersion})));
+      return results.map((result,i)=>targets[i].name+"　"+(result.status==="fulfilled"?"指示を送信しました。実行結果は端末の遠隔操作で確認してください。":"送信できませんでした。端末の通信と設定を確認してください。")).join("\n");
+    }
+  };
   return <div className="cm-shell" data-home={home||undefined}>
     <a className="cm-skip" href="#cm-content">内容へ移動</a>
     <div className="cm-main">
@@ -594,13 +611,16 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             </div>
           </details>
           {!home&&<span className="festival-stage" data-live={live}>{stage}</span>}
-          <button className="bell" aria-label="通知" aria-expanded={inbox} onClick={()=>setInbox(!inbox)}>
+          <button className="bell" aria-label={requests+problems.length?"通知　承認待ち"+requests+"件、要確認"+problems.length+"件":"通知"} aria-expanded={inbox} onClick={()=>setInbox(!inbox)}>
             <svg viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M5 10a7 7 0 0 1 14 0c0 5 3 6 3 8H2c0-2 3-3 3-8M9 20q3 4 6 0"/></svg>
             {requests+problems.length>0&&<i>{requests+problems.length}</i>}
           </button>
           {inbox&&<section className="inbox"><div className="pcs-row"><h2>通知</h2><button onClick={()=>setInbox(false)}>閉じる</button></div>
             <button onClick={openRequests}>承認待ち　{requests}件　›</button>
-            {problems.map(s=><button key={s.uid} onClick={()=>{setCreate(false);navigate("stations",s.role)}}>{s.name}　{stationState(s,now)} ›</button>)}
+            {problems.map(f=><button className="lx-finding" key={[f.target,f.uid,f.title].join("/")} onClick={()=>{
+              setCreate(false);navigate(f.target==="records"?"records":"stations",f.target==="in"||f.target==="out"?f.target:undefined);
+            }}><b>{f.uid?stations.find(s=>s.uid===f.uid)?.name:f.target==="records"?"記録":f.target==="stations"?"受付":roleTitle[f.target]}　{f.title} ›</b>
+              <small>{f.advice}</small></button>)}
             <p>{status}　未同期 {pending}件</p></section>}
         </header>
         {home&&eventId&&<button className="home-stage" data-live={live} onClick={()=>navigate("event")}>
@@ -690,11 +710,11 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </>}</div>
       </main>
     </div>
-    {!denied&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel screen={{page,create,tab:page==="stations"?deviceTab:page==="analysis"?dataTab:0,
+    {!denied&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel controls={controls} screen={{findings:problems,page,create,tab:page==="stations"?deviceTab:page==="analysis"?dataTab:0,
       hasEvent:Boolean(eventId),requests,invalid:invalidRows,direction:recordFilter,
       selected:create?undefined:page==="stations"&&deviceTab===0&&viewStation?.scope===scope?{item:viewStation.role}:
         page==="analysis"&&(dataTab===3||focusRequest?.plan?.period)&&chartSelection?.scope===scope&&chartSelection.at!=null
-          ?{item:"graph",at:chartSelection.at}:undefined}} shortcut={shortcut} operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={{scope,sealed,ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server",name:eventName,mode,now,config,day,stations,analysis,prediction,current}} focus={luxFocus} target={focusRequest?.target} focusMessage={focusMessage} cancel={()=>{setFocusRequest(null);setFocusMessage("");}}/></LuxnoraBoundary>}
+          ?{item:"graph",at:chartSelection.at}:undefined}} shortcut={shortcut} operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={summaryData} focus={luxFocus} target={focusRequest?.target} focusMessage={focusMessage} cancel={()=>{setFocusRequest(null);setFocusMessage("");}}/></LuxnoraBoundary>}
   </div>;
 }
 type Analysis = ReturnType<typeof analyze>;

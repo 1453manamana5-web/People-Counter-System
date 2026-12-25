@@ -22,13 +22,15 @@ function describe(command:Command,now:number) {
   if (command.state==="running") return now-(command.startedAt?.toMillis()??now)>=240000?"実行結果未確認":"端末受信・実行中";
   return now-command.issuedAt.toMillis()>=120000?"期限切れ":"端末の受信待ち";
 }
-export async function issue(day:string,stationUid:string,action:Action,expected?:{role:string;mode:string}) {
+export async function issue(day:string,stationUid:string,action:Action,expected?:{role:string;mode:string;device?:string;assignment?:number;version?:number}) {
   const db=getFirebaseDb(),uid=await getFirebaseUid(),ref=scope(day,stationUid),id=crypto.randomUUID();
   await runTransaction(db,async tx=>{
     const [state,previous]=await Promise.all([
       tx.get(doc(db,"events",day,"counterDevices",stationUid)),tx.get(ref)]);
     const station=state.data(),previousData=previous.data(),old=readCommand(previousData);
-    if (!station || expected&&(station.role!==expected.role||station.mode!==expected.mode) || station.status!=="approved" || !station.mode || !station.updatedAt ||
+    if (!station || expected&&(station.role!==expected.role||station.mode!==expected.mode||
+        expected.device!==undefined&&(station.device!==expected.device||station.updatedAt?.toMillis?.()!==expected.assignment||
+          station.configVersion!==expected.version)) || station.status!=="approved" || !station.mode || !station.updatedAt ||
         !(station.lastSeen instanceof Timestamp) || Date.now()-station.lastSeen.toMillis()>90000)
       throw new Error("端末の通信と割り当てを確認してください。");
     const config=await tx.get(doc(db,"events",day,"counterConfig",station.mode));

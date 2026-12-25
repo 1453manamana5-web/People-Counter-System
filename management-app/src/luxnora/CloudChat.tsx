@@ -5,10 +5,13 @@ import {counterAuth} from "../../../counter-app/src/firebaseConfig";
 import type {Evidence,Target} from "./assistant";
 import {describeScreen,destinations,items,safeTarget,timeAt,type Destination,type Pick,type ScreenView} from "./screen";
 
+import {requestFor,findingText,type Controls} from "./operations";
+import {Review,type Proposal} from "./Review";
+
 export type CloudModel = "auto"|"luxnora"|"apeir";
 type Turn = {label:string;question:string;answer:string;target?:Destination;model:string};
 type Props = {
-  toolsOpen:boolean; toggleTools:()=>void;
+  controls?:Controls;toolsOpen:boolean; toggleTools:()=>void;
   evidence:Evidence; screen:ScreenView; operator:string; model:CloudModel; onModelChange:(next:CloudModel)=>void; ready:boolean;
   focus:(target:Target)=>void; show:(next:boolean)=>void; open:boolean;
   prompt:RefObject<HTMLInputElement|null>; busy:(value:boolean)=>void;
@@ -20,7 +23,11 @@ const failures:Record<number,string>={
   502:"回答を読み取れませんでした。質問を短くして試してください。",
 };
 
-export function CloudChat({toolsOpen,toggleTools,screen,evidence,operator,model,onModelChange,ready,focus,open,show,prompt,busy}:Props) {
+export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operator,model,onModelChange,ready,focus,open,show,prompt,busy}:Props) {
+  const [proposal,propose]=useState<Proposal|null>(null);
+  const [local,setLocal]=useState("");
+  const [health,showHealth]=useState(false);
+  useEffect(()=>{if(!open||!ready){propose(null);setLocal("");showHealth(false);}},[open,ready]);
   const [draft,setDraft]=useState("");
   const [collapsed,collapse]=useState(true);
 
@@ -38,7 +45,7 @@ export function CloudChat({toolsOpen,toggleTools,screen,evidence,operator,model,
   const selected=choice??screen.selected;
   const snapshot=useMemo(()=>describeScreen(evidence,{...screen,selected}),[evidence,screen,selected]);
   const summary=snapshot.lines.slice(1).filter((line,i)=>i<4||
-    line.startsWith("滞在人数　")||line.startsWith("予測区間")||
+    line.startsWith("上記の差")||line.startsWith("前の時台")||line.startsWith("滞在人数　")||line.startsWith("予測区間")||
     (line.startsWith("時間帯別")&&selected?.at!=null)||
     (line.startsWith("入口　")&&selected?.item==="in")||
     (line.startsWith("出口　")&&selected?.item==="out"));
@@ -56,7 +63,7 @@ export function CloudChat({toolsOpen,toggleTools,screen,evidence,operator,model,
     if(!available) active.current?.abort();
     if(!ready) {setTurns([]);setDraft("");setPicking(false);}
   },[available,ready]);
-  useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight;},[turns,pending,open,problem,toolsOpen]);
+  useEffect(()=>{if(log.current)log.current.scrollTop=log.current.scrollHeight;},[turns,pending,open,problem,toolsOpen,local,proposal]);
 
   // While choosing, consume the underlying click so tapping a tile never runs its normal action.
   useEffect(()=>{
@@ -90,6 +97,22 @@ export function CloudChat({toolsOpen,toggleTools,screen,evidence,operator,model,
   async function send(){
     const question=draft.trim();
     if(!question||!available||active.current||picking)return;
+    if(proposal)return;
+    setLocal("");setProblem("");showHealth(false);
+    const action=requestFor(question,Date.now(),include?selected:undefined);
+    if(action){
+      collapse(true);
+      if(action.kind==="visit"){
+        if(screen.create)setLocal("編集中のイベントを保存するか、作成画面を閉じてください。");
+        else if(!screen.hasEvent&&action.target!=="settings")setLocal("先に開催日を選択してください。");
+        else visit(action.target);
+      }else if(action.kind==="health"){
+        showHealth(true);
+      }else if(action.kind==="help")setLocal(action.message);
+      else if(!controls||screen.create)setLocal("編集中の画面を閉じてから操作してください。");
+      else {if(toolsOpen)toggleTools();propose(action);}
+      setDraft("");return;
+    }
     collapse(false);
     if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
       setProblem("メールアドレスや識別子らしき文字列を取り除いてください。");return;
@@ -125,20 +148,36 @@ export function CloudChat({toolsOpen,toggleTools,screen,evidence,operator,model,
   return <>
     {picking&&createPortal(<div className="lx-hint" role="status">青紫の枠から選択
       <button onClick={()=>{setPicking(false);show(true);}}>キャンセル</button></div>,document.body)}
+    {proposal&&controls?<Review proposal={proposal} controls={controls} evidence={evidence} busy={busy}
+      cancel={()=>{propose(null);setLocal("取り消しました。");}}
+      complete={text=>{propose(null);setLocal(text);}}/>:<>
+    {health&&<div className="lx-local" role="status">
+      {!screen.hasEvent?"開催日を選択してください。":screen.findings?.length?screen.findings.map((f,i)=>
+        <button type="button" key={i} disabled={screen.create} onClick={()=>visit(f.target)}>{findingText(f)} ›</button>):
+        !evidence.current||evidence.config?.opened==null||evidence.config.closed!=null||evidence.config.paused?
+        "計測状態か同期状況が未確認です。現在の異常の有無は判断できません。":"現在、検知した異常はありません。"}
+    </div>}
+    {local&&<div role="status" className="lx-local">{local}</div>}
     {toolsOpen&&<div className="lx-context">
       <strong>{include?snapshot.label:"画面を共有しない"}</strong>
       {choice&&<button onClick={()=>choose(undefined)}>解除</button>}
+      {!!screen.findings?.length&&<button type="button" disabled={!!pending} onClick={()=>{showHealth(true);toggleTools();}}>要確認 {screen.findings.length}件</button>}
       {include&&!screen.create&&screen.hasEvent&&["home","analysis","stations","event","records"].includes(screen.page)&&
         !(screen.page==="stations"&&screen.tab!==0)&&!(screen.page==="analysis"&&screen.tab===3)&&
         <button disabled={!!pending} onClick={()=>{setProblem("");setPicking(true);show(false);}}>画面から選ぶ</button>}
     </div>}
     {(toolsOpen||pending||(!collapsed&&(turns.length>0||problem)))&&<div ref={log} className="lux-answers lx-log" aria-live="polite">
+      {toolsOpen&&include&&selected&&<p className="lx-summary">{summary.join("\n")}</p>}
       {!turns.length&&!pending&&<>
-        {include&&(!available||selected)&&<p className="lx-summary">{summary.join("\n")}</p>}
+        {include&&!available&&!selected&&<p className="lx-summary">{summary.join("\n")}</p>}
         {available&&<button className="lx-suggest" onClick={()=>{setDraft(include?snapshot.suggestion:"どんな操作を案内できる？");prompt.current?.focus();}}>
           {include?snapshot.suggestion:"どんな操作を案内できる？"}</button>}
         {!screen.create&&screen.hasEvent&&<button onClick={()=>visit(viewTarget)}>{destinations[viewTarget]}を開く ›</button>}
       </>}
+      {toolsOpen&&available&&!pending&&!selected&&!screen.create&&<div className="lx-examples">
+        {["異常は？","入口の計測を一時停止して","明日の9時から15時まで文化祭を作って"].map(q=>
+          <button key={q} onClick={()=>{setDraft(q);toggleTools();prompt.current?.focus();}}>{q}</button>)}
+      </div>}
       {turns.map((row,i)=><div className="lux-turn" key={i}>
         <p className="lux-question">{row.question}</p>
         <small>{row.model} · {row.label}</small><p className="lux-response">{row.answer}</p>
@@ -154,7 +193,8 @@ export function CloudChat({toolsOpen,toggleTools,screen,evidence,operator,model,
       {include&&<p>{screenText}</p>}
       <label><input type="checkbox" checked={shareHistory} onChange={e=>setShareHistory(e.target.checked)}/> 直近の会話（最大2往復）</label>
       {history.map((t,i)=><p key={i}>{t.label}　{t.question}{"\n"}{t.answer}</p>)}
-      <p>質問と選択した情報をCloudflareに送ります。個人情報は書かないでください。映像や画面画像は送りません。</p>
+      <p>対応する定型指示は端末内で処理します。それ以外の入力はAIに送ります。</p>
+      <p>AIへの質問と選択した情報をCloudflareに送ります。個人情報は書かないでください。映像や画面画像は送りません。</p>
       {!!turns.length&&<button disabled={!!pending} onClick={()=>setTurns([])}>会話を消去</button>}
     </details>}
     <div className="lx-models" data-selected={model} role="group" aria-label="AIモデル">
@@ -174,5 +214,6 @@ export function CloudChat({toolsOpen,toggleTools,screen,evidence,operator,model,
       {pending?<button type="button" onClick={()=>active.current?.abort()}>中止</button>:
         <button className="lux-send" type="submit" disabled={!draft.trim()} aria-label="クラウドに送信"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>}
     </form>}
+    </>}
   </>;
 }

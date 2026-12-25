@@ -1,3 +1,4 @@
+import {findingText,type Finding} from "./operations";
 import type {Evidence,Target} from "./assistant";
 import type {ViewState} from "./capabilities";
 import {stageLabels} from "../counterLifecycle";
@@ -16,6 +17,7 @@ export const items = {
 } as const;
 export type Pick = {item:keyof typeof items; at?:number; hourly?:boolean};
 export type ScreenView = {
+  findings?:Finding[];
   page:ViewState["page"]; create:boolean; tab:number; selected?:Pick;
   direction?:"in"|"out"|"all"; requests:number; invalid:number; hasEvent:boolean;
 };
@@ -65,6 +67,8 @@ export function describeScreen(e:Evidence,v:ScreenView) {
     if(v.page!=="stations"||v.tab===0) {
       lines.push("集計状態　"+(e.sealed?"確定済み":e.current?"同期確認済み":"暫定・同期未確認")+
         (v.invalid?"　読取不可 "+v.invalid+"件":""));
+      const findings=v.findings??[];
+      if(findings.length)lines.push("検知した注意点（端末の名前は非共有）　"+findings.slice(0,5).map(findingText).join(" / "));
       if(a){
         lines.push("入場 "+a.entries+"回　退場 "+a.exits+"回　滞在 "+a.occupancy+"人　要確認 "+a.issues.length+"件");
         const peak=a.timeline.reduce((best,row)=>!best||row.occupancy>best.occupancy?row:best,undefined as (typeof a.timeline)[number]|undefined);
@@ -80,10 +84,38 @@ export function describeScreen(e:Evidence,v:ScreenView) {
               lines.push("滞在人数　"+clock.format(prior)+"に"+before+"人 → "+clock.format(selectedTime)+"に"+after+"人（差 "+(after-before)+"人）");
             }
           }
+          // Decompose the selected interval using the same visitor filter as the ledger.
+          if(start!=null&&end>start&&selectedTime==null){
+            // Find the steepest net rise, without treating predictions as measurements.
+            let left=0,largest=0,until=0;
+            for(const point of a.timeline){
+              if(point.at>end)break;
+              while(left<a.timeline.length&&a.timeline[left].at<=point.at-900000)left++;
+              const change=point.occupancy-(left?a.timeline[left-1].occupancy:0);
+              if(change>largest){largest=change;until=point.at;}
+            }
+            if(largest>0)lines.push("最大の純増（最長15分） "+clock.format(Math.max(start,until-900000))+"〜"+clock.format(until)+" に "+largest+"人増加。原因は記録だけでは特定不可。");
+            const since=Math.max(start,end-15*60000);
+            lines.push("直近の実測区間 "+clock.format(since)+"〜"+clock.format(end)+"　滞在人数の変化 "+(valueAt(a.timeline,end)-valueAt(a.timeline,since))+"人");
+          }
+          if(start!=null&&end>start&&selectedTime!=null&&!pick?.hourly&&selectedTime>=start&&selectedTime<=end){
+            const since=Math.max(start,selectedTime-15*60000);
+            let arrivals=0,departures=0;
+            for(const row of a.effective){
+              if(row.invalid||row.person!=="visitor"||row.at<=since||row.at>selectedTime)continue;
+              if(row.direction==="in")arrivals++;
+              if(row.direction==="out")departures++;
+            }
+            lines.push("上記の差の内訳　入場 "+arrivals+"人・退場 "+departures+"人。来場の動機は不明。");
+          }
           const slot=selectedTime==null?null:Math.floor(selectedTime/hour)*hour;
           const rows=slot==null?a.hours.slice(-12):a.hours.filter(row=>Math.abs(row.at-slot)<=hour);
           if(rows.length) lines.push("時間帯別（入場 / 退場、各時台の記録分）　"+rows.map(r=>
             (r.at===slot?"★":"")+clock.format(r.at)+" "+r.entries+"/"+r.exits).join("　"));
+          if(slot!=null&&pick?.hourly){
+            const current=rows.find(r=>r.at===slot),previous=rows.find(r=>r.at===slot-hour);
+            if(current&&previous)lines.push("前の時台との差　入場 "+(current.entries-previous.entries)+"回・退場 "+(current.exits-previous.exits)+"回。集計途中や開場前後の短い時間帯に注意。");
+          }
           if(slot!=null&&!rows.some(r=>r.at===slot)) lines.push("選択時間帯の通過集計なし");
         }
       } else lines.push("集計値なし");

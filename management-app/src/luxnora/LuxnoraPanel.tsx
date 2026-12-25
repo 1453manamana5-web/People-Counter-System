@@ -1,5 +1,6 @@
 import {Component,useEffect,useRef,useState,type FormEvent,type ReactNode} from "react";
 import {CloudChat,type CloudModel} from "./CloudChat";
+import type {Controls} from "./operations";
 import type {ScreenView} from "./screen";
 import {InsightView} from "./InsightView";
 import {insights,type Insight} from "./insights";
@@ -66,7 +67,7 @@ export class LuxnoraBoundary extends Component<{children:ReactNode},{failed:bool
   }
 }
 
-export function LuxnoraPanel({screen,shortcut,evidence,catalog=null,focus,cancel,operator="preview",view,target,focusMessage="",preview}:{screen?:ScreenView;shortcut?:(text:string)=>Promise<string>|undefined;view?:ViewState;operator?:string;evidence:Evidence;catalog?:SeriesAndDays|null;focus:(target:Target,plan?:Plan)=>void;cancel:()=>void;target?:Target;focusMessage?:string;preview?:PreviewState}) {
+export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,focus,cancel,operator="preview",view,target,focusMessage="",preview}:{controls?:Controls;screen?:ScreenView;shortcut?:(text:string)=>Promise<string>|undefined;view?:ViewState;operator?:string;evidence:Evidence;catalog?:SeriesAndDays|null;focus:(target:Target,plan?:Plan)=>void;cancel:()=>void;target?:Target;focusMessage?:string;preview?:PreviewState}) {
   const [input,setInput]=useState("");
   const [cloud,setCloud]=useState(Boolean(screen));
   const [toolsOpen,setToolsOpen]=useState(false);
@@ -241,7 +242,7 @@ export function LuxnoraPanel({screen,shortcut,evidence,catalog=null,focus,cancel
       </div>}
       {cloud&&screen?<>
         {focusMessage&&<small role="status">{focusMessage}</small>}
-        <CloudChat evidence={evidence} screen={screen} operator={operator} model={model} onModelChange={setModel} toolsOpen={toolsOpen} toggleTools={()=>setToolsOpen(v=>!v)} ready={!!view?.ready}
+        <CloudChat controls={controls} evidence={evidence} screen={screen} operator={operator} model={model} onModelChange={setModel} toolsOpen={toolsOpen} toggleTools={()=>setToolsOpen(v=>!v)} ready={!!view?.ready}
           focus={focus} show={setOpen} open={open} prompt={prompt} busy={setCloudBusy}/>
       </>:<>
       <div ref={replies} className="lux-answers" role="log" aria-label="会話">

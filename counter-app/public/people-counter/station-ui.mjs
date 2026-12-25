@@ -26,6 +26,10 @@ function show(page){
 function refreshStatus(){
  const approved=paired();
  if(approved)editingPair=false;
+ if(wasPaired&&!approved){
+   directoryLoaded=false;directory=[];
+   $("ledgerEvent").value="";
+ }
  document.querySelector(".station-shell").dataset.paired=String(approved);
  for(const id of ["stationNav","stationSetupHeading","stationOfflineCard","ledgerState","stationCameraState","message","counterRemoteControl","syncLedger","clockState"])$(id).hidden=!approved;
  $("pairingIntro").hidden=approved;
@@ -57,9 +61,10 @@ function refreshStatus(){
  $("pairNameField").hidden=approved;
  $("roleDirectionNotice").hidden=window.counterLedger?.directionCheck?.()!==true;
  $("pairCodeGuide").hidden=approved||state!=="pending";
- $("pairEdit").hidden=approved||!wait;
+ $("pairEdit").hidden=local||(!approved&&!wait);
+ assign("pairEdit",approved?"イベントを変更":"開催日を選び直す");
  $("pairRefresh").hidden=approved;
- $("pairDayField").hidden=approved||directory.length===1;
+ $("pairDayField").hidden=approved||directory.length===1&&!!$("ledgerEvent").value;
  $("pairReload").hidden=approved||wait;
  $("pairDirectoryState").hidden=approved||wait;
  $("pairSubmit").disabled=window.counterLedger?.setupBusy?.()===true||(!approved&&(directoryLoading||!directory.some(row=>row.id===$("ledgerEvent").value)));
@@ -102,7 +107,9 @@ async function loadDirectory(){
   const select=$("pairDaySelect"),current=$("ledgerEvent").value;
   select.replaceChildren();
   for(const row of directory){const option=document.createElement("option");option.value=row.id;option.textContent=row.name+" · "+row.date;select.append(option);}
-  const preferred=directory.find(row=>row.id===current)||(validIncoming?directory.find(row=>row.id===incomingDay):null)||(directory.length===1?directory[0]:null);
+  const released=window.counterLedger?.pairingStatus?.()==="revoked";
+  const preferred=validIncoming&&!released?directory.find(row=>row.id===incomingDay):
+    (!released&&directory.find(row=>row.id===current))||(directory.length===1?directory[0]:null);
   if(!preferred){const option=document.createElement("option");option.value="";option.textContent="開催日を選択";select.prepend(option);}
   select.value=preferred?.id||"";$("ledgerEvent").value=select.value;
 
@@ -112,7 +119,19 @@ async function loadDirectory(){
 }
 $("pairDaySelect").addEventListener("change",()=>{$("ledgerEvent").value=$("pairDaySelect").value;refreshStatus();});
 $("pairReload").addEventListener("click",()=>void loadDirectory());
-$("pairEdit").addEventListener("click",()=>{editingPair=true;void loadDirectory();refreshStatus();});
+$("pairEdit").addEventListener("click",()=>{
+ if(paired()){
+   if(!$("stopButton").disabled||window.counterLedger.setupBusy?.()||window.counterAdaptive?.isolated()){
+     assign("counterStationState","計測や設定変更を終了してからイベントを変更してください。");return;
+   }
+   if(!window.confirm("この受付を接続申請画面に戻しますか？ 未同期の記録は端末に残ります。"))return;
+   try{localStorage.setItem("pcs-counter-ledger-settings-v1","null");}
+   catch{assign("counterStationState","端末の設定を変更できませんでした。");return;}
+   const url=new URL(window.location.href);url.searchParams.delete("day");window.location.replace(url.href);
+   return;
+ }
+ editingPair=true;void loadDirectory();refreshStatus();
+});
 $("ledgerSetup").addEventListener("submit",()=>{editingPair=false;});
 $("confirmRoleDirection").addEventListener("click",()=>{window.counterLedger?.confirmDirection?.();});
 $("pairRefresh").addEventListener("click",()=>window.counterLedger?.refreshPairing?.());

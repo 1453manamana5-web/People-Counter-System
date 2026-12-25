@@ -4,7 +4,7 @@ import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterMan
 import type {ToolRequest,Tool} from "./luxnora/workspaceTools";
 import {ChatWorkspace} from "./luxnora/ChatWorkspace";
 import {Home,Summary,Preferences,betaKey,betaEnabled,Activity,MemberList,stationState} from "./Workspace";
-import {publishCounterEnrollment,changeEventTrash,watchSeriesChanges,type ArchivedSeries} from "./counterEvents";
+import {disconnectReception,publishCounterEnrollment,changeEventTrash,watchSeriesChanges,type ArchivedSeries} from "./counterEvents";
 import {Trend} from "./Trend";
 import {previousOperation} from "./luxnora/adapt";
 import type {Plan} from "./luxnora/language";
@@ -447,9 +447,24 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       if (permissionDenied(error)) recheck();
     } finally {submitting.current=false;setWorking(false);}
   }
-  const choose = (next:string,nextMode=mode) => {
-    setFocusRequest(null);setNotice("");setEventId(next);setMode(nextMode);
+  const selectDay = (next:string,nextMode:CounterMode) => {
+    setFocusRequest(null);setEventId(next);setMode(nextMode);
     if (eventMenu.current) eventMenu.current.open=false;
+  };
+  const switchError="受付の切断を確認できないため切り替えを中止しました。通信と管理者権限を確認してください。";
+  const choose = async (next:string,nextMode=mode) => {
+    if(submitting.current||creating.current)return;
+    setNotice("");
+    if(next===eventId||!eventId){selectDay(next,nextMode);return;}
+    if(!authReady||!navigator.onLine){setNotice(switchError);return;}
+    submitting.current=true;setWorking(true);
+    setNotice("受付端末の接続を解除しています…");
+    try{
+      const count=await disconnectReception();
+      selectDay(next,nextMode);
+      setNotice(count?("受付"+count+"台の承認を解除しました。接続には再申請が必要です。"):"");
+    }catch{setNotice(switchError);}
+    finally{submitting.current=false;setWorking(false);}
   };
   const homeScroll=useRef(0);
   const [recordFilter,setRecordFilter]=useState<"in"|"out"|"all">("all");
@@ -501,11 +516,15 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     return ()=>animation?.cancel();
   },[page]);
   async function saveNew(draft:EventDraft) {
-    if (!authReady || creating.current) return false;
+    if (!authReady || creating.current || submitting.current) return false;
     creating.current=true;setCreateBusy(true);setNotice("");
     try {
       const dayId=await createCounterSeries(draft);
-      setEventId(dayId);setMode("live");setPage("event");setCreate(false);
+      if(eventId){
+        try{await disconnectReception();}
+        catch{setCreate(false);fetchEvents();setNotice("イベントは作成済みです。"+switchError);return true;}
+      }
+      selectDay(dayId,"live");setPage("event");setCreate(false);
       const published=await publishCounterEnrollment(dayId).then(()=>true,()=>false);
       setNotice(published?"イベントを作成しました。受付端末から接続を申請できます。":"作成済みです。「端末」で接続申請の受付を開始してください。");fetchEvents();
       return true;
@@ -515,16 +534,17 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     } finally {creating.current=false;setCreateBusy(false);}
   }
   async function moveEvent(item:ArchivedSeries,restore:boolean){
-    if(!authReady||submitting.current||!navigator.onLine)return;
+    if(!authReady||submitting.current||creating.current||!navigator.onLine)return;
     const description="「"+item.name+"」"+String.fromCharCode(10)+item.venue+"　"+item.dates.join("、");
     if(!window.confirm(description+(restore?
       "\nイベントを復元しますか？ 受付の再開は「端末」から行えます。":
       "\n全日程をゴミ箱に移しますか？ 受付の接続申請を停止し、記録は復元用に残します。")))return;
     submitting.current=true;setWorking(true);setNotice("");
     try{
+      const next=restore?item.id+"_"+item.dates[0]:catalog?.days.find(d=>d.eventId!==item.id)?.id??"";
+      if(eventId&&next!==eventId)await disconnectReception();
       await changeEventTrash(item,restore);
-      if(restore)choose(item.id+"_"+item.dates[0],"live");
-      else choose(catalog?.days.find(d=>d.eventId!==item.id)?.id??"","live");
+      selectDay(next,"live");
       setNotice(restore?"イベントを復元しました。":"ゴミ箱に移しました。イベント管理から復元できます。");
       fetchEvents();
     }catch(err){

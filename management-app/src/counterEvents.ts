@@ -160,3 +160,26 @@ export async function editCounterSchedule(series:CounterSeries, day:Day, fields:
     if (oldDay.start!==start || oldDay.end!==end) tx.update(dayRef,{start,end,...audit(uid)});
   });
 }
+
+
+// The three manager browsers can be viewing different days. The two role slots
+// per day, not a possibly stale UI snapshot, identify approved stations.
+export async function disconnectReception(){
+  const db=getFirebaseDb(),uid=await getFirebaseUid();
+  const days=await getDocsFromServer(collection(db,"counterDays"));
+  const slots=days.docs.filter(day=>day.get("finalized")==null).flatMap(day=>
+    ["in","out"].map(role=>({id:day.id,role,ref:doc(db,"events",day.id,"counterAssignments",role)})));
+  if(!slots.length)return 0;
+  return runTransaction(db,async tx=>{
+    const assigned=await Promise.all(slots.map(async slot=>({...slot,uid:(await tx.get(slot.ref)).get("uid")})));
+    const active=assigned.filter(slot=>typeof slot.uid==="string"&&slot.uid);
+    const devices=await Promise.all(active.map(slot=>tx.get(doc(db,"events",slot.id,"counterDevices",slot.uid))));
+    devices.forEach((device,i)=>{
+      if(device.get("status")!=="approved"||device.get("role")!==active[i].role)
+        throw Error("受付の割り当てが一致しません。端末管理を確認してください。");
+      tx.update(device.ref,{status:"revoked",...audit(uid)});
+      tx.set(active[i].ref,{uid:null,...audit(uid)});
+    });
+    return devices.length;
+  });
+}

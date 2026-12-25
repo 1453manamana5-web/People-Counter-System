@@ -44,9 +44,9 @@ function station(initial = {}) {
     async heartbeatCounterStation(_eventId,health) {heartbeats.push(health);},
   };
   const context = vm.createContext({analyze,csv,estimateClock,uploadPending,initialConnection,observeConnection,sameStationScope,stationResults,performance,console,Event,
-    fakeServer,document:{getElementById:element,hidden:false,addEventListener(){}},navigator:{onLine:initial.offline!==true},
+    URLSearchParams,fakeServer,document:{getElementById:element,hidden:false,addEventListener(){}},navigator:{onLine:initial.offline!==true},
     setTimeout(fn,ms) {const id={fn,ms};timers.add(id);return id;},clearTimeout:id=>timers.delete(id),
-    setInterval:()=>0,window:{addEventListener(){},dispatchEvent(e){notices.push(e.type);},counterStationAction:async action=>{executions.push(action);return "ok";}},
+    setInterval:()=>0,window:{location:{search:initial.search||""},addEventListener(){},dispatchEvent(e){notices.push(e.type);},counterStationAction:async action=>{executions.push(action);return "ok";}},
     localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)},
   });
   vm.runInContext(source+"\nglobalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
@@ -177,4 +177,51 @@ test("a timed out status read retries once and ignores a late response",async()=
   late(null);
   assert.equal(calls,2);
   assert.equal(app.paired,true);
+});
+
+test("another event link cannot reuse an approved reception even offline",async()=>{
+ const app=station();await app.check();
+ const old=Object.fromEntries(app.values);
+ const switched=station({...old,offline:true,search:"?day=81111111-1111-4111-8111-111111111119_2026-11-25"});
+ assert.equal(switched.paired,false);
+ assert.equal(switched.values.get("pcs-counter-device-v1"),old["pcs-counter-device-v1"]);
+ assert.equal(station({...old,offline:true,search:"?day=81111111-1111-4111-8111-111111111119_2026-11-24"}).paired,true);
+});
+test("release signal immediately blocks capture and invalidates offline approval",async()=>{
+ const app=station();let release;
+ app.fakeServer.watchStationRelease=async(_,__,callback)=>{release=callback;return ()=>{};};
+ await app.check();assert.equal(app.paired,true);
+ release();
+ assert.equal(app.paired,false);
+ assert.ok(app.gate);
+ assert.equal(station({...Object.fromEntries(app.values),offline:true}).paired,false);
+});
+
+test("event switch releases both roles across active days without writing counts or manager grants",async()=>{
+  const {transformSync}=await import("esbuild");
+  const source=readFileSync("management-app/src/counterEvents.ts","utf8");
+  const fn=source.slice(source.indexOf("export async function disconnectReception")).replace("export ","");
+  const rows=new Map(),writes=[];
+  const days=["one","two","sealed"].map(id=>({id,get:key=>key==="finalized"&&id==="sealed"?1:null}));
+  for(const [id,role] of [["one","in"],["one","out"],["two","in"],["sealed","in"]]){
+    rows.set("events/"+id+"/counterAssignments/"+role,{uid:role});
+    rows.set("events/"+id+"/counterDevices/"+role,{status:"approved",role});
+  }
+  const tx={
+    get:async ref=>({ref,get:key=>rows.get(ref)?.[key]}),
+    update:(ref,data)=>writes.push([ref,data.status]),
+    set:(ref,data)=>writes.push([ref,data.uid])
+  };
+  const disconnect=vm.runInNewContext(transformSync(fn,{loader:"ts"}).code+";disconnectReception",{
+    getFirebaseDb:()=>({}),getFirebaseUid:async()=>"manager",audit:()=>({}),
+    collection:()=>null,doc:(_, ...parts)=>parts.join("/"),getDocsFromServer:async()=>({docs:days}),
+    runTransaction:(_,run)=>run(tx)
+  });
+  assert.equal(await disconnect(),3);
+  assert.deepEqual(writes,["one/in","one/out","two/in"].flatMap(item=>{
+    const [id,role]=item.split("/");
+    return [["events/"+id+"/counterDevices/"+role,"revoked"],["events/"+id+"/counterAssignments/"+role,null]];
+  }));
+  rows.get("events/one/counterDevices/in").role="out";
+  await assert.rejects(disconnect,/割り当て/);
 });

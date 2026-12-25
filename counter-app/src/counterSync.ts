@@ -184,3 +184,13 @@ export async function watchPreview(day:string, receive:(offer:{id:string;device:
     });
   },fail);
 }
+
+
+export async function watchStationRelease(eventId:string,device:string,release:()=>void){
+  const uid=await getFirebaseUid();
+  return onSnapshot(doc(getFirebaseDb(),"events",eventId,"counterDevices",uid),
+    {includeMetadataChanges:true},snap=>{
+      if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+      if(snap.get("device")!==device||snap.get("status")!=="approved")release();
+    },()=>{/* Periodic verification continues on listener failure. */});
+}

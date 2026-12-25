@@ -9,6 +9,11 @@ function load(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
 }
 let settings = load(setupKey);
+const requestedDay=window.location?.search?new URLSearchParams(window.location.search).get("day"):null;
+if(settings && /^[a-f0-9-]{36}_[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(requestedDay) && requestedDay!==settings.eventId){
+  settings=null;
+  try{localStorage.setItem(setupKey,'null');}catch{}
+}
 let clock = load('pcs-counter-clock-v1');
 let device = load('pcs-counter-device-v1');
 let store;
@@ -124,7 +129,7 @@ function renderStation() {
     : captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
-  return remoteModule ??= await import('./counter-sync.js?v=19&try=' + remoteAttempts++);
+  return remoteModule ??= await import('./counter-sync.js?v=20&try=' + remoteAttempts++);
 }
 function storeControl(config, next) {
   if (settings !== config || (!next && (control?.paused || control?.closed != null))) return;
@@ -182,6 +187,31 @@ function pollStationCommand(config, remote, station) {
   void flight.catch(() => {}).finally(() => {if (stationCommandFlight === flight) stationCommandFlight = null;});
 }
 
+let releaseWatch;
+function watchRelease(config,remote){
+  if(!remote.watchStationRelease||releaseWatch?.config===config)return;
+  releaseWatch?.stop?.();
+  const watch={config};
+  releaseWatch=watch;
+  void remote.watchStationRelease(config.eventId,device,()=>{
+    if(settings!==config||watch!==releaseWatch)return;
+    watch.stop?.();
+    releaseWatch=undefined;
+    // Invalidate reads started before the release, including a late approval.
+    settings={...config};
+    approvalConfirmed=false;assignedRole=null;stationState=deniedStation='revoked';
+    try{
+      localStorage.setItem(approvalKey(config),'null');
+      localStorage.setItem('pcs-counter-denied-v1:'+config.eventId,JSON.stringify('revoked'));
+    }catch{}
+    renderStation();
+    window.dispatchEvent(new Event('pcs-counter-control-changed'));
+    scheduleControl(0);
+  }).then(stop=>{
+    if(watch===releaseWatch&&settings===config)watch.stop=stop;
+    else stop();
+  }).catch(()=>{if(releaseWatch===watch)releaseWatch=undefined;});
+}
 function checkStation(config, remote) {
   if (controlFlight?.config === config) return controlFlight.promise;
   const promise = (async () => {
@@ -239,6 +269,7 @@ function checkStation(config, remote) {
       window.dispatchEvent(new Event('pcs-counter-role-changed'));
     }
     approvalConfirmed=true;
+    if(!dayEnded)watchRelease(config,remote);
     if(!dayEnded)try {localStorage.setItem(approvalKey(config),JSON.stringify({device,role:assignedRole}));} catch {}
     connection=observeConnection(connection,{success:true,roundTrip:performance.now()-started});
     controlUnavailable=false;
@@ -608,7 +639,13 @@ $('ledgerSetup').addEventListener('submit', async event => {
     localStorage.setItem(setupKey, JSON.stringify(next));
     const dayChanged = !settings || settings.eventId !== next.eventId;
     const scopeChanged = dayChanged || settings.mode !== next.mode;
+    releaseWatch?.stop?.();releaseWatch=undefined;
     settings = next;
+    if(requestedDay&&requestedDay!==eventId&&window.location){
+      const url=new URL(window.location.href);
+      url.searchParams.delete("day");
+      window.history.replaceState(null,"",url);
+    }
     if (scopeChanged) {
       control = loadControl(settings);
       controlUnavailable = !!control;
@@ -757,7 +794,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v38') &&
+      ready = (await caches.keys()).includes('pcs-counter-v39') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

@@ -20,7 +20,7 @@ import {
   subscribeCounterEvent, type CounterConfig, type CounterMode, type CounterOperation, type CounterSnapshot, type CounterStation,
 } from "./counterManagementData";
 import {createCounterSeries,editCounterSchedule,listCounterSeries,operateCounterDay,watchCounterDay,type SeriesAndDays} from "./counterEvents";
-import {stageLabels,type Day} from "./counterLifecycle";
+import {stageLabels,scheduledStep,type Day} from "./counterLifecycle";
 import {CounterDayPanel,CounterScheduleEditor,NewCounterEvent,type EventDraft,type LuxnoraEventProvider} from "./CounterEventPanels";
 import {CounterComparison} from "./CounterComparison";
 import {CounterRestorePanel} from "./CounterRestorePanel";
@@ -304,6 +304,29 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const operations = denied ? undefined : data?.operations.data;
   const allStations = denied ? [] : (data?.stations.data ?? []);
   const stations=allStations.filter(row=>row.status==="approved");
+  const hasStation=stations.length>0;
+  useEffect(()=>{
+    if(!authReady||!hasStation||!activeDay?.verified||activeDay.id!==eventId||!activeDay.row)return;
+    const current=activeDay.row;
+    if(current.stage!=="prepare"&&current.stage!=="trial")return;
+    let disposed=false,timer:number;
+    async function advance(){
+      if(disposed)return;
+      const now=Date.now(),step=scheduledStep(current,now,true);
+      if(step&&navigator.onLine&&!submitting.current&&!creating.current){
+        try{await operateCounterDay(current.id,current.version,step.command,{empty:false,synced:false},true);}
+        catch{if(!disposed)setNotice("自動切替を確認中です。通信状態と開催状況をご確認ください。");}
+      }
+      const until=Date.parse(current.date+"T"+current.start+":00+09:00")-Date.now();
+      if(!disposed)timer=window.setTimeout(advance,until>0?Math.min(10000,until):10000);
+    }
+    void advance();
+    return ()=>{disposed=true;clearTimeout(timer);};
+  },[activeDay,eventId,authReady,hasStation]);
+  useEffect(()=>{
+    if(day?.stage==="trial")setMode("test");
+    else if(day?.stage==="open")setMode("live");
+  },[day?.id,day?.stage]);
   const pendingStations=allStations.filter(s=>s.status==="pending");
   const requests=pendingStations.length+(managerInbox.requests?.length??0);
 

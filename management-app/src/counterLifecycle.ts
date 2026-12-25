@@ -57,3 +57,13 @@ export function stationConfig(day:DayState,mode:"live"|"test") {
   return {opened:day.opened,closed:day.ended,paused:!(["open","restricted","closing"] as Stage[]).includes(day.stage),
     verified:day.finalized!==null};
 }
+
+// The festival schedule is always expressed in Japan time, including on devices abroad.
+export function scheduledStep(day:Day,now:number,hasStation:boolean){
+  if(day.finalized!=null||!hasStation||!["prepare","trial"].includes(day.stage))return null;
+  const start=Date.parse(day.date+"T"+day.start+":00+09:00");
+  const midnight=Date.parse(day.date+"T00:00:00+09:00");
+  if(!Number.isFinite(start)||now>=midnight+86400000)return null;
+  if(now>=start)return {command:"open" as const,at:Math.max(start,day.trialOpened??0)};
+  return day.stage==="prepare"&&day.trialOpened==null?{command:"trial" as const,at:now}:null;
+}

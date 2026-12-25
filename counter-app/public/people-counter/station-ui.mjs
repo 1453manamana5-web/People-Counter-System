@@ -35,7 +35,7 @@ function refreshStatus(){
  $("pairingIntro").hidden=approved;
  const local=!!window.counterLedger?.local;
  if(local){$("syncLedger").hidden=true;$("ledgerTitle").closest("section").hidden=true;}
- $("pairModeField").hidden=!approved||local;
+ $("pairModeField").hidden=true;
  const needsDirection=approved&&window.counterLedger?.directionCheck?.()===true;
  $("directionShortcut").hidden=!needsDirection||workspace.dataset.page==="adjust";
  const ended=window.counterLedger?.ended?.()===true;

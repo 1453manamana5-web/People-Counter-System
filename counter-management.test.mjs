@@ -52,7 +52,7 @@ function station(initial = {}) {
   vm.runInContext(source+"\nglobalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
   return {
     get gate() {return context.window.counterLedger.captureBlockReason();},get paired(){return context.window.counterLedger.paired();},
-    refreshStart:context.window.counterLedger.refreshStart,fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
+    capture:context.window.counterLedger.capture,refreshStart:context.window.counterLedger.refreshStart,fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
     command(value) {remoteCommand=value;}, disconnectAck(value) {abortAcknowledgment=value;},
     station(next) {info = {...info,...next};},
     control(next) {config={...config,...next};},
@@ -236,4 +236,17 @@ test("start reads a newly opened day without waiting for polling and cannot over
  a.station({status:"revoked"});
  assert.equal(await a.refreshStart(),false);
  assert.equal(a.paired,false);
+});
+
+test("automatic trial to live change keeps approval and separates records without a dialog",async()=>{
+ const app=station();let live=false;
+ app.fakeServer.readCounterConfig=async(id,mode)=>({version:live?2:1,closed:null,verified:false,opened:mode==="test"?100:live?200:null,paused:(mode==="test")===live});
+ await app.check();
+ assert.equal(app.gate,"");
+ const trial=app.capture(199,"auto");assert.equal(trial.mode,"test");
+ live=true;await app.check();
+ assert.equal(app.gate,"");assert.equal(app.paired,true);
+ assert.equal(app.capture(200,"auto").mode,"live");assert.equal(trial.mode,"test");
+ assert.equal(app.capture(201,"manual").mode,"live");
+ assert.deepEqual(app.heartbeats.map(x=>x.mode),["test","live"]);
 });

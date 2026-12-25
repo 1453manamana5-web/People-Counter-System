@@ -69,12 +69,12 @@ test("real modules: event → two stations → trial → live → offline retry 
   const entryDb=dbFor(env,"entrance"),exitDb=dbFor(env,"exit");
   const entry=stationModule(entryDb,"entrance","481206"),exit=stationModule(exitDb,"exit","907314");
   const inDevice=crypto.randomUUID(),outDevice=crypto.randomUUID();
-  const day=await admin.events.createCounterSeries({name:"Integration",venue:"Test room",days:[{date:"2027-11-13",start:"09:00",end:"15:00"}]});
+  const day=await admin.events.createCounterSeries({name:"Integration",venue:"Test room",days:[{date:"2097-11-13",start:"09:00",end:"15:00"}]});
   const state=async()=> (await admin.events.listCounterSeries()).days.find(row=>row.id===day);
   assert.equal((await state()).stage,"prepare");
   await admin.events.publishCounterEnrollment(day);
-  assert.deepEqual(await entry.listCounterEnrollmentDays(),[{id:day,name:"Integration",date:"2027-11-13"}]);
-  await assert.rejects(firestore.setDoc(firestore.doc(entryDb,"counterEnrollmentDays",day),{name:"fake",date:"2027-11-13"}),{code:"permission-denied"});
+  assert.deepEqual(await entry.listCounterEnrollmentDays(),[{id:day,name:"Integration",date:"2097-11-13"}]);
+  await assert.rejects(firestore.setDoc(firestore.doc(entryDb,"counterEnrollmentDays",day),{name:"fake",date:"2097-11-13"}),{code:"permission-denied"});
   await entry.requestCounterStation(day,{name:"入口",device:inDevice,role:"in"});
   await entry.requestCounterStation(day,{name:"変更しない",device:inDevice,role:"in"}); // pending identity stays stable
   const pendingEntry=await takeSnapshot((next,unavailable)=>admin.data.subscribeCounterEvent(day,"live",{
@@ -115,7 +115,8 @@ test("real modules: event → two stations → trial → live → offline retry 
    const current=await state();await admin.events.operateCounterDay(day,current.version,command,review);
    return state();
   };
-  const trial=await move("trial");
+  await admin.events.operateCounterDay(day,0,"trial",{empty:false,synced:false},true);
+  const trial=await state();
   assert.equal((await entry.readCounterConfig(day,"test")).paused,false);
   assert.equal((await exit.readCounterConfig(day,"live")).paused,true);
   const make=(mode,role,device,at,version,seq)=>({id:"ledger:"+crypto.randomUUID(),kind:"passage",eventId:day,mode,device,station:role,direction:role,person:"visitor",source:"auto",invalid:false,at,rawAt:at,createdAt:at,configVersion:version,sequence:seq,passageId:crypto.randomUUID(),synced:false});
@@ -258,4 +259,28 @@ test("event trash removes all enrollment days, blocks stale operations and resto
   await api.operateCounterDay(first,0,"trial",{empty:false,synced:false});
   await assert.rejects(api.changeEventTrash(item,false),/準備中/);
  } finally {await env.cleanup();}
+});
+
+test("scheduled opening checks assigned devices and serializes competing managers", {timeout:45000}, async()=>{
+ const env=await initializeTestEnvironment({projectId:"demo-people-counter",firestore:{rules:readFileSync("firestore.rules","utf8")}});
+ try{
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async ctx=>{
+   const db=ctx.firestore();
+   for(const id of ["a","b"])await firestore.setDoc(firestore.doc(db,"counterManagers",id),{name:id,role:"admin",enabled:true});
+  });
+  const db=dbFor(env,"a"),a=managerModules(db,"a"),b=managerModules(dbFor(env,"b"),"b");
+  const entry=stationModule(dbFor(env,"door"),"door","123456");
+  const date=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+  const id=await a.events.createCounterSeries({name:"Auto",venue:"Gym",days:[{date,start:"00:00",end:"23:59"}]});
+  const open=api=>api.events.operateCounterDay(id,0,"open",{empty:false,synced:false},true);
+  await open(a);
+  assert.equal((await a.events.listCounterSeries()).days[0].stage,"prepare");
+  await entry.requestCounterStation(id,{device:crypto.randomUUID(),role:"in",name:"Entrance"});
+  await a.data.saveCounterStation(id,"door",{status:"approved",role:"in"});
+  const results=await Promise.allSettled([open(a),open(b)]);
+  assert.equal(results.filter(v=>v.status==="fulfilled").length,1);
+  assert.equal((await entry.readCounterConfig(id,"live")).opened,Date.parse(date+"T00:00:00+09:00"));
+  assert.equal((await firestore.getDocs(firestore.collection(db,"counterDays",id,"actions"))).size,1);
+ }finally{await env.cleanup();}
 });

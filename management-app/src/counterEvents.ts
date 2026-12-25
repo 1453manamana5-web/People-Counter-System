@@ -1,6 +1,6 @@
 import {collection,doc,getDocsFromServer,onSnapshot,runTransaction,serverTimestamp,writeBatch} from "firebase/firestore";
 import {getFirebaseDb,getFirebaseUid} from "../../counter-app/src/managerFirebaseClient";
-import {emptyDay,scheduleValid,stationConfig,transition,stageLabels,type Day,type DaySchedule,type Command} from "./counterLifecycle";
+import {emptyDay,scheduledStep,scheduleValid,stationConfig,transition,stageLabels,type Day,type DaySchedule,type Command} from "./counterLifecycle";
 
 export type CounterSeries = {id:string;name:string;venue:string};
 export type ArchivedSeries = CounterSeries & {dates:string[]};
@@ -111,7 +111,7 @@ export async function publishCounterEnrollment(id:string) {
   });
 }
 
-export async function operateCounterDay(id:string, expected:number, command:Command, review:{empty:boolean;synced:boolean}) {
+export async function operateCounterDay(id:string, expected:number, command:Command, review:{empty:boolean;synced:boolean},automatic=false) {
   const uid=await getFirebaseUid(),db=getFirebaseDb(),op=crypto.randomUUID();
   const ref=doc(db,"counterDays",id);
   await runTransaction(db,async transaction=>{
@@ -120,7 +120,15 @@ export async function operateCounterDay(id:string, expected:number, command:Comm
     const event=await transaction.get(doc(db,"counterEvents",current.eventId));
     if(!event.exists()||archived(event.get("name")))throw Error("削除されたイベントは操作できません。");
     const {id:_id,...fields}=current;
-    const next=transition(current,command,Date.now(),review);
+    const now=Date.now();
+    let at=now;
+    if(automatic){
+      const slots=await Promise.all(["in","out"].map(role=>transaction.get(doc(db,"events",id,"counterAssignments",role))));
+      const step=scheduledStep(current,now,slots.some(row=>!!row.get("uid")));
+      if(!step||step.command!==command)return;
+      at=step.at;
+    }
+    const next=transition(current,command,at,review);
     const version=current.version+1;
     const {stage,opened,trialOpened,closing,ended,emptyConfirmed,finalized}=next;
     // Revoke both assignments in the same transaction as final verification.

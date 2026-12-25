@@ -92,28 +92,20 @@ function pairingReady() {
   // launches may use an earlier successful approval of the same installation/day.
   return stationState==='unchecked' && navigator.onLine===false && cachedApproval(settings)?.role===settings.role;
 }
-// A tap can arrive before the next configuration poll. Never change mode
-// unless the other mode is open and the operator explicitly selects it.
 async function refreshStart(){
   const config=settings;
   if(!config||!pairingReady()||roleDirectionCheck||roleChangeBusy||navigator.onLine===false)return false;
   const remote=await deadline(remoteApi(),'通信機能の読み込み');
-  if(settings!==config||!await checkStation(config,remote)||settings!==config||!pairingReady())return false;
-  if(!captureBlockReason())return true;
-  if(!control?.paused||control.closed!=null||roleDirectionCheck||window.counterAdaptive?.isolated())return false;
-  const other=config.mode==='live'?'test':'live';
-  const alt=await deadline(remote.readCounterConfig(config.eventId,other),'運用区分の確認');
-  if(settings!==config||!pairingReady()||!control?.paused||!alt||alt.paused||alt.closed!=null||
-     alt.opened==null||!Number.isSafeInteger(alt.version)||alt.version!==control.version)return false;
-  const label=other==='test'?'試験':'本番';
-  if(!window.confirm('現在は'+label+'運用中です。受付を「'+label+'」に切り替えて計測を開始しますか？ 人数は'+label+'の記録に保存されます。'))return false;
-  if(settings!==config||!pairingReady()||!$('stopButton').disabled||roleChangeBusy||pairingBusy)return false;
-  $('ledgerMode').value=other;
-  $('ledgerRole').value=config.role;
-  $('ledgerSetup').requestSubmit();
-  const next=settings;
-  if(next?.eventId!==config.eventId||next.mode!==other)return false;
-  return await checkStation(next,remote)&&settings===next&&!captureBlockReason();
+  return settings===config&&await checkStation(config,remote)&&settings===config&&!captureBlockReason();
+}
+function selectMode(config,mode){
+  if(config.mode===mode)return;
+  config.mode=mode;
+  $('ledgerMode').value=mode;
+  result=null;resultScope=undefined;lastSuccessfulPull=0;
+  editing=false;editParent=undefined;editTimeSource=undefined;$('ledgerTarget').value='';
+  try{localStorage.setItem(setupKey,JSON.stringify(config));}catch{error('運用状態を保存できませんでした。');}
+  changed();schedule(0);
 }
 function captureBlockReason() {
   if(roleChangeBusy)return '端末の役割を変更中です。';
@@ -127,9 +119,9 @@ function captureBlockReason() {
   if (control?.paused) {
     if(controlUnavailable)return '通信未確認。前回の計測待機・一時停止設定を保持しています。';
     if (dedicatedDay(settings) && settings.mode === 'test')
-      return '試験運用外です。管理画面で「試験運用を開始」するか、本番中なら受付の運用区分を「本番」に変更してください。';
+      return '試験運用外です。管理画面の開催状態を確認してください。';
     if (dedicatedDay(settings) && control.opened == null)
-      return '本番の開場待ちです。管理画面の「イベント」で「開場する」か「試験運用を開始」を選び、もう一度「計測を開始」を押してください。';
+      return '開場待ちです。管理画面で対象のイベントを開いてください。';
     return '計測は一時停止中です。管理画面で運用状態を確認してください。';
   }
   if (assignedRole && settings?.role !== assignedRole) return '端末の設置区分が管理画面で変更されました。停止中に運用設定とA・Bの方向を確認してください。';
@@ -152,7 +144,7 @@ function renderStation() {
     : captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
-  return remoteModule ??= await import('./counter-sync.js?v=20&try=' + remoteAttempts++);
+  return remoteModule ??= await import('./counter-sync.js?v=21&try=' + remoteAttempts++);
 }
 function storeControl(config, next) {
   if (settings !== config || (!next && (control?.paused || control?.closed != null))) return;
@@ -230,6 +222,10 @@ function watchRelease(config,remote){
     renderStation();
     window.dispatchEvent(new Event('pcs-counter-control-changed'));
     scheduleControl(0);
+  },version=>{
+    if(watch!==releaseWatch||settings!==config||version<=control?.version)return;
+    const refresh=()=>{if(settings===config&&watch===releaseWatch&&!(version<=control?.version))void checkStation(config,remote).catch(()=>{});};
+    if(controlFlight)void controlFlight.promise.then(refresh,refresh);else refresh();
   }).then(stop=>{
     if(watch===releaseWatch&&settings===config)watch.stop=stop;
     else stop();
@@ -277,11 +273,24 @@ function checkStation(config, remote) {
     if(!nextControl || !Number.isSafeInteger(nextControl.version)){
       throw new Error('運用設定が未配信です。管理画面の開催状況を確認してください。');
     }
-    // Even in trial mode, use the live config to detect the end of the day.
     const liveControl=config.mode==='live'?nextControl:await readStatus(()=>remote.readCounterConfig(config.eventId,'live'),'開催状況の確認');
     if(settings!==config)return false;
-    if(liveControl?.closed!=null){dayEnded=true;try{localStorage.setItem('pcs-counter-ended-v1:'+config.eventId,'true');localStorage.setItem(approvalKey(config),'null');}catch{}}
-    
+    if(!liveControl||!Number.isSafeInteger(liveControl.version))throw Error('開催状況を確認できません。');
+    if(liveControl.closed!=null){
+      dayEnded=true;
+      try{localStorage.setItem('pcs-counter-ended-v1:'+config.eventId,'true');localStorage.setItem(approvalKey(config),'null');}catch{}
+    }else if(!liveControl.paused&&liveControl.opened!=null){
+      nextControl=liveControl;
+      selectMode(config,'live');
+    }else if(liveControl.paused&&liveControl.opened==null){
+      const trial=config.mode==='test'?nextControl:await readStatus(()=>remote.readCounterConfig(config.eventId,'test'),'試験設定の確認');
+      if(settings!==config)return false;
+      if(!trial||trial.version!==liveControl.version)throw Error('運用状態の更新中です。');
+      if(!trial.paused&&trial.opened!=null){
+        nextControl=trial;
+        selectMode(config,'test');
+      }
+    }
     const changedRole=assignedRole && config.role!==assignedRole;
     if(changedRole&&!dayEnded){
       localStorage.setItem('pcs-counter-role-check-v1:'+config.eventId,'true');
@@ -421,9 +430,9 @@ function changed() {
 }
 async function refresh() {
   if (!store || !settings) return;
-  const config = settings;
+  const config = settings,requestedMode=config.mode;
   const rows = await store.ledger();
-  if (config !== settings) return;
+  if (config !== settings||requestedMode!==config.mode) return;
   pending = rows.filter(r => !r.synced).length;
   activePending = rows.filter(r => !r.synced && r.eventId === config.eventId && r.mode === config.mode).length;
   retainedPending = rows.filter(r => !r.synced && r.eventId === config.eventId && r.mode === config.mode &&
@@ -817,7 +826,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v40') &&
+      ready = (await caches.keys()).includes('pcs-counter-v41') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

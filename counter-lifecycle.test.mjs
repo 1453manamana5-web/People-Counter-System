@@ -45,3 +45,17 @@ test("invalid days, decreasing clocks, and invalid state jumps are rejected",()=
   assert.throws(()=>transition(emptyDay,"finish",500),/運用状態/);
   assert.throws(()=>transition(transition(emptyDay,"open",1000),"close",900),/時刻/);
 });
+
+test("auto reception steps use the JST boundary and respect manual stops",()=>{
+ const day={...emptyDay,date:"2027-11-03",start:"09:00",end:"15:00"};
+ const start=Date.parse("2027-11-03T00:00:00Z");
+ assert.equal(target.scheduledStep(day,start,false),null);
+ assert.deepEqual(target.scheduledStep(day,start-1,true),{command:"trial",at:start-1});
+ const trial=transition(day,"trial",start-1);
+ assert.equal(target.scheduledStep(trial,start-1,true),null);
+ assert.deepEqual(target.scheduledStep(trial,start,true),{command:"open",at:start});
+ assert.deepEqual(target.scheduledStep(trial,start+7200,true),{command:"open",at:start});
+ assert.equal(target.scheduledStep({...day,stage:"finished"},start,true),null);
+ assert.equal(target.scheduledStep(day,start+86400000,true),null);
+ assert.equal(target.scheduledStep({...day,trialOpened:start-2},start-1,true),null);
+});

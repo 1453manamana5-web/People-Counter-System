@@ -186,11 +186,15 @@ export async function watchPreview(day:string, receive:(offer:{id:string;device:
 }
 
 
-export async function watchStationRelease(eventId:string,device:string,release:()=>void){
+export async function watchStationRelease(eventId:string,device:string,release:()=>void,changed?:(version:number)=>void){
   const uid=await getFirebaseUid();
-  return onSnapshot(doc(getFirebaseDb(),"events",eventId,"counterDevices",uid),
+  const stopDevice=onSnapshot(doc(getFirebaseDb(),"events",eventId,"counterDevices",uid),
     {includeMetadataChanges:true},snap=>{
       if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
       if(snap.get("device")!==device||snap.get("status")!=="approved")release();
     },()=>{/* Periodic verification continues on listener failure. */});
+  const stopLive=onSnapshot(doc(getFirebaseDb(),"events",eventId,"counterConfig","live"),{includeMetadataChanges:true},snap=>{
+    if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&Number.isSafeInteger(snap.get("version")))changed?.(snap.get("version"));
+  },()=>{/* Polling remains available. */});
+  return ()=>{stopDevice();stopLive();};
 }

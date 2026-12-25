@@ -93,10 +93,12 @@ function uuid() {
 function status(label, kind = "") {
   const el = $("status");
   el.textContent = label;
+  if ($("startTitle")) $("startTitle").textContent = label;
   el.className = "state " + kind;
 }
 function message(text, error = false) {
   $("message").textContent = text;
+  if ($("startHint")) $("startHint").textContent = text || "「計測を開始」を押してください";
   $("message").classList.toggle("error", error);
 }
 function localGet(key) {
@@ -767,14 +769,20 @@ async function startCamera({automaticRetry = false,verifyRecovery=false} = {}) {
       }).catch(error => { if (activeLeaseOwner === owner) storageFailure(error); });
     }, 3000);
     if (!navigator.mediaDevices?.getUserMedia) throw new Error("HTTPS接続のSafariから開いてください。");
-    const cameraStream = await navigator.mediaDevices.getUserMedia({ audio: false,
+    const cameraRequest = navigator.mediaDevices.getUserMedia({ audio: false,
       video: { facingMode: { ideal: "environment" }, width: { ideal: 960 }, height: { ideal: 720 }, frameRate: { ideal: 24 } } });
+    const cameraStream = await withDeadline(cameraRequest,30000,"カメラの使用を許可してからもう一度開始してください。").catch(error=>{
+      void cameraRequest.then(late=>late.getTracks().forEach(track=>track.stop()),()=>{});
+      throw error;
+    });
     if (attempt !== startAttempt) { cameraStream.getTracks().forEach(track => track.stop()); return; }
     stream = cameraStream; stopButton.disabled = false; video.srcObject = stream;
     for (const track of stream.getTracks()) track.addEventListener?.("ended", () => {
       if (attempt === startAttempt) cameraFailure("カメラが停止しました。もう一度計測を開始してください。");
     }, { once: true });
-    await video.play();
+    video.muted=true;video.playsInline=true;
+    video.style.display="block";
+    await withDeadline(video.play(),12000,"映像を再生できません。ほかのカメラアプリを閉じてから再試行してください。");
     if (attempt !== startAttempt) return;
     if (!video.videoWidth || !video.videoHeight) throw new Error("カメラ映像の準備ができませんでした。再試行してください。");
     $("cameraFrame").style.aspectRatio = video.videoWidth + " / " + video.videoHeight;
@@ -803,7 +811,8 @@ async function startCamera({automaticRetry = false,verifyRecovery=false} = {}) {
     if (attempt !== startAttempt) return;
     discardDetector();
     stopCamera(); status("開始できません", "bad");
-    message("開始に失敗しました: " + (error?.message || String(error)), true);
+    const reason={NotAllowedError:"このサイトのカメラ使用を許可してから、もう一度開始してください。",NotReadableError:"ほかのアプリやタブでカメラを使っていないか確認してください。",NotFoundError:"使用できるカメラが見つかりません。"}[error?.name];
+    message(reason || "開始に失敗しました: " + (error?.message || String(error)), true);
   }
 }
 window.counterTuning={
@@ -921,7 +930,27 @@ function initialize() {
   })();
   return readyPromise;
 }
-startButton.addEventListener("click", () => void startCamera());
+let checkingStart=false;
+startButton.addEventListener("click",async()=>{
+  if(checkingStart||running||startButton.disabled)return;
+  const ledger=window.counterLedger;
+  if(ledger?.refreshStart&&ledger.captureBlockReason()){
+    checkingStart=true;
+    startButton.textContent="運用状態を確認中…";
+    try{
+      if(!await ledger.refreshStart()){
+        if(checkRemoteCapture())status("開始条件を確認してください","bad");
+        return;
+      }
+      if(document.hidden)return;
+    }catch(error){
+      status("運用状態を確認できません","bad");
+      message(error?.message||"通信状況を確認してください。",true);
+      return;
+    }finally{checkingStart=false;startButton.textContent=initialized?"計測を開始":"保存を再試行";}
+  }
+  await startCamera();
+});
 stopButton.addEventListener("click", () => {
   stopCamera();
   status("停止中");

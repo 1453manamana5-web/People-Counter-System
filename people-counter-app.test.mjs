@@ -397,3 +397,18 @@ test("remote camera recovery reports success only after fresh camera and inferen
  assert.equal(a.element("luxStationState").dataset.state,"verified");
  await a.close();
 });
+
+test("start refreshes stale controls before opening the camera and keeps a blocked day closed",async()=>{
+ let gate="本番の開場待ち",open=false,checks=0;
+ const a=harness({ledger:{attach(){},captureBlockReason:()=>gate,refreshStart:async()=>{checks++;if(open)gate="";return open;}}});
+ await a.api.initialize();
+ await a.element("startButton").onclick();
+ assert.equal(a.stats().mediaStarts,0);
+ assert.equal(a.element("startHint").textContent,gate);
+ open=true;
+ await Promise.all([a.element("startButton").onclick(),a.element("startButton").onclick()]);
+ assert.equal(checks,2);
+ assert.equal(a.stats().mediaStarts,1);
+ assert.equal(a.api.state().running,true);
+ await a.close();
+});

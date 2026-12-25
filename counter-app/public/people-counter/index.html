@@ -52,8 +52,8 @@
               <canvas id="overlay" aria-hidden="true"></canvas>
               <div id="placeholder" class="placeholder">
                 <div class="placeholder-symbol" aria-hidden="true"></div>
-                <strong>カメラが停止しています</strong>
-                <span>「計測を開始」を押してください</span>
+                <strong id="startTitle" aria-live="polite">カメラが停止しています</strong>
+                <span id="startHint">「計測を開始」を押してください</span>
               </div>
             </div>
             <p class="hint">黄緑：選択した確認範囲を満たした人物 ／ 灰色：候補（人数に含めません）</p>
@@ -253,6 +253,6 @@
 <footer>交通研究部　人数計測</footer>
 </main>
 </div>
-<script type="module" src="./station-start.mjs?v=4"></script>
+<script type="module" src="./station-start.mjs?v=5"></script>
 </body>
 </html>

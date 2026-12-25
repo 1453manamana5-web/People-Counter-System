@@ -92,6 +92,29 @@ function pairingReady() {
   // launches may use an earlier successful approval of the same installation/day.
   return stationState==='unchecked' && navigator.onLine===false && cachedApproval(settings)?.role===settings.role;
 }
+// A tap can arrive before the next configuration poll. Never change mode
+// unless the other mode is open and the operator explicitly selects it.
+async function refreshStart(){
+  const config=settings;
+  if(!config||!pairingReady()||roleDirectionCheck||roleChangeBusy||navigator.onLine===false)return false;
+  const remote=await deadline(remoteApi(),'通信機能の読み込み');
+  if(settings!==config||!await checkStation(config,remote)||settings!==config||!pairingReady())return false;
+  if(!captureBlockReason())return true;
+  if(!control?.paused||control.closed!=null||roleDirectionCheck||window.counterAdaptive?.isolated())return false;
+  const other=config.mode==='live'?'test':'live';
+  const alt=await deadline(remote.readCounterConfig(config.eventId,other),'運用区分の確認');
+  if(settings!==config||!pairingReady()||!control?.paused||!alt||alt.paused||alt.closed!=null||
+     alt.opened==null||!Number.isSafeInteger(alt.version)||alt.version!==control.version)return false;
+  const label=other==='test'?'試験':'本番';
+  if(!window.confirm('現在は'+label+'運用中です。受付を「'+label+'」に切り替えて計測を開始しますか？ 人数は'+label+'の記録に保存されます。'))return false;
+  if(settings!==config||!pairingReady()||!$('stopButton').disabled||roleChangeBusy||pairingBusy)return false;
+  $('ledgerMode').value=other;
+  $('ledgerRole').value=config.role;
+  $('ledgerSetup').requestSubmit();
+  const next=settings;
+  if(next?.eventId!==config.eventId||next.mode!==other)return false;
+  return await checkStation(next,remote)&&settings===next&&!captureBlockReason();
+}
 function captureBlockReason() {
   if(roleChangeBusy)return '端末の役割を変更中です。';
   if(dayEnded)return '開催日が終了しました。次の開催日は新しくペアリングしてください。';
@@ -106,7 +129,7 @@ function captureBlockReason() {
     if (dedicatedDay(settings) && settings.mode === 'test')
       return '試験運用外です。管理画面で「試験運用を開始」するか、本番中なら受付の運用区分を「本番」に変更してください。';
     if (dedicatedDay(settings) && control.opened == null)
-      return '本番の開場待ちです。試験運用中なら受付の運用区分を「試験」に変更してください。';
+      return '本番の開場待ちです。管理画面の「イベント」で「開場する」か「試験運用を開始」を選び、もう一度「計測を開始」を押してください。';
     return '計測は一時停止中です。管理画面で運用状態を確認してください。';
   }
   if (assignedRole && settings?.role !== assignedRole) return '端末の設置区分が管理画面で変更されました。停止中に運用設定とA・Bの方向を確認してください。';
@@ -780,7 +803,7 @@ function attach(value) {
   schedule(500);
   scheduleControl(500);
 }
-window.counterLedger = {capture, subtract, preview:async(...args)=>(await remoteApi()).watchPreview(settings.eventId,...args), device:()=>device, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, enrollmentDays: async () => readStatus(async()=>(await deadline(remoteApi(),'通信機能の読み込み')).listCounterEnrollmentDays(),'開催日一覧の取得'), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode,
+window.counterLedger = {refreshStart,capture, subtract, preview:async(...args)=>(await remoteApi()).watchPreview(settings.eventId,...args), device:()=>device, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, enrollmentDays: async () => readStatus(async()=>(await deadline(remoteApi(),'通信機能の読み込み')).listCounterEnrollmentDays(),'開催日一覧の取得'), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode,
     deviceCount:result.effective.filter(r=>r.device===device&&r.direction===settings.role&&!r.invalid&&r.person==="visitor"&&r.at>=(control?.opened??0)).length} : null, attach, changed:()=>{changed();if(!busy&&navigator.onLine)schedule(800)}, captureBlockReason};
 if (window.counterRecordStore) attach(window.counterRecordStore);
 fillRecord();
@@ -794,7 +817,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v39') &&
+      ready = (await caches.keys()).includes('pcs-counter-v40') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

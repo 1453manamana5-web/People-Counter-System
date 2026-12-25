@@ -52,7 +52,7 @@ function station(initial = {}) {
   vm.runInContext(source+"\nglobalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
   return {
     get gate() {return context.window.counterLedger.captureBlockReason();},get paired(){return context.window.counterLedger.paired();},
-    fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
+    refreshStart:context.window.counterLedger.refreshStart,fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
     command(value) {remoteCommand=value;}, disconnectAck(value) {abortAcknowledgment=value;},
     station(next) {info = {...info,...next};},
     control(next) {config={...config,...next};},
@@ -224,4 +224,16 @@ test("event switch releases both roles across active days without writing counts
   }));
   rows.get("events/one/counterDevices/in").role="out";
   await assert.rejects(disconnect,/割り当て/);
+});
+
+test("start reads a newly opened day without waiting for polling and cannot override a revoked approval",async()=>{
+ const a=station();
+ a.control({paused:true,opened:null});await a.check();
+ assert.match(a.gate,/開場待ち/);
+ a.control({paused:false,opened:100,version:2});
+ assert.equal(await a.refreshStart(),true);
+ assert.equal(a.gate,"");
+ a.station({status:"revoked"});
+ assert.equal(await a.refreshStart(),false);
+ assert.equal(a.paired,false);
 });

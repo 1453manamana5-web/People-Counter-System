@@ -52,7 +52,7 @@ function station(initial = {}) {
   vm.runInContext(source+"\nglobalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
   return {
     get gate() {return context.window.counterLedger.captureBlockReason();},get paired(){return context.window.counterLedger.paired();},
-    check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
+    fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
     command(value) {remoteCommand=value;}, disconnectAck(value) {abortAcknowledgment=value;},
     station(next) {info = {...info,...next};},
     control(next) {config={...config,...next};},
@@ -150,3 +150,31 @@ test("station keeps a remote result across a dropped acknowledgment without repe
 test("pairing is mandatory, cached approval is scoped and revoked approval cannot reopen offline",async()=>{const a=station();assert.equal(a.paired,false);a.station({status:"pending"});await a.check();assert.equal(a.paired,false);a.station({status:"approved"});await a.check();assert.equal(a.paired,true);assert.equal(station(Object.fromEntries(a.values)).paired,false);assert.equal(station({...Object.fromEntries(a.values),offline:true}).paired,true);a.station({status:"missing"});await a.check();assert.equal(a.paired,false);assert.equal(station({...Object.fromEntries(a.values),offline:true}).paired,false);});
 
 test("finished event locks workspace permanently including offline restart",async()=>{const a=station();await a.check();assert.equal(a.paired,true);a.control({closed:Date.now()-10,paused:true,version:2});await a.check();assert.equal(a.paired,false);assert.equal(station({...Object.fromEntries(a.values),offline:true}).paired,false);});
+
+test("pre-open and inactive trial remain blocked without reporting a manager pause",async()=>{
+  const app=station();
+  app.control({opened:null,paused:true});
+  await app.check();
+  assert.match(app.gate,/開場待ち/);
+  assert.doesNotMatch(app.gate,/一時停止/);
+  const key="pcs-counter-ledger-settings-v1";
+  const trial=station({[key]:JSON.stringify({...JSON.parse(app.values.get(key)),mode:"test"})});
+  trial.control({paused:true});
+  await trial.check();
+  assert.match(trial.gate,/試験運用外/);
+  app.control({opened:100,paused:false,version:2});
+  await app.check();
+  assert.equal(app.gate,"");
+});
+test("a timed out status read retries once and ignores a late response",async()=>{
+  const app=station();
+  let calls=0,late;
+  const read=app.fakeServer.readCounterStation;
+  app.fakeServer.readCounterStation=()=>++calls===1?new Promise(r=>late=r):read();
+  const check=app.check();
+  [...app.timers].filter(t=>t.ms===15000).at(-1).fn();
+  assert.equal(await check,true);
+  late(null);
+  assert.equal(calls,2);
+  assert.equal(app.paired,true);
+});

@@ -41,6 +41,7 @@ let pairingBusy=false;
 let roleChangeBusy=false;
 let roleDirectionCheck=!!settings&&load('pcs-counter-role-check-v1:'+settings.eventId)===true;
 let control = loadControl(settings);
+let controlUnavailable = !!control;
 let controlTimer;
 let controlFlight;
 let lastHeartbeat = -Infinity;
@@ -95,7 +96,14 @@ function captureBlockReason() {
   if (dedicatedDay(settings) &&
       (!control || !Number.isSafeInteger(control.version))) return '管理画面からの運用設定をまだ確認できません。';
   if (control?.closed != null && control.closed <= Date.now()) return '管理画面で閉場済みです。';
-  if (control?.paused) return '管理画面で計測が一時停止されています。';
+  if (control?.paused) {
+    if(controlUnavailable)return '通信未確認。前回の計測待機・一時停止設定を保持しています。';
+    if (dedicatedDay(settings) && settings.mode === 'test')
+      return '試験運用外です。管理画面で「試験運用を開始」するか、本番中なら受付の運用区分を「本番」に変更してください。';
+    if (dedicatedDay(settings) && control.opened == null)
+      return '本番の開場待ちです。試験運用中なら受付の運用区分を「試験」に変更してください。';
+    return '計測は一時停止中です。管理画面で運用状態を確認してください。';
+  }
   if (assignedRole && settings?.role !== assignedRole) return '端末の設置区分が管理画面で変更されました。停止中に運用設定とA・Bの方向を確認してください。';
   return '';
 }
@@ -111,7 +119,9 @@ function renderStation() {
   $('counterStationApply').disabled = pairingBusy || !settings || !device || dayEnded || !['rejected','revoked','missing'].includes(stationState);
   $('counterPairCode').textContent = '';
   $('pairExpiry').textContent = '';
-  $('counterRemoteControl').textContent = captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
+  $('counterRemoteControl').textContent = controlUnavailable && stationState === 'approved'
+    ? '通信未確認。前回の運用設定を保持しています。再接続後に自動で確認します。'
+    : captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
   return remoteModule ??= await import('./counter-sync.js?v=19&try=' + remoteAttempts++);
@@ -176,9 +186,9 @@ function checkStation(config, remote) {
   if (controlFlight?.config === config) return controlFlight.promise;
   const promise = (async () => {
     const started=performance.now();
-    const station = await deadline(remote.readCounterStation(config.eventId));
+    const station = await readStatus(()=>remote.readCounterStation(config.eventId),'受付の承認確認');
     if (settings !== config) return false;
-    connection=observeConnection(connection,{success:true,roundTrip:performance.now()-started});
+
     stationNote = '';
     if (station && station.device !== device) {
       stationState = 'mismatch';
@@ -201,7 +211,7 @@ function checkStation(config, remote) {
     window.dispatchEvent(new Event('pcs-counter-control-changed'));
     if (stationState !== 'approved') return false;
     let nextControl;
-    try {nextControl=await deadline(remote.readCounterConfig(config.eventId,config.mode));}
+    try {nextControl=await readStatus(()=>remote.readCounterConfig(config.eventId,config.mode),'運用設定の取得');}
     catch(e){
       if(settings===config && String(e?.code??'').includes('permission-denied')){
         stationState='revoked';deniedStation='revoked';assignedRole=null;
@@ -211,9 +221,11 @@ function checkStation(config, remote) {
       throw e;
     }
     if(settings!==config)return false;
-    if(!nextControl || !Number.isSafeInteger(nextControl.version))return false;
+    if(!nextControl || !Number.isSafeInteger(nextControl.version)){
+      throw new Error('運用設定が未配信です。管理画面の開催状況を確認してください。');
+    }
     // Even in trial mode, use the live config to detect the end of the day.
-    const liveControl=config.mode==='live'?nextControl:await deadline(remote.readCounterConfig(config.eventId,'live'));
+    const liveControl=config.mode==='live'?nextControl:await readStatus(()=>remote.readCounterConfig(config.eventId,'live'),'開催状況の確認');
     if(settings!==config)return false;
     if(liveControl?.closed!=null){dayEnded=true;try{localStorage.setItem('pcs-counter-ended-v1:'+config.eventId,'true');localStorage.setItem(approvalKey(config),'null');}catch{}}
     
@@ -228,6 +240,8 @@ function checkStation(config, remote) {
     }
     approvalConfirmed=true;
     if(!dayEnded)try {localStorage.setItem(approvalKey(config),JSON.stringify({device,role:assignedRole}));} catch {}
+    connection=observeConnection(connection,{success:true,roundTrip:performance.now()-started});
+    controlUnavailable=false;
     storeControl(config,nextControl);
     renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));
     if (settings === config && !dayEnded) pollStationCommand(config,remote,station);
@@ -255,6 +269,13 @@ function checkStation(config, remote) {
     }
     return settings === config;
   })();
+  void promise.catch(()=>{
+    if(settings===config){
+      controlUnavailable=true;
+      renderStation();
+      window.dispatchEvent(new Event('pcs-counter-control-changed'));
+    }
+  });
   const flight = {config,promise};
   controlFlight = flight;
   void promise.finally(() => { if (controlFlight === flight) controlFlight = null; }).catch(() => {});
@@ -266,13 +287,14 @@ function scheduleControl(ms = 15000) {
     const config = settings;
     if (config && device && !document.hidden && navigator.onLine !== false) {
       try {
-        const approved = await checkStation(config,await deadline(remoteApi()));
-        if (approved && stationState === 'approved' && network === '未承認') schedule(0);
+        const approved = await checkStation(config,await deadline(remoteApi(),'通信機能の読み込み'));
+        if (approved && stationState === 'approved' && ['未承認','同期エラー','オフライン'].includes(network) && !busy) schedule(0);
       } catch (error) {
         if (settings === config) {
           if (!String(error?.code ?? '').includes('permission-denied') && !busy) {
             connection=observeConnection(connection,{success:false,offline:navigator.onLine===false});renderState();
           }
+          controlUnavailable=true;
           stationNote = 'サーバーに接続できません。端末内の記録を保持します。';
           renderStation();
         }
@@ -380,11 +402,19 @@ async function refresh() {
   renderState();
 }
 
-async function deadline(work) {
+// Only repeat idempotent reads. Never replay commands or writes on timeout.
+async function readStatus(read,label){
+  try {return await deadline(read(),label);}
+  catch(e){
+    if(navigator.onLine===false || !['station-timeout','unavailable','deadline-exceeded'].includes(e?.code))throw e;
+    return deadline(read(),label);
+  }
+}
+async function deadline(work,label='同期') {
   let timer;
   try {
     return await Promise.race([work, new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error('サーバーが応答しません')), 15000);
+      timer = setTimeout(() => reject(Object.assign(new Error(label+'の応答が15秒以内に届きませんでした。通信環境を確認してください。'),{code:'station-timeout'})), 15000);
     })]);
   } finally {clearTimeout(timer);}
 }
@@ -407,7 +437,7 @@ async function sync() {
   renderState();
   try {
     if (navigator.onLine === false) throw new Error('インターネットに接続していません。');
-    const remote = await deadline(remoteApi());
+    const remote = await deadline(remoteApi(),'通信機能の読み込み');
     if (!await checkStation(config,remote)) {
       network = '未承認';
       syncError = '';
@@ -417,7 +447,7 @@ async function sync() {
     if (!clock || clockChanged || Date.now() - clock.measured > 600000) {
       const sent = Date.now(), mono = performance.now();
       try {
-        const server = await deadline(remote.serverClock(config.eventId));
+        const server = await deadline(remote.serverClock(config.eventId),'時刻合わせ');
         clock = estimateClock(sent, Date.now(), server, performance.now() - mono);
         clockChanged = false;
         lastClockSample = {wall: Date.now(), mono: performance.now()};
@@ -557,7 +587,7 @@ $('ledgerSetup').addEventListener('submit', async event => {
       if(settings!==config||!pairingReady()||dayEnded)throw Error('端末の承認状態が変更されました。');
       const rows=await store.ledger();
       if(rows.some(row=>!row.synced&&row.eventId===eventId&&row.device===device))throw Error('未同期記録が残っています。同期または管理者による記録回収を先に行ってください。');
-      const remote=await deadline(remoteApi());
+      const remote=await deadline(remoteApi(),'通信機能の読み込み');
       if(window.counterStationCamera?.().camera===true||!$('stopButton').disabled)throw Error('カメラを停止してください。');
       await deadline(remote.heartbeatCounterStation(eventId,{version:'17',camera:false,ai:false,profile:'unknown',pending:0,alert:'setup',mode:config.mode,configVersion:control?.version??null}));
       await remote.changeCounterStationRole(eventId,requested,device);
@@ -581,6 +611,7 @@ $('ledgerSetup').addEventListener('submit', async event => {
     settings = next;
     if (scopeChanged) {
       control = loadControl(settings);
+      controlUnavailable = !!control;
       if(dayChanged){approvalConfirmed=false;stationState='unchecked';assignedRole=null;dayEnded=loadEnded(settings);roleDirectionCheck=load('pcs-counter-role-check-v1:'+settings.eventId)===true;}
       deniedStation = loadDeniedStation(settings);
       stationNote = '';
@@ -664,9 +695,9 @@ async function requestPairing() {
   $('counterStationApply').disabled = true;
   $('pairSubmit').disabled=true;
   try {
-    const remote = await deadline(remoteApi());
+    const remote = await deadline(remoteApi(),'通信機能の読み込み');
     // Keep the name already shown to the manager if this request is pending.
-    const existing=await deadline(remote.readCounterStation(config.eventId));
+    const existing=await readStatus(()=>remote.readCounterStation(config.eventId),'受付の承認確認');
     if(settings!==config)return;
     if(existing?.status==='approved'){await checkStation(config,remote);return;}
     if(existing?.status==='pending'){
@@ -712,7 +743,7 @@ function attach(value) {
   schedule(500);
   scheduleControl(500);
 }
-window.counterLedger = {capture, subtract, preview:async(...args)=>(await remoteApi()).watchPreview(settings.eventId,...args), device:()=>device, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, enrollmentDays: async () => deadline((await deadline(remoteApi())).listCounterEnrollmentDays()), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode,
+window.counterLedger = {capture, subtract, preview:async(...args)=>(await remoteApi()).watchPreview(settings.eventId,...args), device:()=>device, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, enrollmentDays: async () => readStatus(async()=>(await deadline(remoteApi(),'通信機能の読み込み')).listCounterEnrollmentDays(),'開催日一覧の取得'), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode,
     deviceCount:result.effective.filter(r=>r.device===device&&r.direction===settings.role&&!r.invalid&&r.person==="visitor"&&r.at>=(control?.opened??0)).length} : null, attach, changed:()=>{changed();if(!busy&&navigator.onLine)schedule(800)}, captureBlockReason};
 if (window.counterRecordStore) attach(window.counterRecordStore);
 fillRecord();
@@ -726,7 +757,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v37') &&
+      ready = (await caches.keys()).includes('pcs-counter-v38') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

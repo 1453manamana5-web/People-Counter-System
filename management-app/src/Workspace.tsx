@@ -72,7 +72,10 @@ export function Home({evidence,requests,openInbox,go,peak,connected}:{
         const station=stations.find(s=>s.role===side&&s.status==="approved");
         const state=stationState(station,now);
         const active=connected&&state==="計測中"&&station?.mode===mode&&started&&!config.paused&&config.closed==null;
-        const label=!connected?"通信未確認":state!=="計測中"?state:!station?.mode?"運用未確認":station.mode!==mode?"モード不一致":
+        const label=!connected?"通信未確認":
+          evidence.day&&station&&state!=="通信未確認"&&state!=="要確認"&&station.mode===mode&&config?.paused?
+            evidence.day.stage==="finished"?"計測終了":mode==="test"?"試験運用外":config.opened==null?"開場待ち":"一時停止中":
+          state!=="計測中"?state:!station?.mode?"運用未確認":station.mode!==mode?"モード不一致":
           !started?"待機中":config.closed!=null?"計測終了":config.paused?"一時停止中":"稼働中";
         return <button className="home-camera" data-lux-ask={side} key={side} onClick={()=>go("stations",station?side:undefined)}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">

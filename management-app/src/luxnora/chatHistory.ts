@@ -8,7 +8,9 @@ export const newThread=()=>({active:crypto.randomUUID(),threads:[] as Thread[]})
 const text=(s:unknown,n:number):s is string=>typeof s==="string"&&s.length>0&&s.length<=n;
 function cleanTurn(t:Turn):Turn[]{
   if(!text(t?.question,500)||!text(t.answer,2400)||!text(t.label,80)||!text(t.model,32))return [];
-  return [{question:t.question,answer:t.answer,label:t.label,model:t.model,local:t.local===true,target:safeTarget(t.target)}];
+  // Older cloud answers stored the display name. Local actions use the app name.
+  const model=t.local===true?t.model:t.model==="Luxnora"?"Core":t.model==="Apeir"?"Pro":t.model;
+  return [{question:t.question,answer:t.answer,label:t.label,model,local:t.local===true,target:safeTarget(t.target)}];
 }
 export function restore(raw:string|null):Archive{
   const empty=newThread();

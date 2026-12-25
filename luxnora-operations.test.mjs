@@ -142,3 +142,13 @@ test("Workspace history is bounded, tolerates damaged storage and never revives 
   assert.equal(saved.uid,undefined);
   assert.equal(saved.proposal,undefined);
 });
+
+test("Legacy Luxnora chats show Core and Pro without renaming the app or editing content",()=>{
+  const turns=["Luxnora","Apeir","Core","Pro"].map(model=>({...chatMessage,model,answer:"Luxnora と Apeir"}));
+  turns.push({...chatMessage,local:true});
+  const data=restore(JSON.stringify({active:"a",threads:[{id:"a",updated:now,turns}]}));
+  const saved=data.threads[0].turns;
+  assert.deepEqual(saved.map(t=>t.model),["Core","Pro","Core","Pro","Luxnora"]);
+  assert.equal(saved[1].answer,turns[1].answer);
+  assert.equal(saved[4].local,true);
+});

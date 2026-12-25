@@ -41,9 +41,9 @@ function Preview() {
       <section className="cm-section" aria-label="模擬状態">
         <div className="cm-record-tools">
           <label>モデル <select value={preview.requested} onChange={e=>setPreview({...preview,requested:e.target.value as PreviewState["requested"]})}>
-            <option value="luxnora">Luxnora</option><option value="apeir">Apeir（模擬）</option>
+            <option value="luxnora">Core</option><option value="apeir">Pro（模擬）</option>
           </select></label>
-          <label><input type="checkbox" checked={preview.apeirReady} onChange={e=>setPreview({...preview,apeirReady:e.target.checked})}/> Apeir 準備完了（模擬）</label>
+          <label><input type="checkbox" checked={preview.apeirReady} onChange={e=>setPreview({...preview,apeirReady:e.target.checked})}/> Pro 準備完了（模擬）</label>
           <label>処理 <select value={preview.phase} onChange={e=>setPreview({...preview,phase:e.target.value as PreviewState["phase"]})}>
             <option value="idle">待機</option><option value="analysis">分析中</option><option value="complete">完了</option><option value="failed">失敗</option>
           </select></label>
@@ -55,7 +55,7 @@ function Preview() {
             {qualitySettings.map(quality=><option key={quality}>{quality}</option>)}
           </select></label>
         </div>
-        {preview.requested==="apeir"&&!preview.apeirReady&&<p role="status">模擬の準備確認に失敗したため、Luxnoraを表示しています。</p>}
+        {preview.requested==="apeir"&&!preview.apeirReady&&<p role="status">模擬の準備確認に失敗したため、Coreを表示しています。</p>}
       </section>
       <section className="cm-section" id="preview-stations" tabIndex={-1}><h2>登録端末（模擬）</h2><p>入口端末・出口端末</p></section>
     </div>

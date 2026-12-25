@@ -6,7 +6,7 @@ export function ModelTransitionView({kind,onFinish}:{kind:ModelTransition;onFini
   if(kind==="switch") {
     return <span className="lux-model-switch" aria-hidden="true" onAnimationEnd={onFinish}/>;
   }
-  return <section className="lux-reconstruction" aria-label="Apeir 初回移行プレビュー" onAnimationEnd={event=>{
+  return <section className="lux-reconstruction" aria-label="Pro 初回移行プレビュー" onAnimationEnd={event=>{
     if(event.target===event.currentTarget) onFinish();
   }}>
     <div className="lux-reconstruction-art" aria-hidden="true">

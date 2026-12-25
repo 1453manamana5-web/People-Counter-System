@@ -12,7 +12,7 @@
 2. リポジトリのルートで `npx wrangler@4 login`、`npx wrangler@4 whoami` で対象を確認する。既存の別用途の同名 Worker を上書きしない。`npx wrangler@4 deploy --config luxnora-worker/wrangler.jsonc` で Worker と AI・レート制限のバインディングをデプロイする。
 3. 所有する Worker の URL が `https://pcs-luxnora.<サブドメイン>.workers.dev` であることを確認し、`shared/luxnoraEndpoint.ts` 末尾の `workerOrigin("")` にサブドメインの部分だけを設定する。外部から渡された URL や別の人の Worker を使わない。管理端末の ID トークンを受け取るため、このドメインは管理下に置き続ける。設定はビルド時に管理画面の CSP にも反映される。
 4. `node --test luxnora-cloud.test.mjs`、`npm test`、`npm run build` を実行して管理アプリを公開する。既存の Firestore ルールと承認済み管理端末を使う。ルール変更は不要。
-5. 承認済み管理端末で試験の開催日を開き、送信内容を確認して「この時間帯の入退場は？」と質問する。Auto は質問の語句でモデルを選ぶ。入力欄の上から Gemma 4 または GPT-OSS 120B も選択できる。接続エラーや上限到達時は自動再送しない。復旧後に手動で再送する。接続解除は接続先を空に戻し管理画面を再配信してから Worker を停止する。
+5. 承認済み管理端末で試験の開催日を開き、送信内容を確認して「この時間帯の入退場は？」と質問する。Auto は質問の語句でモデルを選ぶ。入力欄のモデル選択で、通常の質問や操作には Core（Gemma 4）、複雑な分析や推論には Pro（GPT-OSS 120B）を指定できる。Auto でも回答には実際に応答したモデルの表示名が付く。接続エラーや上限到達時は自動再送しない。復旧後に手動で再送する。接続解除は接続先を空に戻し管理画面を再配信してから Worker を停止する。
 
 ## 情報の扱い
 

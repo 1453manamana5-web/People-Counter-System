@@ -10,7 +10,13 @@ import {requestFor,findingText,remoteNames,assignmentKey,type Controls,type Remo
 import {contextFor,type Turn} from "./chatHistory";
 import {Review,type Proposal} from "./Review";
 
-export type CloudModel = "auto"|"luxnora"|"apeir";
+// Keep the Worker request values stable when changing the displayed mode names.
+const modes={
+  auto:{name:"Auto",title:"質問に合わせて自動選択"},
+  luxnora:{name:"Core",title:"通常の質問や操作 · Gemma 4"},
+  apeir:{name:"Pro",title:"複雑な分析や推論 · GPT-OSS 120B"},
+} as const;
+export type CloudModel = keyof typeof modes;
 type Sharing={screen:boolean;history:boolean};
 type Props = {
   workspace?:{area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
@@ -177,7 +183,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
         present(intent,question);return;
       }
       const turn={question,answer:intent?.kind==="visit"?destinations[intent.target]+"を表示できます。":result.answer.slice(0,2400),label:include?snapshot.label:"画面なし",
-        target:intent?.kind==="visit"?intent.target:safeTarget(result.target),model:result.model==="apeir"?"Apeir":"Luxnora"};
+        target:intent?.kind==="visit"?intent.target:safeTarget(result.target),model:result.model==="apeir"?modes.apeir.name:modes.luxnora.name};
       if(workspace)workspace.append(turn);
       else setTurns(prev=>[...prev.slice(-9),turn]);
       setDraft("");
@@ -189,13 +195,11 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     screen.page==="home"?"stations":screen.page==="analysis"?"records":"occupancy";
   const modelPicker=<div role="group" aria-label="AIモデル" style={{display:"flex",alignItems:"center",flexShrink:0,gap:0}}>
     <label style={{position:"relative",display:"flex",alignItems:"center",margin:0}}>
-      <select aria-label="AIモデルを選択" title={{auto:"自動選択",luxnora:"Gemma 4",apeir:"GPT-OSS 120B"}[model]} value={model} disabled={!!pending}
+      <select aria-label="AIモデルを選択" title={modes[model].title} value={model} disabled={!!pending}
         onChange={e=>onModelChange(e.currentTarget.value as CloudModel)}
         style={{appearance:"none",WebkitAppearance:"none",width:"auto",height:44,padding:"0 22px 0 6px",border:0,
           background:"transparent",color:"inherit",fontSize:16,fontWeight:600,cursor:"pointer"}}>
-        <option value="auto">Auto</option>
-        <option value="luxnora">Luxnora</option>
-        <option value="apeir">Apeir</option>
+        {Object.entries(modes).map(([id,mode])=><option key={id} value={id} title={mode.title}>{mode.name}</option>)}
       </select>
       <svg aria-hidden="true" style={{position:"absolute",right:4,pointerEvents:"none"}} width="14" height="14" viewBox="0 0 16 16">
         <path d="M3 6l5 5 5-5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round"/>

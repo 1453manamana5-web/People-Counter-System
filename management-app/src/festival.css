@@ -276,6 +276,9 @@
   #cm-content .event-trash summary{padding:14px 0;cursor:pointer;font-weight:600}
   #cm-content .event-trash .pcs-row{padding:10px 0;border-top:1px solid var(--line)}
   #cm-content .event-trash .pcs-row>div{flex:1;min-width:140px}
+  #cm-content .event-trash .pcs-row{flex-wrap:wrap}
+  #cm-content .event-trash .pcs-row>div:last-child{display:flex;justify-content:flex-end;gap:6px;flex:0 0 auto}
+  #cm-content .event-trash .cm-danger{background:#fff1f1;color:#a52131}
 }
 
 @media screen {

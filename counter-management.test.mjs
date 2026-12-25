@@ -200,7 +200,7 @@ test("release signal immediately blocks capture and invalidates offline approval
 test("event switch releases both roles across active days without writing counts or manager grants",async()=>{
   const {transformSync}=await import("esbuild");
   const source=readFileSync("management-app/src/counterEvents.ts","utf8");
-  const fn=source.slice(source.indexOf("export async function disconnectReception")).replace("export ","");
+  const fn=source.slice(source.indexOf("export async function disconnectReception"),source.indexOf("export async function purgeSeries")).replace("export ","");
   const rows=new Map(),writes=[];
   const days=["one","two","sealed"].map(id=>({id,get:key=>key==="finalized"&&id==="sealed"?1:null}));
   for(const [id,role] of [["one","in"],["one","out"],["two","in"],["sealed","in"]]){

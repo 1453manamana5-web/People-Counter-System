@@ -4,7 +4,7 @@ import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterMan
 import type {ToolRequest,Tool} from "./luxnora/workspaceTools";
 import {ChatWorkspace} from "./luxnora/ChatWorkspace";
 import {Home,Summary,Preferences,betaKey,betaEnabled,Activity,MemberList,stationState} from "./Workspace";
-import {disconnectReception,publishCounterEnrollment,changeEventTrash,watchSeriesChanges,type ArchivedSeries} from "./counterEvents";
+import {purgeSeries,disconnectReception,publishCounterEnrollment,changeEventTrash,watchSeriesChanges,type ArchivedSeries} from "./counterEvents";
 import {Trend} from "./Trend";
 import {previousOperation} from "./luxnora/adapt";
 import type {Plan} from "./luxnora/language";
@@ -554,11 +554,24 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   }
   const eventDays=catalog?.days.filter(d=>d.eventId===series?.id)??[];
   const blocked=eventDays.some(d=>!["prepare","finished"].includes(d.id===day?.id?day.stage:d.stage));
+  async function erase(item:ArchivedSeries){
+    if(!admin||!authReady||submitting.current||creating.current)return;
+    if(!navigator.onLine){setNotice("オンラインで削除してください。");return;}
+    if(!window.confirm("「"+item.name+"」 "+item.venue+" "+item.dates.join("、")+"\n全日程の人数記録・受付登録・操作履歴を完全に削除します。元に戻せません。削除しますか？"))return;
+    submitting.current=true;setWorking(true);setNotice("完全削除中です。画面を閉じずにお待ちください。");
+    try{
+      await purgeSeries(item);
+      setNotice("「"+item.name+"」を完全に削除しました。");
+    }catch{
+      setNotice("完全削除を確認できません。通信・権限を確認してゴミ箱から再試行してください。");
+    }finally{fetchEvents();submitting.current=false;setWorking(false);}
+  }
   const trashPanel=!!catalog?.trash?.length&&<details className="event-trash" open={page==="luxnora"||undefined}>
     <summary>ゴミ箱（{catalog.trash.length}件）</summary>
     {catalog.trash.map(item=><div key={item.id} className="pcs-row">
       <div><strong>{item.name}</strong><p className="cm-caption">{item.venue}　{item.dates.join("、")}</p></div>
-      <button disabled={!authReady||working} onClick={()=>void moveEvent(item,true)}>復元</button>
+      <div><button disabled={!authReady||working||item.purging} onClick={()=>void moveEvent(item,true)}>復元</button>
+      {admin&&<button className="cm-danger" disabled={!authReady||working} onClick={()=>void erase(item)}>{item.purging?"削除を再試行":"完全に削除"}</button>}</div>
     </div>)}
   </details>;
 

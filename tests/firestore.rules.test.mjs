@@ -229,3 +229,41 @@ test("handover requires the actual administrator, a single enabled deputy, and e
  await assertSucceeds(getDocs(collection(d,"counterManagers")));
  await assertFails(handover(d,"deputy","admin"));
 });
+
+test("only admin may purge a trashed series and its own days",async()=>{
+ const db=manager(),ref=doc(db,"counterEvents",event),device=doc(db,"events",day,"counterDevices","station");
+ const {deleteDoc}=await import("firebase/firestore");
+ await setDoc(ref,{name:"Live",venue:"Room",updatedByUid:"admin",updatedAt:serverTimestamp()});
+ await assertFails(updateDoc(ref,{purging:true}));
+ await updateDoc(ref,{name:"【ゴミ箱】Live",updatedAt:serverTimestamp()});
+ await assertFails(updateDoc(doc(manager("deputy"),"counterEvents",event),{purging:true}));
+ await assertFails(deleteDoc(device));
+ await assertSucceeds(updateDoc(ref,{purging:true}));
+ await assertFails(updateDoc(ref,{name:"Live",purging:false,updatedAt:serverTimestamp()}));
+ await assertFails(deleteDoc(doc(manager("deputy"),"events",day,"counterDevices","station")));
+ await assertSucceeds(getDocs(collection(db,"events",day,"counterPairCodes")));
+ await assertSucceeds(deleteDoc(device));
+ await assertSucceeds(deleteDoc(doc(db,"counterDays",day)));
+ await assertSucceeds(deleteDoc(ref));
+});
+
+test("purge removes both modes, commands and children before the event, with manager retained",async()=>{
+ const db=manager();
+ const {transformSync}=await import("esbuild");
+ const sdk=await import("firebase/firestore");
+ const source=readFileSync("management-app/src/counterEvents.ts","utf8");
+ const code=transformSync(source.slice(source.indexOf("export async function purgeSeries")).replace("export ",""),{loader:"ts"}).code;
+ const scope={...sdk,getFirebaseDb:()=>db,trashLabel:"【ゴミ箱】",scopeId:(id,date)=>id+"_"+date,readDay:(_,v)=>v};
+ const purge=Function(...Object.keys(scope),code+";return purgeSeries")(...Object.values(scope));
+ const paths=["counterEvents/"+event,"counterDays/"+day,"counterDays/"+day+"/actions/test",...["counterRuns/live/operations/a","counterRuns/test/operations/b","counterDevices/station","counterCommands/station","counterCommands/station/history/a","counterConfig/test","counterAssignments/in","counterPreview/station"].map(x=>"events/"+day+"/"+x)];
+ await env.withSecurityRulesDisabled(async ctx=>{
+   const seed=ctx.firestore();
+   for(const path of paths)await setDoc(doc(seed,path),{eventId:event,name:"【ゴミ箱】Example",venue:"room",stage:"prepare"});
+ });
+ await purge({id:event,name:"Example",venue:"room",dates:["2027-11-14"]});
+ await env.withSecurityRulesDisabled(async ctx=>{
+   const check=ctx.firestore();
+   for(const path of paths)if((await getDoc(doc(check,path))).exists())throw Error(path);
+   if(!(await getDoc(doc(check,"counterManagers/admin"))).exists())throw Error("manager missing");
+ });
+});

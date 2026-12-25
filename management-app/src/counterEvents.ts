@@ -1,9 +1,9 @@
-import {collection,doc,getDocsFromServer,onSnapshot,runTransaction,serverTimestamp,writeBatch} from "firebase/firestore";
+import {query,where,limit,collection,doc,getDocsFromServer,onSnapshot,runTransaction,serverTimestamp,writeBatch} from "firebase/firestore";
 import {getFirebaseDb,getFirebaseUid} from "../../counter-app/src/managerFirebaseClient";
 import {emptyDay,scheduleValid,stationConfig,transition,stageLabels,type Day,type DaySchedule,type Command} from "./counterLifecycle";
 
 export type CounterSeries = {id:string;name:string;venue:string};
-export type ArchivedSeries = CounterSeries & {dates:string[]};
+export type ArchivedSeries = CounterSeries & {dates:string[];purging?:boolean};
 export type SeriesAndDays = {series:CounterSeries[];days:Day[];trash?:ArchivedSeries[]};
 // This visible, reserved label keeps the existing Firestore schema compatible.
 // Keep the original name intact and never truncate a long name when archiving.
@@ -37,7 +37,7 @@ export async function listCounterSeries(): Promise<SeriesAndDays> {
   const active=series.filter(row=>!archived(row.name));
   const ids=new Set(active.map(row=>row.id));
   const trash=series.filter(row=>archived(row.name)).map(row=>({
-    ...row,name:row.name.slice(trashLabel.length),
+    ...row,name:row.name.slice(trashLabel.length),...(events.docs.find(d=>d.id===row.id)?.get("purging")===true?{purging:true}:{}),
     dates:allDays.filter(d=>d.eventId===row.id).map(d=>d.date).sort()
   }));
   return {series:active,days:allDays.filter(day=>ids.has(day.eventId)),trash};
@@ -182,4 +182,54 @@ export async function disconnectReception(){
     });
     return devices.length;
   });
+}
+
+// Lock the archived series before deleting children. Keep days until the last
+// batch so retries can discover every remaining collection after interruption.
+export async function purgeSeries(item:ArchivedSeries){
+  const db=getFirebaseDb(),series=doc(db,"counterEvents",item.id);
+  const days=await getDocsFromServer(query(collection(db,"counterDays"),where("eventId","==",item.id)));
+  const ids=days.docs.map(row=>{
+    const day=readDay(row.id,row.data());
+    if(!day||!["prepare","finished"].includes(day.stage))throw Error("開催日を確認してください。");
+    return row.id;
+  }).sort();
+  if(ids.join()!==item.dates.map(date=>scopeId(item.id,date)).sort().join())throw Error("日程が変更されています。");
+  await runTransaction(db,async tx=>{
+    const current=await tx.get(series);
+    if(current.get("name")!==trashLabel+item.name||current.get("venue")!==item.venue)
+      throw Error("ゴミ箱の内容が変更されました。");
+    for(const id of ids){
+      const day=await tx.get(doc(db,"counterDays",id));
+      if(day.get("eventId")!==item.id||!["prepare","finished"].includes(day.get("stage")))
+        throw Error("開催状態が変更されました。");
+    }
+    if(!current.get("purging"))tx.update(series,{purging:true});
+  });
+  async function drain(path:string,commands=false){
+    for(;;){
+      const page=await getDocsFromServer(query(collection(db,path),limit(200)));
+      if(page.empty)return;
+      const batch=writeBatch(db);
+      for(const row of page.docs){
+        if(commands)await drain(row.ref.path+"/history");
+        batch.delete(row.ref);
+      }
+      await batch.commit();
+      if(page.size<200)return;
+    }
+  }
+  for(const id of ids){
+    const root="events/"+id+"/";
+    for(const group of ["counterDevices","counterAssignments","counterCommands","counterPairAttempts","counterPairCodes","counterPreview","counterRuns/live/operations","counterRuns/test/operations","counterConfig"])
+      await drain(root+group,group==="counterCommands");
+    await drain("counterDays/"+id+"/actions");
+  }
+  const finish=writeBatch(db);
+  for(const id of ids){
+    finish.delete(doc(db,"counterEnrollmentDays",id));
+    finish.delete(doc(db,"counterDays",id));
+  }
+  finish.delete(series);
+  await finish.commit();
 }

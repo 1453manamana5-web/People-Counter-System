@@ -6,6 +6,7 @@ import "./counter-management.css";
 import "./counter-workspace.css";
 import "./luxnora/visual.css";
 import "./festival.css";
+import "./luxnora/chat.css";
 
 // Poll only while the manager is visible. The reception app has its own worker.
 async function watchManagerRelease() {

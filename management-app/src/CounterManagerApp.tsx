@@ -1,7 +1,8 @@
 import {detect,recipients,assignmentKey,type Controls} from "./luxnora/operations";
 import {LiveView} from "./LiveView";
 import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterManagerEnrollment";
-import {Home,Summary,Preferences,Activity,MemberList,stationState} from "./Workspace";
+import {ChatWorkspace} from "./luxnora/ChatWorkspace";
+import {Home,Summary,Preferences,betaKey,betaEnabled,Activity,MemberList,stationState} from "./Workspace";
 import {publishCounterEnrollment,changeEventTrash,watchSeriesChanges,type ArchivedSeries} from "./counterEvents";
 import {Trend} from "./Trend";
 import {previousOperation} from "./luxnora/adapt";
@@ -40,11 +41,12 @@ const roleTitle = {in:"入口",out:"出口"};
 const statusTitle = {pending:"承認待ち",approved:"登録済み",rejected:"拒否",revoked:"解除済み"};
 const alertTitle: Record<string,string> = {paused:"停止指示あり",setup:"設置設定を確認",recalibrate:"再キャリブレーション",camera:"カメラ要確認",storage:"保存エラー",network:"通信要確認"};
 const modeLabels: Record<string,string> = {baseline:"無補正",detail:"細部優先",lighting:"暗部補助",unknown:"未確認"};
-const pages = {home:"ホーム",analysis:"データ",records:"記録",stations:"端末",event:"イベント",settings:"設定"} as const;
+const pages = {home:"ホーム",analysis:"データ",records:"記録",stations:"端末",event:"イベント",settings:"設定",luxnora:"Luxnora"} as const;
 const dataTabs=["分析","比較","記録","レポート"];
 const deviceTabs=["受付端末","管理端末","承認待ち","履歴"];
 type Page = keyof typeof pages;
 const pageIcons: Record<Page,string> = {
+  luxnora:"M6.5 4 4 15.5Q3 20 8 20H19 M10.5 14.5Q15 14.5 17 10 M18.5 3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3",
   home:"M2 11L12 2L22 11V22H15V15H9V22H2Z",
   analysis:"M3 3v18h18 M7 16v-4 M13 16V5 M19 16V9",
   records:"M4 4h16v16H4z M8 9h8 M8 14h6",
@@ -199,6 +201,17 @@ export function CounterManagerApp({suggest}: {suggest?:LuxnoraEventProvider} = {
 
 function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterManager;authReady:boolean;recheck:()=>void;lock:()=>void;suggest?:LuxnoraEventProvider}) {
   const [page,setPage] = useState<Page>("home");
+  const [beta,setBeta]=useState(betaEnabled);
+  useEffect(()=>{
+    function sync(e:StorageEvent){
+      if(e.key!==betaKey&&e.key!==null)return;
+      const enabled=betaEnabled();
+      setBeta(enabled);
+      if(!enabled)setPage(p=>p==="luxnora"?"home":p);
+    }
+    window.addEventListener("storage",sync);
+    return ()=>window.removeEventListener("storage",sync);
+  },[]);
   const [dataTab,setDataTab]=useState(0);
   const [deviceTab,setDeviceTab]=useState(0);
   const [inbox,setInbox]=useState(false);
@@ -565,6 +578,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const updating = Object.values(data ?? initialData()).some(part => part.source === "pending");
   const status = denied ? "権限を再確認中" : ready ? "接続済み" : updating ? "同期を確認中" : "現在の同期を確認できません";
 
+  const chat=beta&&page==="luxnora"&&!create;
   const home=page==="home"&&!create;
   const live=ready&&mode==="live"&&(day?day.stage==="open":config?.opened!=null&&config.closed==null);
   const remaining=live&&day?Math.ceil((Date.parse(day.date+"T"+day.end+":00+09:00")-now)/60000):0;
@@ -590,8 +604,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   return <div className="cm-shell" data-home={home||undefined}>
     <a className="cm-skip" href="#cm-content">内容へ移動</a>
     <div className="cm-main">
-      <main ref={content} aria-busy={working||createBusy} data-editing={create||undefined} id="cm-content" tabIndex={-1}>
-        <header className="festival-header">
+      <main data-chat={chat||undefined} ref={content} aria-busy={working||createBusy} data-editing={create||undefined} id="cm-content" tabIndex={-1}>
+        {!chat&&<header className="festival-header">
           <details className="cm-picker" ref={eventMenu}><summary>{eventName}</summary>
             <div className="cm-picker-menu">
               <label>イベントを検索<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
@@ -622,17 +636,22 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             }}><b>{f.uid?stations.find(s=>s.uid===f.uid)?.name:f.target==="records"?"記録":f.target==="stations"?"受付":roleTitle[f.target]}　{f.title} ›</b>
               <small>{f.advice}</small></button>)}
             <p>{status}　未同期 {pending}件</p></section>}
-        </header>
+        </header>}
         {home&&eventId&&<button className="home-stage" data-live={live} onClick={()=>navigate("event")}>
           <b>{stage}</b>{remaining>0&&<span>終了まで {remaining>=60?Math.floor(remaining/60)+"時間":""}{remaining%60||remaining<60?remaining%60+"分":""}</span>}
         </button>}
         <GlassNav>
-          {(Object.keys(pages) as Page[]).filter(id=>id!=="records").map(id=><button key={id} type="button" aria-current={id===(create?"event":page==="records"?"analysis":page)?"page":undefined}
+          {(Object.keys(pages) as Page[]).filter(id=>id!=="records"&&(beta||id!=="luxnora")).map(id=><button key={id} type="button" aria-current={id===(create?"event":page==="records"?"analysis":page)?"page":undefined}
             onClick={()=>{setCreate(false);navigate(id)}}>
             <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" strokeLinecap="round"><path d={pageIcons[id]}/></svg>
             {pages[id]}{id==="stations"&&requests>0&&<i>{requests}</i>}
           </button>)}
         </GlassNav>
+        {chat?(denied||!authReady?<p className="cm-warning" role="status">管理端末の権限を確認してください。 <button onClick={recheck}>再確認</button></p>:
+          <LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}>
+            <ChatWorkspace operator={manager.uid} controls={controls} focus={luxFocus} evidence={summaryData}
+              screen={{page:"home",create:false,tab:0,requests,invalid:invalidRows,hasEvent:Boolean(eventId),findings:problems}}/>
+          </LuxnoraBoundary>):<>
         {!create&&(page==="analysis"||page==="records"||page==="stations")&&<nav className="subtabs">{(page==="stations"?deviceTabs:dataTabs).map((t,i)=>
           <button key={t} aria-current={(page==="stations"?deviceTab:page==="records"?2:dataTab)===i?"page":undefined} onClick={()=>{
             setFocusRequest(null);setNotice("");setViewStation(undefined);if(page==="stations")setDeviceTab(i);
@@ -647,7 +666,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         <div ref={detailSurface} className={"cm-detail-surface"+(page==="home"&&!create?" cm-home-surface":"")}>
 
         {create ? <NewCounterEvent owner={manager.uid} busy={createBusy} onSave={saveNew} onClose={()=>setCreate(false)} provider={suggest??eventSuggestions}/>
-        : page === "settings" ? <Preferences manager={manager} status={status} lock={lock} open={navigate}/>
+        : page === "settings" ? <Preferences onBetaChange={setBeta} manager={manager} status={status} lock={lock} open={navigate}/>
         : page==="stations"&&deviceTab===1?<MemberList key={manager.role} manager={manager} enabled={authReady && !working}/>
         : page==="stations"&&deviceTab===2&&!eventId&&admin?<ManagerRequestList {...managerInbox} enabled={authReady}/>
         : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>新規イベントを作成</button>{page==="event"&&trashPanel}</>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
@@ -708,9 +727,10 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           /> : <EventControls key={scope+"/"+data?.config.serverAt} eventId={eventId} mode={mode} config={config}
             enabled={ready&&!working&&!nativeDay} admin={admin} perform={perform} />}</div>}
         </>}</div>
+        </>}
       </main>
     </div>
-    {!denied&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel controls={controls} screen={{findings:problems,page,create,tab:page==="stations"?deviceTab:page==="analysis"?dataTab:0,
+    {!denied&&page!=="luxnora"&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel controls={controls} screen={{findings:problems,page,create,tab:page==="stations"?deviceTab:page==="analysis"?dataTab:0,
       hasEvent:Boolean(eventId),requests,invalid:invalidRows,direction:recordFilter,
       selected:create?undefined:page==="stations"&&deviceTab===0&&viewStation?.scope===scope?{item:viewStation.role}:
         page==="analysis"&&(dataTab===3||focusRequest?.plan?.period)&&chartSelection?.scope===scope&&chartSelection.at!=null

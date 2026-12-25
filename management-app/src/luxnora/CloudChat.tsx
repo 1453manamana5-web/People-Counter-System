@@ -7,15 +7,17 @@ import {describeScreen,destinations,items,safeTarget,timeAt,type Destination,typ
 
 import {intentInput,parseIntent,caution,type Clarification} from "./intent";
 import {requestFor,findingText,remoteNames,assignmentKey,type Controls,type Remote,type PlanRequest} from "./operations";
+import {contextFor,type Turn} from "./chatHistory";
 import {Review,type Proposal} from "./Review";
 
 export type CloudModel = "auto"|"luxnora"|"apeir";
-type Turn = {label:string;question:string;answer:string;target?:Destination;model:string};
+type Sharing={screen:boolean;history:boolean};
 type Props = {
+  workspace?:{area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
   controls?:Controls;toolsOpen:boolean; toggleTools:()=>void;
   evidence:Evidence; screen:ScreenView; operator:string; model:CloudModel; onModelChange:(next:CloudModel)=>void; ready:boolean;
   focus:(target:Target)=>void; show:(next:boolean)=>void; open:boolean;
-  prompt:RefObject<HTMLInputElement|null>; busy:(value:boolean)=>void;
+  prompt?:RefObject<HTMLInputElement|null>; busy:(value:boolean)=>void;
 };
 const selector="[data-lux-ask],[data-lux-focus]";
 const failures:Record<number,string>={
@@ -24,7 +26,7 @@ const failures:Record<number,string>={
   502:"回答を読み取れませんでした。質問を短くして試してください。",
 };
 
-export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operator,model,onModelChange,ready,focus,open,show,prompt,busy}:Props) {
+export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evidence,operator,model,onModelChange,ready,focus,open,show,prompt,busy}:Props) {
   const [proposal,propose]=useState<Proposal|null>(null);
   const [source,setSource]=useState("");
   const [waiting,askSide]=useState<Clarification>();
@@ -35,7 +37,8 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
   const [draft,setDraft]=useState("");
   const [collapsed,collapse]=useState(true);
 
-  const [turns,setTurns]=useState<Turn[]>([]);
+  const [quickTurns,setTurns]=useState<Turn[]>([]);
+  const turns=workspace?.turns??quickTurns;
   const [problem,setProblem]=useState("");
   const [online,setOnline]=useState(()=>typeof navigator==="undefined"||navigator.onLine!==false);
   const [pending,setPending]=useState("");
@@ -44,8 +47,8 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
   const log=useRef<HTMLDivElement>(null);
   const [picking,setPicking]=useState(false);
   const [choice,choose]=useState<Pick>();
-  const [include,setInclude]=useState(true);
-  const [shareHistory,setShareHistory]=useState(true);
+  const [include,setInclude]=useState(workspace?.sharing.screen??true);
+  const [shareHistory,setShareHistory]=useState(workspace?.sharing.history??true);
   const selected=choice??screen.selected;
   const snapshot=useMemo(()=>describeScreen(evidence,{...screen,selected}),[evidence,screen,selected]);
   const summary=snapshot.lines.slice(1).filter((line,i)=>i<4||
@@ -54,7 +57,7 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
     (line.startsWith("入口　")&&selected?.item==="in")||
     (line.startsWith("出口　")&&selected?.item==="out"));
   const available=!!luxnoraOrigin&&ready&&online;
-  const history=shareHistory?turns.slice(-2).map(({question,answer,label})=>({question,answer:answer.slice(0,700),label})):[];
+  const history=shareHistory?contextFor(turns):[];
   const screenText=include?snapshot.lines.join("\n"):"画面共有なし。現在の画面は不明。";
   const viewKey=[screen.page,screen.tab,screen.create,screen.selected?.item,screen.selected?.at,screen.direction].join("/");
   const live=useRef({viewKey,evidence,shareHistory,include,open});
@@ -107,7 +110,16 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
 
   function present(action:PlanRequest|Clarification,origin=""){
     collapse(true);setDraft("");setSource(origin);askSide(undefined);
-    if(toolsOpen)toggleTools();
+    if(toolsOpen&&!workspace)toggleTools();
+    if(workspace&&action.kind!=="choose"){
+      const answer=action.kind==="health"?(!screen.hasEvent?"開催日が未選択です。":
+        screen.findings?.length?"要確認の項目が"+screen.findings.length+"件あります。":
+        !evidence.current||evidence.config?.opened==null||evidence.config.closed!=null||evidence.config.paused?
+        "計測状態か同期状況が未確認です。":"検知した異常はありません。"):
+        action.kind==="visit"?destinations[action.target]+"への移動":action.kind==="help"?action.message:
+        action.kind==="event"?"イベントの作成案を表示しました。":remoteNames[action.action]+"の確認画面を表示しました。";
+      workspace.append({question:origin||draft.trim(),answer,label:"操作の依頼",model:"Luxnora",local:true});
+    }
     if(action.kind==="visit"){
       if(screen.create)setLocal("編集中のイベントを保存するか、作成画面を閉じてください。");
       else if(!screen.hasEvent&&action.target!=="settings")setLocal("先に開催日を選択してください。");
@@ -123,6 +135,7 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
     const question=draft.trim();
     if(!question||!available||active.current||picking||proposal)return;
     setLocal("");setProblem("");showHealth(false);
+    if(workspace&&toolsOpen)toggleTools();
     const now=Date.now();
     const action=requestFor(question,now,include?selected:undefined);
     // Keep familiar shortcuts local. Pass free-form event descriptions to the model
@@ -165,7 +178,9 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
       }
       const turn={question,answer:intent?.kind==="visit"?destinations[intent.target]+"を表示できます。":result.answer.slice(0,2400),label:include?snapshot.label:"画面なし",
         target:intent?.kind==="visit"?intent.target:safeTarget(result.target),model:result.model==="apeir"?"Apeir":"Luxnora"};
-      setTurns(prev=>[...prev.slice(-9),turn]);setDraft("");
+      if(workspace)workspace.append(turn);
+      else setTurns(prev=>[...prev.slice(-9),turn]);
+      setDraft("");
     }catch{
       setProblem(timedOut?"応答が遅いため待機を終了しました。":controller.signal.aborted?"回答の待機を中止しました。":"接続できません。ネットワークとクラウド設定を確認してください。");
     }finally{clearTimeout(timer);active.current=null;setPending("");busy(false);}
@@ -186,21 +201,19 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
         <path d="M3 6l5 5 5-5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round"/>
       </svg>
     </label>
-    <button type="button" aria-label="画面選択・送信設定・従来の操作" aria-expanded={toolsOpen}
+    <button type="button" aria-label={workspace?"送信設定":"画面選択・送信設定・従来の操作"} aria-expanded={toolsOpen}
       disabled={!!pending} onMouseDown={e=>e.preventDefault()} onClick={toggleTools}
       style={{width:44,height:44,padding:0,background:toolsOpen?"#787aff33":"transparent",color:"inherit",fontSize:20}}>⋯</button>
   </div>;
   function visit(target:Destination){focus(target);show(false);}
-  return <>
-    {picking&&createPortal(<div className="lx-hint" role="status">青紫の枠から選択
-      <button onClick={()=>{setPicking(false);show(true);}}>キャンセル</button></div>,document.body)}
-    {proposal&&controls?<Review proposal={proposal} source={source} controls={controls} evidence={evidence} busy={busy}
+  const review=proposal&&controls?<Review proposal={proposal} source={source} controls={controls} evidence={evidence} busy={busy}
       cancel={()=>{propose(null);setLocal("取り消しました。");}}
       complete={(text,sent)=>{
         if(proposal.kind==="remote")remember(sent&&shareHistory?
           {remote:proposal,key:assignmentKey(evidence,proposal),at:Date.now()}:undefined);
         propose(null);setLocal(text);
-      }}/>:<>
+      }}/>:null;
+  const feedback=<>
     {waiting&&<div className="lx-local" role="group" aria-label="対象を選択">
       「{remoteNames[waiting.action]}」の対象はどちらですか？
       {(["in","out","all"] as const).map(side=><button type="button" key={side}
@@ -215,6 +228,72 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
         "計測状態か同期状況が未確認です。現在の異常の有無は判断できません。":"現在、検知した異常はありません。"}
     </div>}
     {local&&<div role="status" className="lx-local">{local}</div>}
+  </>;
+  const messages=<>
+      {turns.map((row,i)=><div className="lux-turn" key={i}>
+        <p className="lux-question">{row.question}</p>
+        <small>{row.model}{!workspace||row.local?" · "+row.label:""}</small><p className="lux-response">{row.answer}</p>
+        {row.target&&!screen.create&&(screen.hasEvent||row.target==="settings")&&
+          <button onClick={()=>visit(row.target!)}>{destinations[row.target]}を開く ›</button>}
+      </div>)}
+      {pending&&<div role="status"><p className="lux-question">{pending}</p>回答を作成中…</div>}
+      {problem&&<p role="alert">{problem}</p>}
+  </>;
+  const privacy=<>
+    {toolsOpen&&<details className="lx-privacy" open={workspace?true:undefined}>
+      <summary>送信内容を確認 · {include?"画面情報あり":"画面情報なし"}{history.length?" · 会話"+history.length+"件":""}</summary>
+      <label><input type="checkbox" checked={include} disabled={!!pending} onChange={e=>{setInclude(e.target.checked);workspace?.setSharing({screen:e.target.checked,history:shareHistory});}}/> 今の画面情報</label>
+      {include&&<p>{screenText}</p>}
+      <label><input type="checkbox" checked={shareHistory} disabled={!!pending} onChange={e=>{setShareHistory(e.target.checked);workspace?.setSharing({screen:include,history:e.target.checked});}}/> 直近の会話（最大2往復）</label>
+      {history.map((t,i)=><p key={i}>{t.label}　{t.question}{"\n"}{t.answer}</p>)}
+      <p>一部の短い指示は端末内で処理します。それ以外はAIが質問や操作の意図を読み取ります。変更には確認が必要です。</p>
+      <p>AIへの質問と選択した情報をCloudflareに送ります。個人情報は書かないでください。映像や画面画像は送りません。</p>
+      {shareHistory&&waiting&&<p>聞き返し中の操作「{remoteNames[waiting.action]}」も送ります。</p>}
+      {shareHistory&&last&&<p>直前に指示を送った側を端末内で最大5分間参照します。</p>}
+      {!workspace&&(!!turns.length||!!last||!!waiting)&&<button disabled={!!pending} onClick={()=>{setTurns([]);remember(undefined);askSide(undefined);}}>会話を消去</button>}
+    </details>}
+  </>;
+  const composer=<>
+    {!workspace&&!available&&modelPicker}
+    {!available?<small role="status">{!online?"オフラインのためAIは停止中です。":!ready?"管理端末の権限を確認中です。":"クラウド未接続です。画面情報の確認と画面移動を使えます。"}</small>:
+    <form className="lux-composer" style={{display:"flex",alignItems:"center",gap:4,flexWrap:"nowrap"}} onSubmit={e=>{e.preventDefault();void send();}}>
+      {!workspace&&modelPicker}
+      {workspace?<textarea rows={2} maxLength={500} aria-label="Luxnora にメッセージ" placeholder={waiting&&shareHistory?"対象を入力":"Luxnora にメッセージ"}
+        ref={workspace.area} value={draft} readOnly={!!pending} onChange={e=>setDraft(e.target.value)}
+        onKeyDown={e=>{
+          if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&matchMedia("(pointer:fine)").matches){
+            e.preventDefault();void send();
+          }
+        }}/>:<input style={{flex:"1 1 auto",minWidth:0,width:0}} enterKeyHint="send" ref={prompt} aria-label="質問や操作を入力" placeholder={waiting&&shareHistory?"対象を入力":"質問や操作を入力"} maxLength={500}
+        readOnly={!!pending} autoComplete="off" value={draft} onChange={e=>setDraft(e.target.value)}/>}
+      {pending?<button type="button" onClick={()=>active.current?.abort()}>中止</button>:
+        <button className="lux-send" type="submit" disabled={!draft.trim()} aria-label="クラウドに送信"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>}
+    </form>}
+  </>;
+  if(workspace){
+    const empty=!turns.length&&!pending&&!problem&&!waiting&&!proposal&&!local&&!health;
+    return <div className="lx-room" data-empty={empty||undefined}>
+      <div className="lx-thread-log" ref={log} aria-live="polite">
+        {empty?<div className="lx-greeting">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="44" height="44" fill="none" strokeLinecap="round">
+            <path d="M6.5 4 4 15.5Q3 20 8 20H19" stroke="#1853bf" strokeWidth="4"/>
+            <path d="M10.5 14.5Q15 14.5 17 10" stroke="#309af4" strokeWidth="3.5"/>
+            <circle cx="18.5" cy="4.5" r="2.4" fill="#309af4"/>
+          </svg>
+          <h2>何をお手伝いしましょうか？</h2>
+        </div>:<>{messages}{review??feedback}</>}
+      </div>
+      {!review&&<div className="lx-writing">
+        {toolsOpen&&<div className="lx-options">{privacy}</div>}
+        <div className="lx-entry">{composer}{modelPicker}</div>
+      </div>}
+    </div>;
+  }
+  return <>
+    {picking&&createPortal(<div className="lx-hint" role="status">青紫の枠から選択
+      <button onClick={()=>{setPicking(false);show(true);}}>キャンセル</button></div>,document.body)}
+    {review??<>
+    {feedback}
     {toolsOpen&&<div className="lx-context">
       <strong>{include?snapshot.label:"画面を共有しない"}</strong>
       {choice&&<button onClick={()=>choose(undefined)}>解除</button>}
@@ -227,44 +306,18 @@ export function CloudChat({controls,toolsOpen,toggleTools,screen,evidence,operat
       {toolsOpen&&include&&selected&&<p className="lx-summary">{summary.join("\n")}</p>}
       {!turns.length&&!pending&&<>
         {include&&!available&&!selected&&<p className="lx-summary">{summary.join("\n")}</p>}
-        {available&&<button className="lx-suggest" onClick={()=>{setDraft(include?snapshot.suggestion:"どんな操作を案内できる？");prompt.current?.focus();}}>
+        {available&&<button className="lx-suggest" onClick={()=>{setDraft(include?snapshot.suggestion:"どんな操作を案内できる？");prompt?.current?.focus();}}>
           {include?snapshot.suggestion:"どんな操作を案内できる？"}</button>}
         {!screen.create&&screen.hasEvent&&<button onClick={()=>visit(viewTarget)}>{destinations[viewTarget]}を開く ›</button>}
       </>}
       {toolsOpen&&available&&!pending&&!selected&&!screen.create&&<div className="lx-examples">
         {["異常は？","入口の計測を一時停止して","明日の9時から15時まで文化祭を作って"].map(q=>
-          <button key={q} onClick={()=>{setDraft(q);toggleTools();prompt.current?.focus();}}>{q}</button>)}
+          <button key={q} onClick={()=>{setDraft(q);toggleTools();prompt?.current?.focus();}}>{q}</button>)}
       </div>}
-      {turns.map((row,i)=><div className="lux-turn" key={i}>
-        <p className="lux-question">{row.question}</p>
-        <small>{row.model} · {row.label}</small><p className="lux-response">{row.answer}</p>
-        {row.target&&!screen.create&&(screen.hasEvent||row.target==="settings")&&
-          <button onClick={()=>visit(row.target!)}>{destinations[row.target]}を開く ›</button>}
-      </div>)}
-      {pending&&<p role="status">{pending}<br/>回答を作成中…</p>}
-      {problem&&<p role="alert">{problem}</p>}
+      {messages}
     </div>}
-    {toolsOpen&&<details className="lx-privacy">
-      <summary>送信内容を確認 · {include?"画面情報あり":"画面情報なし"}{history.length?" · 会話"+history.length+"件":""}</summary>
-      <label><input type="checkbox" checked={include} disabled={!!pending} onChange={e=>setInclude(e.target.checked)}/> 今の画面情報</label>
-      {include&&<p>{screenText}</p>}
-      <label><input type="checkbox" checked={shareHistory} disabled={!!pending} onChange={e=>setShareHistory(e.target.checked)}/> 直近の会話（最大2往復）</label>
-      {history.map((t,i)=><p key={i}>{t.label}　{t.question}{"\n"}{t.answer}</p>)}
-      <p>一部の短い指示は端末内で処理します。それ以外はAIが質問や操作の意図を読み取ります。変更には確認が必要です。</p>
-      <p>AIへの質問と選択した情報をCloudflareに送ります。個人情報は書かないでください。映像や画面画像は送りません。</p>
-      {shareHistory&&waiting&&<p>聞き返し中の操作「{remoteNames[waiting.action]}」も送ります。</p>}
-      {shareHistory&&last&&<p>直前に指示を送った側を端末内で最大5分間参照します。</p>}
-      {(!!turns.length||!!last||!!waiting)&&<button disabled={!!pending} onClick={()=>{setTurns([]);remember(undefined);askSide(undefined);}}>会話を消去</button>}
-    </details>}
-    {!available&&modelPicker}
-    {!available?<small role="status">{!online?"オフラインのためAIは停止中です。":!ready?"管理端末の権限を確認中です。":"クラウド未接続です。画面情報の確認と画面移動を使えます。"}</small>:
-    <form className="lux-composer" style={{display:"flex",alignItems:"center",gap:4,flexWrap:"nowrap"}} onSubmit={e=>{e.preventDefault();void send();}}>
-      {modelPicker}
-      <input style={{flex:"1 1 auto",minWidth:0,width:0}} enterKeyHint="send" ref={prompt} aria-label="質問や操作を入力" placeholder={waiting&&shareHistory?"対象を入力":"質問や操作を入力"} maxLength={500}
-        readOnly={!!pending} autoComplete="off" value={draft} onChange={e=>setDraft(e.target.value)}/>
-      {pending?<button type="button" onClick={()=>active.current?.abort()}>中止</button>:
-        <button className="lux-send" type="submit" disabled={!draft.trim()} aria-label="クラウドに送信"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>}
-    </form>}
+    {privacy}
+    {composer}
     </>}
   </>;
 }

@@ -1,0 +1,112 @@
+import {useEffect,useRef,useState} from "react";
+import {CloudChat,type CloudModel} from "./CloudChat";
+import type {Evidence,Target} from "./assistant";
+import type {Controls} from "./operations";
+import type {ScreenView} from "./screen";
+import {appendTurn,deleteThread,historyKey,newThread,restore,type Archive} from "./chatHistory";
+
+const stamp=new Intl.DateTimeFormat("ja-JP",{month:"numeric",day:"numeric",timeZone:"Asia/Tokyo"});
+function load(key:string){
+  try{return restore(localStorage.getItem(key));}catch{return newThread();}
+}
+function ComposeIcon(){
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l1-4 8-8 3 3-8 8z"/>
+  </svg>;
+}
+type Props={operator:string;controls:Controls;evidence:Evidence;screen:ScreenView;focus:(target:Target)=>void};
+
+// Dashboard keys this workspace by the authenticated operator, event day and mode.
+export function ChatWorkspace({operator,controls,evidence,screen,focus}:Props){
+  const storage=historyKey(operator,evidence.scope??"");
+  const [archive,setArchive]=useState(()=>load(storage));
+  const [error,setError]=useState(false);
+  const [model,setModel]=useState<CloudModel>("auto");
+  const [busy,setBusy]=useState(false);
+  const [tools,setTools]=useState(false);
+  const [drawer,showDrawer]=useState(false);
+  const [sharing,setSharing]=useState({screen:true,history:true});
+  const area=useRef<HTMLTextAreaElement>(null);
+  const panel=useRef<HTMLElement>(null);
+  const active=archive.threads.find(t=>t.id===archive.active);
+
+  function save(next:Archive){
+    setArchive(next);
+    try{
+      if(next.threads.length)localStorage.setItem(storage,JSON.stringify(next));
+      else localStorage.removeItem(storage);
+      setError(false);
+    }catch{setError(true);}
+  }
+  function choose(id?:string){
+    if(busy)return;
+    save({...archive,active:id??newThread().active});
+    setTools(false);showDrawer(false);
+    requestAnimationFrame(()=>area.current?.focus());
+  }
+  function remove(id:string){
+    if(busy||!window.confirm("このチャットの履歴をこのブラウザから削除しますか？"))return;
+    save(deleteThread(archive,id));
+    if(id===archive.active)setTools(false);
+  }
+  useEffect(()=>{
+    const desktop=matchMedia("(min-width: 761px)");
+    function reset(){showDrawer(false);}
+    desktop.addEventListener("change",reset);
+    return ()=>desktop.removeEventListener("change",reset);
+  },[]);
+  useEffect(()=>{
+    const viewport=window.visualViewport,el=panel.current;
+    if(!viewport||!el)return;
+    const resize=()=>{
+      const keyboard=viewport.scale===1&&window.innerHeight-viewport.height>120;
+      el.toggleAttribute("data-keyboard",keyboard);
+      if(keyboard)el.style.setProperty("--chat-height",viewport.height+"px");
+      else el.style.removeProperty("--chat-height");
+      el.style.setProperty("--chat-top",viewport.offsetTop+"px");
+    };
+    resize();
+    viewport.addEventListener("resize",resize);
+    viewport.addEventListener("scroll",resize);
+    return ()=>{viewport.removeEventListener("resize",resize);viewport.removeEventListener("scroll",resize);};
+  },[]);
+  return <section ref={panel} className="lx-work" data-history={drawer||undefined} aria-label="Luxnora"
+    onKeyDown={e=>{if(e.key==="Escape"){showDrawer(false);setTools(false);}}}>
+    <aside aria-label="チャット履歴">
+      <div className="lx-history-top">
+        <button type="button" className="lx-new" disabled={busy} onClick={()=>choose()}><ComposeIcon/>新規チャットを開始</button>
+        <button type="button" className="lx-mobile" aria-label="履歴を閉じる" onClick={()=>showDrawer(false)}>×</button>
+      </div>
+      <h2>チャット履歴</h2>
+      <div className="lx-threads">
+        {!archive.threads.length&&<p>まだ履歴はありません</p>}
+        {archive.threads.map(t=><div key={t.id} data-current={archive.active===t.id||undefined}>
+          <button type="button" disabled={busy} title={t.turns[0].question}
+            aria-current={archive.active===t.id?"true":undefined} onClick={()=>choose(t.id)}>
+            <span>{t.turns[0].question}</span><small>{stamp.format(t.updated)}</small>
+          </button>
+          <button type="button" disabled={busy} aria-label={t.turns[0].question+" を削除"} onClick={()=>remove(t.id)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+              <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/>
+            </svg>
+          </button>
+        </div>)}
+      </div>
+      <small>このブラウザに最新30件を保存<br/>1件につき最大50往復</small>
+    </aside>
+    <div className="lx-conversation">
+      <div className="lx-top">
+        <button type="button" className="lx-mobile" aria-label="チャット履歴を開く" onClick={()=>showDrawer(true)}>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/></svg>
+        </button>
+        <h1>Luxnora <small>ベータ版</small></h1>
+        <span>{screen.hasEvent?evidence.name+" · "+(evidence.mode==="test"?"試験":"本番"):"イベント未選択"}</span>
+        <button type="button" className="lx-mobile" aria-label="新規チャットを開始" disabled={busy} onClick={()=>choose()}><ComposeIcon/></button>
+      </div>
+      {error&&<p role="alert">履歴の変更を保存できませんでした。ブラウザの保存設定と空き容量を確認してください。</p>}
+      <CloudChat key={archive.active} workspace={{area,turns:active?.turns??[],append:turn=>save(appendTurn(archive,turn,Date.now())),sharing,setSharing}}
+        operator={operator} ready open show={()=>{}} screen={screen} evidence={evidence} controls={controls} focus={focus}
+        busy={setBusy} model={model} onModelChange={setModel} toolsOpen={tools} toggleTools={()=>setTools(v=>!v)}/>
+    </div>
+  </section>;
+}

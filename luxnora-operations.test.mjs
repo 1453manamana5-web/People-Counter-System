@@ -110,3 +110,35 @@ test("Unsupported actions, arbitrary targets, malformed output, negation and hyp
     assert.equal(classify(pause,q).kind,"help");
   assert.equal(parseIntent('{"intent":"remote"',"入口止めて",now).kind,"help");
 });
+
+const {newThread,appendTurn,restore,contextFor,historyKey,deleteThread}=await mod("chatHistory");
+const chatMessage={label:"ホーム",model:"Luxnora",question:"今何人？",answer:"確認中です。"};
+test("Dedicated chats keep turns isolated after starting a new conversation and reloading",()=>{
+  const first=appendTurn(newThread(),chatMessage,now);
+  const next=appendTurn({...first,active:newThread().active},{...chatMessage,question:"午前の集計は？"},now+1);
+  const data=restore(JSON.stringify(next));
+  assert.equal(data.threads.length,2);
+  assert.equal(data.active,next.active);
+  assert.deepEqual(contextFor(data.threads[0].turns).map(t=>t.question),["午前の集計は？"]);
+  assert.deepEqual(contextFor(data.threads[1].turns).map(t=>t.question),["今何人？"]);
+  const deleted=deleteThread(data,next.active);
+  assert.notEqual(deleted.active,next.active);
+  assert.deepEqual(deleted.threads.map(t=>t.id),[first.active]);
+  assert.equal(new Set([historyKey("a","day/live"),historyKey("b","day/live"),historyKey("a","day/test"),historyKey("a","day2/live")]).size,4);
+});
+test("Workspace history is bounded, tolerates damaged storage and never revives executable actions",()=>{
+  let data=newThread();
+  for(let i=0;i<33;i++)data=appendTurn({...data,active:newThread().active},chatMessage,now+i);
+  for(let i=0;i<55;i++)data=appendTurn(data,{...chatMessage,answer:String(i)},now+100+i);
+  assert.equal(data.threads.length,30);
+  assert.equal(data.threads[0].turns.length,50);
+  const turns=[...data.threads[0].turns,{...chatMessage,local:true}];
+  assert.deepEqual(contextFor(turns).map(t=>t.answer),["53","54"]);
+  assert.deepEqual(restore("broken").threads,[]);
+  assert.deepEqual(restore(JSON.stringify({threads:[null,{turns:[]}]})).threads,[]);
+  const raw=appendTurn(newThread(),{...chatMessage,target:"bad",proposal:{action:"pause"},uid:"secret"},now);
+  const saved=restore(JSON.stringify(raw)).threads[0].turns[0];
+  assert.equal(saved.target,undefined);
+  assert.equal(saved.uid,undefined);
+  assert.equal(saved.proposal,undefined);
+});

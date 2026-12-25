@@ -181,6 +181,11 @@ function DeviceCheckbox({storageKey,label,onSave}:{storageKey:string;label:strin
     try{return localStorage.getItem(storageKey)==="true";}catch{return false;}
   });
   const [failed,setFailed]=useState(false);
+  useEffect(()=>{
+    function sync(e:StorageEvent){if(e.key===storageKey||e.key===null)setChecked(e.newValue==="true");}
+    window.addEventListener("storage",sync);
+    return ()=>window.removeEventListener("storage",sync);
+  },[storageKey]);
   function change(next:boolean){
     try{localStorage.setItem(storageKey,String(next));}
     catch{setFailed(true);return;}
@@ -194,7 +199,11 @@ function DeviceCheckbox({storageKey,label,onSave}:{storageKey:string;label:strin
   </>;
 }
 
-export function Preferences({manager,lock,status,open}:{manager:CounterManager;lock:()=>void;status:string;open:(page:"stations"|"records"|"event")=>void}){
+export const betaKey="pcs-luxnora-beta";
+export function betaEnabled(){
+  try{return localStorage.getItem(betaKey)==="true";}catch{return false;}
+}
+export function Preferences({manager,lock,status,open,onBetaChange}:{onBetaChange:(checked:boolean)=>void;manager:CounterManager;lock:()=>void;status:string;open:(page:"stations"|"records"|"event")=>void}){
   return <section data-lux-focus="settings"><h1>設定</h1><div className="pcs-row totals"><b>{manager.name}　{manager.role==="admin"?"管理者":"副管理者"}</b><button onClick={lock}>ロック</button></div>
     <div className="preferences"><div><h2>この端末のみ</h2>
       <details className="plain"><summary>一般</summary>端末UID　<code>{manager.uid}</code></details>
@@ -202,7 +211,7 @@ export function Preferences({manager,lock,status,open}:{manager:CounterManager;l
         <DeviceCheckbox storageKey="pcs-calm" label="光と動きを抑える" onSave={checked=>document.body.toggleAttribute("data-calm",checked)}/>
       </details>
       <details className="plain"><summary>Luxnora</summary>
-        <DeviceCheckbox storageKey="pcs-luxnora-beta" label="ベータ版"/>
+        <DeviceCheckbox storageKey={betaKey} label="ベータ版" onSave={onBetaChange}/>
       </details>
       <details className="plain"><summary>システム情報</summary>People Counter System · 交通研究部<p>日本標準時（JST）</p></details>
       <a className="plain" href="?local">端末内の記録を開く</a></div>

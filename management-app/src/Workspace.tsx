@@ -176,12 +176,34 @@ export function Activity({day,stations}:{day:string;stations:CounterStation[]}){
     {rows.map((r,i)=><div className="pcs-row plain" key={i}>{r.label}<small>{when(r.at)}</small></div>)}
     <p className="cm-caption">遠隔操作の履歴は各受付端末の詳細から確認できます。</p></section>
 }
+function DeviceCheckbox({storageKey,label,onSave}:{storageKey:string;label:string;onSave?:(checked:boolean)=>void}){
+  const [checked,setChecked]=useState(()=>{
+    try{return localStorage.getItem(storageKey)==="true";}catch{return false;}
+  });
+  const [failed,setFailed]=useState(false);
+  function change(next:boolean){
+    try{localStorage.setItem(storageKey,String(next));}
+    catch{setFailed(true);return;}
+    setFailed(false);
+    setChecked(next);
+    onSave?.(next);
+  }
+  return <>
+    <label className="device-option">{label}<input type="checkbox" checked={checked} onChange={e=>change(e.target.checked)}/></label>
+    {failed&&<small role="alert">設定を保存できませんでした。ブラウザの保存設定を確認してください。</small>}
+  </>;
+}
+
 export function Preferences({manager,lock,status,open}:{manager:CounterManager;lock:()=>void;status:string;open:(page:"stations"|"records"|"event")=>void}){
-  const [motion,setMotion]=useState(()=>localStorage.getItem("pcs-calm")==="true");
   return <section data-lux-focus="settings"><h1>設定</h1><div className="pcs-row totals"><b>{manager.name}　{manager.role==="admin"?"管理者":"副管理者"}</b><button onClick={lock}>ロック</button></div>
     <div className="preferences"><div><h2>この端末のみ</h2>
       <details className="plain"><summary>一般</summary>端末UID　<code>{manager.uid}</code></details>
-      <details className="plain"><summary>外観</summary><label><input type="checkbox" checked={motion} onChange={e=>{setMotion(e.target.checked);document.body.toggleAttribute("data-calm",e.target.checked);localStorage.setItem("pcs-calm",String(e.target.checked))}}/> 光と動きを抑える</label></details>
+      <details className="plain"><summary>外観</summary>
+        <DeviceCheckbox storageKey="pcs-calm" label="光と動きを抑える" onSave={checked=>document.body.toggleAttribute("data-calm",checked)}/>
+      </details>
+      <details className="plain"><summary>Luxnora</summary>
+        <DeviceCheckbox storageKey="pcs-luxnora-beta" label="ベータ版"/>
+      </details>
       <details className="plain"><summary>システム情報</summary>People Counter System · 交通研究部<p>日本標準時（JST）</p></details>
       <a className="plain" href="?local">端末内の記録を開く</a></div>
       <div><h2>運営・データ</h2>

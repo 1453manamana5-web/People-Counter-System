@@ -130,6 +130,8 @@
   .pcs-row.totals{padding:18px}
   .preferences{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:24px}
   #cm-content .plain,#cm-content .device-detail>summary{display:block;text-align:left;padding:15px 8px;width:100%;background:transparent;color:inherit;border-radius:0;border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+  .preferences .device-option{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;margin-top:6px;cursor:pointer}
+  .preferences .device-option input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--blue);cursor:pointer}
   .plain summary,.device-detail summary{cursor:pointer;font-weight:600}
   #cm-content button.plain[aria-current=true]{background:#edf6ff;color:var(--blue)}
   #cm-content .cm-stations{display:block}

@@ -198,3 +198,12 @@ export async function watchStationRelease(eventId:string,device:string,release:(
   },()=>{/* Polling remains available. */});
   return ()=>{stopDevice();stopLive();};
 }
+
+export async function readStationSchedule(eventId:string) {
+  await ensureFirebaseAuth();
+  const day=(await getDocFromServer(doc(getFirebaseDb(),"counterDays",eventId))).data();
+  if(!day || eventId!==day.eventId+"_"+day.date || !/^([01]\d|2[0-3]):[0-5]\d$/.test(day.start))
+    throw Error("開場予定を確認できません。");
+  return {stage:day.stage,version:day.version,at:Date.parse(day.date+"T"+day.start+":00+09:00"),
+    dayEnd:Date.parse(day.date+"T00:00:00+09:00")+86400000};
+}

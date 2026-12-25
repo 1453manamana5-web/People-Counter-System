@@ -144,7 +144,7 @@ function renderStation() {
     : captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
-  return remoteModule ??= await import('./counter-sync.js?v=21&try=' + remoteAttempts++);
+  return remoteModule ??= await import('./counter-sync.js?v=22&try=' + remoteAttempts++);
 }
 function storeControl(config, next) {
   if (settings !== config || (!next && (control?.paused || control?.closed != null))) return;
@@ -231,6 +231,23 @@ function watchRelease(config,remote){
     else stop();
   }).catch(()=>{if(releaseWatch===watch)releaseWatch=undefined;});
 }
+let openingTimer;
+function stationTime(raw=Date.now()){
+  return raw+(clock&&!clockChanged?clock.offset:0);
+}
+function checkOpening(now=stationTime()){
+  clearTimeout(openingTimer);
+  if(settings?.mode!=='test'||dayEnded||!pairingReady()||control?.paused||!Number.isSafeInteger(control?.autoStart))return;
+  const delay=control.autoStart-now;
+  if(delay>0){
+    openingTimer=setTimeout(()=>checkOpening(),Math.min(60000,delay));
+    return;
+  }
+  const next=now<control.dayEnd?{...control.live,opened:control.autoStart,paused:false}:control.live;
+  selectMode(settings,'live');
+  storeControl(settings,next);
+  renderStation();
+}
 function checkStation(config, remote) {
   if (controlFlight?.config === config) return controlFlight.promise;
   const promise = (async () => {
@@ -286,7 +303,23 @@ function checkStation(config, remote) {
       const trial=config.mode==='test'?nextControl:await readStatus(()=>remote.readCounterConfig(config.eventId,'test'),'試験設定の確認');
       if(settings!==config)return false;
       if(!trial||trial.version!==liveControl.version)throw Error('運用状態の更新中です。');
-      if(!trial.paused&&trial.opened!=null){
+      const plan=dedicatedDay(config)&&remote.readStationSchedule
+        ?await readStatus(()=>remote.readStationSchedule(config.eventId),'開場予定の確認'):null;
+      if(settings!==config)return false;
+      if(plan&&(plan.version!==liveControl.version||!['prepare','trial'].includes(plan.stage)||
+        !Number.isSafeInteger(plan.at)||!Number.isSafeInteger(plan.dayEnd)))throw Error('開場予定の更新中です。');
+      const now=stationTime();
+      if(plan&&now>=plan.at&&now<plan.dayEnd){
+        selectMode(config,'live');
+        nextControl={...liveControl,opened:plan.at,paused:false};
+      }else if(plan&&now<plan.at&&(!trial.paused||trial.opened==null)){
+        selectMode(config,'test');
+        nextControl={...trial,paused:false,opened:trial.opened??(control?.autoStart===plan.at?control.opened:now),
+          autoStart:plan.at,dayEnd:plan.dayEnd,live:liveControl};
+      }else if(plan&&now>=plan.dayEnd){
+        selectMode(config,"live");
+        nextControl=liveControl;
+      }else if(!plan&&!trial.paused&&trial.opened!=null){
         nextControl=trial;
         selectMode(config,'test');
       }
@@ -306,6 +339,7 @@ function checkStation(config, remote) {
     connection=observeConnection(connection,{success:true,roundTrip:performance.now()-started});
     controlUnavailable=false;
     storeControl(config,nextControl);
+    checkOpening();
     renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));
     if (settings === config && !dayEnded) pollStationCommand(config,remote,station);
     const scope = config.eventId + ':' + config.mode;
@@ -393,6 +427,7 @@ function checkClock(rawAt) {
 function capture(rawAt, source) {
   if (!settings || !device) return undefined;
   checkClock(rawAt);
+  if(settings.mode==="test"&&stationTime(rawAt)>=control?.autoStart)checkOpening(stationTime(rawAt));
   const usable = clock && !clockChanged;
   return {eventId: settings.eventId, mode: settings.mode, rawAt,
     ...(source==='manual'?{reason:'受付補正 +1'}:{}),
@@ -513,6 +548,7 @@ async function sync() {
         const server = await deadline(remote.serverClock(config.eventId),'時刻合わせ');
         clock = estimateClock(sent, Date.now(), server, performance.now() - mono);
         clockChanged = false;
+        checkOpening();
         lastClockSample = {wall: Date.now(), mono: performance.now()};
         try {localStorage.setItem('pcs-counter-clock-v1', JSON.stringify(clock));} catch {}
       } catch (e) { error(e.message + '。時刻補正を確認してください。'); }
@@ -808,6 +844,7 @@ if (settings) {
 }
 function attach(value) {
   store = value;
+  checkOpening();
   changed();
   schedule(500);
   scheduleControl(500);
@@ -826,7 +863,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v41') &&
+      ready = (await caches.keys()).includes('pcs-counter-v42') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

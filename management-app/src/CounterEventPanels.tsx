@@ -106,7 +106,7 @@ export function CounterDayPanel({day,canOperate,stations,synced,now,onAction,goS
       {day.stage==="trial" && <button onClick={openTest}>試験集計を見る</button>}
     </div>
     {(day.stage==="prepare"||day.stage==="trial")&&<div className="cm-prep">
-      <p className="cm-caption">開場前の計測は試験です。管理画面を開いておくと、{day.date} {day.start}（日本時間）に本番へ自動で切り替わります。試験人数は引き継ぎません。</p>
+      <p className="cm-caption">開場前の計測は試験です。{day.date} {day.start}（日本時間）に本番へ自動で切り替わります。試験人数は引き継ぎません。</p>
       <ul>{roles.map(role=>{
         const station=stations.find(s=>s.role===role&&s.status==="approved");
         const label=role==="in"?"入口":"出口";

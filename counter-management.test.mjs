@@ -250,3 +250,14 @@ test("automatic trial to live change keeps approval and separates records withou
  assert.equal(app.capture(201,"manual").mode,"live");
  assert.deepEqual(app.heartbeats.map(x=>x.mode),["test","live"]);
 });
+
+test("approved station switches on schedule without another server response",async()=>{
+ const app=station(),at=Date.now()+30000;
+ app.fakeServer.readStationSchedule=async()=>({stage:"prepare",version:1,at,dayEnd:at+3600000});
+ app.fakeServer.readCounterConfig=async()=>({version:1,closed:null,verified:false,opened:null,paused:true});
+ await app.check();
+ assert.equal(app.gate,"");
+ assert.equal(app.capture(at-1,"auto").mode,"test");
+ assert.equal(app.capture(at,"auto").mode,"live");
+ assert.equal(app.gate,"");
+});

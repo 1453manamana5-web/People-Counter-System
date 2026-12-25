@@ -229,3 +229,20 @@ test("handover requires the actual administrator, a single enabled deputy, and e
  await assertSucceeds(getDocs(collection(d,"counterManagers")));
  await assertFails(handover(d,"deputy","admin"));
 });
+
+test("assigned reception can get only its specific schedule and loses access on revocation",async()=>{
+ const db=anon(),ref=doc(db,"counterDays",day);
+ await assertFails(getDoc(ref));
+ await env.withSecurityRulesDisabled(async ctx=>{
+   const seed=ctx.firestore();
+   await updateDoc(doc(seed,"events",day,"counterDevices","station"),{status:"approved"});
+   await setDoc(doc(seed,"events",day,"counterAssignments","in"),{uid:"station"});
+   await setDoc(doc(seed,"counterDays",day+"other"),{eventId:event});
+ });
+ await assertSucceeds(getDoc(ref));
+ await assertFails(getDoc(doc(db,"counterDays",day+"other")));
+ await assertFails(getDocs(collection(db,"counterDays")));
+ await assertFails(updateDoc(ref,{start:"10:00"}));
+ await env.withSecurityRulesDisabled(async ctx=>updateDoc(doc(ctx.firestore(),"events",day,"counterDevices","station"),{status:"revoked"}));
+ await assertFails(getDoc(ref));
+});

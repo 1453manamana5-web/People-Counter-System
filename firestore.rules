@@ -301,6 +301,7 @@ service cloud.firestore {
       }
 
       allow get, list: if counterOperator();
+      allow get: if approvedCounterDevice(id);
       allow create: if counterOperator() && validDay(request.resource.data)
         && existsAfter(/databases/$(database)/documents/counterEvents/$(request.resource.data.eventId))
         && request.resource.data.stage == "prepare" && request.resource.data.version == 0

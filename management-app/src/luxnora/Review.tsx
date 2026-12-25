@@ -51,6 +51,8 @@ export function Review({proposal,source,evidence,controls,cancel,complete,busy}:
       <strong>{evidence.name} · {evidence.mode==="live"?"本番":"試験"}</strong>
       <p>{evidence.day?.date}　{remote.side==="all"?"入口と出口":remote.side==="in"?"入口":"出口"} · {remoteNames[remote.action]}</p>
       {targets.map(s=><p key={s.uid}>{s.role==="in"?"入口":"出口"}　{s.name}</p>)}
+      {remote.action==="stop"&&<small>計測を停止します。再度の計測開始には現地の操作が必要になる場合があります。</small>}
+      {(remote.action==="camera"||remote.action==="engine")&&<small>再初期化の間は通過を計測できない場合があります。</small>}
       {remote.action==="pause"&&<small>一時停止中の通過は自動計測されません。</small>}
     </>}
     {(blocked||error)&&<p role="alert">{blocked||error}</p>}

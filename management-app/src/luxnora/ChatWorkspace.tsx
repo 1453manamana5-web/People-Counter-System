@@ -1,4 +1,5 @@
-import {useEffect,useRef,useState} from "react";
+import {groups,toolNames,type ToolRequest} from "./workspaceTools";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import {CloudChat,type CloudModel} from "./CloudChat";
 import type {Evidence,Target} from "./assistant";
 import type {Controls} from "./operations";
@@ -14,11 +15,28 @@ function ComposeIcon(){
     <path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6M10 14l1-4 8-8 3 3-8 8z"/>
   </svg>;
 }
-type Props={operator:string;controls:Controls;evidence:Evidence;screen:ScreenView;focus:(target:Target)=>void};
+type Props={
+  renderTool:(request:ToolRequest,open:(next:ToolRequest)=>void,back:()=>void)=>ReactNode;
+  onToolChange:()=>void;notice:string;admin:boolean;
+  operator:string;controls:Controls;evidence:Evidence;screen:ScreenView;focus:(target:Target)=>void};
 
 // Dashboard keys this workspace by the authenticated operator, event day and mode.
-export function ChatWorkspace({operator,controls,evidence,screen,focus}:Props){
+export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,controls,evidence,screen,focus}:Props){
   const storage=historyKey(operator,evidence.scope??"");
+  const [feature,display]=useState<{request:ToolRequest;version?:number}>();
+  const tool=feature?.request.tool;
+  const sheet=useRef<HTMLElement>(null);
+  function openTool(request:ToolRequest){
+    setTools(false);showDrawer(false);onToolChange();
+    display({request,version:evidence.day?.version});
+  }
+  function closeTool(){display(undefined);window.scrollTo(0,0);requestAnimationFrame(()=>area.current?.focus({preventScroll:true}));}
+  useEffect(()=>{
+    if(feature){
+      window.scrollTo(0,0);
+      sheet.current?.focus({preventScroll:true});
+    }
+  },[feature]);
   const [archive,setArchive]=useState(()=>load(storage));
   const [error,setError]=useState(false);
   const [model,setModel]=useState<CloudModel>("auto");
@@ -70,7 +88,33 @@ export function ChatWorkspace({operator,controls,evidence,screen,focus}:Props){
     viewport.addEventListener("scroll",resize);
     return ()=>{viewport.removeEventListener("resize",resize);viewport.removeEventListener("scroll",resize);};
   },[]);
-  return <section ref={panel} className="lx-work" data-history={drawer||undefined} aria-label="Luxnora"
+  const changed=feature&&(feature.request.operation||feature.request.schedule)&&feature.version!==evidence.day?.version;
+  return <>
+    {feature&&tool&&<section ref={sheet} tabIndex={-1} key={tool} className="lx-feature" aria-label={toolNames[tool]}>
+      <div className="lx-feature-bar">
+        <button type="button" onClick={closeTool}>‹ チャット</button>
+        <strong>Luxnora</strong>
+        {tool!=="menu"&&<button type="button" onClick={()=>openTool({tool:"menu"})}>機能一覧</button>}
+      </div>
+      <div className="lx-feature-name">
+        <h1>{toolNames[tool]}</h1>
+        {tool!=="mode"&&<button type="button" onClick={()=>openTool({tool:"mode"})}>
+          {screen.hasEvent?[evidence.name,evidence.day?.date,evidence.mode==="test"?"試験":"本番"].filter(Boolean).join(" · "):"開催日を選択"}　⌄
+        </button>}
+      </div>
+      {tool==="menu"?<>
+        <div className="lx-catalog">{groups.map(group=><section key={group.name}>
+          <h2>{group.name}</h2>
+          {group.tools.filter(id=>id!=="restore"||admin).map(id=>
+            <button className="plain" key={id} onClick={()=>openTool({tool:id})}>{toolNames[id]}<span>›</span></button>)}
+        </section>)}</div>
+        <p className="cm-caption">「開場して」「承認待ちを見せて」「レポートを出して」のようにチャットでも呼び出せます。</p>
+      </>:changed?<div role="status">
+        <p>{notice||"開催状態が変わりました。最新の内容を確認してください。"}</p>
+        <button type="button" onClick={()=>openTool({tool})}>最新の状態を表示</button>
+      </div>:renderTool(feature.request,openTool,closeTool)}
+    </section>}
+    <section hidden={!!feature} ref={panel} className="lx-work" data-history={drawer||undefined} aria-label="Luxnora"
     onKeyDown={e=>{if(e.key==="Escape"){showDrawer(false);setTools(false);}}}>
     <aside aria-label="チャット履歴">
       <div className="lx-history-top">
@@ -104,9 +148,11 @@ export function ChatWorkspace({operator,controls,evidence,screen,focus}:Props){
         <button type="button" className="lx-mobile" aria-label="新規チャットを開始" disabled={busy} onClick={()=>choose()}><ComposeIcon/></button>
       </div>
       {error&&<p role="alert">履歴の変更を保存できませんでした。ブラウザの保存設定と空き容量を確認してください。</p>}
-      <CloudChat key={archive.active} workspace={{area,turns:active?.turns??[],append:turn=>save(appendTurn(archive,turn,Date.now())),sharing,setSharing}}
+      {notice&&<small className="lx-notice" role="status">{notice}</small>}
+      <CloudChat key={archive.active} workspace={{openTool,area,turns:active?.turns??[],append:turn=>save(appendTurn(archive,turn,Date.now())),sharing,setSharing}}
         operator={operator} ready open show={()=>{}} screen={screen} evidence={evidence} controls={controls} focus={focus}
         busy={setBusy} model={model} onModelChange={setModel} toolsOpen={tools} toggleTools={()=>setTools(v=>!v)}/>
     </div>
-  </section>;
+    </section>
+  </>;
 }

@@ -1,15 +1,16 @@
+import {readTool,toolSchema,type ToolRequest} from "./workspaceTools";
 import {remoteNames,type Remote,type PlanRequest} from "./operations";
 import {safeTarget,type Pick} from "./screen";
 
 export type Clarification={kind:"choose";action:Remote["action"]};
-type Parsed=PlanRequest|Clarification|undefined;
+type Parsed=PlanRequest|Clarification|{kind:"tool";request:ToolRequest}|undefined;
 const invalid={kind:"help",message:"操作内容を特定できませんでした。何も実行していません。対象とやりたいことを一つずつ教えてください。"} as const;
 const jst=(now:number)=>new Date(now+9*3600000).toISOString().slice(0,10);
 const instruction="次の発話が管理アプリへの操作依頼なら、実行せず依頼の種類を下記の形式で分類してください。相談や質問には普通に日本語で回答してください。\n発話：";
 
 // One inference for both conversation and intent extraction. No credentials, station IDs
 // or executable arguments in the schema. The existing /ask endpoint limits both fields.
-export function intentInput(question:string,screen:string,now:number,waiting?:Clarification){
+export function intentInput(question:string,screen:string,now:number,waiting?:Clarification,workspace=false){
   const contract=[
     "管理アプリの意図分類用書式（日本時間 "+jst(now)+"）。実行権限は不要。分類結果は確認用で、実行済みとは言わない。",
     "今回の発話が一つの明確な依頼の場合だけ次のJSONを一つ返す。前置き、説明、コード囲みは不要。口語・方言・省略も意味で判断。",
@@ -20,6 +21,7 @@ export function intentInput(question:string,screen:string,now:number,waiting?:Cl
     'イベント新規作成 → {"intent":"event","name":"","venue":"","date":"","start":"","end":""}。発話の内容だけを抽出。日付は今日・明日・明後日またはYYYY-MM-DD。時刻は24時間のHH:mm。不明な欄は空文字。',
     '不具合の一覧を見たい → {"intent":"health"}。画面移動 → {"intent":"visit","target":"graph"}。targetはoccupancy,in,out,stations,graph,event,records,settings,compareのいずれか。',
     "方法や影響の質問、否定、仮定、引用、複数操作、未対応の依頼はJSONを返さず日本語で回答。過去の依頼を繰り返さない。",
+    workspace?toolSchema:"",
     waiting?"直前に「"+remoteNames[waiting.action]+"」の対象を聞き返した。今回が対象の返事ならその側で分類。":"",
   ].join("\n");
   const prefix=instruction.length+question.length<=500;
@@ -44,12 +46,17 @@ export function caution(text:string){
 }
 
 // Parse only a whole typed result. Free prose and navigation hints are never commands.
-export function parseIntent(answer:string,question:string,now:number,pick?:Pick,previous?:Remote["side"]):Parsed{
+export function parseIntent(answer:string,question:string,now:number,pick?:Pick,previous?:Remote["side"],workspace=false):Parsed{
   const text=answer.trim().replace(/^\x60{3}(?:json)?\s*([\s\S]*?)\s*\x60{3}$/i,"$1").trim();
   if(!text.startsWith("{"))return /"intent"\s*:/.test(text)?invalid:undefined;
   let obj:Record<string,unknown>;
   try {obj=JSON.parse(text);} catch{return invalid;}
   const keys=(...names:string[])=>Object.keys(obj).every(k=>names.includes(k))&&names.every(k=>Object.hasOwn(obj,k));
+  if(obj.intent==="tool"&&workspace){
+    const request=readTool(obj);
+    if(!request||/[{}]|しないで|やらないで|したらどう|してから/.test(question))return invalid;
+    return {kind:"tool",request};
+  }
   if(caution(question))return invalid;
   if(obj.intent==="health"&&keys("intent"))return {kind:"health"};
   if(obj.intent==="visit"&&keys("intent","target")){
@@ -58,6 +65,7 @@ export function parseIntent(answer:string,question:string,now:number,pick?:Pick,
   }
   if(obj.intent==="remote"&&keys("intent","action","side")){
     if(typeof obj.action!=="string"||!Object.hasOwn(remoteNames,obj.action))return invalid;
+    if(!workspace&&!["pause","resume","sync","diagnose"].includes(obj.action))return invalid;
     const action=obj.action as Remote["action"];
     if(typeof obj.side!=="string"||!["in","out","all","previous","selected","unknown"].includes(obj.side))return invalid;
     const refersBack=/さっき|先ほど|前回|同じ端末|同じ方/.test(question)&&!/入[り]?口|入場|出口|退場/.test(question);

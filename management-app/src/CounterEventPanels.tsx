@@ -80,7 +80,7 @@ export function NewCounterEvent({owner,busy,onSave,onClose,provider}:{
   </section>;
 }
 export function CounterDayPanel({day,canOperate,stations,synced,now,onAction,goStations,openTest,proposal,proposalId}:{
-  day:Day; proposal?:"open"|"close";proposalId?:number;canOperate:boolean; stations:CounterStation[]; synced:boolean; now:number;
+  day:Day; proposal?:Exclude<Command,"unverify">;proposalId?:number;canOperate:boolean; stations:CounterStation[]; synced:boolean; now:number;
   onAction:(command:Command,review:{empty:boolean;synced:boolean})=>void;goStations:()=>void;openTest:()=>void;
 }) {
   const [requested,setRequested]=useState<Command|null>(null);
@@ -131,8 +131,8 @@ export function CounterDayPanel({day,canOperate,stations,synced,now,onAction,goS
       {requested==="close"&&<p>退場を数えるため、計測は開催日を終了するまで続きます。</p>}
       {requested==="finish"&&<p>終了すると受付画面を閉じ、未同期記録の回収のみ継続します。集計確定時に入口・出口の端末承認を自動解除します。</p>}
       {(requested==="finish"||requested==="verify")&&<label className="cm-check"><input type="checkbox" checked={empty} onChange={event=>setEmpty(event.target.checked)}/>会場内を確認し、対象の来場者がいないことを確認した</label>}
-      <div className="cm-form"><button className="cm-primary" disabled={!canOperate||(fromLuxnora&&requested!==proposal)||((requested==="finish"||requested==="verify")&&!empty)} onClick={()=>{
-        if(!canOperate||fromLuxnora&&requested!==proposal) return;
+      <div className="cm-form"><button className="cm-primary" disabled={!canOperate||(fromLuxnora&&requested!==proposal)||((requested==="finish"||requested==="verify")&&!empty)||(requested==="verify"&&!synced)} onClick={()=>{
+        if(!canOperate||fromLuxnora&&requested!==proposal||requested==="verify"&&!synced) return;
         onAction(requested,{empty,synced});setRequested(null);
       }}>確定する</button><button onClick={()=>setRequested(null)}>戻る</button></div>
     </div>}
@@ -140,10 +140,10 @@ export function CounterDayPanel({day,canOperate,stations,synced,now,onAction,goS
 }
 
 
-export function CounterScheduleEditor({series,day,enabled,onSave,suggestion,suggestionId}: {
-  series:CounterSeries;day:Day;enabled:boolean;suggestion?:{field:"start"|"end";time:string};suggestionId?:number;onSave:(value:{name:string;venue:string;start:string;end:string})=>void;
+export function CounterScheduleEditor({initiallyOpen=false,series,day,enabled,onSave,suggestion,suggestionId}: {
+  initiallyOpen?:boolean;series:CounterSeries;day:Day;enabled:boolean;suggestion?:{field:"start"|"end";time:string};suggestionId?:number;onSave:(value:{name:string;venue:string;start:string;end:string})=>void;
 }) {
-  const [expanded,setExpanded]=useState(false),[start,setStart]=useState(day.start),[end,setEnd]=useState(day.end);
+  const [expanded,setExpanded]=useState(initiallyOpen),[start,setStart]=useState(day.start),[end,setEnd]=useState(day.end);
   const [proposed,setProposed]=useState(false);
   useEffect(()=>{
     if(!suggestion) {

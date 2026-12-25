@@ -62,6 +62,16 @@ function timeOfDay(value:string) {
   return (parts[1]?hour%12+(parts[1]==="午後"?12:0):hour)*60+minute;
 }
 
+export function readPeriod(input:string) {
+  const clause=normalize(input);
+  const relative=clause.match(/(?:直近|過去|ここ|この|最近)(\d{1,3})(分|時間)/);
+  const clock=/((?:午前|午後)?\d{1,2}(?:時|:)(?:半|[0-5]?\d)?(?:分)?)(?:から|〜|~|－|–|—|-)((?:午前|午後)?\d{1,2}(?:時|:)(?:半|[0-5]?\d)?(?:分)?)/.exec(clause);
+  const from=clock?timeOfDay(clock[1]):null, to=clock?timeOfDay(clock[2]):null;
+  if(clock&&(from===null||to===null||from>=to)) return {clock,invalid:true,period:undefined};
+  const period:Plan["period"]=from!==null&&to!==null?{from,to}:clause.includes("午前")?"am":clause.includes("午後")?"pm":relative?Math.min(1440,Number(relative[1])*(relative[2]==="時間"?60:1)):undefined;
+  return {clock,invalid:false,period};
+}
+
 export function interpret(raw:string,previous?:Plan):Interpretation {
   raw=raw.normalize("NFKC").trim();
   if (raw.length>320) return {plans:[],message:"一度に入力できるのは320文字までです。"};
@@ -89,11 +99,8 @@ export function interpret(raw:string,previous?:Plan):Interpretation {
     const both=/入口.*出口|出口.*入口|両方|両端末|全端末|すべての端末/.test(clause);
     const role=both?undefined:clause.includes("入口")?"in":clause.includes("出口")?"out":undefined;
     const allDay=/一日(?:全体|分)?|1日(?:全体|分)?|終日|時間指定なし|全時間帯|開催日全体|全体で|今日(?:全体|の合計)|今日の累計/.test(clause);
-    const relative=clause.match(/(?:直近|過去|ここ|この|最近)(\d{1,3})(分|時間)/);
-    const clock=/((?:午前|午後)?\d{1,2}(?:時|:)(?:半|[0-5]?\d)?(?:分)?)(?:から|〜|~|－|–|—|-)((?:午前|午後)?\d{1,2}(?:時|:)(?:半|[0-5]?\d)?(?:分)?)/.exec(clause);
-    const from=clock?timeOfDay(clock[1]):null, to=clock?timeOfDay(clock[2]):null;
-    if(clock&&(from===null||to===null||from>=to)) return {plans:[],message:"時刻は同じ開催日で、終了を開始より後に指定してください。"};
-    const period:Plan["period"]=from!==null&&to!==null?{from,to}:clause.includes("午前")?"am":clause.includes("午後")?"pm":relative?Math.min(1440,Number(relative[1])*(relative[2]==="時間"?60:1)):undefined;
+    const {period,clock,invalid}=readPeriod(clause);
+    if(invalid)return {plans:[],message:"時刻は同じ開催日で、終了を開始より後に指定してください。"};
     const operational=/開場して|閉場して|停止して|再起動|再開して|変えて|変更して|切り替えて|変更しよ|変えといて/.test(clause);
     const timed=/(?:午前|午後)?\d{1,2}(?:時|:)(?:半|[0-5]?\d)?(?:分)?/.exec(clause);
     const time=timed?timeOfDay(timed[0]):null;

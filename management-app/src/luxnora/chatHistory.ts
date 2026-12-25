@@ -1,6 +1,7 @@
+import {safeTool,type Tool} from "./workspaceTools";
 import {safeTarget,type Destination} from "./screen";
 
-export type Turn={label:string;question:string;answer:string;target?:Destination;model:string;local?:boolean};
+export type Turn={label:string;question:string;answer:string;target?:Destination;model:string;local?:boolean;tool?:Tool};
 export type Thread={id:string;updated:number;turns:Turn[]};
 export type Archive={active:string;threads:Thread[]};
 export const historyKey=(operator:string,scope:string)=>"pcs-luxnora-chats-v1:"+JSON.stringify([operator,scope]);
@@ -10,7 +11,7 @@ function cleanTurn(t:Turn):Turn[]{
   if(!text(t?.question,500)||!text(t.answer,2400)||!text(t.label,80)||!text(t.model,32))return [];
   // Older cloud answers stored the display name. Local actions use the app name.
   const model=t.local===true?t.model:t.model==="Luxnora"?"Core":t.model==="Apeir"?"Pro":t.model;
-  return [{question:t.question,answer:t.answer,label:t.label,model,local:t.local===true,target:safeTarget(t.target)}];
+  return [{question:t.question,answer:t.answer,label:t.label,model,local:t.local===true,target:safeTarget(t.target),tool:t.local===true?safeTool(t.tool):undefined}];
 }
 export function restore(raw:string|null):Archive{
   const empty=newThread();

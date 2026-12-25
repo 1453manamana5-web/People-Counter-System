@@ -1,6 +1,7 @@
 import {detect,recipients,assignmentKey,type Controls} from "./luxnora/operations";
 import {LiveView} from "./LiveView";
 import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterManagerEnrollment";
+import type {ToolRequest,Tool} from "./luxnora/workspaceTools";
 import {ChatWorkspace} from "./luxnora/ChatWorkspace";
 import {Home,Summary,Preferences,betaKey,betaEnabled,Activity,MemberList,stationState} from "./Workspace";
 import {publishCounterEnrollment,changeEventTrash,watchSeriesChanges,type ArchivedSeries} from "./counterEvents";
@@ -533,7 +534,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   }
   const eventDays=catalog?.days.filter(d=>d.eventId===series?.id)??[];
   const blocked=eventDays.some(d=>!["prepare","finished"].includes(d.id===day?.id?day.stage:d.stage));
-  const trashPanel=!!catalog?.trash?.length&&<details className="event-trash">
+  const trashPanel=!!catalog?.trash?.length&&<details className="event-trash" open={page==="luxnora"||undefined}>
     <summary>ゴミ箱（{catalog.trash.length}件）</summary>
     {catalog.trash.map(item=><div key={item.id} className="pcs-row">
       <div><strong>{item.name}</strong><p className="cm-caption">{item.venue}　{item.dates.join("、")}</p></div>
@@ -601,6 +602,126 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       return {sent:results.every(r=>r.status==="fulfilled"),text:results.map((result,i)=>targets[i].name+"　"+(result.status==="fulfilled"?"指示を送信しました。実行結果は端末の遠隔操作で確認してください。":"送信できませんでした。端末の通信と設定を確認してください。")).join("\n")};
     }
   };
+  // Both entry points render the same components with the same authorization and writes.
+  function renderSurface(page:Page,dataTab:number,deviceTab:number,create:boolean,feature?:ToolRequest,
+    open?:(r:ToolRequest)=>void,back?:()=>void){
+    const tool=feature?.tool;
+    const go:typeof navigate=(next,detail)=>{
+      if(!open)return navigate(next,detail);
+      if(next==="stations"&&(detail==="in"||detail==="out"))return open({tool:detail});
+      const destinations:Partial<Record<Page,Tool>>={home:"overview",analysis:"analysis",records:"records",stations:"stations",settings:"settings",event:"event"};
+      open({tool:destinations[next]??"menu"});
+    };
+    return <>
+        {catalogError&&<p role="alert" className="cm-warning">{catalogError} <button onClick={fetchEvents}>再試行</button></p>}
+        {eventsError && <p role="alert" className="cm-warning">{eventsError} <button onClick={fetchEvents}>再試行</button></p>}
+        {notice && <p role="status" className="cm-notice">{notice}</p>}
+        {!authReady && <p className="cm-warning" role="status">管理端末の権限を現在確認できません。表示済みの情報は古い可能性があります。 <button onClick={recheck}>再確認</button></p>}
+        <div ref={detailSurface} className={"cm-detail-surface"+(page==="home"&&!create?" cm-home-surface":"")}>
+
+        {create ? <NewCounterEvent owner={manager.uid} busy={createBusy} onSave={saveNew} onClose={()=>feature?back?.():setCreate(false)} provider={suggest??eventSuggestions}/>
+        : page === "settings" ? <Preferences onBetaChange={enabled=>{setBeta(enabled);if(!enabled&&feature)setPage("home");}} manager={manager} status={status} lock={lock} open={go}/>
+        : page==="stations"&&deviceTab===1?<MemberList key={manager.role} manager={manager} enabled={authReady && !working}/>
+        : page==="stations"&&deviceTab===2&&!eventId&&admin?<ManagerRequestList {...managerInbox} enabled={authReady}/>
+        : tool==="trash" ? (trashPanel||<p>ゴミ箱は空です。</p>)
+        : feature&&!eventId&&tool!=="event"?<p>開催日を選択してください。 <button onClick={()=>open?.({tool:"mode"})}>開催日を選ぶ</button></p>
+        : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>新規イベントを作成</button>{page==="event"&&trashPanel}</>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
+        : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();fetchEvents();}}>再確認</button></p>
+        : <>
+          {mode === "test" && page!=="home" && <p className="cm-test">試験運用　ここで表示・修正した内容は本番集計に含まれません。</p>}
+          {(data?.operations.source === "error" || data?.config.source === "error" || data?.stations.source === "error") &&
+            <p className="cm-warning" role="status">イベントの一部を取得できませんでした。 <button onClick={fetchEvents}>再試行</button></p>}
+          {invalidRows > 0 && <p className="cm-warning" role="status">読み取れないデータが {invalidRows}件あります。集計を確認してください。</p>}
+          {page==="home"&&<Home key={scope} evidence={summaryData} requests={requests} openInbox={feature?()=>open?.({tool:"requests"}):openRequests} go={go} peak={peak} connected={ready}/>}
+          {page==="analysis"&&dataTab===0&&<Summary key={scope} evidence={summaryData} go={go}/>}
+          {page==="analysis"&&dataTab===3&&!analysis&&<p>計測を開始するとレポートを作成できます。</p>}
+          {page==="analysis"&&(dataTab===3||focusRequest?.plan?.period)&&analysis&&operations&&config?.opened!=null&&<CounterAnalysisTools key={scope}
+            onSelectAt={selectChartAt} luxPeriod={feature?feature.period:focusRequest?.target==="graph"?focusRequest.plan?.period:undefined} luxStamp={focusRequest?.stamp}
+            report={analysis} rows={operations} from={config.opened} to={config.closed??now} mode={mode} scope={eventId}
+            name={eventName} venue={series?.venue} current={ready&&!invalidRows&&stationsCurrent&&pending===0}/>}
+          {page==="analysis"&&dataTab===1&&catalog&&<div data-lux-focus="compare"><CounterComparison key={day?.eventId??"catalog"} catalog={catalog} initialSeriesId={day?.eventId} initialView="year"/></div>}
+
+          {page==="stations"&&deviceTab===3&&<Activity key={scope} stations={allStations} day={eventId}/>}
+          {page==="stations"&&deviceTab===2&&admin&&<ManagerRequestList {...managerInbox} enabled={authReady}/>}
+          {page==="stations"&&deviceTab===0&&<div className="pcs-row"><h2>受付端末</h2><button disabled={!ready||working||day?.stage==="finished"} onClick={()=>void perform(()=>publishCounterEnrollment(eventId),"接続申請を受け付けています。受付画面で開催日を再確認してください。")}>接続申請を受け付ける</button></div>}
+          {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList expand={tool==="in"||tool==="out"?tool:undefined} onDetail={(role,open)=>setViewStation(prior=>open?{scope,role}:prior?.role===role?undefined:prior)} totals={analysis?.effective??[]} stations={allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
+            loading={data?.stations.source === "pending" || !data} perform={perform} eventId={eventId} version={day?.version} />}
+          {page === "records" && tool!=="restore" && <div data-lux-focus="records"><Records onFilter={setRecordFilter} key={scope+":"+(direction??"all")} initialDirection={direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
+            loading={data?.operations.source==="pending" || !data} perform={perform} now={now} /></div>}
+          {page==="records"&&tool!=="records"&&admin&&config?.verified&&<section className="cm-section">
+            <h2>確定済みの集計を再確認</h2>
+            <p>JSONからの復元前に、集計を確認待ちへ戻してください。開催日と計測端末は閉場したままです。</p>
+            <button disabled={!ready||working||nativeDay&&(activeDay?.id!==eventId||!activeDay.verified)} onClick={()=>{
+              if (!window.confirm("この日の集計を確認待ちに戻しますか？ 復元後に記録を確認し、再度確定できます。")) return;
+              void perform(()=>nativeDay&&day
+                ? operateCounterDay(day.id,day.version,"unverify",{empty:false,synced:false})
+                : saveCounterConfig(eventId,mode,{...config,verified:false},config),"集計を確認待ちに戻しました。");
+            }}>集計確定を取り消す</button>
+          </section>}
+          {page==="records"&&tool!=="records"&&admin&&<CounterRestorePanel key={scope} scope={eventId} mode={mode} name={eventName}
+            config={config} rows={operations??[]} enabled={ready&&!working}/>}
+          {page==="event"&&(!feature||tool==="event")&&<section className="cm-section"><div className="pcs-row"><h2>イベント管理</h2><button className="cm-primary" disabled={!authReady} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>＋ 新規作成</button></div>
+            {catalog?.days.map(d=><button className="plain" key={d.id} aria-current={d.id===eventId?"true":undefined} onClick={()=>choose(d.id,"live")}>{catalog.series.find(row=>row.id===d.eventId)?.name}　{d.date}　{d.start}–{d.end}　{stageLabels[d.id===eventId&&day?day.stage:d.stage]}</button>)}
+            {series&&<div className="event-remove">
+              <button disabled={!authReady||working||blocked||!ready} onClick={()=>void moveEvent({...series,dates:eventDays.map(d=>d.date).sort()},false)}>このイベントを削除</button>
+              <p className="cm-caption">{blocked?"全日程が準備中または終了済みのときに削除できます。":"「"+series.name+"」の全日程が対象です。削除後はゴミ箱から復元できます。"}</p>
+            </div>}
+            {trashPanel}</section>}
+          {tool==="schedule"&&(!series||!day)&&<p>この開催日では予定を編集できません。</p>}
+          {tool==="compare"&&!catalog&&<p>比較データを読み込んでいます。</p>}
+          {page==="event"&&(!feature||tool==="schedule")&&series&&day&&<CounterScheduleEditor key={day.id+"/"+series.name+"/"+series.venue+"/"+day.start+"/"+day.end}
+            initiallyOpen={tool==="schedule"} suggestion={feature?feature.schedule:luxProposal?.schedule} suggestionId={focusRequest?.stamp}
+            series={series} day={day} enabled={ready&&!working&&activeDay?.id===eventId&&activeDay.verified}
+            onSave={fields=>{void perform(async()=>{await editCounterSchedule(series,day,fields);fetchEvents();},"イベント情報を保存しました。");}}/>}
+          {page === "event" && (!feature||tool==="day") && <div data-lux-focus="event">{nativeDay && day ? <CounterDayPanel key={day.id+"/"+day.version} day={day} now={now}
+            proposal={feature?feature.operation:luxProposal?.operation} proposalId={focusRequest?.stamp}
+            canOperate={ready&&!working&&activeDay?.id===eventId&&activeDay.verified} stations={stations}
+            synced={mode==="live"&&ready&&!invalidRows&&pending===0&&analysis?.occupancy===0&&analysis.issues.length===0&&
+              (["in","out"] as const).every(role=>scopeStations.some(station=>station.role===role))&&
+              scopeStations.every(station=>station.pending===0&&(station.lastSeen??0)>=(day.ended??Infinity))}
+            goStations={()=>go("stations")} openTest={()=>{choose(eventId,"test");navigate("analysis");}}
+            onAction={(command,review)=>{setFocusRequest(null);void perform(()=>operateCounterDay(day.id,day.version,command,review),
+              "操作を保存しました。端末の通信状況を確認してください。");}}
+          /> : <EventControls key={scope+"/"+data?.config.serverAt} eventId={eventId} mode={mode} config={config}
+            enabled={ready&&!working&&!nativeDay} admin={admin} perform={perform} />}</div>}
+        </>}</div>
+    </>;
+  }
+  function renderTool(feature:ToolRequest,open:(request:ToolRequest)=>void,back:()=>void){
+    const {tool}=feature;
+    if(tool==="alerts")return <section className="cm-section">
+      <p role="status">{status}　未同期 {pending}件</p>
+      <button className="plain" onClick={()=>open({tool:"requests"})}>承認待ち　{requests}件 ›</button>
+      {problems.map((f,i)=><button key={i} className="plain"
+        onClick={()=>open({tool:f.target})}>{f.title}　{f.uid?stations.find(s=>s.uid===f.uid)?.name:""}　{f.advice} ›</button>)}
+      {!problems.length&&<p>{!ready?"接続状況を確認できません。":"現在、要確認の通知はありません。"}</p>}
+    </section>;
+    if(tool==="mode")return <section className="cm-section">
+      <div className="cm-form">
+        <label>開催日<select value={eventId} onChange={e=>choose(e.target.value,mode)}>
+          {!eventId&&<option value="" disabled>選択してください</option>}
+          {catalog?.days.map(d=><option key={d.id} value={d.id}>{catalog.series.find(row=>row.id===d.eventId)?.name}　{d.date}</option>)}
+          {events?.filter(e=>!catalog?.days.some(d=>d.id===e.id)).map(e=><option key={e.id} value={e.id}>{e.name}　{e.date}</option>)}
+        </select></label>
+        <label>集計<select disabled={!eventId} value={mode} onChange={e=>choose(eventId,e.target.value as CounterMode)}>
+          <option value="live">本番</option><option value="test">試験</option>
+        </select></label>
+      </div>
+      <p>切り替えると、選んだ開催日と区分のチャット履歴が表示されます。</p>
+      <button onClick={()=>open({tool:"create"})}>新規イベントを作成</button>
+    </section>;
+    if(tool==="restore"&&!admin)return <p>記録の復元には管理者権限が必要です。</p>;
+    if((feature.operation||feature.schedule)&&mode!=="live")
+      return <p>開催情報を変更するには本番を選択してください。 <button onClick={()=>open({tool:"mode"})}>集計を切り替える</button></p>;
+    const screens:Record<Exclude<Tool,"mode"|"alerts">,[Page,number?,number?]>={
+      menu:["home"],overview:["home"],analysis:["analysis"],compare:["analysis",1],report:["analysis",3],
+      records:["records"],restore:["records"],stations:["stations"],in:["stations"],out:["stations"],
+      members:["stations",0,1],requests:["stations",0,2],history:["stations",0,3],
+      event:["event"],create:["event"],trash:["event"],schedule:["event"],day:["event"],settings:["settings"],
+    };
+    const [view,tab=0,device=0]=screens[tool];
+    return renderSurface(view,tab,device,tool==="create",feature,open,back);
+  }
   return <div className="cm-shell" data-home={home||undefined}>
     <a className="cm-skip" href="#cm-content">内容へ移動</a>
     <div className="cm-main">
@@ -649,7 +770,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </GlassNav>
         {chat?(denied||!authReady?<p className="cm-warning" role="status">管理端末の権限を確認してください。 <button onClick={recheck}>再確認</button></p>:
           <LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}>
-            <ChatWorkspace operator={manager.uid} controls={controls} focus={luxFocus} evidence={summaryData}
+            <ChatWorkspace renderTool={renderTool} onToolChange={()=>setNotice("")} notice={notice} admin={admin} operator={manager.uid} controls={controls} focus={luxFocus} evidence={summaryData}
               screen={{page:"home",create:false,tab:0,requests,invalid:invalidRows,hasEvent:Boolean(eventId),findings:problems}}/>
           </LuxnoraBoundary>):<>
         {!create&&(page==="analysis"||page==="records"||page==="stations")&&<nav className="subtabs">{(page==="stations"?deviceTabs:dataTabs).map((t,i)=>
@@ -659,74 +780,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           }}>{t}{page==="stations"&&i===2&&requests>0?" "+requests:""}</button>)}</nav>}
         {!create&&eventId&&page!=="home"&&page!=="settings"&&<div className="pcs-row context"><span>{day?.date}　{series?.venue}</span><label>集計　<select aria-label="集計" value={mode} onChange={e=>choose(eventId,e.target.value as CounterMode)}><option value="live">本番</option><option value="test">試験</option></select></label></div>}
                 {eventId && mode==="test" && !create && page!=="settings" && <p className="cm-trial-note" role="status">試験データを表示中です。本番の集計は「データ」画面の「集計」で切り替えられます。</p>}
-        {catalogError&&<p role="alert" className="cm-warning">{catalogError} <button onClick={fetchEvents}>再試行</button></p>}
-        {eventsError && <p role="alert" className="cm-warning">{eventsError} <button onClick={fetchEvents}>再試行</button></p>}
-        {notice && <p role="status" className="cm-notice">{notice}</p>}
-        {!authReady && <p className="cm-warning" role="status">管理端末の権限を現在確認できません。表示済みの情報は古い可能性があります。 <button onClick={recheck}>再確認</button></p>}
-        <div ref={detailSurface} className={"cm-detail-surface"+(page==="home"&&!create?" cm-home-surface":"")}>
-
-        {create ? <NewCounterEvent owner={manager.uid} busy={createBusy} onSave={saveNew} onClose={()=>setCreate(false)} provider={suggest??eventSuggestions}/>
-        : page === "settings" ? <Preferences onBetaChange={setBeta} manager={manager} status={status} lock={lock} open={navigate}/>
-        : page==="stations"&&deviceTab===1?<MemberList key={manager.role} manager={manager} enabled={authReady && !working}/>
-        : page==="stations"&&deviceTab===2&&!eventId&&admin?<ManagerRequestList {...managerInbox} enabled={authReady}/>
-        : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>新規イベントを作成</button>{page==="event"&&trashPanel}</>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
-        : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();fetchEvents();}}>再確認</button></p>
-        : <>
-          {mode === "test" && !home && <p className="cm-test">試験運用　ここで表示・修正した内容は本番集計に含まれません。</p>}
-          {(data?.operations.source === "error" || data?.config.source === "error" || data?.stations.source === "error") &&
-            <p className="cm-warning" role="status">イベントの一部を取得できませんでした。 <button onClick={fetchEvents}>再試行</button></p>}
-          {invalidRows > 0 && <p className="cm-warning" role="status">読み取れないデータが {invalidRows}件あります。集計を確認してください。</p>}
-          {page==="home"&&<Home key={scope} evidence={summaryData} requests={requests} openInbox={openRequests} go={navigate} peak={peak} connected={ready}/>}
-          {page==="analysis"&&dataTab===0&&<Summary key={scope} evidence={summaryData} go={navigate}/>}
-          {page==="analysis"&&dataTab===3&&!analysis&&<p>計測を開始するとレポートを作成できます。</p>}
-          {page==="analysis"&&(dataTab===3||focusRequest?.plan?.period)&&analysis&&operations&&config?.opened!=null&&<CounterAnalysisTools key={scope}
-            onSelectAt={selectChartAt} luxPeriod={focusRequest?.target==="graph"?focusRequest.plan?.period:undefined} luxStamp={focusRequest?.stamp}
-            report={analysis} rows={operations} from={config.opened} to={config.closed??now} mode={mode} scope={eventId}
-            name={eventName} venue={series?.venue} current={ready&&!invalidRows&&stationsCurrent&&pending===0}/>}
-          {page==="analysis"&&dataTab===1&&catalog&&<div data-lux-focus="compare"><CounterComparison key={day?.eventId??"catalog"} catalog={catalog} initialSeriesId={day?.eventId} initialView="year"/></div>}
-
-          {page==="stations"&&deviceTab===3&&<Activity key={scope} stations={allStations} day={eventId}/>}
-          {page==="stations"&&deviceTab===2&&admin&&<ManagerRequestList {...managerInbox} enabled={authReady}/>}
-          {page==="stations"&&deviceTab===0&&<div className="pcs-row"><h2>受付端末</h2><button disabled={!ready||working||day?.stage==="finished"} onClick={()=>void perform(()=>publishCounterEnrollment(eventId),"接続申請を受け付けています。受付画面で開催日を再確認してください。")}>接続申請を受け付ける</button></div>}
-          {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList onDetail={(role,open)=>setViewStation(prior=>open?{scope,role}:prior?.role===role?undefined:prior)} totals={analysis?.effective??[]} stations={allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
-            loading={data?.stations.source === "pending" || !data} perform={perform} eventId={eventId} version={day?.version} />}
-          {page === "records" && <div data-lux-focus="records"><Records onFilter={setRecordFilter} key={scope+":"+(direction??"all")} initialDirection={direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
-            loading={data?.operations.source==="pending" || !data} perform={perform} now={now} /></div>}
-          {page==="records"&&admin&&config?.verified&&<section className="cm-section">
-            <h2>確定済みの集計を再確認</h2>
-            <p>JSONからの復元前に、集計を確認待ちへ戻してください。開催日と計測端末は閉場したままです。</p>
-            <button disabled={!ready||working||nativeDay&&(activeDay?.id!==eventId||!activeDay.verified)} onClick={()=>{
-              if (!window.confirm("この日の集計を確認待ちに戻しますか？ 復元後に記録を確認し、再度確定できます。")) return;
-              void perform(()=>nativeDay&&day
-                ? operateCounterDay(day.id,day.version,"unverify",{empty:false,synced:false})
-                : saveCounterConfig(eventId,mode,{...config,verified:false},config),"集計を確認待ちに戻しました。");
-            }}>集計確定を取り消す</button>
-          </section>}
-          {page==="records"&&admin&&<CounterRestorePanel key={scope} scope={eventId} mode={mode} name={eventName}
-            config={config} rows={operations??[]} enabled={ready&&!working}/>}
-          {page==="event"&&<section className="cm-section"><div className="pcs-row"><h2>イベント管理</h2><button className="cm-primary" disabled={!authReady} onClick={()=>setCreate(true)}>＋ 新規作成</button></div>
-            {catalog?.days.map(d=><button className="plain" key={d.id} aria-current={d.id===eventId?"true":undefined} onClick={()=>choose(d.id,"live")}>{catalog.series.find(row=>row.id===d.eventId)?.name}　{d.date}　{d.start}–{d.end}　{stageLabels[d.id===eventId&&day?day.stage:d.stage]}</button>)}
-            {series&&<div className="event-remove">
-              <button disabled={!authReady||working||blocked||!ready} onClick={()=>void moveEvent({...series,dates:eventDays.map(d=>d.date).sort()},false)}>このイベントを削除</button>
-              <p className="cm-caption">{blocked?"全日程が準備中または終了済みのときに削除できます。":"「"+series.name+"」の全日程が対象です。削除後はゴミ箱から復元できます。"}</p>
-            </div>}
-            {trashPanel}</section>}
-          {page==="event"&&series&&day&&<CounterScheduleEditor key={day.id+"/"+series.name+"/"+series.venue+"/"+day.start+"/"+day.end}
-            suggestion={luxProposal?.schedule} suggestionId={focusRequest?.stamp}
-            series={series} day={day} enabled={ready&&!working&&activeDay?.id===eventId&&activeDay.verified}
-            onSave={fields=>{void perform(async()=>{await editCounterSchedule(series,day,fields);fetchEvents();},"イベント情報を保存しました。");}}/>}
-          {page === "event" && <div data-lux-focus="event">{nativeDay && day ? <CounterDayPanel key={day.id+"/"+day.version} day={day} now={now}
-            proposal={luxProposal?.operation} proposalId={focusRequest?.stamp}
-            canOperate={ready&&!working&&activeDay?.id===eventId&&activeDay.verified} stations={stations}
-            synced={mode==="live"&&ready&&!invalidRows&&pending===0&&analysis?.occupancy===0&&analysis.issues.length===0&&
-              (["in","out"] as const).every(role=>scopeStations.some(station=>station.role===role))&&
-              scopeStations.every(station=>station.pending===0&&(station.lastSeen??0)>=(day.ended??Infinity))}
-            goStations={()=>navigate("stations")} openTest={()=>{choose(eventId,"test");navigate("analysis");}}
-            onAction={(command,review)=>{setFocusRequest(null);void perform(()=>operateCounterDay(day.id,day.version,command,review),
-              "操作を保存しました。端末の通信状況を確認してください。");}}
-          /> : <EventControls key={scope+"/"+data?.config.serverAt} eventId={eventId} mode={mode} config={config}
-            enabled={ready&&!working&&!nativeDay} admin={admin} perform={perform} />}</div>}
-        </>}</div>
+        {renderSurface(page,dataTab,deviceTab,create)}
         </>}
       </main>
     </div>
@@ -745,15 +799,15 @@ function DeviceSignal({station,now}:{station:CounterStation;now:number}) {
   const live = station.lastSeen !== undefined && now-station.lastSeen<=freshMs;
   return <span className={live ? "cm-health is-ready":"cm-health"}>{live ? "通信確認済み" : "現在は未確認"}</span>;
 }
-function StationList({onDetail,stations,totals,pendingOnly,mode,now,admin,dedicated,finished,enabled,loading,perform,eventId,version}: {
-  onDetail:(role:"in"|"out",open:boolean)=>void;
+function StationList({expand,onDetail,stations,totals,pendingOnly,mode,now,admin,dedicated,finished,enabled,loading,perform,eventId,version}: {
+  expand?:"in"|"out";onDetail:(role:"in"|"out",open:boolean)=>void;
   pendingOnly:boolean;totals:EffectiveCounterPassage[];stations:CounterStation[];mode:CounterMode;now:number;admin:boolean;dedicated:boolean;finished:boolean;enabled:boolean;loading:boolean;perform:Mutation;eventId:string;version?:number;
 }) {
-const list=stations.filter(row=>row.status===(pendingOnly?"pending":"approved"));
+const list=stations.filter(row=>row.status===(pendingOnly?"pending":"approved")&&(!expand||row.role===expand&&row.mode===mode));
 return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<h2>受付端末の申請</h2>}
     {loading ? <p className="cm-empty">端末を読み込んでいます。</p> : list.length === 0 ? <p className="cm-empty">申請された端末がありません。</p> :
       <ul className="cm-stations">{[...list].sort((a,b) => Number(b.status==="pending")-Number(a.status==="pending") || a.name.localeCompare(b.name,"ja")).map(station =>
-        <li key={station.uid} data-lux-focus={station.status==="approved"?station.role:undefined}><details className="device-detail" onToggle={e=>{if(station.status==="approved")onDetail(station.role,e.currentTarget.open);}}>
+        <li key={station.uid} data-lux-focus={station.status==="approved"?station.role:undefined}><details className="device-detail" open={expand?true:undefined} onToggle={e=>{if(station.status==="approved")onDetail(station.role,e.currentTarget.open);}}>
           <summary>{station.name}　{station.status==="approved"?<><StationBadge role={station.role}/>　{stationState(station,now)}　{totals.filter(v=>v.device===station.device&&!v.invalid&&v.person==="visitor").length}人　未同期 {station.pending??"—"}件</>:statusTitle[station.status]}</summary>
           {station.status==="pending"?<p className="cm-caption">申請日時 {stamp(station.requestedAt)}</p>:<><div className="cm-device-meta"><DeviceSignal station={station} now={now}/><span>最終通信 {stamp(station.lastSeen)}</span>
             <span>{station.mode ? modeTitle[station.mode]+"運用" : "運用未確認"}</span>{station.mode && station.mode !== mode && <span>表示中の運用と異なります</span>}</div>

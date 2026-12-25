@@ -1,3 +1,4 @@
+import {explicitTool,remoteShortcut,reportFor,targetTools,toolNames,type ToolRequest} from "./workspaceTools";
 import {useEffect,useMemo,useRef,useState,type RefObject} from "react";
 import {createPortal} from "react-dom";
 import {luxnoraOrigin} from "../../../shared/luxnoraEndpoint";
@@ -19,7 +20,7 @@ const modes={
 export type CloudModel = keyof typeof modes;
 type Sharing={screen:boolean;history:boolean};
 type Props = {
-  workspace?:{area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
+  workspace?:{openTool:(request:ToolRequest)=>void;area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
   controls?:Controls;toolsOpen:boolean; toggleTools:()=>void;
   evidence:Evidence; screen:ScreenView; operator:string; model:CloudModel; onModelChange:(next:CloudModel)=>void; ready:boolean;
   focus:(target:Target)=>void; show:(next:boolean)=>void; open:boolean;
@@ -114,9 +115,18 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     return ()=>{main.classList.remove("lx-picking");main.removeEventListener("click",click,true);window.removeEventListener("keydown",escape);};
   },[picking,open,show]);
 
+  function openFeature(request:ToolRequest,question:string){
+    if(!workspace)return;
+    askSide(undefined);setDraft("");collapse(false);
+    workspace.append({question,answer:toolNames[request.tool]+"を表示しました。",model:"Luxnora",label:"機能",local:true,tool:request.tool});
+    workspace.openTool(request);
+  }
   function present(action:PlanRequest|Clarification,origin=""){
     collapse(true);setDraft("");setSource(origin);askSide(undefined);
     if(toolsOpen&&!workspace)toggleTools();
+    if(workspace&&action.kind==="visit"){
+      openFeature({tool:targetTools[action.target]},origin||draft.trim());return;
+    }
     if(workspace&&action.kind!=="choose"){
       const answer=action.kind==="health"?(!screen.hasEvent?"開催日が未選択です。":
         screen.findings?.length?"要確認の項目が"+screen.findings.length+"件あります。":
@@ -143,7 +153,14 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     setLocal("");setProblem("");showHealth(false);
     if(workspace&&toolsOpen)toggleTools();
     const now=Date.now();
-    const action=requestFor(question,now,include?selected:undefined);
+    if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
+      collapse(false);setProblem("メールアドレスや識別子らしき文字列を取り除いてください。");return;
+    }
+    const feature=workspace?explicitTool(question):undefined;
+    if(feature){
+      openFeature(feature,question);return;
+    }
+    const action=(workspace?remoteShortcut(question):undefined)??requestFor(question,now,include?selected:undefined);
     // Keep familiar shortcuts local. Pass free-form event descriptions to the model
     // even when the shortcut parser could guess part of the draft.
     const simpleEvent=/^(今日|明日|明後日)の?\d{1,2}時から\d{1,2}時まで(文化祭|学園祭|体育祭)(のイベント)?を作って[。!]*$/.test(question.normalize("NFKC"));
@@ -151,9 +168,6 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       present(action);return;
     }
     collapse(false);
-    if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
-      setProblem("メールアドレスや識別子らしき文字列を取り除いてください。");return;
-    }
     const user=counterAuth("manager").currentUser;
     if(!user?.isAnonymous||user.uid!==operator){setProblem(failures[403]);return;}
     const controller=new AbortController();
@@ -167,7 +181,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       if(controller.signal.aborted || counterAuth("manager").currentUser?.uid!==operator)throw Error();
       const response=await fetch(luxnoraOrigin+"/ask",{
         method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
-        body:JSON.stringify({model,...intentInput(question,screenText,now,context),history}),credentials:"omit",redirect:"error",
+        body:JSON.stringify({model,...intentInput(question,screenText,now,context,!!workspace),history}),credentials:"omit",redirect:"error",
         cache:"no-store",signal:controller.signal,
       });
       if(!response.ok){setProblem(failures[response.status]??"クラウドが応答できません。時間をおいて試してください。");return;}
@@ -178,7 +192,8 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       if(!current.open||current.viewKey!==viewKey||current.shareHistory!==shareHistory||current.include!==include)return;
       const previous=shareHistory&&last&&Date.now()-last.at<300000&&
         assignmentKey(current.evidence,last.remote)===last.key?last.remote.side:undefined;
-      const intent=parseIntent(result.answer,question,now,include?selected:undefined,previous);
+      const intent=parseIntent(result.answer,question,now,include?selected:undefined,previous,!!workspace);
+      if(intent?.kind==="tool"){openFeature(intent.request.tool==="report"?reportFor(question):intent.request,question);return;}
       if(intent&&intent.kind!=="visit"){
         present(intent,question);return;
       }
@@ -209,7 +224,10 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       disabled={!!pending} onMouseDown={e=>e.preventDefault()} onClick={toggleTools}
       style={{width:44,height:44,padding:0,background:toolsOpen?"#787aff33":"transparent",color:"inherit",fontSize:20}}>⋯</button>
   </div>;
-  function visit(target:Destination){focus(target);show(false);}
+  function visit(target:Destination){
+    if(workspace)workspace.openTool({tool:targetTools[target]});
+    else {focus(target);show(false);}
+  }
   const review=proposal&&controls?<Review proposal={proposal} source={source} controls={controls} evidence={evidence} busy={busy}
       cancel={()=>{propose(null);setLocal("取り消しました。");}}
       complete={(text,sent)=>{
@@ -237,8 +255,9 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       {turns.map((row,i)=><div className="lux-turn" key={i}>
         <p className="lux-question">{row.question}</p>
         <small>{row.model}{!workspace||row.local?" · "+row.label:""}</small><p className="lux-response">{row.answer}</p>
+        {workspace&&row.tool&&<button type="button" disabled={!!pending||!!proposal} onClick={()=>workspace.openTool({tool:row.tool!})}>{toolNames[row.tool]}を開く ›</button>}
         {row.target&&!screen.create&&(screen.hasEvent||row.target==="settings")&&
-          <button onClick={()=>visit(row.target!)}>{destinations[row.target]}を開く ›</button>}
+          <button disabled={!!pending||!!proposal} onClick={()=>visit(row.target!)}>{destinations[row.target]}を開く ›</button>}
       </div>)}
       {pending&&<div role="status"><p className="lux-question">{pending}</p>回答を作成中…</div>}
       {problem&&<p role="alert">{problem}</p>}
@@ -289,7 +308,11 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       </div>
       {!review&&<div className="lx-writing">
         {toolsOpen&&<div className="lx-options">{privacy}</div>}
-        <div className="lx-entry">{composer}{modelPicker}</div>
+        <div className="lx-entry">{composer}
+          <button type="button" className="lx-add-tool" aria-label="すべての機能" title="すべての機能" disabled={!!pending} onClick={()=>workspace.openTool({tool:"menu"})}>
+            <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 12h16M12 4v16"/></svg>
+          </button>{modelPicker}
+        </div>
       </div>}
     </div>;
   }

@@ -152,3 +152,56 @@ test("Legacy Luxnora chats show Core and Pro without renaming the app or editing
   assert.equal(saved[1].answer,turns[1].answer);
   assert.equal(saved[4].local,true);
 });
+
+const {groups,toolNames,explicitTool,reportFor,readTool,remoteShortcut}=await mod("workspaceTools");
+test("Dedicated tools cover the menu once and never accept arbitrary selection targets or payloads",()=>{
+  assert.deepEqual(groups.flatMap(g=>g.tools).sort(),Object.keys(toolNames).filter(k=>k!=="menu").sort());
+  for(const tool of Object.keys(toolNames))assert.deepEqual(readTool({intent:"tool",tool}),{tool});
+  for(const row of [{tool:"__proto__"},{tool:"toString"},{tool:"delete"},{tool:"members",uid:"any"},
+    {tool:"day",operation:"unverify"},{tool:"day",operation:"constructor"},{tool:"day",operation:"open",confirmed:true},
+    {tool:"schedule",field:"venue",time:"12:00"},{tool:"schedule",field:"end",time:"24:01"}]){
+    assert.equal(readTool({intent:"tool",...row}),undefined);
+  }
+});
+test("Management language opens the right local form with no implied approval",()=>{
+  for(const [q,tool] of [["受付の承認待ちを見せて","requests"],["管理者権限を渡したい","members"],
+    ["入口のカメラ映像を見せて","in"],["出口の判定ラインを確認したい","out"],
+    ["ゴミ箱を開いて","trash"],["イベントを削除して","event"],["操作履歴を見せて","history"],
+    ["データをCSVで出して","report"],["記録を修正したい","records"],["JSONから復元して","restore"],
+    ["機能一覧","menu"],["通知を見せて","alerts"]])assert.equal(explicitTool(q)?.tool,tool,q);
+  assert.deepEqual(explicitTool("開場して"),{tool:"day",operation:"open"});
+  assert.deepEqual(explicitTool("閉場予定を午後３時半に変更して"),{tool:"schedule",schedule:{field:"end",time:"15:30"}});
+  assert.equal(explicitTool("入場制限を解除して").operation,"unrestrict");
+  assert.equal(explicitTool("集計を確定して").operation,"verify");
+  for(const q of ["開場しないで","開場したらどうなる？","開場してほしくない","開場してから閉場して","開場する方法を教えて","明日の9時から15時まで文化祭を作って"])
+    assert.equal(explicitTool(q),undefined,q);
+  assert.equal(reportFor("直近30分のレポートを出して").period,30);
+  assert.equal(reportFor("午前のCSVを出して").period,"am");
+});
+test("Extended operations are restricted to the dedicated chat and existing remote review",()=>{
+  for(const action of ["stop","camera","engine","recalibrate"]){
+    const raw=JSON.stringify({intent:"remote",action,side:"out"});
+    assert.equal(parseIntent(raw,"出口お願い",now).kind,"help");
+    assert.deepEqual(parseIntent(raw,"出口お願い",now,undefined,undefined,true),{kind:"remote",action,side:"out"});
+  }
+  assert.equal(remoteShortcut("入口のカメラを再取得して").action,"camera");
+  assert.equal(remoteShortcut("出口の計測を完全に停止して").action,"stop");
+  assert.equal(remoteShortcut("入口のカメラを再取得しないで"),undefined);
+  const raw=JSON.stringify({intent:"tool",tool:"day",operation:"restrict"});
+  assert.equal(parseIntent(raw,"制限お願い",now).kind,"help");
+  assert.equal(parseIntent(raw,"制限お願い",now,undefined,undefined,true).request.operation,"restrict");
+  assert.equal(parseIntent(raw,"制限しないで",now,undefined,undefined,true).kind,"help");
+  const request=intentInput("入るのを制限したい","画面情報なし",now,undefined,true);
+  assert.match(request.screen,/専用チャット/);
+  assert.match(request.screen,/画面情報なし/);
+  assert.ok(input({...request,model:"auto",history:[]}));
+  assert.doesNotMatch(intentInput("管理","画面情報なし",now).screen,/専用チャット/);
+});
+test("Opening a tool from a saved chat cannot replay a previous operation or schedule",()=>{
+  const raw=appendTurn(newThread(),{...chatMessage,tool:"day",local:true,operation:"open",schedule:{field:"end",time:"17:00"}},now);
+  const row=restore(JSON.stringify(raw)).threads[0].turns[0];
+  assert.equal(row.tool,"day");
+  assert.equal(row.operation,undefined);
+  assert.equal(row.schedule,undefined);
+  assert.deepEqual(contextFor([row]),[]);
+});

@@ -149,7 +149,8 @@
   .cm-shell .lux-dock.lux-motion .lux-panel{position:fixed;inset:clamp(16px,9vh,78px) auto auto 50%;translate:-50% 0;transform-origin:50% top;
     width:min(94vw,max(455px,var(--lux-width)));max-height:min(76dvh,calc(var(--lux-viewport,100vh) - 94px));border-radius:24px;
     padding:6px;gap:4px;border:1px solid #ffffffed;
-    background:linear-gradient(115deg,#fffffffa,#f3f9ffed 65%,#e5f1ffe8);
+    bottom:auto;height:fit-content;min-height:0;
+    background:linear-gradient(115deg,#ffffffca,#f3f9ffb8 65%,#e5f1ffad);
     box-shadow:0 0 0 1px #356cbb20,0 3px 8px #163c7710,0 16px 36px -10px #123d813d;
     backdrop-filter:blur(26px) saturate(140%);-webkit-backdrop-filter:blur(26px) saturate(140%)}
   .cm-shell .lux-dock.lux-motion[data-open=false] .lux-panel{transform:translateY(-110%) scale(.97)}
@@ -280,8 +281,21 @@
   .cm-shell .lux-panel .lx-controls button{min-height:38px;min-width:38px;padding:0;background:transparent;color:#375488;box-shadow:none;border:none;font-size:23px}
   .lx-title{flex:1;color:#112f64;font-size:16px}
   .cm-shell .lux-panel .lx-controls .lx-switch{font-size:13px;padding:0 6px}
-  .cm-shell .lux-dock.lux-motion .lux-panel:has(.lx-models):not(:has(.lx-log)){
-    width:min(calc(100vw - 32px),460px);padding:7px;gap:5px;border-radius:25px}
+  /* No reserved conversation space until a reply or tools appear. */
+  .cm-shell .lux-dock.lux-motion #lux-panel:has(> form.lux-composer:only-child){
+    height:auto;min-height:0;max-height:56px;bottom:auto;
+    padding:5px;border-radius:28px;gap:0;
+    background:linear-gradient(115deg,#ffffff85,#e3f1ff61);
+    -webkit-backdrop-filter:blur(14px) saturate(125%);
+    backdrop-filter:blur(14px) saturate(125%);
+    box-shadow:0 0 0 1px #356cbb21,0 6px 20px #123d811c}
+  .cm-shell #lux-panel > form.lux-composer:only-child{
+    height:44px;min-height:44px;flex:none;padding-left:8px}
+  .cm-shell #lux-panel > form.lux-composer input::placeholder{color:#405779}
+  @media (prefers-reduced-transparency:reduce){
+    .cm-shell .lux-dock.lux-motion #lux-panel,
+    .cm-shell .lux-dock.lux-motion #lux-panel:has(> form.lux-composer:only-child){background:#f7fbff}
+  }
   .cm-shell .lux-panel .lx-models{
     position:relative;isolation:isolate;display:grid;flex:none;grid-template-columns:repeat(3,1fr);
     padding:3px;border-radius:30px;background:linear-gradient(130deg,#eff7ffa8,#cde3ff70);

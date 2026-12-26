@@ -661,7 +661,7 @@ function checkRemoteCapture() {
   return true;
 }
 window.counterStationCamera = () => ({
-  previewOnly,
+  previewOnly,paused,
   camera: !previewOnly && Boolean(stream?.getTracks().some(track => track.readyState === "live")),
   ai: running && !paused && Boolean(detector),
   profile: adaptive?.isolated() ? adaptive.stationStatus?.().profile : "detail",

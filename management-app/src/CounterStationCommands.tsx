@@ -72,17 +72,19 @@ export function CounterRemotePanel({day,station,enabled,now}:{day:string;station
       setHistory(rows.docs.flatMap(row=>{const item=readCommand(row.data());return item?[item]:[];}));
     }catch{setNote("操作履歴を読み込めませんでした。");}
   }
-  return <details onToggle={e=>setOpen(e.currentTarget.open)}>
-    <summary>遠隔操作</summary>
-    <p className="cm-caption">カメラ・認識エンジンの再起動は、稼働中で通過追跡や設置試験がない場合に実行します。端末で許可が必要な場合は現地で操作してください。</p>
+  const state=command?describe(command,now):"";
+  const waiting=state==="端末の受信待ち"||state==="端末受信・実行中";
+  return <details className="station-remote" onToggle={e=>setOpen(e.currentTarget.open)}>
+    <summary>遠隔操作 {command&&<small role="status">{stationActions[command.action]} · {state}</small>}</summary>
+    {(action==="camera"||action==="engine")&&<p className="cm-caption">カメラ・認識エンジンの再起動は、稼働中で通過追跡や設置試験がない場合に実行します。端末で許可が必要な場合は現地で操作してください。</p>}
     <form aria-busy={busy} className="cm-form" onSubmit={e=>{e.preventDefault();void send();}}>
       <label>操作<select value={action} onChange={e=>setAction(e.target.value as Action)}>
         {Object.entries(stationActions).map(([id,label])=><option key={id} value={id}>{label}</option>)}
       </select></label>
-      <button disabled={!canSend||busy}>端末へ指示</button>
+      <button className="cm-primary" disabled={!canSend||busy||waiting}>{busy?"送信中…":waiting?state:"指示を送る"}</button>
       <button type="button" onClick={()=>void loadHistory()}>操作履歴</button>
     </form>
-    {command&&<p role="status">{stationActions[command.action]}　{describe(command,now)}</p>}
+    {command&&state==="端末の受信待ち"&&now-command.issuedAt.toMillis()>10000&&<p className="cm-caption">受付の画面を開き、通信を確認してください。送信から2分で期限が切れます。</p>}
     {history&&(history.length?<ul>{history.map(item=><li key={item.id}>{item.issuedAt.toDate().toLocaleString("ja-JP")}　{stationActions[item.action]}　{describe(item,now)}</li>)}</ul>:<p>過去の指示はありません。</p>)}
     {note&&<p role="status">{note}</p>}
     {!canSend&&<p className="cm-caption">送信には更新済みの計測端末との通信が必要です。</p>}

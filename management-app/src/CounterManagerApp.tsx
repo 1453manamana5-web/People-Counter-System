@@ -851,8 +851,17 @@ return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<
     {loading ? <p className="cm-empty">端末を読み込んでいます。</p> : list.length === 0 ? <p className="cm-empty">申請された端末がありません。</p> :
       <ul className="cm-stations">{[...list].sort((a,b) => Number(b.status==="pending")-Number(a.status==="pending") || a.name.localeCompare(b.name,"ja")).map(station =>
         <li key={station.uid} data-lux-focus={station.status==="approved"?station.role:undefined}><details className="device-detail" open={expand?true:undefined} onToggle={e=>{if(station.status==="approved")onDetail(station.role,e.currentTarget.open);}}>
-          <summary>{station.name}　{station.status==="approved"?<><StationBadge role={station.role}/>　{stationState(station,now)}　{totals.filter(v=>v.device===station.device&&!v.invalid&&v.person==="visitor").length}人　未同期 {station.pending??"—"}件</>:statusTitle[station.status]}</summary>
-          {station.status==="pending"?<p className="cm-caption">申請日時 {stamp(station.requestedAt)}</p>:<><div className="cm-device-meta"><DeviceSignal station={station} now={now}/><span>最終通信 {stamp(station.lastSeen)}</span>
+          <summary className="station-row">
+            <StationBadge role={station.role}/>
+            <span className="station-identity"><strong>{station.name}</strong>
+              <small>{pendingOnly?statusTitle[station.status]:stationState(station,now)}
+              {!!station.pending&&" · 未同期 "+station.pending+"件"}</small>
+            </span>
+            {!pendingOnly&&<span className="station-total">{totals.filter(v=>v.device===station.device&&!v.invalid&&v.person==="visitor").length}<small> 人</small></span>}
+          </summary>
+          {station.status==="pending"?<p className="cm-caption">申請日時 {stamp(station.requestedAt)}</p>:<>
+            {dedicated&&<CounterRemotePanel day={eventId} station={station} enabled={enabled} now={now}/>}
+            <details><summary>接続情報と診断</summary><div className="cm-device-meta"><DeviceSignal station={station} now={now}/><span>最終通信 {stamp(station.lastSeen)}</span>
             <span>{station.mode ? modeTitle[station.mode]+"運用" : "運用未確認"}</span>{station.mode && station.mode !== mode && <span>表示中の運用と異なります</span>}</div>
           <dl className="cm-definition cm-telemetry"><dt>カメラ</dt><dd>{station.camera === undefined ? "—" : station.camera ? "稼働" : "停止"}</dd>
             <dt>AI</dt><dd>{station.ai === undefined ? "—" : station.ai ? "稼働" : "停止"}</dd><dt>認識</dt><dd>{modeLabels[station.profile ?? ""] ?? "—"}</dd>
@@ -860,16 +869,16 @@ return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<
             {version!==undefined&&<><dt>配信設定</dt><dd>{station.mode===mode&&station.configVersion===version&&station.lastSeen!=null&&now-station.lastSeen<=freshMs
               ? "端末で確認済み · v"+version : "端末で未確認 · v"+version}</dd></>}</dl>
           {station.lastSeen && now-station.lastSeen>freshMs && <p className="cm-caption">表示は最後に取得した状態です。</p>}
-          {alertTitle[station.alert ?? ""] && <p className="cm-caption">端末からの通知　{alertTitle[station.alert ?? ""]}</p>}</>}
+          {alertTitle[station.alert ?? ""] && <p className="cm-caption">端末からの通知　{alertTitle[station.alert ?? ""]}</p>}</details></>}
           {station.status==="approved"&&<details className="cm-station-diagnosis"><summary>Luxnoraの診断</summary><p>{diagnose(station,now)}</p>
             {Number(station.version)>=16&&station.lux&&<p>端末からの最終報告　{station.lux.fps??"—"} FPS · 推論 {station.lux.inferenceMs??"—"} ms</p>}
             {station.lux?.activity&&<p>直近の自己診断・復旧　{stamp(station.lux.activity.at)} ·
               {({camera:"カメラ",inference:"認識処理",storage:"端末内保存"})[station.lux.activity.reason as "camera"|"inference"|"storage"]??"状態未確認"} ·
               {({recovering:"復旧開始",verified:"復旧確認",failed:"現地確認待ち"})[station.lux.activity.state as "recovering"|"verified"|"failed"]??"結果未確認"}</p>}
           </details>}
-          {dedicated&&station.status==="approved"&&<><CounterRemotePanel day={eventId} station={station} enabled={enabled} now={now}/><LiveView day={eventId} station={station} enabled={enabled}/></>}
+          {dedicated&&station.status==="approved"&&<LiveView day={eventId} station={station} enabled={enabled}/>}
           {dedicated&&station.status==="pending"&&!admin&&<p className="cm-caption">受付端末の承認は管理者が行います。</p>}
-          {((!dedicated&&admin)||(dedicated&&(station.status==="approved"||station.status==="pending"&&!finished))) && <form className="cm-inline-form" key={station.uid+":"+station.name+":"+station.role+":"+station.status} onSubmit={event => {
+          {((!dedicated&&admin)||(dedicated&&(station.status==="approved"||station.status==="pending"&&!finished))) && <details open={pendingOnly||undefined}><summary>{pendingOnly?"申請の確認":"名前・役割・承認の変更"}</summary><form className="cm-inline-form" key={station.uid+":"+station.name+":"+station.role+":"+station.status} onSubmit={event => {
             event.preventDefault();
             const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
             const fields = new FormData(event.currentTarget);
@@ -891,7 +900,7 @@ return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<
             {station.status === "pending" ? <><button className="cm-primary" disabled={!enabled||finished||!admin||dedicated&&stations.filter(row=>row.status==="approved").length>=2} value="approved">承認</button><button disabled={!enabled||!admin} value="rejected">却下</button></>
               : station.status === "approved" ? <><button disabled={!enabled}>変更を保存</button>{admin&&<button disabled={!enabled} value="revoked">承認を解除</button>}</>
               : <button disabled={!enabled} value="approved">再承認</button>}
-          </form>}</details>
+          </form></details>}</details>
         </li>)}</ul>}
   </section>;
 }

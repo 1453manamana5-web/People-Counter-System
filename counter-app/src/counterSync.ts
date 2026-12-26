@@ -185,7 +185,7 @@ export async function watchPreview(day:string, receive:(offer:{id:string;device:
 }
 
 
-export async function watchStationRelease(eventId:string,device:string,release:()=>void,changed?:(version:number)=>void){
+export async function watchStationRelease(eventId:string,device:string,release:()=>void,changed?:(version:number)=>void,issued?:(id:string)=>void){
   const uid=await getFirebaseUid();
   const stopDevice=onSnapshot(doc(getFirebaseDb(),"events",eventId,"counterDevices",uid),
     {includeMetadataChanges:true},snap=>{
@@ -195,7 +195,13 @@ export async function watchStationRelease(eventId:string,device:string,release:(
   const stopLive=onSnapshot(doc(getFirebaseDb(),"events",eventId,"counterConfig","live"),{includeMetadataChanges:true},snap=>{
     if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&Number.isSafeInteger(snap.get("version")))changed?.(snap.get("version"));
   },()=>{/* Polling remains available. */});
-  return ()=>{stopDevice();stopLive();};
+  const stopCommand=issued?onSnapshot(doc(getFirebaseDb(),"events",eventId,"counterCommands",uid),
+    {includeMetadataChanges:true},snap=>{
+      if(snap.metadata.fromCache||snap.metadata.hasPendingWrites||snap.get("state")!=="issued")return;
+      const id=snap.get("id");
+      if(typeof id==="string")issued(id);
+    },()=>{/* Regular checks still fetch commands if this listener fails. */}):undefined;
+  return ()=>{stopDevice();stopLive();stopCommand?.();};
 }
 
 export async function readStationSchedule(eventId:string) {

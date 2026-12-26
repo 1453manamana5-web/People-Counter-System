@@ -13,7 +13,7 @@ import {IDBFactory} from "fake-indexeddb";
 // Only their Firebase initialization is replaced: no production Firebase connection.
 function load(path,imports={}){
  const source=readFileSync(new URL("../"+path,import.meta.url),"utf8");
- const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+ const output=ts.transpileModule(source,{fileName:path,compilerOptions:{jsx:ts.JsxEmit.React,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  const exports={};
  new Function("exports","require",output)(exports,key=>{
   if(key==="firebase/firestore")return firestore;
@@ -130,6 +130,26 @@ test("real modules: event → two stations → trial → live → offline retry 
   const cfg=await exit.readCounterConfig(day,"live");assert.equal(cfg.paused,false);assert.equal(cfg.version,live.version);
   for(const station of [entry,exit])await station.heartbeatCounterStation(day,{version:"17",camera:true,ai:true,profile:"baseline",pending:0,alert:"none",mode:"live",configVersion:live.version});
   assert.ok(Math.abs(await entry.serverClock(day)-Date.now())<120000);
+  const remote=load("management-app/src/CounterStationCommands.tsx",{
+   react:{},"../../counter-app/src/managerFirebaseClient":adapter(adminDb,"managerA"),
+   "../../counter-app/public/people-counter/station-command.mjs":commands
+  });
+  for(const action of ["pause","resume"]){
+   const received=Promise.withResolvers();
+   const stop=await entry.watchStationRelease(day,inDevice,()=>{},undefined,received.resolve);
+   let timer;
+   try {
+    await remote.issue(day,"entrance",action);
+    const id=await Promise.race([received.promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("command timeout")),10000);})]);
+    const row=await entry.readStationCommand(day);
+    assert.equal(row.id,id);
+    assert.equal(row.action,action);
+    assert.ok(commands.sameStationScope(row,await entry.readCounterStation(day),"live",live.version));
+    assert.equal(await entry.updateStationCommand(day,id),true);
+    assert.equal(await entry.updateStationCommand(day,id,"ok"),true);
+    assert.equal((await entry.readStationCommand(day)).state,"finished");
+   }finally{clearTimeout(timer);stop();}
+  }
   const t=live.opened;
   const incoming=[make("live","in",inDevice,t,live.version,1),make("live","in",inDevice,t,live.version,2)];
   const outgoing=[make("live","out",outDevice,t+1,live.version,1),make("live","out",outDevice,t+2,live.version,2)];

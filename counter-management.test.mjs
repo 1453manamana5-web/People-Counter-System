@@ -286,3 +286,23 @@ test("a successful background clock sample supplies integer event timestamps",as
  assert.ok(Math.abs(row.at-row.rawAt-1000)<100);
  assert.equal(row.clockWarning,"");
 });
+
+test("a live command bypasses the poll cooldown once, and a released station ignores later notifications",async()=>{
+ const app=station();
+ let notify,release;
+ app.fakeServer.watchStationRelease=async(_id,_device,stop,_version,onIssued)=>{
+   notify=onIssued;release=stop;return ()=>{};
+ };
+ app.station({updatedAt:15});
+ await app.commandCheck();
+ const cmd={id:"now",device:"12345678-1234-1234-1234-123456789abc",role:"in",mode:"live",
+   configVersion:1,assignment:{isEqual:value=>value===15},action:"pause",state:"issued"};
+ app.command(cmd);
+ await Promise.all([notify(cmd.id),notify(cmd.id)]);
+ assert.equal(cmd.state,"finished");
+ assert.deepEqual(app.executions,["pause"]);
+ release();
+ app.command({...cmd,id:"late",state:"issued"});
+ await notify("late");
+ assert.deepEqual(app.executions,["pause"]);
+});

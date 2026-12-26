@@ -15,6 +15,7 @@ const names={in:"入口",out:"出口"};
 export function stationState(row:CounterStation|undefined,now:number){
   if(!row)return "未接続";
   if(!row.lastSeen||now-row.lastSeen>180000)return "通信未確認";
+  if(row.camera&&row.alert==="paused")return "一時停止中";
   if(row.alert==="storage"||row.alert==="network"||row.alert==="camera")return "要確認";
   return row.camera&&row.ai?"計測中":"待機中";
 }

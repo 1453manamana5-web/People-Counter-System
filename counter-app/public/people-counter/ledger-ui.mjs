@@ -146,7 +146,7 @@ function renderStation() {
     : captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
-  return remoteModule ??= await import('./counter-sync.js?v=23&try=' + remoteAttempts++);
+  return remoteModule ??= await import('./counter-sync.js?v=24&try=' + remoteAttempts++);
 }
 function storeControl(config, next) {
   if (settings !== config || (!next && (control?.paused || control?.closed != null))) return;
@@ -167,7 +167,7 @@ function pollStationCommand(config, remote, station) {
 
   const run = async () => {
     const command = await deadline(remote.readStationCommand(config.eventId));
-    if (!command || settings !== config || document.hidden) return;
+    if (!command || settings !== config || document.hidden || dayEnded || !pairingReady()) return;
     const saved = load(commandResultKey(config));
     if (command.state === 'running' && saved?.id === command.id &&
         saved.device === device && Object.prototype.hasOwnProperty.call(stationResults,saved.result)) {
@@ -178,7 +178,7 @@ function pollStationCommand(config, remote, station) {
         !await deadline(remote.updateStationCommand(config.eventId,command.id))) return;
     let outcome = 'failed', downtimeMs;
     try {
-      if (settings !== config || !sameStationScope(command,station,config.mode,control?.version)) outcome = 'stale';
+      if (settings !== config || dayEnded || !pairingReady() || !sameStationScope(command,station,config.mode,control?.version)) outcome = 'stale';
       else if (document.hidden) outcome = 'interrupted';
       else if (command.action === 'sync') {
         const until = performance.now()+20000;
@@ -205,10 +205,11 @@ function pollStationCommand(config, remote, station) {
 }
 
 let releaseWatch;
-function watchRelease(config,remote){
+function watchRelease(config,remote,station){
+  if(releaseWatch?.config===config)releaseWatch.station=station;
   if(!remote.watchStationRelease||releaseWatch?.config===config)return;
   releaseWatch?.stop?.();
-  const watch={config};
+  const watch={config,station};
   releaseWatch=watch;
   void remote.watchStationRelease(config.eventId,device,()=>{
     if(settings!==config||watch!==releaseWatch)return;
@@ -228,6 +229,15 @@ function watchRelease(config,remote){
     if(watch!==releaseWatch||settings!==config||version<=control?.version)return;
     const refresh=()=>{if(settings===config&&watch===releaseWatch&&!(version<=control?.version))void checkStation(config,remote).catch(()=>{});};
     if(controlFlight)void controlFlight.promise.then(refresh,refresh);else refresh();
+  },async id=>{
+    if(watch!==releaseWatch||watch.commandId===id)return;
+    watch.commandId=id;
+    // Wait for any previous acknowledgment, then read the current command from the server.
+    while(stationCommandFlight)await stationCommandFlight.catch(()=>{});
+    if(watch!==releaseWatch||settings!==config||dayEnded||!pairingReady()||document.hidden)return;
+    lastCommandPoll=-Infinity;
+    pollStationCommand(config,remote,watch.station);
+    await stationCommandFlight?.catch(()=>{});
   }).then(stop=>{
     if(watch===releaseWatch&&settings===config)watch.stop=stop;
     else stop();
@@ -342,7 +352,7 @@ function checkStation(config, remote) {
       window.dispatchEvent(new Event('pcs-counter-role-changed'));
     }
     approvalConfirmed=true;
-    if(!dayEnded)watchRelease(config,remote);
+    if(!dayEnded)watchRelease(config,remote,station);
     if(!dayEnded)try {localStorage.setItem(approvalKey(config),JSON.stringify({device,role:assignedRole}));} catch {}
     connection=observeConnection(connection,{success:true,roundTrip:performance.now()-started});
     controlUnavailable=false;
@@ -365,7 +375,7 @@ function checkStation(config, remote) {
           inferenceMs:Number.isSafeInteger(state.inferenceMs)?Math.min(60000,Math.max(0,state.inferenceMs)):null,
           activity:state.activity??null,
         }} : {}),
-        alert:(control?.paused || control?.closed != null) ? 'paused' : captureBlockReason() ? 'setup'
+        alert:(state.paused || control?.paused || control?.closed != null) ? 'paused' : captureBlockReason() ? 'setup'
           : ['recalibrate','camera','storage'].includes(state.alert) ? state.alert
           : network === '同期エラー' ? 'network' : 'none',
       };
@@ -847,7 +857,7 @@ $('counterStationApply').addEventListener('click',()=>{if(!$('counterStationAppl
 $('syncLedger').addEventListener('click', () => schedule(0));
 window.addEventListener('online', () => {renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));scheduleControl(0); schedule(500);});
 window.addEventListener('focus', () => {changed(); scheduleControl(0); schedule(500);});
-document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleControl(0); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) {lastCommandPoll=-Infinity;scheduleControl(0);} });
 setInterval(() => {if (stationState === 'pending') renderStation();},5000);
 setInterval(() => {
   checkClock(Date.now());
@@ -884,7 +894,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v44') &&
+      ready = (await caches.keys()).includes('pcs-counter-v45') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

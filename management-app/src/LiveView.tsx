@@ -90,7 +90,7 @@ export function LiveView({station,day,enabled}:{station:CounterStation;day:strin
     }
   }
   return <div className="remote" ref={container}>
-    <p>受付のカメラを起動し、設定で「カメラ共有」を許可してください。映像は録画しません。</p>
+    {open&&<p>受付のカメラを起動し、設定で「カメラ共有」を許可してください。映像は録画しません。</p>}
     <button disabled={!open&&(!enabled||!window.RTCPeerConnection)} onClick={()=>{
       edit(undefined);setNote(open?"":"受付の接続待ちです。");setOpen(!open)
     }}>{open?"共有を終了":"カメラ映像・遠隔調整"}</button>

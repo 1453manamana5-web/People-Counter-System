@@ -49,10 +49,10 @@ function station(initial = {}) {
     setInterval:()=>0,window:{location:{search:initial.search||""},addEventListener(){},dispatchEvent(e){notices.push(e.type);},counterStationAction:async action=>{executions.push(action);return "ok";}},
     localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)},
   });
-  vm.runInContext(source+"\nglobalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
+  vm.runInContext(source+"\nglobalThis.measure=()=>refreshClock(settings,fakeServer);globalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
   return {
     get gate() {return context.window.counterLedger.captureBlockReason();},get paired(){return context.window.counterLedger.paired();},
-    capture:context.window.counterLedger.capture,refreshStart:context.window.counterLedger.refreshStart,fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
+    measure:context.measure,capture:context.window.counterLedger.capture,refreshStart:context.window.counterLedger.refreshStart,fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
     command(value) {remoteCommand=value;}, disconnectAck(value) {abortAcknowledgment=value;},
     station(next) {info = {...info,...next};},
     control(next) {config={...config,...next};},
@@ -260,4 +260,29 @@ test("approved station switches on schedule without another server response",asy
  assert.equal(app.capture(at-1,"auto").mode,"test");
  assert.equal(app.capture(at,"auto").mode,"live");
  assert.equal(app.gate,"");
+});
+
+test("slow clock sample leaves capture available and limits background retries",async()=>{
+ const app=station();await app.check();
+ let requests=0;
+ app.fakeServer.serverClock=()=>{requests++;return new Promise(()=>{});};
+ const pending=app.measure();
+ await app.measure();
+ assert.equal(app.gate,"");
+ assert.equal(app.capture(Date.now(),"auto").clockWarning,"時刻未補正");
+ [...app.timers].find(t=>t.ms===5000).fn();
+ await pending;
+ await app.measure();
+ assert.equal(requests,1);
+ assert.match(app.element("clockState").textContent,/自動で再試行/);
+ assert.doesNotMatch(app.element("ledgerError").textContent||"",/15秒/);
+});
+test("a successful background clock sample supplies integer event timestamps",async()=>{
+ const app=station();await app.check();
+ app.fakeServer.serverClock=async()=>Date.now()+1000;
+ await app.measure();
+ const row=app.capture(Date.now(),"auto");
+ assert.ok(Number.isSafeInteger(row.at));
+ assert.ok(Math.abs(row.at-row.rawAt-1000)<100);
+ assert.equal(row.clockWarning,"");
 });

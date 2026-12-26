@@ -14,6 +14,7 @@ if(settings && /^[a-f0-9-]{36}_[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(requestedDay) &
   settings=null;
   try{localStorage.setItem(setupKey,'null');}catch{}
 }
+let measuringClock=false, retryClockAt=0;
 let clock = load('pcs-counter-clock-v1');
 let device = load('pcs-counter-device-v1');
 let store;
@@ -145,7 +146,7 @@ function renderStation() {
     : captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
-  return remoteModule ??= await import('./counter-sync.js?v=22&try=' + remoteAttempts++);
+  return remoteModule ??= await import('./counter-sync.js?v=23&try=' + remoteAttempts++);
 }
 function storeControl(config, next) {
   if (settings !== config || (!next && (control?.paused || control?.closed != null))) return;
@@ -423,7 +424,8 @@ function renderState() {
   $('clockState').textContent = clock && !clockChanged
     ? '時刻補正 ' + Math.round(clock.offset) + ' ms · 通信による誤差の目安 ±' +
       Math.round(clock.uncertainty) + ' ms · 測定 ' + new Date(clock.measured).toLocaleString('ja-JP')
-    : '時刻補正を確認できていません。';
+    : '端末の時計を使用中です。';
+  if(retryClockAt) $('clockState').textContent += ' 時刻合わせは自動で再試行します。';
 }
 function checkClock(rawAt) {
   const mono = performance.now();
@@ -515,11 +517,11 @@ async function readStatus(read,label){
     return deadline(read(),label);
   }
 }
-async function deadline(work,label='同期') {
+async function deadline(work,label='同期',ms=15000) {
   let timer;
   try {
     return await Promise.race([work, new Promise((_, reject) => {
-      timer = setTimeout(() => reject(Object.assign(new Error(label+'の応答が15秒以内に届きませんでした。通信環境を確認してください。'),{code:'station-timeout'})), 15000);
+      timer = setTimeout(() => reject(Object.assign(new Error(label+'の応答が'+(ms/1000)+'秒以内に届きませんでした。通信環境を確認してください。'),{code:'station-timeout'})), ms);
     })]);
   } finally {clearTimeout(timer);}
 }
@@ -533,6 +535,28 @@ function schedule(ms) {
   clearTimeout(syncTimer);
   syncDue = due;
   syncTimer = setTimeout(() => {syncDue = Infinity; void sync();}, ms);
+}
+async function refreshClock(config,remote) {
+  const sent=Date.now(), mono=performance.now();
+  if(settings!==config||measuringClock||mono<retryClockAt||
+    (clock&&!clockChanged&&sent>=clock.measured&&sent-clock.measured<=600000))return;
+  measuringClock=true;
+  try {
+    const server=await deadline(remote.serverClock(config.eventId),'時刻合わせ',5000);
+    if(settings!==config||!pairingReady())return;
+    const sample=estimateClock(sent,Date.now(),server,performance.now()-mono);
+    clock={...sample,offset:Math.round(sample.offset),uncertainty:Math.ceil(sample.uncertainty)};
+    clockChanged=false;
+    retryClockAt=0;
+    lastClockSample={wall:Date.now(),mono:performance.now()};
+    try {localStorage.setItem('pcs-counter-clock-v1',JSON.stringify(clock));} catch {}
+    checkOpening();
+  } catch {
+    retryClockAt=performance.now()+60000;
+  } finally {
+    measuringClock=false;
+    renderState();
+  }
 }
 async function sync() {
   if (busy || !store || !settings || !device) return;
@@ -549,17 +573,7 @@ async function sync() {
       retry = 15000;
       return;
     }
-    if (!clock || clockChanged || Date.now() - clock.measured > 600000) {
-      const sent = Date.now(), mono = performance.now();
-      try {
-        const server = await deadline(remote.serverClock(config.eventId),'時刻合わせ');
-        clock = estimateClock(sent, Date.now(), server, performance.now() - mono);
-        clockChanged = false;
-        checkOpening();
-        lastClockSample = {wall: Date.now(), mono: performance.now()};
-        try {localStorage.setItem('pcs-counter-clock-v1', JSON.stringify(clock));} catch {}
-      } catch (e) { error(e.message + '。時刻補正を確認してください。'); }
-    }
+    void refreshClock(config,remote);
     const snapshot = await store.ledger();
     const scopes = new Map(snapshot.filter(row => !row.synced).map(row => [JSON.stringify([row.eventId,row.mode]), [row.eventId,row.mode]]));
     const activeScope = JSON.stringify([config.eventId,config.mode]);
@@ -870,7 +884,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v43') &&
+      ready = (await caches.keys()).includes('pcs-counter-v44') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

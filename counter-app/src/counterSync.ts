@@ -126,7 +126,6 @@ export async function serverClock(eventId: string) {
   const db = getFirebaseDb();
   const ref = doc(db, "counterClocks", auth.currentUser!.uid);
   await runTransaction(db, async tx => {
-    await tx.get(ref);
     tx.set(ref, {at: serverTimestamp(), eventId});
   }, {maxAttempts: 1});
   const at = (await getDocFromServer(ref)).get("at");

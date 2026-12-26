@@ -407,7 +407,9 @@ function pause(value){
   status(paused?"一時停止中":"計測中");
   return true;
 }
+let previewOnly=false;
 function stopCamera() {
+  previewOnly=false;
   paused=false;
   if($("pause"))$("pause").textContent="一時停止";
   if(remoteRecoveryResult) {
@@ -641,6 +643,12 @@ async function loadDetector() {
 let lastBlock;
 function checkRemoteCapture() {
   const reason = window.counterLedger?.captureBlockReason?.();
+  if(previewOnly&&window.counterLedger?.paired?.()&&!window.counterLedger.ended?.()){
+    status(reason?"映像のみ・計測待ち":"映像のみ・計測できます");
+    message(reason||"「計測を開始」を押してください。");
+    return !!reason;
+  }
+  if(previewOnly)stopCamera();
   if (!reason){
     if(lastBlock&&$("message").textContent===lastBlock){message("");status("待機中");}
     lastBlock=undefined;
@@ -648,12 +656,13 @@ function checkRemoteCapture() {
   }
   lastBlock=reason;
   if (running || stream || activeLeaseOwner || recoveryTimer || startButton.disabled) stopCamera();
-  status("計測待機", "bad");
+  status(reason, "bad");
   message(reason, true);
   return true;
 }
 window.counterStationCamera = () => ({
-  camera: Boolean(stream?.getTracks().some(track => track.readyState === "live")),
+  previewOnly,
+  camera: !previewOnly && Boolean(stream?.getTracks().some(track => track.readyState === "live")),
   ai: running && !paused && Boolean(detector),
   profile: adaptive?.isolated() ? adaptive.stationStatus?.().profile : "detail",
   fps:stationFps, inferenceMs:stationInference,
@@ -930,6 +939,24 @@ function initialize() {
   })();
   return readyPromise;
 }
+async function previewWhileWaiting(ledger){
+  if(!ledger.paired?.()||ledger.ended?.()||document.hidden||previewOnly||stream||running)return;
+  const attempt=++startAttempt;
+  const allowed=()=>attempt===startAttempt&&ledger.paired()&&!ledger.ended?.()&&!document.hidden;
+  const request=navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"}}});
+  const feed=await withDeadline(request,30000,"カメラの使用を許可してください。").catch(e=>{
+    void request.then(late=>late.getTracks().forEach(t=>t.stop()),()=>{});throw e;
+  });
+  if(!allowed()){feed.getTracks().forEach(t=>t.stop());return;}
+  previewOnly=true;stream=feed;video.srcObject=feed;video.muted=true;video.playsInline=true;
+  video.style.display="block";stopButton.disabled=false;
+  for(const t of feed.getTracks())t.addEventListener?.("ended",()=>{if(attempt===startAttempt)stopCamera();},{once:true});
+  try{await withDeadline(video.play(),12000,"映像を再生できません。");}
+  catch(e){if(attempt===startAttempt)stopCamera();throw e;}
+  if(!allowed()){if(attempt===startAttempt)stopCamera();return;}
+  $("placeholder").hidden=true;
+  checkRemoteCapture();
+}
 let checkingStart=false;
 startButton.addEventListener("click",async()=>{
   if(checkingStart||running||startButton.disabled)return;
@@ -939,8 +966,11 @@ startButton.addEventListener("click",async()=>{
     startButton.textContent="運用状態を確認中…";
     try{
       if(!await ledger.refreshStart()){
-        if(checkRemoteCapture())status("開始条件を確認してください","bad");
-        return;
+        if(checkRemoteCapture()){
+          try{await previewWhileWaiting(ledger);}
+          catch(e){status("カメラを起動できません","bad");message(e.name==="NotAllowedError"?"ブラウザでカメラを許可してください。":e.message,true);}
+          return;
+        }
       }
       if(document.hidden)return;
     }catch(error){
@@ -949,6 +979,7 @@ startButton.addEventListener("click",async()=>{
       return;
     }finally{checkingStart=false;startButton.textContent=initialized?"計測を開始":"保存を再試行";}
   }
+  if(previewOnly)stopCamera();
   await startCamera();
 });
 stopButton.addEventListener("click", () => {

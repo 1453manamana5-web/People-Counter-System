@@ -10,7 +10,7 @@ export const toolNames={
   stations:"受付端末・カメラ・遠隔操作",in:"入口の詳細・映像",out:"出口の詳細・映像",
   requests:"承認待ち・接続申請",members:"管理端末・権限の引き継ぎ",history:"申請・操作履歴",
   event:"イベントの選択・削除",create:"イベントを新規作成",schedule:"イベント名・会場・予定時刻",trash:"ゴミ箱・イベント復元",
-  day:"開場・閉場・集計確定",mode:"開催日・本番と試験の切替",settings:"設定・同期情報・ロック",
+  day:"開場・閉場・集計確定",mode:"開催日の切替",settings:"設定・同期情報・ロック",
 } as const;
 export type Tool=keyof typeof toolNames;
 export type DayAction=Exclude<Command,"unverify">;

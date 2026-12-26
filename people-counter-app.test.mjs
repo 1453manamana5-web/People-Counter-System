@@ -412,3 +412,28 @@ test("start refreshes stale controls before opening the camera and keeps a block
  assert.equal(a.api.state().running,true);
  await a.close();
 });
+
+test("approved camera can preview while waiting without running the detector, then start",async()=>{
+ let gate="開場待ち";
+ const a=harness({ledger:{attach(){},paired:()=>true,captureBlockReason:()=>gate,refreshStart:async()=>!gate}});
+ await a.api.initialize();
+ await a.element("startButton").onclick();
+ assert.equal(a.stats().mediaStarts,1);
+ assert.equal(a.api.state().running,false);
+ assert.equal(a.element("message").textContent,gate);
+ gate="";
+ await a.element("startButton").onclick();
+ assert.equal(a.tracks[0].readyState,"ended");
+ assert.equal(a.api.state().running,true);
+ await a.close();
+});
+test("revocation ends a waiting preview",async()=>{
+ let approved=true;
+ const a=harness({ledger:{attach(){},paired:()=>approved,captureBlockReason:()=>approved?"開場待ち":"承認解除",refreshStart:async()=>false}});
+ await a.api.initialize();
+ await a.element("startButton").onclick();
+ approved=false;
+ a.listeners.get("pcs-counter-control-changed")();
+ assert.equal(a.tracks[0].readyState,"ended");
+ await a.close();
+});

@@ -31,7 +31,7 @@ export const capabilities = [
     surface:"event",access:"read",offline:"loaded-data",input:"開催日と運用区分",output:"区分別の集計",
     requires:"開催日を選択",effect:"画面の表示区分のみ",verify:"試験運用の表示を確認",related:["event.lifecycle","analysis.summary"],
     source:"CounterManagerApp / CounterDayPanel",
-    guide:"試験と本番の記録は分かれています。試験で表示・修正した記録は本番集計に入りません。試験中はイベント管理から試験集計を開けます。",target:"event"},
+    guide:"試験と本番の記録は分かれています。試験で表示・修正した記録は本番集計に入りません。開場予定時刻に自動で本番に切り替わります。",target:"event"},
   {id:"station.pair",title:"入口・出口端末のペアリング",terms:"ペアリング QR コード 接続 登録 承認 台 追加 解除 受付端末 端末を登録 端末登録",
     surface:"stations",access:"manual",offline:"server",input:"開催日、受付端末からの申請、役割",output:"登録・承認状態",
     requires:"人数カウント専用開催日と通信",effect:"確認後に受付端末を割り当て",verify:"入口・出口の承認状態を確認",

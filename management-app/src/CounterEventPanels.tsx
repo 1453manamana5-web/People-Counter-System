@@ -79,9 +79,9 @@ export function NewCounterEvent({owner,busy,onSave,onClose,provider}:{
     </form>
   </section>;
 }
-export function CounterDayPanel({day,canOperate,stations,synced,now,onAction,goStations,openTest,proposal,proposalId}:{
+export function CounterDayPanel({day,canOperate,stations,synced,now,onAction,goStations,proposal,proposalId}:{
   day:Day; proposal?:Exclude<Command,"unverify">;proposalId?:number;canOperate:boolean; stations:CounterStation[]; synced:boolean; now:number;
-  onAction:(command:Command,review:{empty:boolean;synced:boolean})=>void;goStations:()=>void;openTest:()=>void;
+  onAction:(command:Command,review:{empty:boolean;synced:boolean})=>void;goStations:()=>void;
 }) {
   const [requested,setRequested]=useState<Command|null>(null);
   const [empty,setEmpty]=useState(false);
@@ -103,7 +103,7 @@ export function CounterDayPanel({day,canOperate,stations,synced,now,onAction,goS
   const choose=(action:Command)=>{setEmpty(false);setRequested(action);setProposalUnavailable(false);setFromLuxnora(false);};
   return <section className="cm-section cm-operation">
     <div className="cm-section-top"><div><h2>{stageLabels[day.stage]}</h2><p className="cm-caption">開催日 {day.date}　予定 {day.start} – {day.end}</p></div>
-      {day.stage==="trial" && <button onClick={openTest}>試験集計を見る</button>}
+      
     </div>
     {(day.stage==="prepare"||day.stage==="trial")&&<div className="cm-prep">
       <p className="cm-caption">開場前の計測は試験です。{day.date} {day.start}（日本時間）に本番へ自動で切り替わります。試験人数は引き継ぎません。</p>
@@ -124,7 +124,7 @@ export function CounterDayPanel({day,canOperate,stations,synced,now,onAction,goS
       <div><dt>集計確定</dt><dd>{stamp(day.finalized)}</dd></div>
     </dl>
     {proposalUnavailable&&<p className="cm-warning">現在の開催状態では、その操作を実行できません。</p>}
-    {!requested&&<div className="cm-form">{actionsFor(day).map(action=><button key={action} disabled={!canOperate || (action==="verify"&&!synced)} onClick={()=>choose(action)}>{commandLabels[action]}</button>)}</div>}
+    {!requested&&<div className="cm-form">{actionsFor(day).filter(action=>action!=="trial").map(action=><button key={action} disabled={!canOperate || (action==="verify"&&!synced)} onClick={()=>choose(action)}>{commandLabels[action]}</button>)}</div>}
     {requested&&<div className="cm-confirm" role="group" aria-label={commandLabels[requested]}>
       <strong>{commandLabels[requested]}</strong>
       {fromLuxnora&&<p>対象 {day.date}。現在は{stageLabels[day.stage]}です。確定すると開催段階が切り替わります。</p>}

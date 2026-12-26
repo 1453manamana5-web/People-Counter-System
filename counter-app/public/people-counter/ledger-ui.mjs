@@ -117,6 +117,7 @@ function captureBlockReason() {
       (!control || !Number.isSafeInteger(control.version))) return '管理画面からの運用設定をまだ確認できません。';
   if (control?.closed != null && control.closed <= Date.now()) return '管理画面で閉場済みです。';
   if (control?.paused) {
+    if(control.waitReason)return control.waitReason;
     if(controlUnavailable)return '通信未確認。前回の計測待機・一時停止設定を保持しています。';
     if (dedicatedDay(settings) && settings.mode === 'test')
       return '試験運用外です。管理画面の開催状態を確認してください。';
@@ -316,9 +317,15 @@ function checkStation(config, remote) {
         selectMode(config,'test');
         nextControl={...trial,paused:false,opened:trial.opened??(control?.autoStart===plan.at?control.opened:now),
           autoStart:plan.at,dayEnd:plan.dayEnd,live:liveControl};
+      }else if(plan&&now>=plan.dayEnd&&plan.stage==='trial'&&!trial.paused&&trial.opened!=null){
+        selectMode(config,'test');
+        nextControl=trial;
       }else if(plan&&now>=plan.dayEnd){
         selectMode(config,"live");
-        nextControl=liveControl;
+        nextControl={...liveControl,waitReason:'開催日を過ぎています。管理画面で今日のイベントを選んで再申請してください。'};
+      }else if(plan&&trial.paused&&trial.opened!=null){
+        selectMode(config,'test');
+        nextControl={...trial,waitReason:'管理画面で準備中に戻されました。開場後に計測を開始してください。'};
       }else if(!plan&&!trial.paused&&trial.opened!=null){
         nextControl=trial;
         selectMode(config,'test');
@@ -863,7 +870,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v42') &&
+      ready = (await caches.keys()).includes('pcs-counter-v43') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

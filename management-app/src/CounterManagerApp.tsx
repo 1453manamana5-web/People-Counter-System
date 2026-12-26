@@ -325,8 +325,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   },[activeDay,eventId,authReady,hasStation]);
   useEffect(()=>{
     if(day?.stage==="trial")setMode("test");
-    else if(day?.stage==="open")setMode("live");
-  },[day?.id,day?.stage]);
+    else if(day)setMode("live");
+  },[day?.id,day?.stage,mode]);
   const pendingStations=allStations.filter(s=>s.status==="pending");
   const requests=pendingStations.length+(managerInbox.requests?.length??0);
 
@@ -722,7 +722,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             synced={mode==="live"&&ready&&!invalidRows&&pending===0&&analysis?.occupancy===0&&analysis.issues.length===0&&
               (["in","out"] as const).every(role=>scopeStations.some(station=>station.role===role))&&
               scopeStations.every(station=>station.pending===0&&(station.lastSeen??0)>=(day.ended??Infinity))}
-            goStations={()=>go("stations")} openTest={()=>{choose(eventId,"test");navigate("analysis");}}
+            goStations={()=>go("stations")}
             onAction={(command,review)=>{setFocusRequest(null);void perform(()=>operateCounterDay(day.id,day.version,command,review),
               "操作を保存しました。端末の通信状況を確認してください。");}}
           /> : <EventControls key={scope+"/"+data?.config.serverAt} eventId={eventId} mode={mode} config={config}
@@ -741,21 +741,21 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     </section>;
     if(tool==="mode")return <section className="cm-section">
       <div className="cm-form">
-        <label>開催日<select value={eventId} onChange={e=>choose(e.target.value,mode)}>
+        <label>開催日<select value={eventId} onChange={e=>choose(e.target.value,"live")}>
           {!eventId&&<option value="" disabled>選択してください</option>}
           {catalog?.days.map(d=><option key={d.id} value={d.id}>{catalog.series.find(row=>row.id===d.eventId)?.name}　{d.date}</option>)}
           {events?.filter(e=>!catalog?.days.some(d=>d.id===e.id)).map(e=><option key={e.id} value={e.id}>{e.name}　{e.date}</option>)}
         </select></label>
-        <label>集計<select disabled={!eventId} value={mode} onChange={e=>choose(eventId,e.target.value as CounterMode)}>
-          <option value="live">本番</option><option value="test">試験</option>
-        </select></label>
+
+
+
       </div>
-      <p>切り替えると、選んだ開催日と区分のチャット履歴が表示されます。</p>
+      <p>切り替えると、選んだ開催日のチャット履歴が表示されます。</p>
       <button onClick={()=>open({tool:"create"})}>新規イベントを作成</button>
     </section>;
     if(tool==="restore"&&!admin)return <p>記録の復元には管理者権限が必要です。</p>;
-    if((feature.operation||feature.schedule)&&mode!=="live")
-      return <p>開催情報を変更するには本番を選択してください。 <button onClick={()=>open({tool:"mode"})}>集計を切り替える</button></p>;
+
+
     const screens:Record<Exclude<Tool,"mode"|"alerts">,[Page,number?,number?]>={
       menu:["home"],overview:["home"],analysis:["analysis"],compare:["analysis",1],report:["analysis",3],
       records:["records"],restore:["records"],stations:["stations"],in:["stations"],out:["stations"],
@@ -821,8 +821,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             setFocusRequest(null);setNotice("");setViewStation(undefined);if(page==="stations")setDeviceTab(i);
             else{setDirection(undefined);setPage(i===2?"records":"analysis");setDataTab(i);}
           }}>{t}{page==="stations"&&i===2&&requests>0?" "+requests:""}</button>)}</nav>}
-        {!create&&eventId&&page!=="home"&&page!=="settings"&&<div className="pcs-row context"><span>{day?.date}　{series?.venue}</span><label>集計　<select aria-label="集計" value={mode} onChange={e=>choose(eventId,e.target.value as CounterMode)}><option value="live">本番</option><option value="test">試験</option></select></label></div>}
-                {eventId && mode==="test" && !create && page!=="settings" && <p className="cm-trial-note" role="status">試験データを表示中です。本番の集計は「データ」画面の「集計」で切り替えられます。</p>}
+        {!create&&eventId&&page!=="home"&&page!=="settings"&&<div className="pcs-row context"><span>{day?.date}　{series?.venue}</span></div>}
+
         {renderSurface(page,dataTab,deviceTab,create)}
         </>}
       </main>

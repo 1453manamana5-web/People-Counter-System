@@ -27,10 +27,11 @@ function tune(active){
 function update(){
   const live=video.srcObject!=null&&$("placeholder").hidden;
   root.classList.toggle("capturing",page()==="capture"&&ledger.paired());
-  $("startButton").hidden=live;
+  const preview=window.counterStationCamera?.().previewOnly;
+  $("startButton").hidden=live&&!preview;
   $("stopButton").hidden=$("stopButton").disabled;
-  $("pause").hidden=!live;
-  $("tune").disabled=!live;
+  $("pause").hidden=!live||preview;
+  $("tune").disabled=!live||preview;
   if(!live||!camera.paused()||page()!=="capture")tune(false);
   if(page()==="capture")$("overlayTarget").value="";
   $("shareCard").hidden=local||!ledger.paired();

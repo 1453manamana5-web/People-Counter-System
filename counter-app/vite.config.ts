@@ -11,7 +11,7 @@ export default defineConfig({
       const api=bundle["people-counter/counter-sync.js"];
       for(const fn of ["readCounterStation","listCounterEnrollmentDays","requestCounterStation","changeCounterStationRole",
         "readStationCommand","updateStationCommand","readCounterConfig","heartbeatCounterStation","serverClock",
-        "pushOperations","pullOperations","watchPreview"]){
+        "pushOperations","pullOperations","watchPreview","watchStationRelease","readStationSchedule"]){
         if(api?.type!=="chunk"||!api.exports.includes(fn))this.error("Missing station API export: "+fn);
       }
     },

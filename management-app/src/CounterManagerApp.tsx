@@ -615,7 +615,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     if(!targets.length)return answer("この集計区分に対応する端末を確認できません。");
     const action=match[2]==="一時停止"?"pause":match[2]==="再開"?"resume":"sync";
     if(!window.confirm(eventName+"（"+modeTitle[mode]+"）の"+targets.map(s=>roleTitle[s.role]+"・"+s.name).join("、")+"に「"+match[2]+"」の指示を送りますか？"))return answer("取り消しました。");
-    return Promise.allSettled(targets.map(s=>issue(eventId,s.uid,action,{role:s.role,mode}))).then(results=>results.map((r,i)=>targets[i].name+"　"+(r.status==="fulfilled"?"送信済み。実行結果は遠隔操作で確認できます。":"送信できませんでした。接続と最新の設定を確認してください。")).join("\n"));
+    return Promise.allSettled(targets.map(s=>issue(eventId,s.uid,action,{role:s.role,mode,device:s.device,assignment:s.updatedAt,version:s.configVersion}))).then(results=>results.map((r,i)=>targets[i].name+"　"+(r.status==="fulfilled"?"送信済み。実行結果は遠隔操作で確認できます。":"送信できませんでした。接続と最新の設定を確認してください。")).join("\n"));
   }
   const eventSuggestions:LuxnoraEventProvider=async draft=>previousOperation(catalog,draft);
 
@@ -860,7 +860,7 @@ return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<
             {!pendingOnly&&<span className="station-total">{totals.filter(v=>v.device===station.device&&!v.invalid&&v.person==="visitor").length}<small> 人</small></span>}
           </summary>
           {station.status==="pending"?<p className="cm-caption">申請日時 {stamp(station.requestedAt)}</p>:<>
-            {dedicated&&<CounterRemotePanel day={eventId} station={station} enabled={enabled} now={now}/>}
+            {dedicated&&<CounterRemotePanel key={eventId+':'+station.uid} day={eventId} station={station} enabled={enabled&&!finished} now={now} version={version}/>}
             <details><summary>接続情報と診断</summary><div className="cm-device-meta"><DeviceSignal station={station} now={now}/><span>最終通信 {stamp(station.lastSeen)}</span>
             <span>{station.mode ? modeTitle[station.mode]+"運用" : "運用未確認"}</span>{station.mode && station.mode !== mode && <span>表示中の運用と異なります</span>}</div>
           <dl className="cm-definition cm-telemetry"><dt>カメラ</dt><dd>{station.camera === undefined ? "—" : station.camera ? "稼働" : "停止"}</dd>

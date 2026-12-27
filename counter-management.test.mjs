@@ -49,10 +49,10 @@ function station(initial = {}) {
     setInterval:()=>0,window:{location:{search:initial.search||""},addEventListener(){},dispatchEvent(e){notices.push(e.type);},counterStationAction:async action=>{executions.push(action);return "ok";}},
     localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)},
   });
-  vm.runInContext(source+"\nglobalThis.measure=()=>refreshClock(settings,fakeServer);globalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
+  vm.runInContext(source+"\nglobalThis.setStore=value=>{store=value;};globalThis.measure=()=>refreshClock(settings,fakeServer);globalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
   return {
     get gate() {return context.window.counterLedger.captureBlockReason();},get paired(){return context.window.counterLedger.paired();},
-    measure:context.measure,capture:context.window.counterLedger.capture,refreshStart:context.window.counterLedger.refreshStart,fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
+    setStore:context.setStore,document:context.document,window:context.window,measure:context.measure,capture:context.window.counterLedger.capture,refreshStart:context.window.counterLedger.refreshStart,fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
     command(value) {remoteCommand=value;}, disconnectAck(value) {abortAcknowledgment=value;},
     station(next) {info = {...info,...next};},
     control(next) {config={...config,...next};},
@@ -305,4 +305,136 @@ test("a live command bypasses the poll cooldown once, and a released station ign
  app.command({...cmd,id:"late",state:"issued"});
  await notify("late");
  assert.deepEqual(app.executions,["pause"]);
+});
+
+const testCommand=(id="action")=>({
+  id,device:"12345678-1234-1234-1234-123456789abc",role:"in",mode:"live",
+  configVersion:1,assignment:{isEqual:value=>value===15},action:"pause",state:"issued"
+});
+async function remoteStation(){
+  const app=station(), watches=[];
+  app.station({updatedAt:15});
+  app.fakeServer.watchStationRelease=async(_event,_device,release,changed,notify,fail)=>{
+    const watch={release,changed,notify,fail,stopped:false};
+    watches.push(watch);
+    return ()=>{watch.stopped=true;};
+  };
+  await app.commandCheck();
+  return {app,watches};
+}
+test("a settings change in the same mode and local camera changes are reported without waiting 30 seconds",async()=>{
+  const app=station();
+  await app.commandCheck();
+  app.control({version:2});
+  await app.commandCheck();
+  assert.deepEqual(app.heartbeats.map(x=>x.configVersion),[1,2]);
+  app.window.counterStationCamera=()=>({camera:true,paused:true,ai:false,leaseOwner:"private"});
+  app.window.counterLedger.reportCameraState();
+  await [...app.timers].find(timer=>timer.ms===500).fn();
+  assert.equal(app.heartbeats.at(-1).alert,"paused");
+  assert.equal(Object.hasOwn(app.heartbeats.at(-1),"leaseOwner"),false);
+});
+test("heartbeat failure schedules an early retry but never blocks the measuring gate",async()=>{
+  const app=station();
+  const send=app.fakeServer.heartbeatCounterStation;
+  let attempts=0;
+  app.fakeServer.heartbeatCounterStation=async(...args)=>{
+    if (++attempts===1) throw Error("offline");
+    return send(...args);
+  };
+  await app.commandCheck();
+  assert.equal(app.gate,"");
+  const retry=[...app.timers].find(t=>t.ms===3000);
+  assert.ok(retry);
+  await retry.fn();
+  assert.equal(attempts,2);
+  assert.equal(app.heartbeats.length,1);
+});
+test("a failed subscription is replaced on verified recovery and a retired listener cannot revoke the current session",async()=>{
+  const {app,watches}=await remoteStation();
+  watches[0].fail();
+  await app.check();
+  assert.equal(watches.length,2);
+  assert.equal(watches[0].stopped,true);
+  watches[0].release();
+  assert.equal(app.paired,true);
+  watches[1].release();
+  assert.equal(app.paired,false);
+  assert.equal(watches[1].stopped,true);
+});
+test("a second notification can recover a lost command read, with one execution",async()=>{
+  const {app,watches:[watch]}=await remoteStation();
+  const cmd=testCommand();
+  app.command(cmd);
+  const read=app.fakeServer.readStationCommand;
+  let n=0;
+  app.fakeServer.readStationCommand=async()=>{if(!n++)throw Error("unavailable");return read();};
+  await watch.notify(cmd.id);
+  assert.deepEqual(app.executions,[]);
+  await watch.notify(cmd.id);
+  await watch.notify(cmd.id);
+  assert.equal(cmd.state,"finished");
+  assert.deepEqual(app.executions,["pause"]);
+});
+test("a confirmed notification completes a stalled poll and is still claimed transactionally",async()=>{
+  const {app,watches:[watch]}=await remoteStation();
+  const cmd=testCommand();
+  app.command(cmd);
+  const read=Promise.withResolvers(),started=Promise.withResolvers();
+  app.fakeServer.readStationCommand=()=>{started.resolve();return read.promise;};
+  const checking=app.commandCheck();
+  await started.promise;
+  await watch.notify(cmd.id,{...cmd});
+  await checking;
+  assert.equal(cmd.state,"finished");
+  read.resolve({...cmd,state:"issued"});
+  await watch.notify(cmd.id,{...cmd,state:"issued"});
+  assert.deepEqual(app.executions,["pause"]);
+});
+test("late claim after timeout returns interrupted instead of executing unexpectedly",async()=>{
+  const {app,watches:[watch]}=await remoteStation();
+  const cmd=testCommand();
+  app.command(cmd);
+  const claim=Promise.withResolvers(),finished=Promise.withResolvers();
+  const update=app.fakeServer.updateStationCommand;
+  app.fakeServer.updateStationCommand=async(...args)=>{
+    if(args[2]===undefined)await claim.promise;
+    const done=await update(...args);
+    if(args[2]!==undefined)finished.resolve();
+    return done;
+  };
+  const response=watch.notify(cmd.id,{...cmd});
+  [...app.timers].find(t=>t.ms===15000).fn();
+  await response;
+  claim.resolve();
+  await finished.promise;
+  assert.equal(cmd.result,"interrupted");
+  assert.deepEqual(app.executions,[]);
+});
+test("the idle tab cannot report over the measuring tab or take its camera command",async()=>{
+  const {app,watches:[watch]}=await remoteStation();
+  const cmd=testCommand();
+  app.command(cmd);
+  app.setStore({canControlCamera:async owner=>owner==="measuring"});
+  app.window.counterLedger.reportCameraState();
+  await app.commandCheck();
+  assert.equal(app.heartbeats.length,1);
+  assert.equal(cmd.state,"issued");
+  app.window.counterStationCamera=()=>({leaseOwner:"measuring"});
+  await watch.notify(cmd.id,{...cmd});
+  assert.equal(cmd.state,"finished");
+  assert.deepEqual(app.executions,["pause"]);
+});
+test("the camera lease gates remote control only while still live",async()=>{
+  const database=new IDBFactory();
+  const owner=await openRecordStore({indexedDB:database}),other=await openRecordStore({indexedDB:database});
+  try{
+    assert.equal(await other.canControlCamera(null,1000),true);
+    assert.equal(await owner.acquireLease("active",owner.initial.session,1000),true);
+    assert.equal(await other.canControlCamera(null,1001),false);
+    assert.equal(await owner.canControlCamera("active",1001),true);
+    assert.equal(await other.canControlCamera(null,17000),true);
+    await owner.releaseLease("active");
+    assert.equal(await other.canControlCamera(null,1002),true);
+  }finally{owner.close();other.close();}
 });

@@ -13,10 +13,14 @@ const sliders=[
 export function LiveView({station,day,enabled}:{station:CounterStation;day:string;enabled:boolean}){
   const [open,setOpen]=useState(false),[region,edit]=useState<Region>();
   const [paused,pause]=useState(false),[note,setNote]=useState("");
+  const [pending,setPending]=useState(false);
+  const responseTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const container=useRef<HTMLDivElement>(null);
   const video=useRef<HTMLVideoElement>(null),pipe=useRef<RTCDataChannel|null>(null);
   useEffect(()=>{
+    setPending(false);
     if(!open)return;
+    edit(undefined);pause(false);
     let disposed=false,answered=false,stop:(()=>void)|undefined;
     const db=getFirebaseDb(),ref=doc(db,"events",day,"counterPreview",station.uid);
     const id=crypto.randomUUID();
@@ -31,7 +35,7 @@ export function LiveView({station,day,enabled}:{station:CounterStation;day:strin
       try{
         const row=JSON.parse(e.data);
         if(!disposed&&row.settings&&typeof row.message==="string"){
-          clearTimeout(timer);edit(row.settings);pause(row.paused===true);setNote(row.message);
+          clearTimeout(timer);clearTimeout(responseTimer.current);setPending(false);edit(row.settings);pause(row.paused===true);setNote(row.message);
         }
       }catch{fail()}
     };
@@ -56,7 +60,7 @@ export function LiveView({station,day,enabled}:{station:CounterStation;day:strin
       });
       created=true;
       if(disposed){remove();return}
-      stop=onSnapshot(ref,s=>{
+      stop=onSnapshot(ref,{includeMetadataChanges:true},s=>{
         if(disposed||s.metadata.hasPendingWrites||s.metadata.fromCache)return;
         if(s.get("id")!==id){fail();return}
         if(!answered&&s.get("answer")){
@@ -73,7 +77,7 @@ export function LiveView({station,day,enabled}:{station:CounterStation;day:strin
     window.addEventListener("offline",fail);
     document.addEventListener("visibilitychange",hide);
     return ()=>{
-      disposed=true;clearTimeout(timer);stop?.();channel.close();peer.close();pipe.current=null;
+      disposed=true;clearTimeout(timer);clearTimeout(responseTimer.current);stop?.();channel.close();peer.close();pipe.current=null;
       if(created)remove();
       details?.removeEventListener("toggle",collapse);
       window.removeEventListener("offline",fail);
@@ -82,11 +86,24 @@ export function LiveView({station,day,enabled}:{station:CounterStation;day:strin
   },[open,day,station.uid,station.device,station.role]);
   useEffect(()=>{if(!enabled&&!navigator.onLine)setOpen(false)},[enabled]);
   function send(type:"apply"|"pause"|"resume"){
-    if(pipe.current?.readyState!=="open"||!enabled)return;
+    if(pending||!enabled)return;
+    const channel=pipe.current;
+    if(channel?.readyState!=="open"){setNote("映像の接続を確認できません。もう一度共有を開始してください。");setOpen(false);return;}
     const label={apply:"変更を保存",pause:"一時停止",resume:"再開"}[type];
     if(confirm(station.name+" の計測端末で「"+label+"」を実行しますか？")){
-      pipe.current.send(JSON.stringify({type,settings:region}));
-      setNote("受付端末の応答を待っています。");
+      try {
+        channel.send(JSON.stringify({type,settings:region}));
+        setPending(true);
+        setNote("受付端末の応答を待っています。");
+        responseTimer.current=setTimeout(()=>{
+          if(pipe.current!==channel)return;
+          setNote("受付からの応答を確認できませんでした。再接続して計測状態と設定を確認してください。");
+          setOpen(false);
+        },10000);
+      } catch {
+        setNote("送信できませんでした。もう一度共有を開始してください。");
+        setOpen(false);
+      }
     }
   }
   return <div className="remote" ref={container}>
@@ -105,8 +122,8 @@ export function LiveView({station,day,enabled}:{station:CounterStation;day:strin
         })}
       </svg>}
     </div>
-    {region&&<><button disabled={!enabled} onClick={()=>send(paused?"resume":"pause")}>{paused?"再開":"調整のため一時停止"}</button>
-      <fieldset disabled={!paused||!enabled} className="cm-form">
+    {region&&<><button disabled={pending||!enabled} onClick={()=>send(paused?"resume":"pause")}>{paused?"再開":"調整のため一時停止"}</button>
+      <fieldset disabled={pending||!paused||!enabled} className="cm-form">
         <label>通過方向<select value={region.movement} onChange={e=>edit({...region,movement:e.target.value})}>
           {["左 → 右","右 → 左","上 → 下","下 → 上"].map((v,i)=><option key={v} value={["x+","x-","y+","y-"][i]}>{v}</option>)}
         </select></label>

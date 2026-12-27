@@ -48,13 +48,15 @@ let roleChangeBusy=false;
 let roleDirectionCheck=!!settings&&load('pcs-counter-role-check-v1:'+settings.eventId)===true;
 let control = loadControl(settings);
 let controlUnavailable = !!control;
-let controlTimer;
+let controlTimer, controlDue = Infinity;
 let controlFlight;
 let lastHeartbeat = -Infinity;
-let heartbeatScope;
+let heartbeatScope, heartbeatFlight, heartbeatQueued = false;
+let heartbeatFailures = 0, commandFailures = 0;
+let heartbeatNote = '', commandNote = '';
 let activePending = 0;
 let retainedPending = 0;
-let stationCommandFlight;
+let stationCommandFlight, pendingCommandRead, lastResult;
 let lastCommandPoll = -Infinity;
 let lastCommandScope;
 const dedicatedDay = cfg => /^[a-f0-9-]{36}_[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(cfg?.eventId ?? '');
@@ -136,7 +138,8 @@ function renderStation() {
   };
   $('counterStationState').textContent = !settings ? '開催日を選択して申請してください。'
     : (dayEnded ? statuses.ended : (statuses[stationState] ?? statuses.unchecked)) + (assignedRole ? ' · 管理側の指定 ' + (assignedRole === 'out' ? '出口' : '入口') : '') +
-      (stationNote ? ' · ' + stationNote : '');
+      (stationNote ? ' · ' + stationNote : '') +
+      (stationState === 'approved' && (commandNote || heartbeatNote) ? ' · ' + (commandNote || heartbeatNote) : '');
   $('counterStationApply').textContent = '再申請';
   $('counterStationApply').disabled = pairingBusy || !settings || !device || dayEnded || !['rejected','revoked','missing'].includes(stationState);
   $('counterPairCode').textContent = '';
@@ -146,7 +149,7 @@ function renderStation() {
     : captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
-  return remoteModule ??= await import('./counter-sync.js?v=24&try=' + remoteAttempts++);
+  return remoteModule ??= await import('./counter-sync.js?v=25&try=' + remoteAttempts++);
 }
 function storeControl(config, next) {
   if (settings !== config || (!next && (control?.paused || control?.closed != null))) return;
@@ -157,35 +160,63 @@ function storeControl(config, next) {
   window.dispatchEvent(new Event('pcs-counter-control-changed'));
   changed();
 }
-function pollStationCommand(config, remote, station) {
-  if (!dedicatedDay(config) || !Number.isSafeInteger(control?.version) || stationCommandFlight) return;
-  const scope = config.eventId + ':' + config.mode;
+// A timer cannot cancel a Firestore transaction. If our claim is confirmed
+// only after timeout, report an interruption instead of acting on a late reply.
+async function claimCommand(config, remote, id) {
+  const claim = remote.updateStationCommand(config.eventId, id);
+  try { return await deadline(claim, '指示の受信確認'); }
+  catch (e) {
+    if (e?.code === 'station-timeout') void claim.then(async won => {
+      if (won) await remote.updateStationCommand(config.eventId, id, 'interrupted');
+    }).catch(() => {});
+    throw e;
+  }
+}
+async function readCommand(config, remote) {
+  // Allow a confirmed server notification to satisfy an outstanding poll.
+  const pending = {config};
+  const pushed = new Promise(resolve => {pending.resolve = resolve;});
+  pendingCommandRead = pending;
+  try {
+    return await deadline(Promise.race([remote.readStationCommand(config.eventId), pushed]), '指示の確認');
+  } finally {
+    if (pendingCommandRead === pending) pendingCommandRead = undefined;
+  }
+}
+function pollStationCommand(config, remote, station, offered) {
+  if (settings !== config || !dedicatedDay(config) || !Number.isSafeInteger(control?.version) ||
+      stationCommandFlight || !pairingReady() || document.hidden || navigator.onLine === false) return;
+  const scope = config.eventId + ':' + config.mode + ':' + control.version;
   const now = performance.now();
-  if (lastCommandScope === scope && now - lastCommandPoll < 12000) return;
+  if (!offered && lastCommandScope === scope && now - lastCommandPoll < 12000) return;
   lastCommandScope = scope;
   lastCommandPoll = now;
 
+  const active = () => settings === config && pairingReady() && !dayEnded;
+  const matches = command => sameStationScope(command,
+    releaseWatch?.config === config ? releaseWatch.station : station, config.mode, control?.version);
   const run = async () => {
-    const command = await deadline(remote.readStationCommand(config.eventId));
-    if (!command || settings !== config || document.hidden || dayEnded || !pairingReady()) return;
-    const saved = load(commandResultKey(config));
+    const command = offered ?? await readCommand(config, remote);
+    if (!command || !active() || document.hidden) return;
+    const saved = lastResult?.id === command.id ? lastResult : load(commandResultKey(config));
     if (command.state === 'running' && saved?.id === command.id &&
         saved.device === device && Object.prototype.hasOwnProperty.call(stationResults,saved.result)) {
       await deadline(remote.updateStationCommand(config.eventId,command.id,saved.result,saved.downtimeMs));
       return;
     }
-    if (command.state !== 'issued' || !sameStationScope(command,station,config.mode,control?.version) ||
-        !await deadline(remote.updateStationCommand(config.eventId,command.id))) return;
+    if (command.state !== 'issued' || !matches(command)) return;
+    if (store?.canControlCamera && !await deadline(store.canControlCamera(window.counterStationCamera?.().leaseOwner))) return;
+    if (!active() || document.hidden || !matches(command) || !await claimCommand(config,remote,command.id)) return;
     let outcome = 'failed', downtimeMs;
     try {
-      if (settings !== config || dayEnded || !pairingReady() || !sameStationScope(command,station,config.mode,control?.version)) outcome = 'stale';
+      if (!active() || !matches(command)) outcome = 'stale';
       else if (document.hidden) outcome = 'interrupted';
       else if (command.action === 'sync') {
         const until = performance.now()+20000;
         while (busy && settings === config && performance.now() < until) {
           await new Promise(resolve => setTimeout(resolve,250));
         }
-        if (settings !== config || document.hidden) outcome = 'stale';
+        if (!active() || !matches(command) || document.hidden) outcome = 'stale';
         else outcome = busy ? 'busy' : await sync() ? 'ok' : 'failed';
       } else {
         const result = await window.counterStationAction?.(command.action);
@@ -193,28 +224,46 @@ function pollStationCommand(config, remote, station) {
         downtimeMs = result?.downtimeMs;
       }
     } catch {}
-    try {localStorage.setItem(commandResultKey(config),JSON.stringify({id:command.id,device,result:outcome,downtimeMs}));}
+    lastResult = {id:command.id,device,result:outcome,downtimeMs};
+    try {localStorage.setItem(commandResultKey(config),JSON.stringify(lastResult));}
     catch {error('遠隔操作の結果を端末に保存できませんでした。');}
-    await deadline(remote.updateStationCommand(config.eventId,command.id,outcome,downtimeMs));
-    lastHeartbeat = -Infinity;
-    scheduleControl(500);
+    if (active()) reportCameraState();
+    await deadline(remote.updateStationCommand(config.eventId,command.id,outcome,downtimeMs),'指示の結果送信');
   };
   const flight = run();
   stationCommandFlight = flight;
-  void flight.catch(() => {}).finally(() => {if (stationCommandFlight === flight) stationCommandFlight = null;});
+  void flight.then(() => {
+    if (!active()) return;
+    commandFailures = 0;
+    if (commandNote) {commandNote = ''; renderStation();}
+  }, cause => {
+    if (!active()) return;
+    lastCommandPoll = -Infinity;
+    commandNote = '指示の受信・結果送信を再確認しています。';
+    renderStation();
+    // A retry reads the latest state. It never directly repeats an action.
+    if (cause?.code !== 'permission-denied' && ++commandFailures <= 2) scheduleControl(commandFailures * 3000);
+  }).finally(() => {if (stationCommandFlight === flight) stationCommandFlight = null;});
 }
 
 let releaseWatch;
+function stopWatch(){
+  const watch=releaseWatch;
+  releaseWatch=undefined;
+  watch?.stop?.();
+}
 function watchRelease(config,remote,station){
-  if(releaseWatch?.config===config)releaseWatch.station=station;
-  if(!remote.watchStationRelease||releaseWatch?.config===config)return;
-  releaseWatch?.stop?.();
+  if (releaseWatch?.config === config && !releaseWatch.broken) {
+    releaseWatch.station = station;
+    return;
+  }
+  stopWatch();
+  if (!remote.watchStationRelease) return;
   const watch={config,station};
   releaseWatch=watch;
   void remote.watchStationRelease(config.eventId,device,()=>{
     if(settings!==config||watch!==releaseWatch)return;
-    watch.stop?.();
-    releaseWatch=undefined;
+    stopWatch();
     // Invalidate reads started before the release, including a late approval.
     settings={...config};
     approvalConfirmed=false;assignedRole=null;stationState=deniedStation='revoked';
@@ -229,15 +278,26 @@ function watchRelease(config,remote,station){
     if(watch!==releaseWatch||settings!==config||version<=control?.version)return;
     const refresh=()=>{if(settings===config&&watch===releaseWatch&&!(version<=control?.version))void checkStation(config,remote).catch(()=>{});};
     if(controlFlight)void controlFlight.promise.then(refresh,refresh);else refresh();
-  },async id=>{
-    if(watch!==releaseWatch||watch.commandId===id)return;
-    watch.commandId=id;
-    // Wait for any previous acknowledgment, then read the current command from the server.
-    while(stationCommandFlight)await stationCommandFlight.catch(()=>{});
-    if(watch!==releaseWatch||settings!==config||dayEnded||!pairingReady()||document.hidden)return;
-    lastCommandPoll=-Infinity;
-    pollStationCommand(config,remote,watch.station);
-    await stationCommandFlight?.catch(()=>{});
+  },async (id,data)=>{
+    if(watch!==releaseWatch || settings!==config || watch.receiving===id || !pairingReady() || document.hidden)return;
+    const offer=data?.id===id && data.state==='issued' ? data : undefined;
+    if (offer && pendingCommandRead?.config===config) {
+      pendingCommandRead.resolve(offer);
+      await stationCommandFlight?.catch(()=>{});
+      return;
+    }
+    watch.receiving=id;
+    try {
+      while(stationCommandFlight)await stationCommandFlight.catch(()=>{});
+      if(watch!==releaseWatch||settings!==config||!pairingReady()||document.hidden)return;
+      lastCommandPoll=-Infinity;
+      pollStationCommand(config,remote,watch.station,offer);
+      await stationCommandFlight?.catch(()=>{});
+    } finally {
+      if(watch.receiving===id)watch.receiving=undefined;
+    }
+  },()=>{
+    if(watch===releaseWatch)watch.broken=true;
   }).then(stop=>{
     if(watch===releaseWatch&&settings===config)watch.stop=stop;
     else stop();
@@ -259,6 +319,58 @@ function checkOpening(now=stationTime()){
   selectMode(settings,'live');
   storeControl(settings,next);
   renderStation();
+}
+function reportCameraState() {
+  lastHeartbeat = -Infinity;
+  if (pairingReady()) scheduleControl(500);
+}
+function heartbeat(config, remote, station) {
+  const scope = JSON.stringify([config.eventId, config.mode, control?.version, station.role, station.updatedAt?.toMillis?.()]);
+  const now = performance.now();
+  if (heartbeatScope === scope && now - lastHeartbeat < 30000) return;
+  if (heartbeatFlight) { heartbeatQueued = true; return; }
+  heartbeatScope = scope;
+  lastHeartbeat = now;
+  const send = async () => {
+    const state = window.counterStationCamera?.() ?? {};
+    if (store?.canControlCamera && !await deadline(store.canControlCamera(state.leaseOwner))) {
+      lastHeartbeat = -Infinity;
+      return;
+    }
+    if (settings !== config || !pairingReady() || document.hidden) {
+      lastHeartbeat = -Infinity;
+      return;
+    }
+    const metrics = {
+      version:'17', camera:state.camera === true, ai:state.ai === true,
+      profile:['baseline','detail','lighting'].includes(state.profile) ? state.profile : 'unknown',
+      pending:Math.min(activePending,1000000), mode:config.mode, configVersion:control?.version ?? null,
+      ...(state.activity||state.fps!=null||state.inferenceMs!=null ? {lux:{
+        fps:Number.isFinite(state.fps)?Math.min(240,Math.max(0,state.fps)):null,
+        inferenceMs:Number.isSafeInteger(state.inferenceMs)?Math.min(60000,Math.max(0,state.inferenceMs)):null,
+        activity:state.activity??null,
+      }} : {}),
+      alert:(state.paused || control?.paused || control?.closed != null) ? 'paused' : captureBlockReason() ? 'setup'
+        : ['recalibrate','camera','storage'].includes(state.alert) ? state.alert
+        : network === '同期エラー' ? 'network' : 'none',
+    };
+    // Keep reporting separate from counting and record uploads.
+    await deadline(remote.heartbeatCounterStation(config.eventId,metrics,station),'端末状態の送信');
+  };
+  heartbeatFlight = send().then(() => {
+    if (settings !== config) return;
+    heartbeatFailures = 0;
+    if (heartbeatNote) {heartbeatNote = '';renderStation();}
+  }, () => {
+    if (settings !== config || !pairingReady()) return;
+    lastHeartbeat = -Infinity;
+    heartbeatNote = '管理画面へ端末状態を再送します。';
+    renderStation();
+    if (++heartbeatFailures <= 2) scheduleControl(heartbeatFailures * 3000);
+  }).finally(() => {
+    heartbeatFlight = undefined;
+    if (heartbeatQueued) {heartbeatQueued = false; scheduleControl(0);}
+  });
 }
 function checkStation(config, remote) {
   if (controlFlight?.config === config) return controlFlight.promise;
@@ -287,11 +399,12 @@ function checkStation(config, remote) {
     }
     renderStation();
     window.dispatchEvent(new Event('pcs-counter-control-changed'));
-    if (stationState !== 'approved') return false;
+    if (stationState !== 'approved') { stopWatch(); return false; }
     let nextControl;
     try {nextControl=await readStatus(()=>remote.readCounterConfig(config.eventId,config.mode),'運用設定の取得');}
     catch(e){
       if(settings===config && String(e?.code??'').includes('permission-denied')){
+        stopWatch();approvalConfirmed=false;
         stationState='revoked';deniedStation='revoked';assignedRole=null;
         try {localStorage.setItem(approvalKey(config),'null');localStorage.setItem('pcs-counter-denied-v1:'+config.eventId,JSON.stringify('revoked'));} catch {}
         renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));
@@ -352,7 +465,7 @@ function checkStation(config, remote) {
       window.dispatchEvent(new Event('pcs-counter-role-changed'));
     }
     approvalConfirmed=true;
-    if(!dayEnded)watchRelease(config,remote,station);
+    if(!dayEnded)watchRelease(config,remote,station);else stopWatch();
     if(!dayEnded)try {localStorage.setItem(approvalKey(config),JSON.stringify({device,role:assignedRole}));} catch {}
     connection=observeConnection(connection,{success:true,roundTrip:performance.now()-started});
     controlUnavailable=false;
@@ -360,28 +473,7 @@ function checkStation(config, remote) {
     checkOpening();
     renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));
     if (settings === config && !dayEnded) pollStationCommand(config,remote,station);
-    const scope = config.eventId + ':' + config.mode;
-    const now = performance.now();
-    if (settings === config && (heartbeatScope !== scope || now - lastHeartbeat >= 30000)) {
-      heartbeatScope = scope;
-      lastHeartbeat = now;
-      const state = window.counterStationCamera?.() ?? {};
-      const metrics = {
-        version:'17', camera:state.camera === true, ai:state.ai === true,
-        profile:['baseline','detail','lighting'].includes(state.profile) ? state.profile : 'unknown',
-        pending:Math.min(activePending,1000000), mode:config.mode, configVersion:control?.version ?? null,
-        ...(state.activity||state.fps!=null||state.inferenceMs!=null ? {lux:{
-          fps:Number.isFinite(state.fps)?Math.min(240,Math.max(0,state.fps)):null,
-          inferenceMs:Number.isSafeInteger(state.inferenceMs)?Math.min(60000,Math.max(0,state.inferenceMs)):null,
-          activity:state.activity??null,
-        }} : {}),
-        alert:(state.paused || control?.paused || control?.closed != null) ? 'paused' : captureBlockReason() ? 'setup'
-          : ['recalibrate','camera','storage'].includes(state.alert) ? state.alert
-          : network === '同期エラー' ? 'network' : 'none',
-      };
-      // The bounded heartbeat runs independently from the upload queue.
-      void deadline(remote.heartbeatCounterStation(config.eventId,metrics)).catch(() => {});
-    }
+    if (settings === config && !dayEnded) heartbeat(config,remote,station);
     return settings === config;
   })();
   void promise.catch(()=>{
@@ -397,8 +489,12 @@ function checkStation(config, remote) {
   return promise;
 }
 function scheduleControl(ms = 15000) {
+  const due = performance.now() + ms;
+  if (controlDue <= due) return;
   clearTimeout(controlTimer);
+  controlDue = due;
   controlTimer = setTimeout(async () => {
+    controlDue = Infinity;
     const config = settings;
     if (config && device && !document.hidden && navigator.onLine !== false) {
       try {
@@ -738,7 +834,10 @@ $('ledgerSetup').addEventListener('submit', async event => {
     localStorage.setItem(setupKey, JSON.stringify(next));
     const dayChanged = !settings || settings.eventId !== next.eventId;
     const scopeChanged = dayChanged || settings.mode !== next.mode;
-    releaseWatch?.stop?.();releaseWatch=undefined;
+    stopWatch();
+    heartbeatNote=commandNote='';
+    heartbeatFailures=commandFailures=0;
+    lastCommandPoll=lastHeartbeat=-Infinity;
     settings = next;
     if(requestedDay&&requestedDay!==eventId&&window.location){
       const url=new URL(window.location.href);
@@ -855,9 +954,17 @@ async function requestPairing() {
 }
 $('counterStationApply').addEventListener('click',()=>{if(!$('counterStationApply').disabled)void requestPairing();});
 $('syncLedger').addEventListener('click', () => schedule(0));
-window.addEventListener('online', () => {renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));scheduleControl(0); schedule(500);});
+function resumeConnection() {
+  if (document.hidden) return;
+  lastCommandPoll = lastHeartbeat = -Infinity;
+  if (retryClockAt) retryClockAt = 0;
+  scheduleControl(0);
+  schedule(500);
+}
+window.addEventListener('online', () => {renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));resumeConnection();});
+window.addEventListener('pageshow', event => { if (event.persisted) resumeConnection(); });
 window.addEventListener('focus', () => {changed(); scheduleControl(0); schedule(500);});
-document.addEventListener('visibilitychange', () => { if (!document.hidden) {lastCommandPoll=-Infinity;scheduleControl(0);} });
+document.addEventListener('visibilitychange', resumeConnection);
 setInterval(() => {if (stationState === 'pending') renderStation();},5000);
 setInterval(() => {
   checkClock(Date.now());
@@ -880,7 +987,7 @@ function attach(value) {
   schedule(500);
   scheduleControl(500);
 }
-window.counterLedger = {refreshStart,capture, subtract, preview:async(...args)=>(await remoteApi()).watchPreview(settings.eventId,...args), device:()=>device, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, enrollmentDays: async () => readStatus(async()=>(await deadline(remoteApi(),'通信機能の読み込み')).listCounterEnrollmentDays(),'開催日一覧の取得'), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode,
+window.counterLedger = {reportCameraState,refreshStart,capture, subtract, preview:async(...args)=>(await remoteApi()).watchPreview(settings.eventId,...args), device:()=>device, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, enrollmentDays: async () => readStatus(async()=>(await deadline(remoteApi(),'通信機能の読み込み')).listCounterEnrollmentDays(),'開催日一覧の取得'), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode,
     deviceCount:result.effective.filter(r=>r.device===device&&r.direction===settings.role&&!r.invalid&&r.person==="visitor"&&r.at>=(control?.opened??0)).length} : null, attach, changed:()=>{changed();if(!busy&&navigator.onLine)schedule(800)}, captureBlockReason};
 if (window.counterRecordStore) attach(window.counterRecordStore);
 fillRecord();
@@ -894,7 +1001,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v45') &&
+      ready = (await caches.keys()).includes('pcs-counter-v46') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

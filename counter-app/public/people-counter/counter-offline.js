@@ -1,9 +1,9 @@
-const version = 'pcs-counter-v45';
+const version = 'pcs-counter-v46';
 const assets = 'pcs-counter-model-assets-v1';
-const shell = ['./', 'index.html', 'style.css?v=24', 'camera.css?v=2','station-start.mjs?v=10','camera-ui.mjs?v=2','preview.mjs','app.js?v=25',
-  'ledger-ui.mjs?v=41','local-ui.mjs?v=3','station-ui.mjs?v=17',
+const shell = ['./', 'index.html', 'style.css?v=24', 'camera.css?v=2','station-start.mjs?v=11','camera-ui.mjs?v=2','preview.mjs','app.js?v=26',
+  'ledger-ui.mjs?v=42','local-ui.mjs?v=4','station-ui.mjs?v=17',
   'ledger.mjs', 'luxnora-mark.svg?v=17', 'luxnora-core.mjs?v=18', 'station-command.mjs?v=18', 'connection.mjs?v=17', 'adaptive-ui.mjs?v=17', 'adaptive-environment.mjs?v=17', 'adaptive-calibration.mjs?v=17', ...['tracker','detection','body-check','vision','records','health','torso','torso-decoder']
-    .map(name => name + (['tracker','records'].includes(name) ? '.mjs?v=19' : '.mjs?v=17'))];
+    .map(name => name + (name==='records' ? '.mjs?v=20' : name==='tracker' ? '.mjs?v=19' : '.mjs?v=17'))];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));
 });

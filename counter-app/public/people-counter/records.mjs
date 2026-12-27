@@ -117,6 +117,17 @@ export async function openRecordStore({ database=DB_NAME, indexedDB = globalThis
       store.put(state); store.delete(LEASE);
       return snapshot(rows, state);
     }),
+    // Another open tab must not take commands or report an idle camera
+    // while the measuring tab owns the lease. Only read the lease row.
+    canControlCamera: (owner, now = Date.now()) => new Promise((resolve, reject) => {
+      const tx = db.transaction('events', 'readonly');
+      const request = tx.objectStore('events').get(LEASE);
+      tx.oncomplete = () => {
+        const lease = request.result;
+        resolve(!lease || lease.owner === owner || lease.expiresAt <= now || lease.expiresAt - now > LEASE_MS * 2);
+      };
+      tx.onabort = () => reject(tx.error || new Error('カメラの使用状況を確認できません。'));
+    }),
     acquireLease: (owner, sessionId, now = Date.now()) => transact('readwrite', (rows, store) => {
       if (stateFrom(rows).activeSession !== sessionId) return false;
       const lease = rows.find(row => row.id === LEASE);

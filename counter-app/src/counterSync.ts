@@ -1,5 +1,5 @@
 import { onSnapshot, collection, deleteField, doc, documentId, getDocFromServer, getDocsFromServer, limit, orderBy,
-  query, runTransaction, serverTimestamp, startAfter, Timestamp, type QueryConstraint } from "firebase/firestore";
+  query, runTransaction, serverTimestamp, startAfter, Timestamp, type DocumentData, type QueryConstraint } from "firebase/firestore";
 
 import { ensureFirebaseAuth, getFirebaseDb, getFirebaseUid } from "./firebaseClient";
 
@@ -110,13 +110,20 @@ export async function readCounterConfig(eventId: string, mode: Mode) {
   return {opened, closed, paused, verified, version: Number.isSafeInteger(version) ? version : null} as EventConfig;
 }
 
-export async function heartbeatCounterStation(eventId: string, health: Heartbeat & {configVersion?:number|null;lux?:{fps:number|null;inferenceMs:number|null;activity:{state:string;reason:string;at:number}|null}}) {
+export async function heartbeatCounterStation(eventId: string, health: Heartbeat & {configVersion?:number|null;lux?:{fps:number|null;inferenceMs:number|null;activity:{state:string;reason:string;at:number}|null}},
+  expected?: Pick<Station,"device"|"role"|"updatedAt">) {
   const uid = await getFirebaseUid();
   const db = getFirebaseDb();
   const ref = doc(db, "events", eventId, "counterDevices", uid);
   await runTransaction(db, async tx => {
     const current = await tx.get(ref);
-    if (current.get("status") !== "approved") return;
+    if (current.get("status") !== "approved" ||
+        (expected && (current.get("device") !== expected.device || current.get("role") !== expected.role ||
+          !expected.updatedAt?.isEqual(current.get("updatedAt"))))) {
+      throw new Error("受付の割り当てが変更されました。");
+    }
+    if (Number.isSafeInteger(current.get("configVersion")) && health.configVersion != null &&
+        current.get("configVersion") > health.configVersion) throw new Error("新しい運用設定を確認してください。");
     tx.update(ref, {...health, lastSeen: serverTimestamp()});
   }, {maxAttempts: 1});
 }
@@ -185,22 +192,29 @@ export async function watchPreview(day:string, receive:(offer:{id:string;device:
 }
 
 
-export async function watchStationRelease(eventId:string,device:string,release:()=>void,changed?:(version:number)=>void,issued?:(id:string)=>void){
-  const uid=await getFirebaseUid();
-  const stopDevice=onSnapshot(doc(getFirebaseDb(),"events",eventId,"counterDevices",uid),
+export async function watchStationRelease(
+  eventId:string, device:string, release:()=>void, changed?:(version:number)=>void,
+  issued?:(id:string, data:DocumentData)=>void, failed?:()=>void,
+){
+  const uid=await getFirebaseUid(), db=getFirebaseDb();
+  // A listener error is terminal. Tell the UI to renew the subscriptions
+  // after the next verified check, retaining the working ones until then.
+  const onError=()=>failed?.();
+  const stopDevice=onSnapshot(doc(db,"events",eventId,"counterDevices",uid),
     {includeMetadataChanges:true},snap=>{
       if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
       if(snap.get("device")!==device||snap.get("status")!=="approved")release();
-    },()=>{/* Periodic verification continues on listener failure. */});
-  const stopLive=onSnapshot(doc(getFirebaseDb(),"events",eventId,"counterConfig","live"),{includeMetadataChanges:true},snap=>{
+    },onError);
+  const stopLive=onSnapshot(doc(db,"events",eventId,"counterConfig","live"),{includeMetadataChanges:true},snap=>{
     if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&Number.isSafeInteger(snap.get("version")))changed?.(snap.get("version"));
-  },()=>{/* Polling remains available. */});
-  const stopCommand=issued?onSnapshot(doc(getFirebaseDb(),"events",eventId,"counterCommands",uid),
+  },onError);
+  const stopCommand=issued?onSnapshot(doc(db,"events",eventId,"counterCommands",uid),
     {includeMetadataChanges:true},snap=>{
-      if(snap.metadata.fromCache||snap.metadata.hasPendingWrites||snap.get("state")!=="issued")return;
-      const id=snap.get("id");
-      if(typeof id==="string")issued(id);
-    },()=>{/* Regular checks still fetch commands if this listener fails. */}):undefined;
+      if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+      const data=snap.data();
+      // The transaction still checks the current ID and state before execution.
+      if(data?.state==="issued" && typeof data.id==="string")issued(data.id,data);
+    },onError):undefined;
   return ()=>{stopDevice();stopLive();stopCommand?.();};
 }
 

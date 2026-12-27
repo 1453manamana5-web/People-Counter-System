@@ -5,7 +5,7 @@ import { PROFILES, peopleFromResult } from "./detection.mjs?v=17";
 import { verifyBodies } from "./body-check.mjs?v=17";
 import { createVisionPipeline } from "./vision.mjs?v=17";
 
-import { openRecordStore, totalOf } from "./records.mjs?v=19";
+import { openRecordStore, totalOf } from "./records.mjs?v=20";
 import { CameraHealth, MAX_INFERENCE_MS, withDeadline } from "./health.mjs?v=17";
 const SESSION_KEY = "pcs-public-session-v1";
 const OPTIONS_KEY = "pcs-koken-counter-options-v1";
@@ -402,6 +402,7 @@ let paused=false;
 function pause(value){
   if(!running||trial||adaptive?.isolated()||checkRemoteCapture()||(!value&&!areaContainsLines()))return false;
   paused=value;
+  window.counterLedger?.reportCameraState?.();
   resetTracking();
   if($("pause"))$("pause").textContent=paused?"再開":"一時停止";
   status(paused?"一時停止中":"計測中");
@@ -435,6 +436,7 @@ function stopCamera() {
   clearInterval(leaseTimer); leaseTimer = null;
   health = null; inferenceStarted = null;
   const owner = activeLeaseOwner; activeLeaseOwner = null;
+  if (owner) window.counterLedger?.reportCameraState?.();
   if (owner && recordStore) leaseRelease = eventQueue.then(() => recordStore.releaseLease(owner)).catch(() => {});
   stream?.getTracks().forEach(track => track.stop());
   stream = null;
@@ -661,7 +663,7 @@ function checkRemoteCapture() {
   return true;
 }
 window.counterStationCamera = () => ({
-  previewOnly,paused,
+  previewOnly,paused,leaseOwner:activeLeaseOwner,
   camera: !previewOnly && Boolean(stream?.getTracks().some(track => track.readyState === "live")),
   ai: running && !paused && Boolean(detector),
   profile: adaptive?.isolated() ? adaptive.stationStatus?.().profile : "detail",
@@ -810,6 +812,7 @@ async function startCamera({automaticRetry = false,verifyRecovery=false} = {}) {
       luxState("verification",recoveryProbe.reason);
     }
     resetTracking(); running = true;
+    window.counterLedger?.reportCameraState?.();
     renderTrials(); lastSample = 0; lastVideoTime = -1; recentTimes = [];
     health = new CameraHealth(performance.now(), video.currentTime);
     healthTimer = setInterval(checkCameraHealth, 500);

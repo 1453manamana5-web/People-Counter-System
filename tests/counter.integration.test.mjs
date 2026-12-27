@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import ts from "typescript";
+import vm from "node:vm";
+import * as connection from "../counter-app/public/people-counter/connection.mjs";
 import {initializeTestEnvironment} from "@firebase/rules-unit-testing";
 import * as firestore from "firebase/firestore";
 import * as ledger from "../counter-app/public/people-counter/ledger.mjs";
@@ -36,6 +38,50 @@ const stationModule=(db,uid,code)=>{
 };
 const dbFor=(env,uid)=>env.authenticatedContext(uid,{firebase:{sign_in_provider:"anonymous"}}).firestore();
 const managerRequests=(db,uid)=>load("management-app/src/counterManagerRequests.ts",{"../../counter-app/src/managerFirebaseClient":adapter(db,uid)});
+
+// Run the browser's real command listener against the same isolated emulator
+// as the manager. Simulate only the DOM, camera, timers and local storage.
+async function exerciseReception(day, device, entry, manager, version) {
+ const source=readFileSync(new URL("../counter-app/public/people-counter/ledger-ui.mjs",import.meta.url),"utf8")
+   .replace(/^import .*;\n/gm,"");
+ const values=new Map([
+   ["pcs-counter-ledger-settings-v1",JSON.stringify({eventId:day,mode:"live",role:"in",opened:0,closed:null})],
+   ["pcs-counter-device-v1",JSON.stringify(device)]
+ ]);
+ const actions=[], responded=Promise.withResolvers();
+ const receive={...entry,async updateStationCommand(...args){
+   const ok=await entry.updateStationCommand(...args);
+   if(args[2]!==undefined)responded.resolve({ok,result:args[2]});
+   return ok;
+ }};
+ const element={addEventListener(){},value:""};
+ const app=vm.runInNewContext(source+`
+   ({start:async()=>{await checkStation(settings,receive);await heartbeatFlight;await stationCommandFlight;},
+     close:()=>{stopWatch();settings=null;}})
+ `,{
+   ...ledger,...commands,...connection,receive,performance,Event,URLSearchParams,
+   window:{addEventListener(){},dispatchEvent(){},counterStationAction:async action=>{actions.push(action);return "ok";}},
+   document:{hidden:false,addEventListener(){},getElementById:()=>element},navigator:{onLine:true},
+   localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)},
+   setInterval:()=>0,setTimeout:()=>0,clearTimeout(){}
+ });
+ let timer;
+ try{
+   await app.start();
+   const station=await entry.readCounterStation(day);
+   const expected={role:"in",device,mode:"live",assignment:station.updatedAt.toMillis(),version};
+   await assert.rejects(manager.issue(day,"entrance","stop",{...expected,assignment:expected.assignment-1}),/割り当て/);
+   await manager.issue(day,"entrance","diagnose",expected);
+   const reply=await Promise.race([responded.promise,new Promise((_,reject)=>{
+     timer=setTimeout(()=>reject(Error("no reception acknowledgment")),12000);
+   })]);
+   assert.deepEqual(reply,{ok:true,result:"ok"});
+   assert.deepEqual(actions,["diagnose"]);
+   const finished=await entry.readStationCommand(day);
+   assert.equal(finished.state,"finished");
+   assert.equal(await entry.updateStationCommand(day,finished.id),false);
+ }finally{clearTimeout(timer);app.close();}
+}
 
 function takeSnapshot(subscribe, matches){
  return new Promise((resolve,reject)=>{
@@ -101,7 +147,10 @@ test("real modules: event → two stations → trial → live → offline retry 
   await assert.rejects(entry.readCounterConfig(day,"live"),{code:"permission-denied"});
   await admin.data.saveCounterStation(day,"entrance",{status:"approved",role:"in"});
   await entry.heartbeatCounterStation(day,{version:"17",camera:false,ai:false,profile:"unknown",pending:0,alert:"setup",mode:"test",configVersion:0});
+  const oldAssignment=await entry.readCounterStation(day);
   await entry.changeCounterStationRole(day,"out",inDevice);
+  await assert.rejects(entry.heartbeatCounterStation(day,{version:"17",camera:false,ai:false,profile:"unknown",
+   pending:0,alert:"setup",mode:"test",configVersion:0},oldAssignment),/割り当て/);
   assert.equal((await entry.readCounterStation(day)).role,"out");
   await entry.changeCounterStationRole(day,"in",inDevice);
   assert.equal((await entry.readCounterStation(day)).role,"in");
@@ -150,6 +199,7 @@ test("real modules: event → two stations → trial → live → offline retry 
     assert.equal((await entry.readStationCommand(day)).state,"finished");
    }finally{clearTimeout(timer);stop();}
   }
+  await exerciseReception(day,inDevice,entry,remote,live.version);
   const t=live.opened;
   const incoming=[make("live","in",inDevice,t,live.version,1),make("live","in",inDevice,t,live.version,2)];
   const outgoing=[make("live","out",outDevice,t+1,live.version,1),make("live","out",outDevice,t+2,live.version,2)];

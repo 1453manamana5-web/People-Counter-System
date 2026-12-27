@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import ts from "typescript";
 import vm from "node:vm";
 import * as connection from "../counter-app/public/people-counter/connection.mjs";
 import {initializeTestEnvironment} from "@firebase/rules-unit-testing";
@@ -10,22 +9,9 @@ import * as ledger from "../counter-app/public/people-counter/ledger.mjs";
 import * as commands from "../counter-app/public/people-counter/station-command.mjs";
 import {openRecordStore} from "../counter-app/public/people-counter/records.mjs";
 import {IDBFactory} from "fake-indexeddb";
+import {load,adapter,dbFor,takeSnapshot} from "./counter-emulator.mjs";
 
-// Run the real TypeScript business modules against the local Firestore emulator.
-// Only their Firebase initialization is replaced: no production Firebase connection.
-function load(path,imports={}){
- const source=readFileSync(new URL("../"+path,import.meta.url),"utf8");
- const output=ts.transpileModule(source,{fileName:path,compilerOptions:{jsx:ts.JsxEmit.React,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
- const exports={};
- new Function("exports","require",output)(exports,key=>{
-  if(key==="firebase/firestore")return firestore;
-  if(Object.hasOwn(imports,key))return imports[key];
-  throw Error("Unexpected integration import: "+key);
- });
- return exports;
-}
 const lifecycle=load("management-app/src/counterLifecycle.ts");
-const adapter=(db,uid)=>({getFirebaseDb:()=>db,getFirebaseUid:async()=>uid,ensureFirebaseAuth:async()=>({currentUser:{uid}})});
 const managerModules=(db,uid)=>{
  const firebase=adapter(db,uid);
  return {events:load("management-app/src/counterEvents.ts",{"../../counter-app/src/managerFirebaseClient":firebase,"./counterLifecycle":lifecycle}),
@@ -36,8 +22,6 @@ const stationModule=(db,uid,code)=>{
  const sync=load("counter-app/src/counterSync.ts",imports);
  return {...load("tests/legacyEnrollmentFixture.ts",imports),...sync};
 };
-const dbFor=(env,uid)=>env.authenticatedContext(uid,{firebase:{sign_in_provider:"anonymous"}}).firestore();
-const managerRequests=(db,uid)=>load("management-app/src/counterManagerRequests.ts",{"../../counter-app/src/managerFirebaseClient":adapter(db,uid)});
 
 // Run the browser's real command listener against the same isolated emulator
 // as the manager. Simulate only the DOM, camera, timers and local storage.
@@ -83,15 +67,6 @@ async function exerciseReception(day, device, entry, manager, version) {
  }finally{clearTimeout(timer);app.close();}
 }
 
-function takeSnapshot(subscribe, matches){
- return new Promise((resolve,reject)=>{
-  let stop=()=>{};
-  const timer=setTimeout(()=>{stop();reject(Error("Timed out waiting for approval snapshot"));},15000);
-  stop=subscribe(value=>{
-   if(matches(value)){clearTimeout(timer);stop();resolve(value);}
-  },()=>{});
- });
-}
 function untilRecords(data,day,mode,count){
  return new Promise((resolve,reject)=>{
   let stop=()=>{};
@@ -260,71 +235,6 @@ test("real modules: event → two stations → trial → live → offline retry 
   await assert.rejects(admin.data.saveCounterStation(day,"exit",{status:"approved"}),/終了した開催日/);
   await assert.rejects(exit.readCounterConfig(day,"live"),{code:"permission-denied"});
  }finally{for(const store of stores)store.close();await env.cleanup();}
-});
-
-test("real modules: manager application reaches the inbox and approval grants access to the original installation", {timeout:45000}, async()=>{
- const env=await initializeTestEnvironment({projectId:"demo-people-counter",firestore:{rules:readFileSync("firestore.rules","utf8")}});
- try {
-  await env.clearFirestore();
-  await env.withSecurityRulesDisabled(async ctx=>firestore.setDoc(firestore.doc(ctx.firestore(),"counterManagers","approver"),{name:"Admin",role:"admin",enabled:true}));
-  const applicantDb=dbFor(env,"applicant"), applicant=managerRequests(applicantDb,"applicant");
-  const admin=managerRequests(dbFor(env,"approver"),"approver");
-  const watchApplicant=status=>takeSnapshot((next,unavailable)=>applicant.watchOwnManagerRequest("applicant",next,unavailable),row=>row?.status===status);
-  const inbox=()=>takeSnapshot(admin.watchPendingManagerRequests,rows=>rows.length===1);
-  const incoming=inbox();
-  await applicant.requestManagerAccess("applicant"," 受付本部iPad ");
-  const [original]=await incoming;
-  assert.equal(original.name,"受付本部iPad");
-  assert.equal((await watchApplicant("pending")).uid,"applicant");
-  await admin.decideManagerRequest(original,"rejected");
-  await watchApplicant("rejected");
-  await applicant.requestManagerAccess("applicant","本部の管理iPad");
-  const [latest]=await inbox();
-  await assert.rejects(admin.decideManagerRequest(original,"approved"),/更新されました/);
-  const approved=watchApplicant("approved");
-  await admin.decideManagerRequest(latest,"approved");
-  await approved;
-  const grant=await firestore.getDocFromServer(firestore.doc(applicantDb,"counterManagers","applicant"));
-  assert.deepEqual(grant.data(),{name:"本部の管理iPad",role:"subAdmin",enabled:true});
-  await firestore.getDocsFromServer(firestore.collection(applicantDb,"counterEvents"));
- } finally {await env.cleanup();}
-});
-
-test("two first managers race, hand over once, then the signed-out installation must reapply", {timeout:45000}, async()=>{
- const env=await initializeTestEnvironment({projectId:"demo-people-counter",firestore:{rules:readFileSync("firestore.rules","utf8")}});
- try {
-  await env.clearFirestore();
-  const ctx=uid=>{const db=dbFor(env,uid);return {uid,db,api:managerRequests(db,uid)}};
-  const devices=[ctx("device1"),ctx("device2")];
-  await env.withSecurityRulesDisabled(async admin=>firestore.setDoc(firestore.doc(admin.firestore(),"counterAdministration","initial"),{firstUid:"*"}));
-  const results=await Promise.all(devices.map(({uid,api})=>api.claimFirstManager(uid)));
-  assert.equal(results.filter(Boolean).length,1);
-  const first=devices[results.indexOf(true)], next=devices[results.indexOf(false)];
-  const managers=ctx=>firestore.getDocsFromServer(firestore.collection(ctx.db,"counterManagers"));
-  assert.equal((await managers(first)).size,1);
-  assert.equal(await next.api.claimFirstManager(next.uid),false);
-  const approve=async(admin,applicant,name)=>{
-   await applicant.api.requestManagerAccess(applicant.uid,name);
-   const [request]=await takeSnapshot(admin.api.watchPendingManagerRequests,rows=>rows.length===1);
-   await admin.api.decideManagerRequest(request,"approved");
-  };
-  await approve(first,next,"次の管理者");
-  const recipient={uid:next.uid,name:"次の管理者"};
-  await assert.rejects(first.api.transferManager(first.uid,{...recipient,name:"違う人"}),/登録が変わりました/);
-  await assert.rejects(first.api.transferManager(first.uid,{uid:first.uid,name:"管理者"}),/引き継ぎ元/);
-  await assert.rejects(first.api.transferManager("different",recipient),/引き継ぎ元/);
-  await first.api.transferManager(first.uid,recipient);
-  await assert.rejects(first.api.transferManager(first.uid,recipient),/権限が必要/);
-  await assert.rejects(managers(first),{code:"permission-denied"});
-  const list=await managers(next);
-  assert.deepEqual(list.docs.filter(d=>d.get("enabled")).map(d=>d.id),[next.uid]);
-  assert.equal(list.docs.find(d=>d.id===first.uid).get("transferredTo"),next.uid);
-  const fresh=ctx("freshSignIn");
-  assert.equal(await fresh.api.claimFirstManager(fresh.uid),false);
-  await assert.rejects(managers(fresh),{code:"permission-denied"});
-  await approve(next,fresh,"元の端末");
-  assert.equal((await firestore.getDocFromServer(firestore.doc(fresh.db,"counterManagers",fresh.uid))).get("role"),"subAdmin");
- } finally {await env.cleanup();}
 });
 
 test("event trash removes all enrollment days, blocks stale operations and restores the same event", {timeout:45000}, async()=>{

@@ -200,6 +200,28 @@ test("real modules: event → two stations → trial → live → offline retry 
    }finally{clearTimeout(timer);stop();}
   }
   await exerciseReception(day,inDevice,entry,remote,live.version);
+
+  // Race two different managers for the same reception, then race two
+  // browser contexts of the approved installation for the winning command.
+  const remoteB=load("management-app/src/CounterStationCommands.tsx",{
+   react:{},"../../counter-app/src/managerFirebaseClient":adapter(dbFor(env,"managerB"),"managerB"),
+   "../../counter-app/public/people-counter/station-command.mjs":commands
+  });
+  const requests=await Promise.allSettled([
+    remote.issue(day,"exit","pause"),remoteB.issue(day,"exit","stop")
+  ]);
+  assert.equal(requests.filter(r=>r.status==="fulfilled").length,1);
+  const issued=await exit.readStationCommand(day);
+  const winner=requests[0].status==="fulfilled";
+  assert.equal(issued.issuedBy,winner?"managerA":"managerB");
+  assert.equal(issued.action,winner?"pause":"stop");
+  assert.equal(await entry.updateStationCommand(day,issued.id),false);
+  const secondTab=stationModule(dbFor(env,"exit"),"exit","907314");
+  const claims=await Promise.allSettled([exit.updateStationCommand(day,issued.id),secondTab.updateStationCommand(day,issued.id)]);
+  assert.equal(claims.filter(r=>r.status==="fulfilled"&&r.value===true).length,1);
+  assert.equal(await exit.updateStationCommand(day,issued.id,"ok"),true);
+  assert.equal(await secondTab.updateStationCommand(day,issued.id,"failed"),false);
+  assert.equal((await exit.readStationCommand(day)).result,"ok");
   const t=live.opened;
   const incoming=[make("live","in",inDevice,t,live.version,1),make("live","in",inDevice,t,live.version,2)];
   const outgoing=[make("live","out",outDevice,t+1,live.version,1),make("live","out",outDevice,t+2,live.version,2)];

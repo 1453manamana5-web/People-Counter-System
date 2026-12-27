@@ -35,7 +35,7 @@ let lastSuccessfulPull = 0;
 let syncError = '';
 let lastClockSample = {wall: Date.now(), mono: performance.now()};
 let clockChanged = false;
-let remoteModule;
+let remoteModule, remoteLoading;
 let remoteAttempts = 0;
 let stationState = 'unchecked';
 let approvalConfirmed = false;
@@ -54,9 +54,9 @@ let lastHeartbeat = -Infinity;
 let heartbeatScope, heartbeatFlight, heartbeatQueued = false;
 let heartbeatFailures = 0, commandFailures = 0;
 let heartbeatNote = '', commandNote = '';
-let activePending = 0;
+let activePending = 0, reportedBacklog = false;
 let retainedPending = 0;
-let stationCommandFlight, pendingCommandRead, lastResult;
+let stationCommandFlight, pendingCommandRead, lastResult, lateResult;
 let lastCommandPoll = -Infinity;
 let lastCommandScope;
 const dedicatedDay = cfg => /^[a-f0-9-]{36}_[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(cfg?.eventId ?? '');
@@ -149,7 +149,16 @@ function renderStation() {
     : captureBlockReason() || (control ? '管理画面の集計期間を使用しています。' : '');
 }
 async function remoteApi() {
-  return remoteModule ??= await import('./counter-sync.js?v=25&try=' + remoteAttempts++);
+  if (remoteModule) return remoteModule;
+  // The initial status check and record sync can start in the same tick.
+  // Share one import, but allow a fresh URL if loading fails or times out.
+  if (!remoteLoading) {
+    const start=async()=>await import('./counter-sync.js?v=25&try=' + remoteAttempts++);
+    remoteLoading=deadline(start(),'通信機能の読み込み')
+      .then(api=>{remoteModule=api;return api;})
+      .finally(()=>{remoteLoading=undefined;});
+  }
+  return remoteLoading;
 }
 function storeControl(config, next) {
   if (settings !== config || (!next && (control?.paused || control?.closed != null))) return;
@@ -160,6 +169,19 @@ function storeControl(config, next) {
   window.dispatchEvent(new Event('pcs-counter-control-changed'));
   changed();
 }
+// A late receipt must never overwrite the result of a more recent action.
+function rememberResult(config, record, late=false) {
+  if (late) lateResult = record;
+  else lastResult = record;
+  try {localStorage.setItem(commandResultKey(config)+(late?':late':''),JSON.stringify(record));}
+  catch {error('遠隔操作の結果を端末に保存できませんでした。');}
+}
+function savedResult(config, id) {
+  if (lastResult?.id === id) return lastResult;
+  if (lateResult?.id === id) return lateResult;
+  const key=commandResultKey(config), saved=load(key);
+  return saved?.id === id ? saved : load(key+':late');
+}
 // A timer cannot cancel a Firestore transaction. If our claim is confirmed
 // only after timeout, report an interruption instead of acting on a late reply.
 async function claimCommand(config, remote, id) {
@@ -167,7 +189,9 @@ async function claimCommand(config, remote, id) {
   try { return await deadline(claim, '指示の受信確認'); }
   catch (e) {
     if (e?.code === 'station-timeout') void claim.then(async won => {
-      if (won) await remote.updateStationCommand(config.eventId, id, 'interrupted');
+      if (!won) return;
+      rememberResult(config, {id,device,result:'interrupted'}, true);
+      await deadline(remote.updateStationCommand(config.eventId,id,'interrupted'),'中断の報告');
     }).catch(() => {});
     throw e;
   }
@@ -175,10 +199,18 @@ async function claimCommand(config, remote, id) {
 async function readCommand(config, remote) {
   // Allow a confirmed server notification to satisfy an outstanding poll.
   const pending = {config};
-  const pushed = new Promise(resolve => {pending.resolve = resolve;});
+  const pushed = new Promise(resolve => {
+    pending.resolve = offer => { pending.offer = offer; resolve(offer); };
+  });
   pendingCommandRead = pending;
   try {
-    return await deadline(Promise.race([remote.readStationCommand(config.eventId), pushed]), '指示の確認');
+    const row=await deadline(Promise.race([remote.readStationCommand(config.eventId), pushed]), '指示の確認');
+    // The poll may have settled just before its continuation runs. Keep the
+    // notification that arrived in that gap. The claim checks its ID again.
+    return pending.offer ?? row;
+  } catch (cause) {
+    if (pending.offer) return pending.offer;
+    throw cause;
   } finally {
     if (pendingCommandRead === pending) pendingCommandRead = undefined;
   }
@@ -198,7 +230,7 @@ function pollStationCommand(config, remote, station, offered) {
   const run = async () => {
     const command = offered ?? await readCommand(config, remote);
     if (!command || !active() || document.hidden) return;
-    const saved = lastResult?.id === command.id ? lastResult : load(commandResultKey(config));
+    const saved = command.state === 'running' ? savedResult(config,command.id) : null;
     if (command.state === 'running' && saved?.id === command.id &&
         saved.device === device && Object.prototype.hasOwnProperty.call(stationResults,saved.result)) {
       await deadline(remote.updateStationCommand(config.eventId,command.id,saved.result,saved.downtimeMs));
@@ -226,9 +258,7 @@ function pollStationCommand(config, remote, station, offered) {
         downtimeMs = result?.downtimeMs;
       }
     } catch {}
-    lastResult = {id:command.id,device,result:outcome,downtimeMs};
-    try {localStorage.setItem(commandResultKey(config),JSON.stringify(lastResult));}
-    catch {error('遠隔操作の結果を端末に保存できませんでした。');}
+    rememberResult(config, {id:command.id,device,result:outcome,downtimeMs});
     if (active()) reportCameraState();
     await deadline(remote.updateStationCommand(config.eventId,command.id,outcome,downtimeMs),'指示の結果送信');
   };
@@ -336,6 +366,12 @@ function reportCameraState() {
   lastHeartbeat = -Infinity;
   if (pairingReady()) scheduleControl(500);
 }
+function reportDrainedBacklog() {
+  if (!reportedBacklog || activePending !== 0 || stationState !== 'approved') return;
+  reportedBacklog = false;
+  lastHeartbeat = -Infinity;
+  scheduleControl(500);
+}
 function heartbeat(config, remote, station) {
   const scope = JSON.stringify([config.eventId, config.mode, control?.version, station.role, station.updatedAt?.toMillis?.()]);
   const now = performance.now();
@@ -368,6 +404,10 @@ function heartbeat(config, remote, station) {
     };
     // Keep reporting separate from counting and record uploads.
     await deadline(remote.heartbeatCounterStation(config.eventId,metrics,station),'端末状態の送信');
+    if (settings === config && config.mode === metrics.mode) {
+      reportedBacklog = metrics.pending > 0;
+      reportDrainedBacklog();
+    }
   };
   heartbeatFlight = send().then(() => {
     if (settings !== config) return;
@@ -479,8 +519,8 @@ function checkStation(config, remote) {
     approvalConfirmed=true;
     if(!dayEnded)watchRelease(config,remote,station);else stopWatch();
     if(!dayEnded)try {localStorage.setItem(approvalKey(config),JSON.stringify({device,role:assignedRole}));} catch {}
-    connection=observeConnection(connection,{success:true,roundTrip:performance.now()-started});
-    controlUnavailable=false;
+    controlUnavailable=navigator.onLine===false;
+    if(!controlUnavailable)connection=observeConnection(connection,{success:true,roundTrip:performance.now()-started});
     storeControl(config,nextControl);
     checkOpening();
     renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));
@@ -537,6 +577,7 @@ function renderState() {
       ' · 通信 ' + connection.label + ' · 同期 ' + network + ' · 未同期 ' + pending + '件'
     : '運用設定を保存すると通過ごとの記録を始めます。';
   if (syncError) $('ledgerState').textContent += ' · ' + syncError;
+  if (pending>activePending) $('ledgerState').textContent += ' · 別の開催日・運用区分に未同期 '+(pending-activePending)+'件';
   if (retainedPending) $('ledgerState').textContent += ' · 同期できない旧端末記録 ' + retainedPending +
     '件。CSVで確認し、人数カウント管理画面で必要な修正を行ってください。';
   $('adaptiveSync').textContent = syncError ? network + ' · 未同期 ' + pending + '件' : '';
@@ -598,6 +639,7 @@ async function refresh() {
   if (config !== settings||requestedMode!==config.mode) return;
   pending = rows.filter(r => !r.synced).length;
   activePending = rows.filter(r => !r.synced && r.eventId === config.eventId && r.mode === config.mode).length;
+  reportDrainedBacklog();
   retainedPending = rows.filter(r => !r.synced && r.eventId === config.eventId && r.mode === config.mode &&
     (!(automaticPassage(r)||correction(r)) || (assignedRole && r.station !== assignedRole))).length;
   const windowSettings = control ? {...config,...control} : config;
@@ -707,7 +749,7 @@ async function sync() {
       if (!current()) throw new Error('運用状態が変わったため送信を保留しました。');
       return deadline(remote.pushOperations(...args));
     };
-    let scopeError;
+    let activeError;
     for (const [scope,[eventId,mode]] of scopes) {
       try {
         if (!current()) break;
@@ -719,12 +761,16 @@ async function sync() {
         }
         if (!current()) break;
         const allowed = snapshot.filter(row => automaticPassage(row) && row.station === role);
-        await uploadPending(store, allowed, eventId, mode, send);
-        // Legacy rules may not allow corrections yet. A rejection must not block camera uploads or pulls.
-        for(const kind of ['passage','revision']){
-          const changes=snapshot.filter(row=>correction(row)&&row.kind===kind&&row.station===role);
-          try{await uploadPending(store,changes,eventId,mode,send);}
-          catch(e){scopeError=e;}
+        // A failed write must not stop the other station's counts coming in.
+        // Keep dependent corrections queued until their original passages are uploaded.
+        try {
+          await uploadPending(store, allowed, eventId, mode, send);
+          for(const kind of ['passage','revision']){
+            const changes=snapshot.filter(row=>correction(row)&&row.kind===kind&&row.station===role);
+            await uploadPending(store,changes,eventId,mode,send);
+          }
+        } catch(e) {
+          if (scope === activeScope) activeError=e;
         }
         if (!current()) break;
         if (scope !== activeScope) continue;
@@ -735,10 +781,15 @@ async function sync() {
           activeCursor = page.cursor;
           if (page.rows.length < 200) break;
         } while (current());
-      } catch (e) { scopeError = e; }
+      } catch (e) {
+        // Older queues are retained locally and shown separately. They must
+        // not turn a successful sync of the current event into a failure.
+        if (scope === activeScope) activeError=e;
+      }
     }
     if (!current()) return false;
-    if (scopeError) throw scopeError;
+    if (navigator.onLine === false) throw new Error('通信が切れました。');
+    if (activeError) throw activeError;
     network = 'オンライン';
     syncError = '';
     lastSuccessfulPull = stationTime();
@@ -866,6 +917,7 @@ $('ledgerSetup').addEventListener('submit', async event => {
     const dayChanged = !settings || settings.eventId !== next.eventId;
     const scopeChanged = dayChanged || settings.mode !== next.mode;
     stopWatch();
+    reportedBacklog=false;
     heartbeatNote=commandNote='';
     heartbeatFailures=commandFailures=0;
     lastCommandPoll=lastHeartbeat=-Infinity;
@@ -992,6 +1044,14 @@ function resumeConnection() {
   scheduleControl(0);
   schedule(500);
 }
+window.addEventListener('offline', () => {
+  connection=observeConnection(connection,{success:false,offline:true});
+  controlUnavailable=true;
+  network='オフライン';
+  syncError='通信が戻るまで記録を端末内に保存します。';
+  renderStation();
+  renderState();
+});
 window.addEventListener('online', () => {renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));resumeConnection();});
 window.addEventListener('pageshow', event => { if (event.persisted) resumeConnection(); });
 window.addEventListener('focus', () => {changed(); scheduleControl(0); schedule(500);});

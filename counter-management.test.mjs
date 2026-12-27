@@ -10,7 +10,7 @@ import {analyze,csv,estimateClock,uploadPending} from "./counter-app/public/peop
 
 const source = readFileSync(new URL("./counter-app/public/people-counter/ledger-ui.mjs",import.meta.url),"utf8")
   .replace(/^import .*;\n/gm,"")
-  .replace(/await import\('\.\/counter-sync\.js\?v=\d+&try=' \+ remoteAttempts\+\+\)/,"fakeServer");
+  .replace(/await import\('\.\/counter-sync\.js\?v=\d+&try=' \+ remoteAttempts\+\+\)/,"await (fakeServer.loadModule?.() ?? fakeServer)");
 
 function station(initial = {}) {
   const settings = {eventId:"81111111-1111-4111-8111-111111111119_2026-11-24",mode:"live",role:"in",opened:0,closed:null,verified:false};
@@ -19,7 +19,7 @@ function station(initial = {}) {
     "pcs-counter-device-v1":JSON.stringify("12345678-1234-1234-1234-123456789abc"),
     ...initial,
   }));
-  const nodes = new Map(), notices = [], timers = new Set();
+  const nodes = new Map(), notices = [], timers = new Set(), listeners = {};
   let info = {status:"approved",role:"in",device:JSON.parse(values.get("pcs-counter-device-v1"))};
   let config = {opened:0,closed:null,paused:false,verified:false,version:1};
   const heartbeats = [], executions = [];
@@ -44,15 +44,16 @@ function station(initial = {}) {
     async heartbeatCounterStation(_eventId,health) {heartbeats.push(health);},
   };
   const context = vm.createContext({analyze,csv,estimateClock,uploadPending,initialConnection,observeConnection,sameStationScope,stationResults,performance,console,Event,
-    URLSearchParams,Option:class{},fakeServer,document:{createElement:()=>({}),getElementById:element,hidden:false,addEventListener(){}},navigator:{onLine:initial.offline!==true},
+    URLSearchParams,Option:class{},fakeServer,document:{createElement:()=>({}),getElementById:element,hidden:false,addEventListener(name,fn){listeners[name]=fn;}},navigator:{onLine:initial.offline!==true},
     setTimeout(fn,ms) {const id={fn,ms};timers.add(id);return id;},clearTimeout:id=>timers.delete(id),
-    setInterval:()=>0,window:{location:{search:initial.search||""},addEventListener(){},dispatchEvent(e){notices.push(e.type);},counterStationAction:async action=>{executions.push(action);return "ok";}},
+    setInterval:()=>0,window:{location:{search:initial.search||""},addEventListener(name,fn){listeners[name]=fn;},dispatchEvent(e){notices.push(e.type);},counterStationAction:async action=>{executions.push(action);return "ok";}},
     localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)},
   });
-  vm.runInContext(source+"\nglobalThis.doSync=sync;globalThis.setStore=value=>{store=value;};globalThis.measure=()=>refreshClock(settings,fakeServer);globalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
+  vm.runInContext(source+"\nglobalThis.remoteApi=remoteApi;globalThis.doSync=sync;globalThis.setStore=value=>{store=value;};globalThis.measure=()=>refreshClock(settings,fakeServer);globalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
   return {
     get gate() {return context.window.counterLedger.captureBlockReason();},get paired(){return context.window.counterLedger.paired();},
-    sync:context.doSync,setStore:context.setStore,document:context.document,window:context.window,measure:context.measure,capture:context.window.counterLedger.capture,refreshStart:context.window.counterLedger.refreshStart,fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
+    emit(name){listeners[name]?.();},navigator:context.navigator,
+    api:context.remoteApi,sync:context.doSync,setStore:context.setStore,document:context.document,window:context.window,measure:context.measure,capture:context.window.counterLedger.capture,refreshStart:context.window.counterLedger.refreshStart,fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
     command(value) {remoteCommand=value;}, disconnectAck(value) {abortAcknowledgment=value;},
     station(next) {info = {...info,...next};},
     control(next) {config={...config,...next};},
@@ -501,4 +502,179 @@ test("current counts sync before the backlog, and a late trial response cannot c
   assert.match(app.element("ledgerState").textContent,/本番.*同期未確認/);
   assert.equal(await app.sync(),true);
   assert.deepEqual(order,["test","live","previous"]);
+});
+
+test("an arriving push beats an older empty poll even when both resolve together",async()=>{
+  const {app,watches:[watch]}=await remoteStation();
+  const started=Promise.withResolvers(),past=Promise.withResolvers();
+  app.fakeServer.readStationCommand=()=>{started.resolve();return past.promise;};
+  const checking=app.commandCheck();
+  await started.promise;
+  const cmd=testCommand("at-boundary");
+  app.command(cmd);
+  past.resolve(null);
+  await watch.notify(cmd.id,{...cmd});
+  await checking;
+  assert.equal(cmd.state,"finished");
+  assert.deepEqual(app.executions,["pause"]);
+});
+test("a late claim with a lost interruption reply is recovered without executing the action",async()=>{
+  const {app,watches:[watch]}=await remoteStation();
+  const cmd=testCommand("offline-after-claim");
+  app.command(cmd);
+  const claim=Promise.withResolvers(),attempted=Promise.withResolvers();
+  const update=app.fakeServer.updateStationCommand;
+  let lost=true;
+  app.fakeServer.updateStationCommand=async(...args)=>{
+    if(args[2]===undefined)await claim.promise;
+    if(args[2]==="interrupted"&&lost){lost=false;attempted.resolve();throw Error("offline");}
+    return update(...args);
+  };
+  const response=watch.notify(cmd.id,{...cmd});
+  [...app.timers].find(t=>t.ms===15000).fn();
+  await response;
+  claim.resolve();
+  await attempted.promise;
+  await app.commandCheck();
+  assert.equal(cmd.state,"finished");
+  assert.equal(cmd.result,"interrupted");
+  assert.deepEqual(app.executions,[]);
+});
+function passageFor(app){
+  return {...app.capture(Date.now(),"auto"),id:"ledger:local",kind:"passage",synced:false};
+}
+test("a failed upload keeps the local passage pending but still pulls the other station's counts",async()=>{
+  const app=station();
+  const local=passageFor(app),other={...local,id:"ledger:remote",station:"out",direction:"out",device:"outside"};
+  const rows=[local];
+  app.setStore({ledger:async()=>rows,mergeLedger:async page=>{for(const row of page){
+    const old=rows.find(r=>r.id===row.id);if(old)old.synced=true;else rows.push({...row,synced:true});
+  }}});
+  let fail=true;
+  app.fakeServer.serverClock=async()=>Date.now();
+  app.fakeServer.pushOperations=async()=>{if(fail)throw Error("upload failed");};
+  app.fakeServer.pullOperations=async()=>({rows:[other]});
+  assert.equal(await app.sync(),false);
+  assert.equal(local.synced,false);
+  assert.equal(rows.length,2);
+  assert.match(app.element("ledgerState").textContent,/未同期 1件/);
+  fail=false;
+  assert.equal(await app.sync(),true);
+  assert.equal(local.synced,true);
+  assert.equal(rows.length,2);
+});
+test("a queue from an inaccessible past event cannot mark the current day's successful transfer as failed",async()=>{
+  const app=station();
+  const old={...passageFor(app),eventId:"previous"};
+  app.setStore({ledger:async()=>[old],mergeLedger:async()=>{}});
+  const read=app.fakeServer.readCounterStation;
+  app.fakeServer.readCounterStation=async day=>{if(day==="previous")throw Error("previous unavailable");return read();};
+  app.fakeServer.serverClock=async()=>Date.now();
+  app.fakeServer.pullOperations=async()=>({rows:[]});
+  assert.equal(await app.sync(),true);
+  assert.equal(old.synced,false);
+  assert.match(app.element("ledgerState").textContent,/別の開催日|別の運用/);
+  assert.match(app.element("ledgerState").textContent,/未同期 1件/);
+});
+
+test("disconnect immediately invalidates online status, including delayed responses, without stopping approved offline counting",async()=>{
+  const app=station(), read=Promise.withResolvers(),reached=Promise.withResolvers();
+  app.setStore({ledger:async()=>[],mergeLedger:async()=>{}});
+  app.fakeServer.serverClock=async()=>Date.now();
+  app.fakeServer.pullOperations=async()=>({rows:[]});
+  await app.sync();
+  assert.match(app.element("ledgerState").textContent,/同期 オンライン/);
+  app.fakeServer.pullOperations=async()=>{reached.resolve();return read.promise;};
+  const pending=app.sync();
+  await reached.promise;
+  app.navigator.onLine=false;app.emit("offline");
+  assert.match(app.element("ledgerState").textContent,/通信 オフライン/);
+  read.resolve({rows:[]});
+  assert.equal(await pending,false);
+  assert.match(app.element("ledgerState").textContent,/同期 オフライン/);
+  assert.equal(app.gate,"");
+  app.navigator.onLine=true;app.emit("online");
+  assert.ok([...app.timers].some(t=>t.ms===0));
+  assert.equal(await app.sync(),true);
+  assert.match(app.element("ledgerState").textContent,/同期 オンライン/);
+});
+test("returning to the foreground retrieves a command ignored while hidden exactly once",async()=>{
+  const {app,watches:[watch]}=await remoteStation();
+  const cmd=testCommand("background");
+  app.command(cmd);
+  app.document.hidden=true;
+  await watch.notify(cmd.id,{...cmd});
+  assert.equal(cmd.state,"issued");
+  app.document.hidden=false;
+  app.emit("visibilitychange");
+  await [...app.timers].find(t=>t.ms===0).fn();
+  await app.commandCheck();
+  assert.equal(cmd.state,"finished");
+  assert.deepEqual(app.executions,["pause"]);
+});
+test("a manager release during a pending command claim stops execution and clears offline approval",async()=>{
+  const {app,watches:[watch]}=await remoteStation();
+  const cmd=testCommand("revoked");
+  const delayed=Promise.withResolvers(),started=Promise.withResolvers();
+  app.command(cmd);
+  const update=app.fakeServer.updateStationCommand;
+  app.fakeServer.updateStationCommand=async(...args)=>{
+    if(args[2]===undefined){started.resolve();await delayed.promise;}
+    return update(...args);
+  };
+  const receiving=watch.notify(cmd.id,{...cmd});
+  await started.promise;
+  watch.release();
+  delayed.resolve();
+  await receiving;
+  assert.equal(app.paired,false);
+  assert.deepEqual(app.executions,[]);
+  assert.equal(station({...Object.fromEntries(app.values),offline:true}).paired,false);
+});
+test("a failure on result delivery is retried after reloading without repeating the operation",async()=>{
+  const {app,watches:[watch]}=await remoteStation();
+  const cmd=testCommand("saved");
+  app.command(cmd);
+  app.disconnectAck(true);
+  await watch.notify(cmd.id,{...cmd});
+  assert.deepEqual(app.executions,["pause"]);
+  assert.equal(cmd.state,"running");
+  const fresh=station(Object.fromEntries(app.values));
+  fresh.station({updatedAt:15});
+  fresh.command(cmd);
+  await fresh.commandCheck();
+  assert.equal(cmd.state,"finished");
+  assert.equal(cmd.result,"ok");
+  assert.deepEqual(fresh.executions,[]);
+});
+
+test("after a backlog is delivered the manager receives a zero-pending heartbeat promptly",async()=>{
+  const app=station(),row=passageFor(app);
+  app.setStore({ledger:async()=>[row],mergeLedger:async page=>{if(page.length)row.synced=true;}});
+  app.fakeServer.serverClock=async()=>Date.now();
+  app.fakeServer.pushOperations=async()=>{throw Error("dropped");};
+  app.fakeServer.pullOperations=async()=>({rows:[]});
+  await app.sync();
+  app.window.counterLedger.reportCameraState();
+  await app.commandCheck();
+  assert.equal(app.heartbeats.at(-1).pending,1);
+  app.fakeServer.pushOperations=async()=>{};
+  assert.equal(await app.sync(),true);
+  await app.check();
+  assert.equal(app.heartbeats.at(-1).pending,0);
+});
+
+test("parallel startup loads the communication module once and a timed out import cannot replace a retry",async()=>{
+  const app=station(),slow=Promise.withResolvers();
+  let attempts=0;
+  app.fakeServer.loadModule=()=>++attempts===1?slow.promise:Promise.resolve(app.fakeServer);
+  const both=Promise.allSettled([app.api(),app.api()]);
+  assert.equal(attempts,1);
+  [...app.timers].find(t=>t.ms===15000).fn();
+  assert.deepEqual((await both).map(item=>item.status),["rejected","rejected"]);
+  assert.equal(await app.api(),app.fakeServer);
+  slow.resolve({obsolete:true});
+  await slow.promise;
+  assert.equal(await app.api(),app.fakeServer);
+  assert.equal(attempts,2);
 });

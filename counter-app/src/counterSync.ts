@@ -194,7 +194,7 @@ export async function watchPreview(day:string, receive:(offer:{id:string;device:
 
 export async function watchStationRelease(
   eventId:string, device:string, release:()=>void, changed?:(version:number)=>void,
-  issued?:(id:string, data:DocumentData)=>void, failed?:()=>void,
+  issued?:(id:string, data:DocumentData)=>void, failed?:()=>void, assigned?:(at:Timestamp)=>void,
 ){
   const uid=await getFirebaseUid(), db=getFirebaseDb();
   // A listener error is terminal. Tell the UI to renew the subscriptions
@@ -203,7 +203,9 @@ export async function watchStationRelease(
   const stopDevice=onSnapshot(doc(db,"events",eventId,"counterDevices",uid),
     {includeMetadataChanges:true},snap=>{
       if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
-      if(snap.get("device")!==device||snap.get("status")!=="approved")release();
+      if(snap.get("device")!==device||snap.get("status")!=="approved"){release();return;}
+      const updatedAt=snap.get("updatedAt");
+      if(updatedAt instanceof Timestamp)assigned?.(updatedAt);
     },onError);
   const stopLive=onSnapshot(doc(db,"events",eventId,"counterConfig","live"),{includeMetadataChanges:true},snap=>{
     if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&Number.isSafeInteger(snap.get("version")))changed?.(snap.get("version"));

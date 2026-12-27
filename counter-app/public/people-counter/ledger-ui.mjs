@@ -205,6 +205,8 @@ function pollStationCommand(config, remote, station, offered) {
       return;
     }
     if (command.state !== 'issued' || !matches(command)) return;
+    // Use two server timestamps so a device clock error cannot reject a fresh command.
+    if (station.lastSeen?.toMillis?.() - command.issuedAt?.toMillis?.() >= 120000) return;
     if (store?.canControlCamera && !await deadline(store.canControlCamera(window.counterStationCamera?.().leaseOwner))) return;
     if (!active() || document.hidden || !matches(command) || !await claimCommand(config,remote,command.id)) return;
     let outcome = 'failed', downtimeMs;
@@ -261,6 +263,14 @@ function watchRelease(config,remote,station){
   if (!remote.watchStationRelease) return;
   const watch={config,station};
   releaseWatch=watch;
+  const refreshIf = needsRefresh => {
+    const refresh = () => {
+      if (watch===releaseWatch && settings===config && needsRefresh()) {
+        void checkStation(config,remote).catch(()=>{});
+      }
+    };
+    if(controlFlight)void controlFlight.promise.then(refresh,refresh);else refresh();
+  };
   void remote.watchStationRelease(config.eventId,device,()=>{
     if(settings!==config||watch!==releaseWatch)return;
     stopWatch();
@@ -275,9 +285,7 @@ function watchRelease(config,remote,station){
     window.dispatchEvent(new Event('pcs-counter-control-changed'));
     scheduleControl(0);
   },version=>{
-    if(watch!==releaseWatch||settings!==config||version<=control?.version)return;
-    const refresh=()=>{if(settings===config&&watch===releaseWatch&&!(version<=control?.version))void checkStation(config,remote).catch(()=>{});};
-    if(controlFlight)void controlFlight.promise.then(refresh,refresh);else refresh();
+    refreshIf(()=>!(version<=control?.version));
   },async (id,data)=>{
     if(watch!==releaseWatch || settings!==config || watch.receiving===id || !pairingReady() || document.hidden)return;
     const offer=data?.id===id && data.state==='issued' ? data : undefined;
@@ -298,6 +306,10 @@ function watchRelease(config,remote,station){
     }
   },()=>{
     if(watch===releaseWatch)watch.broken=true;
+  },updatedAt=>{
+    // Ignore our own heartbeats. Recheck as soon as the manager changes the assignment.
+    const changed=()=>updatedAt.toMillis()>(watch.station.updatedAt?.toMillis?.()??0);
+    if(changed())refreshIf(changed);
   }).then(stop=>{
     if(watch===releaseWatch&&settings===config)watch.stop=stop;
     else stop();
@@ -337,7 +349,7 @@ function heartbeat(config, remote, station) {
       lastHeartbeat = -Infinity;
       return;
     }
-    if (settings !== config || !pairingReady() || document.hidden) {
+    if (settings !== config || stationState !== 'approved' || (!dayEnded && !pairingReady()) || document.hidden) {
       lastHeartbeat = -Infinity;
       return;
     }
@@ -362,7 +374,7 @@ function heartbeat(config, remote, station) {
     heartbeatFailures = 0;
     if (heartbeatNote) {heartbeatNote = '';renderStation();}
   }, () => {
-    if (settings !== config || !pairingReady()) return;
+    if (settings !== config || stationState !== 'approved') return;
     lastHeartbeat = -Infinity;
     heartbeatNote = '管理画面へ端末状態を再送します。';
     renderStation();
@@ -473,7 +485,8 @@ function checkStation(config, remote) {
     checkOpening();
     renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));
     if (settings === config && !dayEnded) pollStationCommand(config,remote,station);
-    if (settings === config && !dayEnded) heartbeat(config,remote,station);
+    // Finished days still need a final status for record recovery until verification.
+    if (settings === config) heartbeat(config,remote,station);
     return settings === config;
   })();
   void promise.catch(()=>{
@@ -667,6 +680,9 @@ async function refreshClock(config,remote) {
 async function sync() {
   if (busy || !store || !settings || !device) return;
   const config = settings;
+  let scopeMode,scopeRole;
+  const current = () => settings === config && stationState === 'approved' &&
+      config.mode === scopeMode && assignedRole === scopeRole;
   busy = true;
   network = '同期中';
   renderState();
@@ -679,29 +695,38 @@ async function sync() {
       retry = 15000;
       return;
     }
+    scopeMode = config.mode;
+    scopeRole = assignedRole;
     void refreshClock(config,remote);
     const snapshot = await store.ledger();
-    const scopes = new Map(snapshot.filter(row => !row.synced).map(row => [JSON.stringify([row.eventId,row.mode]), [row.eventId,row.mode]]));
-    const activeScope = JSON.stringify([config.eventId,config.mode]);
-    scopes.set(activeScope, [config.eventId,config.mode]);
+    // Prioritize the current day. Never attribute a delayed trial response to live records.
+    const activeScope = JSON.stringify([config.eventId,scopeMode]);
+    const scopes = new Map([[activeScope,[config.eventId,scopeMode]]]);
+    for (const row of snapshot) if (!row.synced) scopes.set(JSON.stringify([row.eventId,row.mode]),[row.eventId,row.mode]);
+    const send = (...args) => {
+      if (!current()) throw new Error('運用状態が変わったため送信を保留しました。');
+      return deadline(remote.pushOperations(...args));
+    };
     let scopeError;
     for (const [scope,[eventId,mode]] of scopes) {
       try {
-        if (settings !== config) break;
-        let role = assignedRole;
+        if (!current()) break;
+        let role = scopeRole;
         if (eventId !== config.eventId) {
           const other = await deadline(remote.readCounterStation(eventId));
           if (other?.status !== 'approved' || other.device !== device) continue;
           role = other.role;
         }
+        if (!current()) break;
         const allowed = snapshot.filter(row => automaticPassage(row) && row.station === role);
-        await uploadPending(store, allowed, eventId, mode, (...args) => deadline(remote.pushOperations(...args)));
+        await uploadPending(store, allowed, eventId, mode, send);
         // Legacy rules may not allow corrections yet. A rejection must not block camera uploads or pulls.
         for(const kind of ['passage','revision']){
           const changes=snapshot.filter(row=>correction(row)&&row.kind===kind&&row.station===role);
-          try{await uploadPending(store,changes,eventId,mode,(...args)=>deadline(remote.pushOperations(...args)));}
+          try{await uploadPending(store,changes,eventId,mode,send);}
           catch(e){scopeError=e;}
         }
+        if (!current()) break;
         if (scope !== activeScope) continue;
         if (loadedScope !== scope) {activeCursor = undefined; loadedScope = scope;}
         do {
@@ -709,13 +734,14 @@ async function sync() {
           await store.mergeLedger(page.rows);
           activeCursor = page.cursor;
           if (page.rows.length < 200) break;
-        } while (settings === config);
+        } while (current());
       } catch (e) { scopeError = e; }
     }
+    if (!current()) return false;
     if (scopeError) throw scopeError;
     network = 'オンライン';
     syncError = '';
-    if (settings === config) lastSuccessfulPull = Date.now() + (clock?.offset ?? 0);
+    lastSuccessfulPull = stationTime();
     retry = 5000;
   } catch (e) {
     if (settings===config && !String(e?.code ?? '').includes('permission-denied')) {
@@ -725,11 +751,16 @@ async function sync() {
     syncError = '端末内の記録を保持して再試行します。 ' + e.message;
     retry = Math.min(retry * 2, 120000);
   } finally {
+    if (settings !== config || (scopeMode && !current())) {
+      network = '同期未確認';
+      syncError = '';
+      schedule(0);
+    }
     busy = false;
     try {await refresh();} catch (e) {error(e.message);}
     schedule(network === 'オンライン' ? (activePending > retainedPending ? 3000 : 30000) : retry);
   }
-  return network === 'オンライン' && settings === config;
+  return network === 'オンライン' && current();
 }
 
 function fillRecord(row) {

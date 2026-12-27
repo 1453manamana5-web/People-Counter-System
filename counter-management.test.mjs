@@ -44,15 +44,15 @@ function station(initial = {}) {
     async heartbeatCounterStation(_eventId,health) {heartbeats.push(health);},
   };
   const context = vm.createContext({analyze,csv,estimateClock,uploadPending,initialConnection,observeConnection,sameStationScope,stationResults,performance,console,Event,
-    URLSearchParams,fakeServer,document:{getElementById:element,hidden:false,addEventListener(){}},navigator:{onLine:initial.offline!==true},
+    URLSearchParams,Option:class{},fakeServer,document:{createElement:()=>({}),getElementById:element,hidden:false,addEventListener(){}},navigator:{onLine:initial.offline!==true},
     setTimeout(fn,ms) {const id={fn,ms};timers.add(id);return id;},clearTimeout:id=>timers.delete(id),
     setInterval:()=>0,window:{location:{search:initial.search||""},addEventListener(){},dispatchEvent(e){notices.push(e.type);},counterStationAction:async action=>{executions.push(action);return "ok";}},
     localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)},
   });
-  vm.runInContext(source+"\nglobalThis.setStore=value=>{store=value;};globalThis.measure=()=>refreshClock(settings,fakeServer);globalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
+  vm.runInContext(source+"\nglobalThis.doSync=sync;globalThis.setStore=value=>{store=value;};globalThis.measure=()=>refreshClock(settings,fakeServer);globalThis.check=()=>checkStation(settings,fakeServer);\nglobalThis.commandCheck=async()=>{lastCommandPoll=-Infinity;await checkStation(settings,fakeServer);await stationCommandFlight?.catch(()=>{});};",context);
   return {
     get gate() {return context.window.counterLedger.captureBlockReason();},get paired(){return context.window.counterLedger.paired();},
-    setStore:context.setStore,document:context.document,window:context.window,measure:context.measure,capture:context.window.counterLedger.capture,refreshStart:context.window.counterLedger.refreshStart,fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
+    sync:context.doSync,setStore:context.setStore,document:context.document,window:context.window,measure:context.measure,capture:context.window.counterLedger.capture,refreshStart:context.window.counterLedger.refreshStart,fakeServer,timers,check:context.check, commandCheck:context.commandCheck, element, values, heartbeats, notices, executions,
     command(value) {remoteCommand=value;}, disconnectAck(value) {abortAcknowledgment=value;},
     station(next) {info = {...info,...next};},
     control(next) {config={...config,...next};},
@@ -314,8 +314,8 @@ const testCommand=(id="action")=>({
 async function remoteStation(){
   const app=station(), watches=[];
   app.station({updatedAt:15});
-  app.fakeServer.watchStationRelease=async(_event,_device,release,changed,notify,fail)=>{
-    const watch={release,changed,notify,fail,stopped:false};
+  app.fakeServer.watchStationRelease=async(_event,_device,release,changed,notify,fail,assigned)=>{
+    const watch={release,changed,notify,fail,assigned,stopped:false};
     watches.push(watch);
     return ()=>{watch.stopped=true;};
   };
@@ -437,4 +437,68 @@ test("the camera lease gates remote control only while still live",async()=>{
     await owner.releaseLease("active");
     assert.equal(await other.canControlCamera(null,1002),true);
   }finally{owner.close();other.close();}
+});
+
+test("manager reassignment refreshes immediately and an old notification cannot take a new command",async()=>{
+  const {app,watches:[watch]}=await remoteStation();
+  const updatedAt={toMillis:()=>20};
+  app.station({updatedAt,role:"out"});
+  watch.assigned(updatedAt);
+  await app.check();
+  assert.match(app.gate,/通過方向/);
+  const old=testCommand();
+  app.command(old);
+  await watch.notify(old.id,old);
+  assert.deepEqual(app.executions,[]);
+  assert.equal(old.state,"issued");
+  assert.equal(app.heartbeats.length,2);
+});
+test("an expired command is ignored using authenticated server times",async()=>{
+  const app=station();
+  app.station({updatedAt:15,lastSeen:{toMillis:()=>130000}});
+  app.command({...testCommand(),issuedAt:{toMillis:()=>10000}});
+  let writes=0;
+  app.fakeServer.updateStationCommand=async()=>{writes++;return false;};
+  await app.commandCheck();
+  assert.equal(writes,0);
+});
+test("finished days can still report the final state while disallowing new commands",async()=>{
+  const app=station();
+  await app.commandCheck();
+  app.control({version:2,closed:Date.now(),paused:true});
+  await app.commandCheck();
+  assert.equal(app.paired,false);
+  assert.equal(app.heartbeats.at(-1).configVersion,2);
+  assert.equal(app.heartbeats.at(-1).alert,"paused");
+  app.station({status:"revoked"});
+  await app.check();
+  assert.equal(app.heartbeats.length,2);
+});
+test("current counts sync before the backlog, and a late trial response cannot confirm live data",async()=>{
+  const app=station(), order=[];
+  const reached=Promise.withResolvers(),page=Promise.withResolvers();
+  let trial=true;
+  const read=app.fakeServer.readCounterStation;
+  app.fakeServer.readCounterStation=async id=>{
+    if(id==="previous"){order.push("previous");return null;}
+    return read();
+  };
+  app.fakeServer.readCounterConfig=async(_id,mode)=>({version:trial?1:2,closed:null,verified:false,
+    opened:mode==="test"?100:trial?null:200,paused:(mode==="test")!==trial});
+  app.fakeServer.serverClock=async()=>Date.now();
+  app.fakeServer.pullOperations=async(_id,mode)=>{
+    order.push(mode);
+    if(mode==="test"){reached.resolve();return page.promise;}
+    return {rows:[]};
+  };
+  app.setStore({ledger:async()=>[{eventId:"previous",mode:"live",synced:false}],mergeLedger:async()=>{}});
+  const old=app.sync();
+  await reached.promise;
+  trial=false;
+  await app.check();
+  page.resolve({rows:[]});
+  assert.equal(await old,false);
+  assert.match(app.element("ledgerState").textContent,/本番.*同期未確認/);
+  assert.equal(await app.sync(),true);
+  assert.deepEqual(order,["test","live","previous"]);
 });

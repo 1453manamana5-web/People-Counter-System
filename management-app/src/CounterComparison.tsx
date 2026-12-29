@@ -210,7 +210,7 @@ function ComparisonPlot({groups}:{groups:DisplayRow[]}){
       }
     }
     const points=[...sums].sort(([a],[b])=>a-b).map(([at,v])=>({at,occupancy:Math.round(v.sum/v.n*10)/10}));
-    if(points.length)lines.push({name:group.title,points,color:["#075af7","#098078","#7757b2"][i],dashed:group.key==="mean"});
+    if(points.length)lines.push({name:group.title,points,color:group.key==="mean"?"#753bb7":["#0756d9","#ba4b07"][i],dashed:group.key==="mean"});
   }
   if(!lines.length)return null;
   return <><Trend title="同じ時刻の滞在人数" lines={lines} from={Math.min(...lines.map(l=>l.points[0].at))} to={Math.max(...lines.map(l=>l.points.at(-1)!.at))}/>

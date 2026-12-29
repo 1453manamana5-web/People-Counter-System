@@ -175,15 +175,32 @@ export async function editCounterSchedule(series:CounterSeries, day:Day, fields:
 
 /** First retire the days atomically. The archived parent is the retry record
  * until all children (including nested command history) have been removed. */
-export async function purgeCounterEvent(event:ArchivedSeries){
-  const db=getFirebaseDb(),uid=await getFirebaseUid();
+export async function purgeCounterEvent(event:ArchivedSeries,progress:(message:string)=>void=()=>{}){
+  let stopped=false;
+  function check(){
+    if(stopped)throw Error("削除を中断しました。");
+  }
+  async function step<T>(request:Promise<T>):Promise<T>{
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    try{
+      const result=await Promise.race([request,new Promise<never>((_,reject)=>{
+        timer=setTimeout(()=>reject(Error("20秒間サーバーの応答がありません。")),20000);
+      })]);
+      check();
+      return result;
+    }catch(error){stopped=true;throw error;}
+    finally{clearTimeout(timer);}
+  }
+  progress("開催日を確認中…");
+  const db=getFirebaseDb(),uid=await step(getFirebaseUid());
   const ref=doc(db,"counterEvents",event.id);
   const dates=[...event.dates].sort();
   if(!dates.length||dates.length>7||dates.some(date=>!/^\d{4}-\d{2}-\d{2}$/.test(date)))
     throw Error("開催日を確認できません。");
-  const days=await getDocsFromServer(query(collection(db,"counterDays"),where("eventId","==",event.id)));
+  const days=await step(getDocsFromServer(query(collection(db,"counterDays"),where("eventId","==",event.id))));
   const ids=dates.map(date=>scopeId(event.id,date));
-  await runTransaction(db,async tx=>{
+  await step(runTransaction(db,async tx=>{
+    check();
     const current=await tx.get(ref);
     if(current.get("name")!==trashLabel+event.name||current.get("venue")!==event.venue)
       throw Error("イベントが変更されました。ゴミ箱を再確認してください。");
@@ -198,34 +215,65 @@ export async function purgeCounterEvent(event:ArchivedSeries){
       if(row.get("eventId")!==event.id||!["prepare","finished"].includes(row.get("stage")))
         throw Error("開催中のイベントは完全削除できません。");
     }
+    check();
     tx.update(ref,{purgeDates:dates,...audit(uid)});
     for(const row of rows){
       tx.delete(doc(db,"counterEnrollmentDays",row.id));
       tx.delete(row.ref);
     }
-  });
-  async function clearRows(path:string,nested=false):Promise<void>{
-    const source=collection(db,path);
-    for(;;){
-      const page=await getDocsFromServer(query(source,limit(100)));
-      if(page.empty)return;
-      if(nested)for(const row of page.docs)await clearRows(row.ref.path+"/history");
-      const batch=writeBatch(db);
-      for(const row of page.docs)batch.delete(row.ref);
-      await batch.commit();
-      if(page.size<100)return;
-    }
+  }));
+  const pageSize=250;
+  let removed=0;
+  async function parallel(paths:string[],width:number,visit:(path:string)=>Promise<void>){
+    let next=0;
+    await Promise.all(Array.from({length:Math.min(width,paths.length)},async()=>{
+      while(next<paths.length){
+        check();
+        await visit(paths[next++]);
+      }
+    }));
   }
-  for(const id of ids){
+  for(const [index,id] of ids.entries()){
     const root="events/"+id+"/";
-    await clearRows(root+"counterCommands",true);
-    for(const path of ["counterRuns/live/operations","counterRuns/test/operations","counterAssignments","counterDevices",
-      "counterPreview","counterPairAttempts","counterPairCodes","counterConfig"])await clearRows(root+path);
-    await clearRows("counterDays/"+id+"/actions");
+    const paths=["counterRuns/live/operations","counterCommands","counterRuns/test/operations","counterAssignments",
+      "counterDevices","counterPreview","counterPairAttempts","counterPairCodes","counterConfig"].map(path=>root+path);
+    paths.push("counterDays/"+id+"/actions");
+    let completed=0;
+    const report=()=>progress(`開催日 ${index+1}/${ids.length}・確認 ${completed}/${paths.length}・${removed}件削除済み`);
+    report();
+    async function clearRows(path:string):Promise<void>{
+      const source=collection(db,path);
+      for(;;){
+        check();
+        const page=await step(getDocsFromServer(query(source,limit(pageSize))));
+        if(page.empty)return;
+        if(path===root+"counterCommands"){
+          await parallel(page.docs.map(row=>row.ref.path+"/history"),3,clearRows);
+        }
+        check();
+        const batch=writeBatch(db);
+        for(const row of page.docs)batch.delete(row.ref);
+        await step(batch.commit());
+        removed+=page.size;
+        report();
+        if(page.size<pageSize)return;
+      }
+    }
+    await parallel(paths,5,async path=>{
+      await clearRows(path);
+      check();
+      completed++;
+      report();
+    });
   }
-  const done=writeBatch(db);
-  done.delete(ref);
-  await done.commit();
+  progress("削除結果を確認中…");
+  await step(runTransaction(db,async tx=>{
+    const current=await tx.get(ref);
+    check();
+    if(!current.exists())return;
+    if(JSON.stringify(current.get("purgeDates"))!==JSON.stringify(dates))throw Error("削除対象が変更されました。");
+    tx.delete(ref);
+  }));
 }
 
 // The three manager browsers can be viewing different days. The two role slots

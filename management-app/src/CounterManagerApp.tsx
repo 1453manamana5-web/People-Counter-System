@@ -231,6 +231,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const [snapshot,setSnapshot] = useState<{key:string;value:DataState} | null>(null);
   const [now,setNow] = useState(Date.now);
   const [notice,setNotice] = useState("");
+  const [removal,setRemoval]=useState<{id:string,message:string,error?:boolean}>();
   const [working,setWorking] = useState(false);
   const [revision,setRevision] = useState(0);
   const scope = eventId + "/" + mode;
@@ -584,10 +585,17 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       "\n全開催日とサーバー上の計測記録、受付端末の登録・操作履歴を削除します。開始後は復元できません。端末内の記録は残ります。"))return;
     submitting.current=true;setWorking(true);setNotice("「"+item.name+"」を完全削除しています…");
     try{
-      await purgeCounterEvent(item);
+      await purgeCounterEvent(item,message=>setRemoval({id:item.id,message}));
+      setRemoval(undefined);
+      setCatalog(previous=>previous?{...previous,trash:previous.trash?.filter(t=>t.id!==item.id)}:previous);
       setNotice("「"+item.name+"」を完全に削除しました。");
-    }catch{
-      setNotice("完全削除を確認できませんでした。権限と通信を確認し、ゴミ箱から再試行してください。");
+    }catch(error){
+      const code=(error as {code?:string})?.code;
+      const reason=code==="permission-denied"?"削除権限を確認できません。":code==="resource-exhausted"?"サーバーの利用上限に達しました。":
+        code?"通信エラー（"+code+"）。":error instanceof Error?error.message:"削除結果を確認できません。";
+      const message=reason+" 一覧を更新してから再試行してください。";
+      setRemoval({id:item.id,message,error:true});
+      setNotice(message);
     }finally{fetchEvents();submitting.current=false;setWorking(false);}
   }
   const eventDays=catalog?.days.filter(d=>d.eventId===series?.id)??[];
@@ -595,9 +603,10 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const trashPanel=!!catalog?.trash?.length&&<details className="event-trash" open={page==="luxnora"||undefined}>
     <summary>ゴミ箱（{catalog.trash.length}件）</summary>
     {catalog.trash.map(item=><div key={item.id} className="pcs-row">
-      <div><strong>{item.name}</strong><p className="cm-caption">{item.venue}　{item.dates.join("、")}</p></div>
+      <div><strong>{item.name}</strong><p className="cm-caption">{item.venue}　{item.dates.join("、")}</p>
+      {removal?.id===item.id&&<p role={removal.error?"alert":"status"} className={removal.error?"cm-warning":"cm-caption"}>{removal.message}</p>}</div>
       {item.purging?<small>完全削除中・復元不可</small>:<button disabled={!authReady||working} onClick={()=>void moveEvent(item,true)}>復元</button>}
-      {admin&&<button style={{color:"#af2035"}} disabled={!authReady||working} onClick={()=>void purge(item)}>{item.purging?"削除を再開":"完全に削除"}</button>}
+      {admin&&<button style={{color:"#af2035"}} disabled={!authReady||working} onClick={()=>void purge(item)}>{removal?.id===item.id&&!removal.error?"削除中…":item.purging?"削除を再開":"完全に削除"}</button>}
     </div>)}
   </details>;
 

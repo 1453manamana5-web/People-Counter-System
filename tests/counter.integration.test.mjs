@@ -360,14 +360,18 @@ test("only admin can permanently purge archived days and nested records, with re
   await assert.rejects(api.purgeCounterEvent(item));
   await api.changeEventTrash(item,false);
   await assert.rejects(managerModules(dbFor(env,"subAdmin"),"subAdmin").events.purgeCounterEvent(item),{code:"permission-denied"});
-  const paths=["counterCommands/test","counterCommands/test/history/a","counterPreview/test","counterPairCodes/123456","counterPairAttempts/test","counterAssignments/in","counterDevices/test","counterRuns/test/operations/one",...Array.from({length:103},(_,i)=>"counterRuns/live/operations/"+i)];
+  const paths=["counterCommands/test","counterCommands/test/history/a","counterPreview/test","counterPairCodes/123456","counterPairAttempts/test","counterAssignments/in","counterDevices/test","counterRuns/test/operations/one",...Array.from({length:253},(_,i)=>"counterRuns/live/operations/"+i)];
   await env.withSecurityRulesDisabled(async ctx=>{
    const d=ctx.firestore(),batch=firestore.writeBatch(d);
    for(const path of paths)batch.set(firestore.doc(d,"events/"+id+"/"+path),{test:true});
    await batch.commit();
   });
   await assert.rejects(firestore.deleteDoc(firestore.doc(db,"events/"+id+"/counterDevices/test")),{code:"permission-denied"});
-  await api.purgeCounterEvent(item);
+  const updates=[];
+  const started=Date.now();
+  await api.purgeCounterEvent(item,msg=>updates.push(msg));
+  console.log("E2E purge 2 days ms",Date.now()-started,updates.at(-2));
+  assert.match(updates.at(-2),/開催日 2\/2・確認 10\/10/);
   assert.equal((await api.listCounterSeries()).trash.length,0);
   assert.deepEqual((await api.listCounterSeries()).days.map(d=>d.id).sort(),dates.map(d=>other.split("_")[0]+"_"+d));
   await env.withSecurityRulesDisabled(async ctx=>{

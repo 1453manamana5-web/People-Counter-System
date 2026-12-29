@@ -119,3 +119,9 @@
   #cm-content .lx-catalog .plain:hover{background:#f1f7ff}
   @media(max-width:800px){.lx-catalog{grid-template-columns:1fr;gap:20px}}
 }
+
+@media screen {
+  .lx-queue{width:min(740px,100% - 24px);display:flex;align-items:center;gap:6px;margin:6px auto 0;padding:4px 8px 4px 12px;background:#eff5ff;border-radius:16px;font-size:13px;color:#294c7e}
+  .lx-queue span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #cm-content .lx-queue button{flex:none;min-height:38px;font-size:13px;color:#124d9c;background:white}
+}

@@ -1,4 +1,4 @@
-import {explicitTool,remoteShortcut,reportFor,targetTools,toolNames,type ToolRequest} from "./workspaceTools";
+import {splitInstructions,explicitTool,remoteShortcut,reportFor,targetTools,toolNames,type ToolRequest} from "./workspaceTools";
 import {useLayoutEffect,type ReactNode,useEffect,useMemo,useRef,useState,type RefObject} from "react";
 import {createPortal} from "react-dom";
 import {luxnoraOrigin} from "../../../shared/luxnoraEndpoint";
@@ -20,7 +20,7 @@ const modes={
 export type CloudModel = keyof typeof modes;
 type Sharing={screen:boolean;history:boolean};
 type Props = {
-  workspace?:{inline?:ReactNode;dismissMenu?:()=>void;owner?:Turn;openTool:(request:ToolRequest,owner?:Turn)=>void;area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
+  workspace?:{startSaving?:(question:string)=>void;finishSaving?:()=>void;outcome?:(text:string)=>void;inline?:ReactNode;dismissMenu?:()=>void;owner?:Turn;openTool:(request:ToolRequest,owner?:Turn)=>void;area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
   controls?:Controls;toolsOpen:boolean; toggleTools:()=>void;
   evidence:Evidence; screen:ScreenView; operator:string; model:CloudModel; onModelChange:(next:CloudModel)=>void; ready:boolean;
   focus:(target:Target)=>void; show:(next:boolean)=>void; open:boolean;
@@ -55,6 +55,8 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     el.style.height="auto";
     el.style.height=el.scrollHeight+"px";
   },[area,draft,online,proposal]);
+  const [queue,setQueue]=useState<string[]>([]);
+  const [hold,setHold]=useState(false);
   const [pending,setPending]=useState("");
   useEffect(()=>{if(!open&&!pending)collapse(true);},[open]);
   const active=useRef<AbortController|null>(null);
@@ -127,6 +129,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     askSide(undefined);setDraft("");collapse(false);
     const turn:Turn={question,answer:toolNames[request.tool]+"を表示しました。",model:"Luxnora",label:"機能",local:true,tool:request.tool};
     workspace.append(turn);
+    if(request.operation||request.schedule)setHold(true);
     workspace.openTool(request,turn);
   }
   function present(action:PlanRequest|Clarification,origin=""){
@@ -135,8 +138,8 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     if(workspace&&action.kind==="visit"){
       openFeature({tool:targetTools[action.target]},origin||draft.trim());return;
     }
-    if(workspace&&action.kind!=="choose"){
-      const answer=action.kind==="health"?(!screen.hasEvent?"開催日が未選択です。":
+    if(workspace){
+      const answer=action.kind==="choose"?"操作する端末の選択待ちです。":action.kind==="health"?(!screen.hasEvent?"開催日が未選択です。":
         screen.findings?.length?"要確認の項目が"+screen.findings.length+"件あります。":
         !evidence.current||evidence.config?.opened==null||evidence.config.closed!=null||evidence.config.paused?
         "計測状態か同期状況が未確認です。":"検知した異常はありません。"):
@@ -155,14 +158,34 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     else propose(action);
   }
 
-  async function send(){
-    const question=draft.trim();
+  function advance(){
+    if(!queue.length||!available||active.current||proposal||waiting||pending)return;
+    const [next,...rest]=queue;
+    setQueue(rest);setHold(false);
+    void send(next);
+  }
+  useEffect(()=>{
+    if(!queue.length||pending||problem||hold||proposal||waiting||!available)return;
+    const timer=window.setTimeout(advance,180);
+    return ()=>window.clearTimeout(timer);
+  },[queue,pending,problem,hold,proposal,waiting,available]);
+  async function send(part?:string){
+    let question=part??draft.trim();
+    if(!part&&queue.length&&!waiting)return;
     if(!question||!available||active.current||picking||proposal)return;
     setLocal("");setProblem("");showHealth(false);
     if(workspace&&toolsOpen)toggleTools();
     const now=Date.now();
     if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
       collapse(false);setProblem("メールアドレスや識別子らしき文字列を取り除いてください。");return;
+    }
+    if(workspace&&!part&&!waiting){
+      const parts=splitInstructions(question);
+      if(parts.length>6){setProblem("一度に送れる指示は6件までです。分けて送信してください。");return;}
+      if(parts.length>1){
+        workspace.append({question,answer:parts.length+"件の指示を受け付けました。",model:"Luxnora",label:"まとめて依頼",local:true});
+        setQueue(parts.slice(1));setHold(false);question=parts[0];setDraft("");
+      }
     }
     if(workspace?.inline&&!workspace.owner)workspace.dismissMenu?.();
     const feature=workspace?explicitTool(question):undefined;
@@ -174,11 +197,12 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     // even when the shortcut parser could guess part of the draft.
     const simpleEvent=/^(今日|明日|明後日)の?\d{1,2}時から\d{1,2}時まで(文化祭|学園祭|体育祭)(のイベント)?を作って[。!]*$/.test(question.normalize("NFKC"));
     if(action&&action.kind!=="help"&&(action.kind!=="event"||simpleEvent)&&!caution(question)){
-      present(action);return;
+      present(action,question);return;
     }
     collapse(false);
+    workspace?.startSaving?.(question);
     const user=counterAuth("manager").currentUser;
-    if(!user?.isAnonymous||user.uid!==operator){setProblem(failures[403]);return;}
+    if(!user?.isAnonymous||user.uid!==operator){workspace?.finishSaving?.();setProblem(failures[403]);return;}
     const controller=new AbortController();
     const context=shareHistory?waiting:undefined;
     askSide(undefined);
@@ -214,7 +238,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       setDraft("");
     }catch{
       setProblem(timedOut?"応答が遅いため待機を終了しました。":controller.signal.aborted?"回答の待機を中止しました。":"接続できません。ネットワークとクラウド設定を確認してください。");
-    }finally{clearTimeout(timer);active.current=null;setPending("");busy(false);}
+    }finally{workspace?.finishSaving?.();clearTimeout(timer);active.current=null;setPending("");busy(false);}
   }
   const viewTarget=selected?.item==="in"||selected?.item==="out"?selected.item:
     screen.page==="home"?"stations":screen.page==="analysis"?"records":"occupancy";
@@ -239,11 +263,11 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     else {focus(target);show(false);}
   }
   const review=proposal&&controls?<Review proposal={proposal} source={source} controls={controls} evidence={evidence} busy={busy}
-      cancel={()=>{propose(null);setLocal("取り消しました。");}}
+      cancel={()=>{workspace?.outcome?.("取り消しました。");propose(null);setLocal("取り消しました。");}}
       complete={(text,sent)=>{
         if(proposal.kind==="remote")remember(sent&&shareHistory?
           {remote:proposal,key:assignmentKey(evidence,proposal),at:Date.now()}:undefined);
-        propose(null);setLocal(text);
+        workspace?.outcome?.(text);propose(null);setLocal(text);
       }}/>:null;
   const feedback=<>
     {waiting&&<div className="lx-local" role="group" aria-label="対象を選択">
@@ -262,9 +286,10 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     {local&&<div role="status" className="lx-local">{local}</div>}
   </>;
   const messages=<>
-      {turns.map((row,i)=><div className="lux-turn" key={i}>
+      {turns.map((row,i)=>pending&&i===turns.length-1&&row.local&&row.label==="未完了"?null:<div className="lux-turn" key={i}>
         <p className="lux-question">{row.question}</p>
         <small>{row.model}{!workspace||row.local?" · "+row.label:""}</small><p className="lux-response">{row.answer}</p>
+        {workspace&&row.local&&row.label==="未完了"&&<button type="button" disabled={!!pending||!!proposal||!!queue.length} onClick={()=>{setDraft(row.question);workspace.area.current?.focus();}}>入力欄に戻す</button>}
         {workspace&&workspace.owner===row&&workspace.inline?workspace.inline:<>
         {workspace&&row.tool&&<button type="button" disabled={!!pending||!!proposal} onClick={()=>workspace.openTool({tool:row.tool!},row)}>{toolNames[row.tool]}を開く ›</button>}
         {row.target&&!screen.create&&(screen.hasEvent||row.target==="settings")&&
@@ -294,7 +319,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     <form className="lux-composer" style={{display:"flex",alignItems:"center",gap:4,flexWrap:"nowrap"}} onSubmit={e=>{e.preventDefault();void send();}}>
       {!workspace&&modelPicker}
       {workspace?<textarea rows={1} maxLength={500} aria-label="Luxnora にメッセージ" placeholder={waiting&&shareHistory?"対象を入力":"何でも聞いてください"}
-        ref={workspace.area} value={draft} readOnly={!!pending} onChange={e=>setDraft(e.target.value)}
+        ref={workspace.area} value={draft} readOnly={!!pending||!!queue.length&&!waiting} onChange={e=>setDraft(e.target.value)}
         onKeyDown={e=>{
           if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&matchMedia("(pointer:fine)").matches){
             e.preventDefault();void send();
@@ -318,6 +343,11 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
           <h2>何をお手伝いしましょうか？</h2>
         </div>:<>{messages}{!workspace.owner&&workspace.inline}{review??feedback}</>}
       </div>
+      {!!queue.length&&<div className="lx-queue">
+        <span role="status">残り{queue.length}件 · 次は「{queue[0]}」</span>
+        {(hold||problem)&&!pending&&!proposal&&!waiting&&<button type="button" disabled={!available} onClick={advance}>次へ</button>}
+        <button type="button" onClick={()=>setQueue([])}>残りを中止</button>
+      </div>}
       {!review&&<div className="lx-writing">
         {toolsOpen&&<div className="lx-options">{privacy}</div>}
         <div className="lx-entry">{composer}

@@ -54,13 +54,36 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
   const panel=useRef<HTMLElement>(null);
   const active=archive.threads.find(t=>t.id===archive.active);
 
+  const current=useRef(archive);
   function save(next:Archive){
+    current.current=next;
     setArchive(next);
     try{
       if(next.threads.length)localStorage.setItem(storage,JSON.stringify(next));
       else localStorage.removeItem(storage);
       setError(false);
     }catch{setError(true);}
+  }
+  const checkpoint=useRef<Turn|null>(null);
+  function append(turn:Turn){
+    const data=current.current, placeholder=checkpoint.current;
+    checkpoint.current=null;
+    const thread=data.threads.find(t=>t.id===data.active);
+    if(placeholder&&thread?.turns.at(-1)===placeholder){
+      save({...data,threads:data.threads.map(t=>t===thread?{...t,updated:Date.now(),turns:[...t.turns.slice(0,-1),turn]}:t)});
+    }else save(appendTurn(data,turn,Date.now()));
+  }
+  function startSaving(question:string){
+    const mark:Turn={question,answer:"回答を保存する前に通信が中断されました。",label:"未完了",model:"Luxnora",local:true};
+    append(mark);
+    checkpoint.current=mark;
+  }
+  function finishSaving(){checkpoint.current=null;}
+  function outcome(text:string){
+    const data=current.current;
+    const thread=data.threads.find(t=>t.id===data.active),last=thread?.turns.at(-1);
+    if(!thread||!last?.local||last.label!=="操作の依頼")return;
+    save({...data,threads:data.threads.map(t=>t===thread?{...t,updated:Date.now(),turns:[...t.turns.slice(0,-1),{...last,answer:text.slice(0,2400),label:"操作結果"}]}:t)});
   }
   function choose(id?:string){
     if(busy)return;
@@ -128,8 +151,9 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
         <button type="button" className="lx-mobile" aria-label="履歴を閉じる" onClick={()=>showDrawer(false)}>×</button>
       </div>
       <h2>チャット履歴</h2>
+      <small>{screen.hasEvent?[evidence.name,evidence.day?.date,evidence.mode==="test"?"試験":"本番"].filter(Boolean).join(" · "):"開催日未選択"}<br/>開催日・モード別に保存</small>
       <div className="lx-threads">
-        {!archive.threads.length&&<p>まだ履歴はありません</p>}
+        {!archive.threads.length&&<p>この開催日・モードの履歴はありません</p>}
         {archive.threads.map(t=><div key={t.id} data-current={archive.active===t.id||undefined}>
           <button type="button" disabled={busy} title={t.turns[0].question}
             aria-current={archive.active===t.id?"true":undefined} onClick={()=>choose(t.id)}>
@@ -155,7 +179,7 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
       </div>
       {error&&<p role="alert">履歴の変更を保存できませんでした。ブラウザの保存設定と空き容量を確認してください。</p>}
       {notice&&<small className="lx-notice" role="status">{notice}</small>}
-      <CloudChat key={archive.active} workspace={{openTool,inline,dismissMenu:()=>display(undefined),owner:feature?.owner,area,turns:active?.turns??[],append:turn=>save(appendTurn(archive,turn,Date.now())),sharing,setSharing}}
+      <CloudChat key={archive.active} workspace={{openTool,inline,dismissMenu:()=>display(undefined),owner:feature?.owner,area,turns:active?.turns??[],append,startSaving,finishSaving,outcome,sharing,setSharing}}
         operator={operator} ready open show={()=>{}} screen={screen} evidence={evidence} controls={controls} focus={focus}
         busy={setBusy} model={model} onModelChange={setModel} toolsOpen={tools} toggleTools={()=>setTools(v=>!v)}/>
     </div>

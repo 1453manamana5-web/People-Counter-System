@@ -117,3 +117,17 @@ export function remoteShortcut(question:string):Remote|undefined{
   const action=match[2].startsWith("カメラ")?"camera":match[2].startsWith("認識")?"engine":match[2].startsWith("計測")?"stop":"recalibrate";
   return {kind:"remote",side,action};
 }
+
+// Only split independent instructions. Never detach a condition or a negation.
+export function splitInstructions(question:string):string[]{
+  const q=question.trim();
+  if(/しない|しなく|せず|ないで|やめて|禁止|以外|なら|場合|たら|とき|時に|なければ|できれば|「|」|『|』|["{}]/.test(q))return [q];
+  const shared=/^((?:入口|出口|グラフ|分析|比較|通過記録|記録|端末|設定|イベント|承認待ち|ゴミ箱)(?:(?:と|、|,|，|・)(?:入口|出口|グラフ|分析|比較|通過記録|記録|端末|設定|イベント|承認待ち|ゴミ箱))+)(の映像)?(?:を|も)?(?:見せて|開いて|表示して|出して)[。！!]*$/.exec(q.replace(/\s/g,""));
+  if(shared)return shared[1].split(/と|、|,|，|・/).map(name=>name+(shared[2]??"")+"を見せて");
+  const both=/^(入口と出口|出口と入口)(?:の計測)?を(一時停止|再開|診断|同期)して[。！!]*$/.exec(q);
+  if(both)return both[1].split("と").map(side=>side+"を"+both[2]+"して");
+  const parts=q.replace(/(して|見せて|開いて|出して|教えて|お願い)(?:から|そして|それから|あと)?(?=入口|出口|承認待ち|ゴミ箱|グラフ|記録|端末|分析|設定|レポート)/g,"$1\n")
+    .split(/(?:[\n。;；]+|(?<=して|開いて|見せて|出して|教えて|お願い|ください|ます|する|確認|一時停止|再開|診断|同期|から)[、,，]+|そして|それから|続いて)/)
+    .map(s=>s.replace(/(して|見せて|開いて)から$/,"$1").replace(/^[\s、,，]*(?:あと|次に|それと|さらに)?\s*/,"").trim()).filter(Boolean);
+  return parts.length>1?parts:[q];
+}

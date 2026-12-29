@@ -199,11 +199,24 @@ export async function watchStationRelease(
   const uid=await getFirebaseUid(), db=getFirebaseDb();
   // A listener error is terminal. Tell the UI to renew the subscriptions
   // after the next verified check, retaining the working ones until then.
-  const onError=()=>failed?.();
-  const stopDevice=onSnapshot(doc(db,"events",eventId,"counterDevices",uid),
+  const stationRef=doc(db,"events",eventId,"counterDevices",uid);
+  let stopped=false,checking=false;
+  const revoke=()=>{if(!stopped){stopped=true;release();}};
+  const onError=()=>{
+    if(stopped||checking)return;
+    failed?.();
+    // Config or command access can disappear before the device snapshot
+    // arrives. Our own device document stays readable after revocation.
+    checking=true;
+    void getDocFromServer(stationRef).then(snap=>{
+      if(!snap.metadata.hasPendingWrites&&(snap.get("device")!==device||snap.get("status")!=="approved"))revoke();
+    }).catch(()=>{/* Keep the regular connection checks on network failure. */})
+      .finally(()=>{checking=false;});
+  };
+  const stopDevice=onSnapshot(stationRef,
     {includeMetadataChanges:true},snap=>{
       if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
-      if(snap.get("device")!==device||snap.get("status")!=="approved"){release();return;}
+      if(snap.get("device")!==device||snap.get("status")!=="approved"){revoke();return;}
       const updatedAt=snap.get("updatedAt");
       if(updatedAt instanceof Timestamp)assigned?.(updatedAt);
     },onError);
@@ -217,7 +230,7 @@ export async function watchStationRelease(
       // The transaction still checks the current ID and state before execution.
       if(data?.state==="issued" && typeof data.id==="string")issued(data.id,data);
     },onError):undefined;
-  return ()=>{stopDevice();stopLive();stopCommand?.();};
+  return ()=>{stopped=true;stopDevice();stopLive();stopCommand?.();};
 }
 
 export async function readStationSchedule(eventId:string) {

@@ -160,7 +160,7 @@ async function remoteApi() {
   // The initial status check and record sync can start in the same tick.
   // Share one import, but allow a fresh URL if loading fails or times out.
   if (!remoteLoading) {
-    const start=async()=>await import('./counter-sync.js?v=25&try=' + remoteAttempts++);
+    const start=async()=>await import('./counter-sync.js?v=26&try=' + remoteAttempts++);
     remoteLoading=deadline(start(),'通信機能の読み込み')
       .then(api=>{remoteModule=api;return api;})
       .finally(()=>{remoteLoading=undefined;});
@@ -1101,7 +1101,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v46') &&
+      ready = (await caches.keys()).includes('pcs-counter-v47') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

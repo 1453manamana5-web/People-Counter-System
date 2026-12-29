@@ -543,6 +543,21 @@ test("a late claim with a lost interruption reply is recovered without executing
 function passageFor(app){
   return {...app.capture(Date.now(),"auto"),id:"ledger:local",kind:"passage",synced:false};
 }
+test("a revoked station can save its unsent records without sending them or reopening the camera",async()=>{
+  const app=station(),local=passageFor(app);
+  app.setStore({ledger:async()=>[local,{...local,eventId:"previous"}]});
+  let pushes=0;
+  app.fakeServer.pushOperations=async()=>{pushes++;};
+  await app.check();
+  assert.equal(app.element("releaseBackup").hidden,true);
+  app.station({status:"revoked"});
+  await app.sync();
+  assert.equal(app.paired,false);
+  assert.equal(pushes,0);
+  assert.equal(local.synced,false);
+  assert.equal(app.element("releaseBackup").hidden,false);
+  assert.match(app.element("releaseBackup").textContent,/未同期記録 1件/);
+});
 test("a failed upload keeps the local passage pending but still pulls the other station's counts",async()=>{
   const app=station();
   const local=passageFor(app),other={...local,id:"ledger:remote",station:"out",direction:"out",device:"outside"};

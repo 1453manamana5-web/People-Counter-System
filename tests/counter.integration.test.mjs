@@ -219,21 +219,25 @@ test("real modules: event → two stations → trial → live → offline retry 
   await assert.rejects(exit.changeCounterStationRole(day,"in",outDevice),/別の端末/);
   await move("close");
   assert.equal((await entry.readCounterConfig(day,"live")).paused,false);
-  const released=Promise.withResolvers();
-  const stop=await entry.watchStationRelease(day,inDevice,released.resolve);
+  const released=Promise.withResolvers(),watching=Promise.withResolvers();
+  const stop=await entry.watchStationRelease(day,inDevice,released.resolve,undefined,undefined,undefined,watching.resolve);
   let timer;
   try {
+    await Promise.race([watching.promise,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Error("no initial station subscription")),10000);
+    })]);
+    clearTimeout(timer);
     await firestore.disableNetwork(exitDb);
     const done=await move("finish",{empty:true,synced:false});
     assert.equal(done.stage,"finished");
     assert.equal(done.finalized,null);
-    await Promise.race([released.promise,new Promise((_,reject)=>{
-      timer=setTimeout(()=>reject(Error("no station release on finish")),12000);
-    })]);
     for(const [role,uid] of [["in","entrance"],["out","exit"]]){
       assert.equal((await firestore.getDocFromServer(firestore.doc(adminDb,"events",day,"counterAssignments",role))).get("uid"),null);
       assert.equal((await firestore.getDocFromServer(firestore.doc(adminDb,"events",day,"counterDevices",uid))).get("status"),"revoked");
     }
+    await Promise.race([released.promise,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Error("no station release on finish")),12000);
+    })]);
   } finally {clearTimeout(timer);stop();await firestore.enableNetwork(exitDb);}
   assert.deepEqual(await entry.listCounterEnrollmentDays(),[]);
   await assert.rejects(admin.events.publishCounterEnrollment(day),/終了した開催日/);

@@ -27,6 +27,12 @@ const htmlPath="counter-app/dist-browser/counter-management/index.html";
 const html=readFileSync(htmlPath,"utf8");
 assert.ok(html.includes("https://firestore.googleapis.com"));
 writeFileSync(htmlPath,html.replace("https://firestore.googleapis.com","http://127.0.0.1:8080").replace("https://identitytoolkit.googleapis.com","http://127.0.0.1:9099"));
+// The runner has no physical GPU. Select the built-in CPU delegate
+// explicitly, keeping the detector, media streams and recovery logic intact.
+const visionFile="counter-app/dist-browser/people-counter/vision.mjs";
+const vision=readFileSync(visionFile,"utf8");
+assert.ok(vision.includes("delegate: 'GPU'"));
+writeFileSync(visionFile,vision.replace("delegate: 'GPU'","delegate: 'CPU'"));
 const env=await initializeTestEnvironment({projectId,firestore:{host:"127.0.0.1",port:8080}});
 const inspect=fn=>env.withSecurityRulesDisabled(async ctx=>fn(ctx.firestore()));
 await inspect(db=>setDoc(doc(db,"counterAdministration","initial"),{firstUid:"*"}));

@@ -4,7 +4,7 @@ import {build,preview} from "vite";
 import {chromium} from "playwright-core";
 import {initializeTestEnvironment} from "@firebase/rules-unit-testing";
 import {getDocs,collection,getDoc,doc,setDoc} from "firebase/firestore";
-import {existsSync} from "node:fs";
+import {existsSync,readFileSync,writeFileSync} from "node:fs";
 const projectId="demo-people-counter";
 assert.match(process.env.FIRESTORE_EMULATOR_HOST||"",/^(localhost|127\.0\.0\.1):8080$/);
 assert.match(process.env.FIREBASE_AUTH_EMULATOR_HOST||"",/^(localhost|127\.0\.0\.1):9099$/);
@@ -13,7 +13,6 @@ const log=(...s)=>console.log("E2E",...s);
 await build({...opts,plugins:[{
  name:"use-local-emulators",enforce:"pre",
  transform(src,id){
-  if(id.endsWith("/shared/browserPolicy.ts"))return src.replace("connect-src 'self'","connect-src 'self' http://127.0.0.1:9099 http://127.0.0.1:8080");
   if(!id.endsWith("/counter-app/src/firebaseConfig.ts"))return;
   log("Firebase test endpoints enabled");
   return src.slice(0,src.indexOf("export const config="))+
@@ -23,6 +22,11 @@ await build({...opts,plugins:[{
       'if(existing)return existing;const app=initializeApp(config,name);connectAuthEmulator(getAuth(app),"http://127.0.0.1:9099",{disableWarnings:true});connectFirestoreEmulator(getFirestore(app),"127.0.0.1",8080);return app;');
  }
 }]});
+// Match this temporary HTML's connect-src to the two loopback servers.
+const htmlPath="counter-app/dist-browser/counter-management/index.html";
+const html=readFileSync(htmlPath,"utf8");
+assert.ok(html.includes("https://firestore.googleapis.com"));
+writeFileSync(htmlPath,html.replace("https://firestore.googleapis.com","http://127.0.0.1:8080").replace("https://identitytoolkit.googleapis.com","http://127.0.0.1:9099"));
 const env=await initializeTestEnvironment({projectId,firestore:{host:"127.0.0.1",port:8080}});
 const inspect=fn=>env.withSecurityRulesDisabled(async ctx=>fn(ctx.firestore()));
 await inspect(db=>setDoc(doc(db,"counterAdministration","initial"),{firstUid:"*"}));
@@ -58,7 +62,8 @@ async function state(){
 }
 async function run(){
  const manager=await open("counter-management");
- await button(manager,"新規イベントを作成").click();
+ await manager.locator(".cm-picker summary").click();
+ await manager.locator(".cm-picker-menu button").filter({hasText:"新規作成"}).click();
  const form=manager.locator(".cm-create");
  await form.getByLabel("イベント名").fill("終了確認");
  await form.getByLabel("会場名").fill("接続試験");
@@ -106,12 +111,14 @@ async function run(){
  assert.equal(before.devices.length,2);assert.ok(before.devices.every(x=>x.status==="approved"));
  assert.deepEqual(before.devices.map(x=>x.role).sort(),["in","out"]);
  for(const p of stations)assert.equal(await p.locator("#startButton").isVisible(),true);
+ const finish=manager.locator(".cm-operation");
+ await button(finish,"開催日を終了").click();await finish.getByRole("checkbox").check();
  const start=Date.now();
- await step("開催日を終了",true);
+ await button(finish,"確定する").click();
  await Promise.all(stations.map(async(p,i)=>{
    await p.locator('.station-shell[data-paired="false"] #pairingHint').filter({hasText:"解除"}).waitFor({timeout:25000});
    assert.equal(await p.locator("#startButton").isVisible(),false);
-   log(names[i],Date.now()-start,"ms since starting finish dialog",await p.locator("#pairingTitle").innerText(),await p.locator("#pairingHint").innerText());
+   log(names[i],Date.now()-start,"ms from finish confirmation click",await p.locator("#pairingTitle").innerText(),await p.locator("#pairingHint").innerText());
  }));
  const after=await state();log("after finish",JSON.stringify(after));
  assert.equal(after.stage,"finished");assert.equal(after.linked,0);assert.equal(after.bothCleared,true);

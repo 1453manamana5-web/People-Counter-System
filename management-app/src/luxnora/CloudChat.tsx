@@ -42,6 +42,12 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
   const [health,showHealth]=useState(false);
   useEffect(()=>{if(!open||!ready){askSide(undefined);propose(null);setLocal("");showHealth(false);}},[open,ready]);
   const [draft,setDraft]=useState("");
+  const [collapsed,collapse]=useState(true);
+
+  const [quickTurns,setTurns]=useState<Turn[]>([]);
+  const turns=workspace?.turns??quickTurns;
+  const [problem,setProblem]=useState("");
+  const [online,setOnline]=useState(()=>typeof navigator==="undefined"||navigator.onLine!==false);
   const area=workspace?.area;
   useLayoutEffect(()=>{
     const el=area?.current;
@@ -49,12 +55,6 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     el.style.height="auto";
     el.style.height=el.scrollHeight+"px";
   },[area,draft,online,proposal]);
-  const [collapsed,collapse]=useState(true);
-
-  const [quickTurns,setTurns]=useState<Turn[]>([]);
-  const turns=workspace?.turns??quickTurns;
-  const [problem,setProblem]=useState("");
-  const [online,setOnline]=useState(()=>typeof navigator==="undefined"||navigator.onLine!==false);
   const [pending,setPending]=useState("");
   useEffect(()=>{if(!open&&!pending)collapse(true);},[open]);
   const active=useRef<AbortController|null>(null);

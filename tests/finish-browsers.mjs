@@ -34,7 +34,7 @@ const server=await preview({...opts,preview:{host:"127.0.0.1",port:4173,strictPo
 const base="http://127.0.0.1:4173/People-Counter-System/";
 const browsers=[],pages=[];
 async function open(path) {
- const b=await chromium.launch({executablePath:["/usr/bin/google-chrome","/usr/bin/chromium"].find(existsSync),args:["--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]});
+ const b=await chromium.launch({executablePath:["/usr/bin/google-chrome","/usr/bin/chromium"].find(existsSync),args:path==="people-counter"?["--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]:[]});
  browsers.push(b);
  const p=await b.newPage({viewport:{width:1180,height:860},timezoneId:"Asia/Tokyo",locale:"ja-JP"});
  pages.push(p);p.setDefaultTimeout(20000);
@@ -142,13 +142,6 @@ async function remoteChecks(manager,stations,names){
      assert.equal(await status(other),otherStatus,"unaddressed station changed state");
    }
  }
- for(const i of [0,1]){
-   await send(i,"diagnose");
-   await send(i,"sync");
-   await send(i,"recalibrate",{expect:"local"});
-   if(!i)assert.doesNotMatch(await stations[1].locator("#message").textContent(),/管理画面から再調整の依頼/);
- }
- await send(1,"diagnose",{offline:true});
  for(const p of stations){
    if(await p.locator("#directionShortcut").isVisible()){
      await p.locator("#directionShortcut").click();
@@ -159,6 +152,13 @@ async function remoteChecks(manager,stations,names){
    }
    await p.locator('.station-shell[data-paired="true"] #startButton').waitFor();
  }
+ for(const i of [0,1]){
+   await send(i,"diagnose");
+   await send(i,"sync");
+   await send(i,"recalibrate",{expect:"local"});
+   if(!i)assert.doesNotMatch(await stations[1].locator("#message").textContent(),/管理画面から再調整の依頼/);
+ }
+ await send(1,"diagnose",{offline:true});
  await Promise.all(stations.map(async(p,i)=>{
    await p.locator("#startButton").click();
    await p.locator("#status").filter({hasText:/計測中|開始できません|計測エラー/}).waitFor({state:"attached",timeout:65000});

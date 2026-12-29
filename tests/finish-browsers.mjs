@@ -38,9 +38,10 @@ async function open(path) {
  browsers.push(b);
  const p=await b.newPage({viewport:{width:1180,height:860},timezoneId:"Asia/Tokyo",locale:"ja-JP"});
  pages.push(p);p.setDefaultTimeout(20000);
+ p.on("requestfailed",r=>{if(r.url().includes("cdn.jsdelivr")||r.url().includes("storage.googleapis.com"))log("asset failure",r.url().split("?")[0],r.failure()?.errorText);});
  p.on("pageerror",e=>log("page error",e.message.slice(0,180)));
  p.on("console",m=>{if(m.type()==="error")log("console",m.text().slice(0,180))});
- p.on("dialog",d=>d.type()==="confirm"&&d.message().includes("として承認")?d.accept():d.dismiss());
+ p.on("dialog",d=>d.type()==="confirm"&&(d.message().includes("として承認")||d.message().includes("を送りますか？"))?d.accept():d.dismiss());
  await p.goto(base+path+"/");return p;
 }
 const button=(p,name)=>p.getByRole("button",{name,exact:true});
@@ -60,6 +61,119 @@ async function state(){
  });
  return result;
 }
+async function remoteChecks(manager,stations,names){
+ const roles=["in","out"];
+ const labels={diagnose:"端末診断",sync:"通信・データ同期の再試行",pause:"計測を一時停止",resume:"計測を再開",stop:"計測を停止",camera:"カメラを再取得",engine:"認識エンジンを再初期化",recalibrate:"現地に再調整を依頼"};
+ const rows=names.map(name=>manager.locator(".cm-stations li").filter({hasText:name}));
+ const panels=rows.map(r=>r.locator("details.station-remote"));
+ for(const row of rows){
+   await row.locator("summary.station-row").click();
+   await row.locator("details.station-remote > summary").click();
+ }
+ let day,addresses;
+ await inspect(async db=>{
+   const ds=await getDocs(collection(db,"counterDays"));
+   day=ds.docs.find(x=>x.get("stage")==="open").id;
+   const devices=await getDocs(collection(db,"events",day,"counterDevices"));
+   addresses=roles.map((role,i)=>{
+     const x=devices.docs.find(d=>d.get("role")===role);
+     assert.equal(x.get("name"),names[i]);assert.equal(x.get("status"),"approved");
+     return {uid:x.id,device:x.get("device")};
+   });
+ });
+ assert.notEqual(addresses[0].uid,addresses[1].uid);assert.notEqual(addresses[0].device,addresses[1].device);
+ const read=async()=>{
+   let data;
+   await inspect(async db=>{data=await Promise.all(addresses.map(async({uid})=>(await getDoc(doc(db,"events",day,"counterCommands",uid))).data()))});
+   return data;
+ };
+ const status=p=>p.locator("#status").textContent();
+ const seen=new Set(),times=[];
+ async function send(i,action,{offline=false,expect="ok"}={}){
+   const panel=panels[i],target=stations[i],other=stations[1-i];
+   const prev=await read();
+   const otherStatus=await status(other);
+   const previousTrack=["camera","engine","stop"].includes(action)?await target.locator("#video").evaluateHandle(v=>v.srcObject?.getVideoTracks()[0]):null;
+   await panel.locator("select").selectOption(action);
+   if(offline){
+     await target.context().setOffline(true);
+     await target.locator("#ledgerState").filter({hasText:"オフライン"}).waitFor({timeout:6000}).catch(()=>{});
+   }
+   log("send",roles[i],action);
+   const begin=Date.now();
+   await button(panel,"指示を送る").click();
+   if(offline){
+    await panel.locator("summary small").filter({hasText:"端末の受信待ち"}).waitFor();
+    await new Promise(r=>setTimeout(r,2200));
+    const queued=(await read())[i];
+    assert.equal(queued.state,"issued");assert.equal(queued.action,action);
+    assert.notEqual(queued.id,prev[i]?.id);
+    log("offline pending; restoring",roles[i]);
+    await target.context().setOffline(false);
+   }
+   const feedback=panel.locator("summary small").filter({hasText:labels[action]+" · "}).filter({hasText:/完了|現地操作が必要|失敗|未実行|未確認|結果を確認できません/});
+   try{await feedback.waitFor({timeout:action==="engine"||action==="camera"?65000:35000});}
+   catch(e){log("no result",await panel.innerText(),(await read()).map(v=>v&&[v.role,v.action,v.state,v.result]));throw e;}
+   const elapsed=Date.now()-begin;
+   const updated=await read(),row=updated[i];
+   assert.equal(updated[1-i]?.id,prev[1-i]?.id);
+   assert.equal(row.device,addresses[i].device);assert.equal(row.role,roles[i]);assert.equal(row.action,action);
+   assert.equal(row.state,"finished");assert.notEqual(row.id,prev[i]?.id);assert.ok(!seen.has(row.id));seen.add(row.id);
+   const receive=row.startedAt.toMillis()-row.issuedAt.toMillis();
+   const total=row.finishedAt.toMillis()-row.issuedAt.toMillis();
+   assert.ok(receive>=0 && total>=receive);
+   const note=await feedback.innerText(),atStation=await status(target);
+   log("result",JSON.stringify({role:row.role,action,offline,receive,total,elapsed,result:row.result,note,atStation}));
+   assert.equal(row.result,expect);assert.ok(note.includes(expect==="local"?"現地操作が必要":"完了"));
+   if(!offline)times.push(receive);
+   if(action==="recalibrate")assert.match(await target.locator("#message").textContent(),/管理画面から再調整の依頼/);
+   if(action==="sync")await target.locator("#ledgerState").filter({hasText:"同期 オンライン"}).waitFor();
+   if(action==="pause")assert.equal(atStation,"一時停止中");
+   if(action==="resume")assert.match(atStation,/計測中/);
+   if(action==="stop")assert.match(atStation,/管理画面から計測を停止/);
+   if(previousTrack){
+     assert.equal(await previousTrack.evaluate(t=>t?.readyState),"ended");
+     assert.equal(await target.locator("#video").evaluate(v=>!!v.srcObject?.getVideoTracks().some(t=>t.readyState==="live")),action!=="stop");
+     await previousTrack.dispose();
+   }
+   if(["pause","resume","stop","camera","engine"].includes(action)){
+     assert.equal(await status(other),otherStatus,"unaddressed station changed state");
+   }
+ }
+ for(const i of [0,1]){
+   await send(i,"diagnose");
+   await send(i,"sync");
+   await send(i,"recalibrate",{expect:"local"});
+   if(!i)assert.doesNotMatch(await stations[1].locator("#message").textContent(),/管理画面から再調整の依頼/);
+ }
+ await send(1,"diagnose",{offline:true});
+ for(const p of stations){
+   if(await p.locator("#directionShortcut").isVisible()){
+     await p.locator("#directionShortcut").click();
+     await p.locator("#confirmRoleDirection").click();
+     const capture=p.locator('#stationNav [data-go="capture"]');
+     if(await capture.isVisible())await capture.click();
+     else await p.reload();
+   }
+   await p.locator('.station-shell[data-paired="true"] #startButton').waitFor();
+ }
+ await Promise.all(stations.map(async(p,i)=>{
+   await p.locator("#startButton").click();
+   await p.locator("#status").filter({hasText:/計測中|開始できません|計測エラー/}).waitFor({state:"attached",timeout:65000});
+   log("started",roles[i],await status(p),await p.locator("#message").textContent());
+   assert.match(await status(p),/計測中/);
+ }));
+ for(const a of ["pause","resume","camera","engine","stop"])for(const i of [0,1])await send(i,a);
+ assert.equal(seen.size,17);
+ for(const i of [0,1]){
+   await button(panels[i],"操作履歴").click();
+   const history=panels[i].locator("ul li");
+   await history.first().waitFor();
+   assert.equal(await history.count(),7+i);
+ }
+ log("PASS remote",JSON.stringify({commands:seen.size,online:times.length,min:Math.min(...times),max:Math.max(...times),avg:Math.round(times.reduce((a,b)=>a+b)/times.length)}));
+}
+
 async function run(manager,offline){
  log(offline?"reconnect scenario":"two online stations");
  await manager.locator(".cm-picker summary").click();
@@ -105,6 +219,7 @@ async function run(manager,offline){
   log("connected",await p.locator("#ledgerState").innerText());
  }));
  assert.equal(await manager.locator(".cm-stations li").count(),2);
+ if(!offline)await remoteChecks(manager,stations,names);
  await navigate(manager,"イベント");
  await step("閉場処理へ進む");
  await button(manager,"開催日を終了").waitFor();

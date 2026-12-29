@@ -49,7 +49,7 @@ async function state(){
  let result;
  await inspect(async db=>{
   const days=await getDocs(collection(db,"counterDays"));
-  const d=days.docs.find(row=>row.get("stage")!=="finished")??days.docs.at(0);
+  const d=days.docs.sort((a,b)=>b.get("updatedAt").toMillis()-a.get("updatedAt").toMillis())[0];
   const devices=await getDocs(collection(db,"events",d.id,"counterDevices"));
   const slots=await Promise.all(["in","out"].map(r=>getDoc(doc(db,"events",d.id,"counterAssignments",r))));
   result={stage:d.get("stage"),devices:devices.docs.map(x=>({name:x.get("name"),role:x.get("role"),status:x.get("status"),seen:!!x.get("lastSeen")})),
@@ -60,8 +60,8 @@ async function state(){
  });
  return result;
 }
-async function run(){
- const manager=await open("counter-management");
+async function run(manager,offline){
+ log(offline?"reconnect scenario":"two online stations");
  await manager.locator(".cm-picker summary").click();
  await manager.locator(".cm-picker-menu button").filter({hasText:"新規作成"}).click();
  const form=manager.locator(".cm-create");
@@ -93,11 +93,12 @@ async function run(){
  await manager.locator("nav.subtabs button").filter({hasText:"承認待ち"}).click();
  for(const [i,name] of names.entries()){
    const row=manager.locator(".cm-stations li").filter({hasText:name});
+   await row.locator("summary.station-row").click();
    await row.locator('select[name="role"]').selectOption(i?"out":"in");
    await button(row,"承認").click();
-   await row.waitFor({state:"detached"});
+   await row.waitFor({state:"detached"});log("approved",name);
  }
- await button(manager,"受付端末").click();
+ await button(manager.locator("nav.subtabs"),"受付端末").click();
  await Promise.all(stations.map(async(p,i)=>{
   await p.locator('.station-shell[data-paired="true"] #startButton').waitFor();
   await p.locator("#stationRoleBadge").filter({hasText:i?"出口":"入口"}).waitFor();
@@ -113,8 +114,15 @@ async function run(){
  for(const p of stations)assert.equal(await p.locator("#startButton").isVisible(),true);
  const finish=manager.locator(".cm-operation");
  await button(finish,"開催日を終了").click();await finish.getByRole("checkbox").check();
+ if(offline)await stations[1].context().setOffline(true);
  const start=Date.now();
  await button(finish,"確定する").click();
+ if(offline){
+   await stations[0].locator('.station-shell[data-paired="false"] #pairingHint').filter({hasText:"解除"}).waitFor();
+   const snap=await state();assert.ok(snap.bothCleared&&snap.devices.every(s=>s.status==="revoked"));
+   log("offline station revoked on server, reconnecting");
+   await stations[1].context().setOffline(false);
+ }
  await Promise.all(stations.map(async(p,i)=>{
    await p.locator('.station-shell[data-paired="false"] #pairingHint').filter({hasText:"解除"}).waitFor({timeout:25000});
    assert.equal(await p.locator("#startButton").isVisible(),false);
@@ -123,7 +131,7 @@ async function run(){
  const after=await state();log("after finish",JSON.stringify(after));
  assert.equal(after.stage,"finished");assert.equal(after.linked,0);assert.equal(after.bothCleared,true);
  assert.equal(after.enrollment,false);assert.equal(after.devices.length,2);assert.ok(after.devices.every(x=>x.status==="revoked"));
- await navigate(manager,"端末");await button(manager,"受付端末").click();
+ await navigate(manager,"端末");await button(manager.locator("nav.subtabs"),"受付端末").click();
  await manager.getByText("申請された端末がありません。",{exact:true}).waitFor();
  assert.equal(await manager.locator(".cm-stations li").count(),0);
  await Promise.all(stations.map(async p=>{
@@ -134,7 +142,11 @@ async function run(){
  }));
  log("PASS manager 2 -> 0, both returned to pairing and could not rejoin after reload");
 }
-try{await run()}catch(e){
+try{
+ const manager=await open("counter-management");
+ await run(manager,false);
+ await run(manager,true);
+}catch(e){
  for(const p of pages)log("screen",(await p.locator("body").innerText().catch(()=>"")).replaceAll("\n"," ").slice(0,780));
  throw e;
 }finally{

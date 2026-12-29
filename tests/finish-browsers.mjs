@@ -101,7 +101,8 @@ async function run(manager,offline){
  await button(manager.locator("nav.subtabs"),"受付端末").click();
  await Promise.all(stations.map(async(p,i)=>{
   await p.locator('.station-shell[data-paired="true"] #startButton').waitFor();
-  await p.locator("#stationRoleBadge").filter({hasText:i?"出口":"入口"}).waitFor();
+  await p.locator("#ledgerState").filter({hasText:i?"出口":"入口"}).filter({hasText:"同期 オンライン"}).waitFor();
+  log("connected",await p.locator("#ledgerState").innerText());
  }));
  assert.equal(await manager.locator(".cm-stations li").count(),2);
  await navigate(manager,"イベント");
@@ -112,6 +113,16 @@ async function run(manager,offline){
  assert.equal(before.devices.length,2);assert.ok(before.devices.every(x=>x.status==="approved"));
  assert.deepEqual(before.devices.map(x=>x.role).sort(),["in","out"]);
  for(const p of stations)assert.equal(await p.locator("#startButton").isVisible(),true);
+ let preview;
+ if(!offline && await stations[1].locator("#directionShortcut").isVisible()){
+   await stations[1].locator("#startButton").click();
+   await stations[1].locator("#video").waitFor({timeout:7000}).catch(()=>{});
+   const track=await stations[1].locator("#video").evaluateHandle(video=>video.srcObject?.getVideoTracks()[0]);
+   if(await track.evaluate(t=>t?.readyState==="live")){
+     preview=track;
+     log("exit camera preview active");
+   }
+ }
  const finish=manager.locator(".cm-operation");
  await button(finish,"開催日を終了").click();await finish.getByRole("checkbox").check();
  if(offline)await stations[1].context().setOffline(true);
@@ -128,6 +139,10 @@ async function run(manager,offline){
    assert.equal(await p.locator("#startButton").isVisible(),false);
    log(names[i],Date.now()-start,"ms from finish confirmation click",await p.locator("#pairingTitle").innerText(),await p.locator("#pairingHint").innerText());
  }));
+ if(preview){
+   assert.equal(await preview.evaluate(t=>t.readyState),"ended");
+   log("exit camera preview stopped");
+ }
  const after=await state();log("after finish",JSON.stringify(after));
  assert.equal(after.stage,"finished");assert.equal(after.linked,0);assert.equal(after.bothCleared,true);
  assert.equal(after.enrollment,false);assert.equal(after.devices.length,2);assert.ok(after.devices.every(x=>x.status==="revoked"));

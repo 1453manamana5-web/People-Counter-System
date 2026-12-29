@@ -34,7 +34,7 @@ const server=await preview({...opts,preview:{host:"127.0.0.1",port:4173,strictPo
 const base="http://127.0.0.1:4173/People-Counter-System/";
 const browsers=[],pages=[];
 async function open(path) {
- const b=await chromium.launch({executablePath:["/usr/bin/google-chrome","/usr/bin/chromium"].find(existsSync),args:["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]});
+ const b=await chromium.launch({executablePath:["/usr/bin/google-chrome","/usr/bin/chromium"].find(existsSync),args:["--use-gl=angle","--use-angle=swiftshader","--enable-webgl","--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream"]});
  browsers.push(b);
  const p=await b.newPage({viewport:{width:1180,height:860},timezoneId:"Asia/Tokyo",locale:"ja-JP"});
  pages.push(p);p.setDefaultTimeout(20000);
@@ -42,7 +42,9 @@ async function open(path) {
  p.on("pageerror",e=>log("page error",e.message.slice(0,180)));
  p.on("console",m=>{if(m.type()==="error")log("console",m.text().slice(0,180))});
  p.on("dialog",d=>d.type()==="confirm"&&(d.message().includes("として承認")||d.message().includes("を送りますか？"))?d.accept():d.dismiss());
- await p.goto(base+path+"/");return p;
+ await p.goto(base+path+"/");
+ if(path==="people-counter")log("WebGL2 for vision",await p.evaluate(()=>!!document.createElement("canvas").getContext("webgl2")));
+ return p;
 }
 const button=(p,name)=>p.getByRole("button",{name,exact:true});
 const navigate=(p,name)=>p.locator("nav.glass-nav button").filter({hasText:name}).click();

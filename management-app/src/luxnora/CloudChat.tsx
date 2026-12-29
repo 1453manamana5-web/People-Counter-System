@@ -1,5 +1,5 @@
 import {explicitTool,remoteShortcut,reportFor,targetTools,toolNames,type ToolRequest} from "./workspaceTools";
-import {useEffect,useMemo,useRef,useState,type RefObject} from "react";
+import {useLayoutEffect,type ReactNode,useEffect,useMemo,useRef,useState,type RefObject} from "react";
 import {createPortal} from "react-dom";
 import {luxnoraOrigin} from "../../../shared/luxnoraEndpoint";
 import {counterAuth} from "../../../counter-app/src/firebaseConfig";
@@ -20,7 +20,7 @@ const modes={
 export type CloudModel = keyof typeof modes;
 type Sharing={screen:boolean;history:boolean};
 type Props = {
-  workspace?:{openTool:(request:ToolRequest)=>void;area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
+  workspace?:{inline?:ReactNode;dismissMenu?:()=>void;owner?:Turn;openTool:(request:ToolRequest,owner?:Turn)=>void;area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
   controls?:Controls;toolsOpen:boolean; toggleTools:()=>void;
   evidence:Evidence; screen:ScreenView; operator:string; model:CloudModel; onModelChange:(next:CloudModel)=>void; ready:boolean;
   focus:(target:Target)=>void; show:(next:boolean)=>void; open:boolean;
@@ -42,6 +42,13 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
   const [health,showHealth]=useState(false);
   useEffect(()=>{if(!open||!ready){askSide(undefined);propose(null);setLocal("");showHealth(false);}},[open,ready]);
   const [draft,setDraft]=useState("");
+  const area=workspace?.area;
+  useLayoutEffect(()=>{
+    const el=area?.current;
+    if(!el?.style)return;
+    el.style.height="auto";
+    el.style.height=el.scrollHeight+"px";
+  },[area,draft,online,proposal]);
   const [collapsed,collapse]=useState(true);
 
   const [quickTurns,setTurns]=useState<Turn[]>([]);
@@ -118,8 +125,9 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
   function openFeature(request:ToolRequest,question:string){
     if(!workspace)return;
     askSide(undefined);setDraft("");collapse(false);
-    workspace.append({question,answer:toolNames[request.tool]+"を表示しました。",model:"Luxnora",label:"機能",local:true,tool:request.tool});
-    workspace.openTool(request);
+    const turn:Turn={question,answer:toolNames[request.tool]+"を表示しました。",model:"Luxnora",label:"機能",local:true,tool:request.tool};
+    workspace.append(turn);
+    workspace.openTool(request,turn);
   }
   function present(action:PlanRequest|Clarification,origin=""){
     collapse(true);setDraft("");setSource(origin);askSide(undefined);
@@ -156,6 +164,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
       collapse(false);setProblem("メールアドレスや識別子らしき文字列を取り除いてください。");return;
     }
+    if(workspace?.inline&&!workspace.owner)workspace.dismissMenu?.();
     const feature=workspace?explicitTool(question):undefined;
     if(feature){
       openFeature(feature,question);return;
@@ -194,6 +203,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
         assignmentKey(current.evidence,last.remote)===last.key?last.remote.side:undefined;
       const intent=parseIntent(result.answer,question,now,include?selected:undefined,previous,!!workspace);
       if(intent?.kind==="tool"){openFeature(intent.request.tool==="report"?reportFor(question):intent.request,question);return;}
+      if(workspace&&intent?.kind==="visit"){openFeature({tool:targetTools[intent.target]},question);return;}
       if(intent&&intent.kind!=="visit"){
         present(intent,question);return;
       }
@@ -224,8 +234,8 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       disabled={!!pending} onMouseDown={e=>e.preventDefault()} onClick={toggleTools}
       style={{width:44,height:44,padding:0,background:toolsOpen?"#787aff33":"transparent",color:"inherit",fontSize:20}}>⋯</button>
   </div>;
-  function visit(target:Destination){
-    if(workspace)workspace.openTool({tool:targetTools[target]});
+  function visit(target:Destination,owner?:Turn){
+    if(workspace)workspace.openTool({tool:targetTools[target]},owner);
     else {focus(target);show(false);}
   }
   const review=proposal&&controls?<Review proposal={proposal} source={source} controls={controls} evidence={evidence} busy={busy}
@@ -255,9 +265,11 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       {turns.map((row,i)=><div className="lux-turn" key={i}>
         <p className="lux-question">{row.question}</p>
         <small>{row.model}{!workspace||row.local?" · "+row.label:""}</small><p className="lux-response">{row.answer}</p>
-        {workspace&&row.tool&&<button type="button" disabled={!!pending||!!proposal} onClick={()=>workspace.openTool({tool:row.tool!})}>{toolNames[row.tool]}を開く ›</button>}
+        {workspace&&workspace.owner===row&&workspace.inline?workspace.inline:<>
+        {workspace&&row.tool&&<button type="button" disabled={!!pending||!!proposal} onClick={()=>workspace.openTool({tool:row.tool!},row)}>{toolNames[row.tool]}を開く ›</button>}
         {row.target&&!screen.create&&(screen.hasEvent||row.target==="settings")&&
-          <button disabled={!!pending||!!proposal} onClick={()=>visit(row.target!)}>{destinations[row.target]}を開く ›</button>}
+          <button disabled={!!pending||!!proposal} onClick={()=>visit(row.target!,row)}>{destinations[row.target]}を開く ›</button>}
+        </>}
       </div>)}
       {pending&&<div role="status"><p className="lux-question">{pending}</p>回答を作成中…</div>}
       {problem&&<p role="alert">{problem}</p>}
@@ -281,7 +293,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     {!available?<small role="status">{!online?"オフラインのためAIは停止中です。":!ready?"管理端末の権限を確認中です。":"クラウド未接続です。画面情報の確認と画面移動を使えます。"}</small>:
     <form className="lux-composer" style={{display:"flex",alignItems:"center",gap:4,flexWrap:"nowrap"}} onSubmit={e=>{e.preventDefault();void send();}}>
       {!workspace&&modelPicker}
-      {workspace?<textarea rows={2} maxLength={500} aria-label="Luxnora にメッセージ" placeholder={waiting&&shareHistory?"対象を入力":"Luxnora にメッセージ"}
+      {workspace?<textarea rows={1} maxLength={500} aria-label="Luxnora にメッセージ" placeholder={waiting&&shareHistory?"対象を入力":"何でも聞いてください"}
         ref={workspace.area} value={draft} readOnly={!!pending} onChange={e=>setDraft(e.target.value)}
         onKeyDown={e=>{
           if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing&&e.keyCode!==229&&matchMedia("(pointer:fine)").matches){
@@ -289,12 +301,12 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
           }
         }}/>:<input style={{flex:"1 1 auto",minWidth:0,width:0}} enterKeyHint="send" ref={prompt} aria-label="質問や操作を入力" placeholder={waiting&&shareHistory?"対象を入力":"質問や操作を入力"} maxLength={500}
         readOnly={!!pending} autoComplete="off" value={draft} onChange={e=>setDraft(e.target.value)}/>}
-      {pending?<button type="button" onClick={()=>active.current?.abort()}>中止</button>:
+      {pending?<button type="button" onClick={()=>active.current?.abort()} aria-label="回答を停止">{workspace?<svg aria-hidden="true" width="14" height="14"><rect width="14" height="14" rx="3" fill="currentColor"/></svg>:"中止"}</button>:
         <button className="lux-send" type="submit" disabled={!draft.trim()} aria-label="クラウドに送信"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></button>}
     </form>}
   </>;
   if(workspace){
-    const empty=!turns.length&&!pending&&!problem&&!waiting&&!proposal&&!local&&!health;
+    const empty=!workspace.inline&&!turns.length&&!pending&&!problem&&!waiting&&!proposal&&!local&&!health;
     return <div className="lx-room" data-empty={empty||undefined}>
       <div className="lx-thread-log" ref={log} aria-live="polite">
         {empty?<div className="lx-greeting">
@@ -304,7 +316,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
             <circle cx="18.5" cy="4.5" r="2.4" fill="#309af4"/>
           </svg>
           <h2>何をお手伝いしましょうか？</h2>
-        </div>:<>{messages}{review??feedback}</>}
+        </div>:<>{messages}{!workspace.owner&&workspace.inline}{review??feedback}</>}
       </div>
       {!review&&<div className="lx-writing">
         {toolsOpen&&<div className="lx-options">{privacy}</div>}

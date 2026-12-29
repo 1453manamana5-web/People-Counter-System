@@ -220,7 +220,9 @@ test("real modules: event → two stations → trial → live → offline retry 
   await move("close");
   assert.equal((await entry.readCounterConfig(day,"live")).paused,false);
   const released=Promise.withResolvers(),watching=Promise.withResolvers();
-  const stop=await entry.watchStationRelease(day,inDevice,released.resolve,undefined,undefined,undefined,watching.resolve);
+  const updates=[];
+  const stop=await entry.watchStationRelease(day,inDevice,released.resolve,
+    version=>updates.push(version),undefined,()=>updates.push("listener error"),at=>{updates.push("approved");watching.resolve(at);});
   let timer;
   try {
     await Promise.race([watching.promise,new Promise((_,reject)=>{
@@ -236,7 +238,7 @@ test("real modules: event → two stations → trial → live → offline retry 
       assert.equal((await firestore.getDocFromServer(firestore.doc(adminDb,"events",day,"counterDevices",uid))).get("status"),"revoked");
     }
     await Promise.race([released.promise,new Promise((_,reject)=>{
-      timer=setTimeout(()=>reject(Error("no station release on finish")),12000);
+      timer=setTimeout(()=>reject(Error("no station release on finish: "+JSON.stringify(updates))),12000);
     })]);
   } finally {clearTimeout(timer);stop();await firestore.enableNetwork(exitDb);}
   assert.deepEqual(await entry.listCounterEnrollmentDays(),[]);

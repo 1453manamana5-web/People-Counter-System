@@ -202,17 +202,17 @@ export async function watchStationRelease(
   const stationRef=doc(db,"events",eventId,"counterDevices",uid);
   let stopped=false,checking=false;
   const revoke=()=>{if(!stopped){stopped=true;release();}};
-  const onError=()=>{
+  // A server transaction reads independently of the snapshot stream, which
+  // may be shutting down as access to the live config is withdrawn.
+  const checkRelease=()=>{
     if(stopped||checking)return;
-    failed?.();
-    // Config or command access can disappear before the device snapshot
-    // arrives. Our own device document stays readable after revocation.
     checking=true;
-    void getDocFromServer(stationRef).then(snap=>{
-      if(!snap.metadata.hasPendingWrites&&(snap.get("device")!==device||snap.get("status")!=="approved"))revoke();
+    void runTransaction(db,tx=>tx.get(stationRef),{maxAttempts:1}).then(snap=>{
+      if(snap.get("device")!==device||snap.get("status")!=="approved")revoke();
     }).catch(()=>{/* Keep the regular connection checks on network failure. */})
       .finally(()=>{checking=false;});
   };
+  const onError=()=>{if(!stopped){failed?.();checkRelease();}};
   const stopDevice=onSnapshot(stationRef,
     {includeMetadataChanges:true},snap=>{
       if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
@@ -221,8 +221,10 @@ export async function watchStationRelease(
       if(updatedAt instanceof Timestamp)assigned?.(updatedAt);
     },onError);
   const stopLive=onSnapshot(doc(db,"events",eventId,"counterConfig","live"),{includeMetadataChanges:true},snap=>{
-    if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites&&Number.isSafeInteger(snap.get("version")))changed?.(snap.get("version"));
-  },onError);
+    if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+    if(snap.get("closed")!=null)checkRelease();
+    if(Number.isSafeInteger(snap.get("version")))changed?.(snap.get("version"));
+  },error=>{if(error.code==="permission-denied")revoke();else onError();});
   const stopCommand=issued?onSnapshot(doc(db,"events",eventId,"counterCommands",uid),
     {includeMetadataChanges:true},snap=>{
       if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;

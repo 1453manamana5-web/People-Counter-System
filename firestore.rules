@@ -231,9 +231,22 @@ service cloud.firestore {
         && value <= (request.time + duration.value(2, "m")).toMillis());
     }
 
+    function purgingDay(id) {
+      let parts = id.split("_");
+      return counterAdministrator() && parts.size() == 2 && counterUuid(parts[0])
+        && parts[1] in get(/databases/$(database)/documents/counterEvents/$(parts[0])).data.purgeDates
+        && !exists(counterDayPath(id));
+    }
     match /counterEvents/{id} {
+      allow update: if counterAdministrator() && resource.data.name.matches("^【ゴミ箱】[\\s\\S]+$")
+        && !("purgeDates" in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["purgeDates","updatedByUid","updatedAt"])
+        && request.resource.data.purgeDates is list && request.resource.data.purgeDates.size() > 0
+        && request.resource.data.purgeDates.size() <= 7 && validCounterAudit(request.resource.data);
+      allow delete: if counterAdministrator() && "purgeDates" in resource.data;
       allow get, list: if counterOperator();
       allow create, update: if counterOperator() && counterUuid(id)
+        && (resource == null || !("purgeDates" in resource.data))
         && request.resource.data.keys().hasOnly(["name", "venue", "updatedAt", "updatedByUid"])
         && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
         && request.resource.data.venue is string && request.resource.data.venue.size() > 0 && request.resource.data.venue.size() <= 100
@@ -254,6 +267,8 @@ service cloud.firestore {
       allow delete: if counterOperator();
     }
     match /counterDays/{id} {
+      allow delete: if counterAdministrator() && resource.data.stage in ["prepare","finished"]
+        && resource.data.date in getAfter(/databases/$(database)/documents/counterEvents/$(resource.data.eventId)).data.purgeDates;
       function validDay(data) {
         return data.keys().hasOnly(["eventId","date","start","end","stage","opened","trialOpened",
           "closing","ended","emptyConfirmed","finalized","version","operation","updatedAt","updatedByUid"])
@@ -304,6 +319,7 @@ service cloud.firestore {
       allow get: if approvedCounterDevice(id);
       allow create: if counterOperator() && validDay(request.resource.data)
         && existsAfter(/databases/$(database)/documents/counterEvents/$(request.resource.data.eventId))
+        && !("purgeDates" in getAfter(/databases/$(database)/documents/counterEvents/$(request.resource.data.eventId)).data)
         && request.resource.data.stage == "prepare" && request.resource.data.version == 0
         && request.resource.data.operation == "" && request.resource.data.opened == null
         && request.resource.data.trialOpened == null && request.resource.data.closing == null
@@ -317,6 +333,7 @@ service cloud.firestore {
             && getAfter(/databases/$(database)/documents/events/$(id)/counterConfig/test).data.version == request.resource.data.version));
 
       match /actions/{operation} {
+        allow delete: if purgingDay(id);
         allow get, list: if counterOperator();
         allow create: if counterOperator() && counterUuid(operation)
           && request.resource.data.keys().hasOnly(["from","to","command","version","updatedAt","updatedByUid"])
@@ -327,6 +344,16 @@ service cloud.firestore {
     }
 
     match /events/{eventId} {
+      match /{kind}/{key} {
+        allow list, delete: if kind in ["counterAssignments","counterDevices","counterConfig","counterPairAttempts",
+          "counterPairCodes","counterPreview","counterCommands"] && purgingDay(eventId);
+      }
+      match /counterCommands/{station}/history/{command} {
+        allow delete: if purgingDay(eventId);
+      }
+      match /counterRuns/{run}/operations/{row} {
+        allow delete: if counterMode(run) && purgingDay(eventId);
+      }
       match /counterAssignments/{role} {
         function ownRoleMove() {
           let old = get(counterDevicePath(eventId)).data;

@@ -4,7 +4,7 @@ import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterMan
 import type {ToolRequest,Tool} from "./luxnora/workspaceTools";
 import {ChatWorkspace} from "./luxnora/ChatWorkspace";
 import {Home,Summary,Preferences,betaKey,betaEnabled,Activity,MemberList,stationState} from "./Workspace";
-import {disconnectReception,publishCounterEnrollment,changeEventTrash,watchSeriesChanges,type ArchivedSeries} from "./counterEvents";
+import {purgeCounterEvent,disconnectReception,publishCounterEnrollment,changeEventTrash,watchSeriesChanges,type ArchivedSeries} from "./counterEvents";
 import {Trend} from "./Trend";
 import {previousOperation} from "./luxnora/adapt";
 import type {Plan} from "./luxnora/language";
@@ -576,13 +576,28 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       fetchEvents();
     }finally{submitting.current=false;setWorking(false);}
   }
+  async function purge(item:ArchivedSeries){
+    if(!admin||!authReady||working||submitting.current||creating.current)return;
+    if(!navigator.onLine){setNotice("オンラインで完全削除してください。");return;}
+    const action=item.purging?"完全削除を再開":"完全に削除";
+    if(!window.confirm("「"+item.name+"」を"+action+"しますか？\n"+item.venue+"　"+item.dates.join("、")+
+      "\n全開催日とサーバー上の計測記録、受付端末の登録・操作履歴を削除します。開始後は復元できません。端末内の記録は残ります。"))return;
+    submitting.current=true;setWorking(true);setNotice("「"+item.name+"」を完全削除しています…");
+    try{
+      await purgeCounterEvent(item);
+      setNotice("「"+item.name+"」を完全に削除しました。");
+    }catch{
+      setNotice("完全削除を確認できませんでした。権限と通信を確認し、ゴミ箱から再試行してください。");
+    }finally{fetchEvents();submitting.current=false;setWorking(false);}
+  }
   const eventDays=catalog?.days.filter(d=>d.eventId===series?.id)??[];
   const blocked=eventDays.some(d=>!["prepare","finished"].includes(d.id===day?.id?day.stage:d.stage));
   const trashPanel=!!catalog?.trash?.length&&<details className="event-trash" open={page==="luxnora"||undefined}>
     <summary>ゴミ箱（{catalog.trash.length}件）</summary>
     {catalog.trash.map(item=><div key={item.id} className="pcs-row">
       <div><strong>{item.name}</strong><p className="cm-caption">{item.venue}　{item.dates.join("、")}</p></div>
-      <button disabled={!authReady||working} onClick={()=>void moveEvent(item,true)}>復元</button>
+      {item.purging?<small>完全削除中・復元不可</small>:<button disabled={!authReady||working} onClick={()=>void moveEvent(item,true)}>復元</button>}
+      {admin&&<button style={{color:"#af2035"}} disabled={!authReady||working} onClick={()=>void purge(item)}>{item.purging?"削除を再開":"完全に削除"}</button>}
     </div>)}
   </details>;
 
@@ -707,7 +722,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {page==="event"&&(!feature||tool==="event")&&<section className="cm-section"><div className="pcs-row"><h2>イベント管理</h2><button className="cm-primary" disabled={!authReady} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>＋ 新規作成</button></div>
             {catalog?.days.map(d=><button className="plain" key={d.id} aria-current={d.id===eventId?"true":undefined} onClick={()=>choose(d.id,"live")}>{catalog.series.find(row=>row.id===d.eventId)?.name}　{d.date}　{d.start}–{d.end}　{stageLabels[d.id===eventId&&day?day.stage:d.stage]}</button>)}
             {series&&<div className="event-remove">
-              <button disabled={!authReady||working||blocked||!ready} onClick={()=>void moveEvent({...series,dates:eventDays.map(d=>d.date).sort()},false)}>このイベントを削除</button>
+              <button disabled={!authReady||working||blocked||!ready} onClick={()=>void moveEvent({...series,dates:eventDays.map(d=>d.date).sort()},false)}>ゴミ箱に移す</button>
               <p className="cm-caption">{blocked?"全日程が準備中または終了済みのときに削除できます。":"「"+series.name+"」の全日程が対象です。削除後はゴミ箱から復元できます。"}</p>
             </div>}
             {trashPanel}</section>}

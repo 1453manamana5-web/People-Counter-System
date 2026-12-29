@@ -343,3 +343,48 @@ test("finish releases only the selected day, with one or no stations, including 
   assert.equal((await door.readCounterStation(other)).status,"approved");
  }finally{await env.cleanup();}
 });
+
+test("only admin can permanently purge archived days and nested records, with retry", {timeout:60000},async()=>{
+ const env=await initializeTestEnvironment({projectId:"demo-people-counter",firestore:{rules:readFileSync("firestore.rules","utf8")}});
+ try{
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async ctx=>{
+   const db=ctx.firestore();
+   for(const role of ["admin","subAdmin"])await firestore.setDoc(firestore.doc(db,"counterManagers",role),{name:role,role,enabled:true});
+  });
+  const db=dbFor(env,"admin"),api=managerModules(db,"admin").events;
+  const dates=["2027-11-13","2027-11-14"];
+  const make=()=>api.createCounterSeries({name:"文化祭",venue:"教室",days:dates.map(date=>({date,start:"09:00",end:"15:00"}))});
+  const id=await make(),other=await make();
+  const item={name:"文化祭",venue:"教室",id:id.split("_")[0],dates};
+  await assert.rejects(api.purgeCounterEvent(item));
+  await api.changeEventTrash(item,false);
+  await assert.rejects(managerModules(dbFor(env,"subAdmin"),"subAdmin").events.purgeCounterEvent(item),{code:"permission-denied"});
+  const paths=["counterCommands/test","counterCommands/test/history/a","counterPreview/test","counterPairCodes/123456","counterPairAttempts/test","counterAssignments/in","counterDevices/test","counterRuns/test/operations/one",...Array.from({length:103},(_,i)=>"counterRuns/live/operations/"+i)];
+  await env.withSecurityRulesDisabled(async ctx=>{
+   const d=ctx.firestore(),batch=firestore.writeBatch(d);
+   for(const path of paths)batch.set(firestore.doc(d,"events/"+id+"/"+path),{test:true});
+   await batch.commit();
+  });
+  await assert.rejects(firestore.deleteDoc(firestore.doc(db,"events/"+id+"/counterDevices/test")),{code:"permission-denied"});
+  await api.purgeCounterEvent(item);
+  assert.equal((await api.listCounterSeries()).trash.length,0);
+  assert.deepEqual((await api.listCounterSeries()).days.map(d=>d.id).sort(),dates.map(d=>other.split("_")[0]+"_"+d));
+  await env.withSecurityRulesDisabled(async ctx=>{
+   const d=ctx.firestore();
+   for(const path of [...paths,"counterConfig/live","counterConfig/test"])assert.equal((await firestore.getDoc(firestore.doc(d,"events/"+id+"/"+path))).exists(),false,path);
+  });
+  const second={...item,id:other.split("_")[0]};
+  await api.changeEventTrash(second,false);
+  await env.withSecurityRulesDisabled(async ctx=>{
+   const d=ctx.firestore();
+   await firestore.updateDoc(firestore.doc(d,"counterEvents",second.id),{purgeDates:dates});
+   for(const date of dates)await firestore.deleteDoc(firestore.doc(d,"counterDays",second.id+"_"+date));
+  });
+  const retry=(await api.listCounterSeries()).trash[0];
+  assert.equal(retry.purging,true);
+  await assert.rejects(api.changeEventTrash(retry,true));
+  await api.purgeCounterEvent(retry);
+  assert.equal((await api.listCounterSeries()).trash.length,0);
+ }finally{await env.cleanup();}
+});

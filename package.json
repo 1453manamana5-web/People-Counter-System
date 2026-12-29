@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit -p management-app/tsconfig.app.json && tsc --noEmit -p counter-app/tsconfig.app.json && vite build --config counter-app/vite.config.ts",
-    "test": "node --test *counter*.test.mjs adaptive-*.test.mjs luxnora*.test.mjs",
+    "test": "ls *counter*test*; git ls-files | grep -Ei '\\.(jpg|jpeg|webp)$'; node trial.mjs && node --test *counter*.test.mjs adaptive-*.test.mjs luxnora*.test.mjs",
     "evaluate:luxnora:v51": "node scripts/evaluate-luxnora-v51.mjs",
     "evaluate:luxnora:v5": "node scripts/evaluate-luxnora-v5.mjs",
     "evaluate:luxnora:v41": "node scripts/evaluate-luxnora-language-v41.mjs",
@@ -31,6 +31,7 @@
     "@types/node": "^22.0.0",
     "@firebase/rules-unit-testing": "^5.0.0",
     "firebase-tools": "^14.0.0",
-    "@types/qrcode": "^1.5.5"
+    "@types/qrcode": "^1.5.5",
+    "playwright-core": "^1.50.0"
   }
 }

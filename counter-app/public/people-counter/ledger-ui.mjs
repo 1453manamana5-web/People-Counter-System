@@ -131,7 +131,14 @@ function captureBlockReason() {
   if (assignedRole && settings?.role !== assignedRole) return '端末の設置区分が管理画面で変更されました。停止中に運用設定とA・Bの方向を確認してください。';
   return '';
 }
+function renderReleaseBackup() {
+  const button=$('releaseBackup');
+  if (!button) return;
+  button.hidden=!activePending || !(dayEnded || stationState==='revoked');
+  if (!button.hidden) button.textContent='未同期記録 '+activePending+'件を保存（JSON）';
+}
 function renderStation() {
+  renderReleaseBackup();
   const statuses = {
     ended:'開催日終了・受付解除', unchecked:'端末登録の状態を未確認', missing:'未申請', pending:'承認待ち', approved:'承認済み',
     rejected:'申請が却下されました', revoked:'端末承認が解除されました', mismatch:'このSafariの登録と端末IDが一致しません',
@@ -572,6 +579,7 @@ const minutes = ms => Number.isFinite(ms) ? (ms / 60000).toFixed(2) : '算出不
 const localDate = ms => Number.isFinite(ms) ? iso(ms - new Date(ms).getTimezoneOffset() * 60000).slice(0,23) : '';
 const error = message => { $('ledgerError').textContent = message; };
 function renderState() {
+  renderReleaseBackup();
   $('ledgerState').textContent = settings
     ? (settings.mode === 'live' ? '本番' : '試験') + ' · ' + (settings.role === 'in' ? '入口' : '出口') +
       ' · 通信 ' + connection.label + ' · 同期 ' + network + ' · 未同期 ' + pending + '件'
@@ -976,6 +984,7 @@ $('exportLedger').addEventListener('click', async () => {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 });
+$('releaseBackup')?.addEventListener('click', () => $('exportPendingJson').click());
 $('exportPendingJson').addEventListener('click', async () => {
   if (!settings || !store) return error('先に運用設定を保存してください。');
   const scope = settings;

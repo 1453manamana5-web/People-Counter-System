@@ -560,7 +560,8 @@ service cloud.firestore {
             && (request.resource.data.status != "approved" || (counterDayAcceptsPairing(eventId) && (resource.data.status == "approved"
               || resource.data.status == "pending")))
             && (counterAdministrator() || (resource.data.status == "approved" && request.resource.data.status == "revoked"
-               && get(counterDayPath(eventId)).data.get("finalized",null) == null && getAfter(counterDayPath(eventId)).data.finalized != null)
+               && ((get(counterDayPath(eventId)).data.stage == "closing" && getAfter(counterDayPath(eventId)).data.stage == "finished")
+                 || (get(counterDayPath(eventId)).data.get("finalized",null) == null && getAfter(counterDayPath(eventId)).data.finalized != null)))
                || (resource.data.status in ["pending","approved"]
               && request.resource.data.status in ["pending","approved","rejected"]
               && (resource.data.status == "approved") == (request.resource.data.status == "approved"))));

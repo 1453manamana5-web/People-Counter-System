@@ -1,7 +1,7 @@
 // Select storage before the camera module opens IndexedDB.
 try {
   if(new URLSearchParams(location.search).has("local")) await import("./local-ui.mjs?v=4");
-  else await import("./ledger-ui.mjs?v=42");
+  else await import("./ledger-ui.mjs?v=43");
   await import("./adaptive-ui.mjs?v=17");
   await import("./app.js?v=26");
   await import("./station-ui.mjs?v=17");

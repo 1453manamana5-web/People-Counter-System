@@ -219,13 +219,31 @@ test("real modules: event → two stations → trial → live → offline retry 
   await assert.rejects(exit.changeCounterStationRole(day,"in",outDevice),/別の端末/);
   await move("close");
   assert.equal((await entry.readCounterConfig(day,"live")).paused,false);
-  await move("finish",{empty:true,synced:false});
+  const released=Promise.withResolvers();
+  const stop=await entry.watchStationRelease(day,inDevice,released.resolve);
+  let timer;
+  try {
+    await firestore.disableNetwork(exitDb);
+    const done=await move("finish",{empty:true,synced:false});
+    assert.equal(done.stage,"finished");
+    assert.equal(done.finalized,null);
+    await Promise.race([released.promise,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Error("no station release on finish")),12000);
+    })]);
+    for(const [role,uid] of [["in","entrance"],["out","exit"]]){
+      assert.equal((await firestore.getDocFromServer(firestore.doc(adminDb,"events",day,"counterAssignments",role))).get("uid"),null);
+      assert.equal((await firestore.getDocFromServer(firestore.doc(adminDb,"events",day,"counterDevices",uid))).get("status"),"revoked");
+    }
+  } finally {clearTimeout(timer);stop();await firestore.enableNetwork(exitDb);}
   assert.deepEqual(await entry.listCounterEnrollmentDays(),[]);
   await assert.rejects(admin.events.publishCounterEnrollment(day),/終了した開催日/);
-  assert.equal((await exit.readCounterConfig(day,"live")).paused,true);
-  assert.equal((await exit.readCounterStation(day)).status,"approved"); // recovery only until verification
+  assert.equal((await exit.readCounterStation(day)).status,"revoked");
+  assert.equal((await entry.readCounterStation(day)).status,"revoked");
+  await assert.rejects(exit.readCounterConfig(day,"live"),{code:"permission-denied"});
+  await assert.rejects(entry.heartbeatCounterStation(day,{}),/割り当て/);
   await assert.rejects(stationModule(dbFor(env,"late"),"late","552211").enrollCounterStation(day,{name:"late",device:crypto.randomUUID(),role:"out"},true),{code:"permission-denied"});
-  await entry.pushOperations(day,"live",incoming); // retry prior records while awaiting final verification
+  await assert.rejects(entry.pushOperations(day,"live",incoming),{code:"permission-denied"});
+  assert.equal((await untilRecords(admin.data,day,"live",4)).length,4);
   const verified=await move("verify",{empty:true,synced:true});
   const final=ledger.analyze(rows,{eventId:day,mode:"live",opened:t,closed:verified.ended,verified:true,now:Date.now()});
   assert.deepEqual([final.entries,final.exits,final.occupancy,final.issues.length],[2,2,0,0]);
@@ -284,5 +302,38 @@ test("scheduled opening checks assigned devices and serializes competing manager
   assert.equal(results.filter(v=>v.status==="fulfilled").length,1);
   assert.equal((await entry.readCounterConfig(id,"live")).opened,Date.parse(date+"T00:00:00+09:00"));
   assert.equal((await firestore.getDocs(firestore.collection(db,"counterDays",id,"actions"))).size,1);
+ }finally{await env.cleanup();}
+});
+
+test("finish releases only the selected day, with one or no stations, including a sub-admin finish", {timeout:45000}, async()=>{
+ const env=await initializeTestEnvironment({projectId:"demo-people-counter",firestore:{rules:readFileSync("firestore.rules","utf8")}});
+ try{
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async ctx=>{
+   const db=ctx.firestore();
+   for(const role of ["admin","subAdmin"])await firestore.setDoc(firestore.doc(db,"counterManagers",role),{name:role,role,enabled:true});
+  });
+  const a=managerModules(dbFor(env,"admin"),"admin"),b=managerModules(dbFor(env,"subAdmin"),"subAdmin");
+  const door=stationModule(dbFor(env,"door"),"door","123456");
+  const make=date=>a.events.createCounterSeries({name:"Finish",venue:"Gym",days:[{date,start:"09:00",end:"15:00"}]});
+  const target=await make("2096-10-01"), other=await make("2096-10-02"), empty=await make("2096-10-03");
+  for(const id of [target,other]){
+   await door.requestCounterStation(id,{device:crypto.randomUUID(),role:"in",name:"Entrance"});
+   await a.data.saveCounterStation(id,"door",{status:"approved",role:"in"});
+  }
+  const review={empty:false,synced:false};
+  for(const id of [target,empty]){
+   await b.events.operateCounterDay(id,0,"open",review);
+   await b.events.operateCounterDay(id,1,"close",review);
+   await assert.rejects(b.events.operateCounterDay(id,2,"finish",review),/会場内/);
+   if(id===target){
+    await assert.rejects(b.data.saveCounterStation(id,"door",{status:"revoked"}));
+    assert.equal((await door.readCounterStation(id)).status,"approved");
+    await door.heartbeatCounterStation(id,{version:"17",camera:true,ai:true,profile:"baseline",pending:2,alert:"none",mode:"live",configVersion:2});
+   }
+   await b.events.operateCounterDay(id,2,"finish",{empty:true,synced:false});
+  }
+  assert.equal((await door.readCounterStation(target)).status,"revoked");
+  assert.equal((await door.readCounterStation(other)).status,"approved");
  }finally{await env.cleanup();}
 });

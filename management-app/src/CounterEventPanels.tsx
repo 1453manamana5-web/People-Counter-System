@@ -117,7 +117,7 @@ export function CounterDayPanel({day,canOperate,stations,synced,now,onAction,goS
       <p className="cm-caption">計測端末のプレビューで、カメラの向きとA・Bを確認してください。試験では正方向・逆方向・連続通過・横並び・荷物を確認できます。</p>
     </div>}
     {day.stage==="closing"&&<p className="cm-warning">計測は継続中です。会場内と退場を確認し、各端末が同期したか確認してください。</p>}
-    {day.stage==="finished"&&<p className={day.finalized!==null?"cm-notice":"cm-warning"}>{day.finalized!==null?"集計確定":"暫定集計。未回収の記録は、同期され次第反映されます。"}</p>}
+    {day.stage==="finished"&&<p className={day.finalized!==null?"cm-notice":"cm-warning"}>{day.finalized!==null?"集計確定":"暫定集計です。受付端末に未同期の記録がないか確認し、必要な記録を回収してから確定してください。"}</p>}
     <dl className="cm-event-times">
       <div><dt>実際の開場</dt><dd>{stamp(day.opened)}</dd></div><div><dt>閉場処理の開始</dt><dd>{stamp(day.closing)}</dd></div>
       <div><dt>退場・会場の確認</dt><dd>{stamp(day.emptyConfirmed)}</dd></div><div><dt>開催日の終了</dt><dd>{stamp(day.ended)}</dd></div>
@@ -130,8 +130,12 @@ export function CounterDayPanel({day,canOperate,stations,synced,now,onAction,goS
       {fromLuxnora&&<p>対象 {day.date}。現在は{stageLabels[day.stage]}です。確定すると開催段階が切り替わります。</p>}
       {requested==="restrict"&&<p>入場制限中も計測は続きます。来場者への案内は現地で行ってください。</p>}
       {requested==="close"&&<p>退場を数えるため、計測は開催日を終了するまで続きます。</p>}
-      {requested==="finish"&&<p>終了すると受付画面を閉じ、未同期記録の回収のみ継続します。集計確定時に入口・出口の端末承認を自動解除します。</p>}
-      {(requested==="finish"||requested==="verify")&&<label className="cm-check"><input type="checkbox" checked={empty} onChange={event=>setEmpty(event.target.checked)}/>会場内を確認し、対象の来場者がいないことを確認した</label>}
+      {requested==="finish"&&<p>計測中の端末を含め、この開催日の受付端末をすべて解除します。オフラインの端末は再接続時に停止します。未同期の記録は端末に残り、自動送信されません。</p>}
+      {requested==="finish"&&stations.map(station=>{
+        const stale=station.lastSeen===undefined||now-station.lastSeen>180000||station.mode!=="live"||station.pending==null;
+        return stale||station.pending ? <p key={station.uid} className="cm-warning">{station.name}（{station.role==="in"?"入口":"出口"}）{stale?"同期状況を確認できません。":"未同期 "+station.pending+"件。"}終了前に端末を確認してください。</p>:null;
+      })}
+      {(requested==="finish"||requested==="verify")&&<label className="cm-check"><input type="checkbox" checked={empty} onChange={event=>setEmpty(event.target.checked)}/>{requested==="verify"?"会場内が空で、全受付端末の記録を回収・照合した":"会場内を確認し、対象の来場者がいないことを確認した"}</label>}
       <div className="cm-form"><button className="cm-primary" disabled={!canOperate||(fromLuxnora&&requested!==proposal)||((requested==="finish"||requested==="verify")&&!empty)||(requested==="verify"&&!synced)} onClick={()=>{
         if(!canOperate||fromLuxnora&&requested!==proposal||requested==="verify"&&!synced) return;
         onAction(requested,{empty,synced});setRequested(null);

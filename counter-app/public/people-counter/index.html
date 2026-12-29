@@ -21,7 +21,7 @@
 <a class="local-access" href="?local">この端末だけで試す</a>
 <main class="station-main">
 <div id="stationStatus" class="station-status" aria-label="端末の状態"><p id="ledgerState" role="status" hidden></p><p id="stationCameraState" hidden></p><p id="message" hidden class="message" role="alert">初回はAIモデルの読込にインターネット接続が必要です。Safariでカメラの使用を許可してください。</p><p id="ledgerError" role="alert" class="message error"></p></div>
-<section id="pairingIntro" class="pairing-intro"><h1 id="pairingTitle">受付端末</h1><p id="pairingHint" role="status">計測画面を準備しています。</p></section>
+<section id="pairingIntro" class="pairing-intro"><h1 id="pairingTitle">受付端末</h1><p id="pairingHint" role="status">計測画面を準備しています。</p><button type="button" class="button secondary" id="releaseBackup" hidden></button></section>
 <button hidden type="button" id="directionShortcut" class="button secondary" data-go="adjust">入口・出口が変わりました。通過方向を確認する →</button>
 <div class="station-workspace" id="stationWorkspace">
 <section class="card count-card" data-screen="capture" hidden>
@@ -253,6 +253,6 @@
 <footer>交通研究部　人数計測</footer>
 </main>
 </div>
-<script type="module" src="./station-start.mjs?v=11"></script>
+<script type="module" src="./station-start.mjs?v=12"></script>
 </body>
 </html>

@@ -131,13 +131,14 @@ export async function operateCounterDay(id:string, expected:number, command:Comm
     const next=transition(current,command,at,review);
     const version=current.version+1;
     const {stage,opened,trialOpened,closing,ended,emptyConfirmed,finalized}=next;
-    // Revoke both assignments in the same transaction as final verification.
-    const assignments=command==='verify' ? await Promise.all(['in','out'].map(role=>transaction.get(doc(db,'events',id,'counterAssignments',role)))) : [];
+    // Lock both slots at finish, even if a station is offline. Verification
+    // also cleans up assignments left by older versions of the manager.
+    const assignments=command==="finish" || command==="verify" ? await Promise.all(['in','out'].map(role=>transaction.get(doc(db,'events',id,'counterAssignments',role)))) : [];
     const active=assignments.filter(row=>typeof row.get('uid')==='string');
     const devices=await Promise.all(active.map(row=>transaction.get(doc(db,'events',id,'counterDevices',row.get('uid')))));
     for(let i=0;i<active.length;i++){
       const station=devices[i];
-      if(!station.exists())throw new Error('端末の割り当て情報を確認してください。');
+      if(station.get("status")!=="approved"||station.get("role")!==active[i].id)throw new Error('端末の割り当て情報を確認してください。');
       transaction.update(station.ref,{status:'revoked',...audit(uid)});
       transaction.set(active[i].ref,{uid:null,...audit(uid)});
     }

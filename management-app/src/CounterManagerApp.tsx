@@ -327,7 +327,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     if(day?.stage==="trial")setMode("test");
     else if(day)setMode("live");
   },[day?.id,day?.stage,mode]);
-  const pendingStations=allStations.filter(s=>s.status==="pending");
+  const pendingStations=day?.stage==="finished"?[]:allStations.filter(s=>s.status==="pending");
   const requests=pendingStations.length+(managerInbox.requests?.length??0);
 
   const scopeStations = stations.filter(station => station.status === "approved" && station.mode === mode);
@@ -338,8 +338,9 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const pending = scopeStations.reduce((sum,station) => sum + (station.pending ?? 0),0);
   const invalidRows = (data?.operations.invalid ?? 0) + (data?.config.invalid ?? 0) + (data?.stations.invalid ?? 0);
   const sealed = ready && !invalidRows && pending === 0 && config?.verified === true && config.closed != null &&
-    (["in","out"] as const).every(role => scopeStations.some(station => station.role === role)) &&
-    scopeStations.every(station => (station.lastSeen ?? 0) >= config.closed!);
+    (nativeDay ? day?.stage==="finished" && day.finalized!=null && day.ended===config.closed :
+      (["in","out"] as const).every(role => scopeStations.some(station => station.role === role)) &&
+      scopeStations.every(station => (station.lastSeen ?? 0) >= config.closed!));
   const analysisTime = Math.min(config?.closed??Infinity,Math.max(now,config?.opened??0,data?.operations.lastChangeAt??0));
   const analysis = useMemo(() => config?.opened != null && operations
     ? analyze(operations,{eventId,mode,opened:config.opened,closed:config.closed,now:analysisTime,verified:sealed}) : null,
@@ -454,7 +455,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     return ()=>{document.removeEventListener("pointerdown",closeEventPicker);document.removeEventListener("keydown",dismiss);};
   },[]);
 
-  async function perform(task: () => Promise<unknown>, success: string) {
+  async function perform(task: () => Promise<unknown>, success: string, deniedMessage?:string) {
     if (!ready || submitting.current) return;
     const current = scope;
     submitting.current = true;
@@ -464,7 +465,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       if (activeScope.current === current) setNotice(success);
     } catch(error) {
       if (activeScope.current === current) setNotice(permissionDenied(error)
-        ? "権限が変更されたか、他の端末で先に更新されました。再確認してください。"
+        ? deniedMessage ?? "権限が変更されたか、他の端末で先に更新されました。再確認してください。"
         : error instanceof Error && !("code" in error) ? error.message
         : "更新を確認できませんでした。表示を確認してから再試行してください。");
       if (permissionDenied(error)) recheck();
@@ -687,7 +688,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {page==="stations"&&deviceTab===3&&<Activity key={scope} stations={allStations} day={eventId}/>}
           {page==="stations"&&deviceTab===2&&admin&&<ManagerRequestList {...managerInbox} enabled={authReady}/>}
           {page==="stations"&&deviceTab===0&&<div className="pcs-row"><h2>受付端末</h2><button disabled={!ready||working||day?.stage==="finished"} onClick={()=>void perform(()=>publishCounterEnrollment(eventId),"接続申請を受け付けています。受付画面で開催日を再確認してください。")}>接続申請を受け付ける</button></div>}
-          {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList expand={tool==="in"||tool==="out"?tool:undefined} onDetail={(role,open)=>setViewStation(prior=>open?{scope,role}:prior?.role===role?undefined:prior)} totals={analysis?.effective??[]} stations={allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
+          {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList expand={tool==="in"||tool==="out"?tool:undefined} onDetail={(role,open)=>setViewStation(prior=>open?{scope,role}:prior?.role===role?undefined:prior)} totals={analysis?.effective??[]} stations={deviceTab===2&&day?.stage==="finished"?[]:allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
             loading={data?.stations.source === "pending" || !data} perform={perform} eventId={eventId} version={day?.version} />}
           {page === "records" && tool!=="restore" && <div data-lux-focus="records"><Records onFilter={setRecordFilter} key={scope+":"+(direction??"all")} initialDirection={direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
             loading={data?.operations.source==="pending" || !data} perform={perform} now={now} /></div>}
@@ -720,11 +721,12 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             proposal={feature?feature.operation:luxProposal?.operation} proposalId={focusRequest?.stamp}
             canOperate={ready&&!working&&activeDay?.id===eventId&&activeDay.verified} stations={stations}
             synced={mode==="live"&&ready&&!invalidRows&&pending===0&&analysis?.occupancy===0&&analysis.issues.length===0&&
-              (["in","out"] as const).every(role=>scopeStations.some(station=>station.role===role))&&
-              scopeStations.every(station=>station.pending===0&&(station.lastSeen??0)>=(day.ended??Infinity))}
+              day.stage==="finished"&&day.ended!=null&&config?.closed===day.ended&&
+              stations.every(station=>station.mode==="live"&&station.pending===0&&(station.lastSeen??0)>=day.ended!)}
             goStations={()=>go("stations")}
             onAction={(command,review)=>{setFocusRequest(null);void perform(()=>operateCounterDay(day.id,day.version,command,review),
-              "操作を保存しました。端末の通信状況を確認してください。");}}
+              command==="finish"?"開催日を終了し、すべての受付端末の承認を解除しました。":"操作を保存しました。端末の通信状況を確認してください。",
+              command==="finish"&&!admin?"受付端末を解除できませんでした。管理者の端末で開催日を終了してください。":undefined);}}
           /> : <EventControls key={scope+"/"+data?.config.serverAt} eventId={eventId} mode={mode} config={config}
             enabled={ready&&!working&&!nativeDay} admin={admin} perform={perform} />}</div>}
         </>}</div>

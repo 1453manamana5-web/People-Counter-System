@@ -110,3 +110,5 @@ body .station-shell{max-width:1310px;margin:auto}
   .capturing .count-card{top:41%}
   .capturing .capture-actions button{min-height:32px}
 }
+.capturing #status[data-vision]{border-radius:15px}
+.capturing #status[data-vision]::after{content:attr(data-vision);display:block;font-size:12px;font-weight:600;color:#fff;line-height:1.4}

@@ -1,4 +1,4 @@
-const version = 'pcs-counter-v47';
+const version = 'pcs-counter-v48';
 const assets = 'pcs-counter-model-assets-v1';
 const shell = ['./', 'index.html', 'style.css?v=24', 'camera.css?v=2','station-start.mjs?v=12','camera-ui.mjs?v=2','preview.mjs','app.js?v=26',
   'ledger-ui.mjs?v=43','local-ui.mjs?v=5','station-ui.mjs?v=17',

@@ -25,9 +25,9 @@ export async function createVisionPipeline({ resolveSDK = () => import(SDK_URL),
     throw new Error('胴体確認モデルの準備に失敗しました: ' + (error?.message || String(error)));
   }
   return {
-    async detectForVideo(frame, timestamp) {
+    async detectForVideo(frame, timestamp, maskWidth = 288) {
       const objects = detector.detectForVideo(frame, timestamp);
-      const parts = objects.detections?.length ? await verifier.detect(frame) : null;
+      const parts = objects.detections?.length ? await verifier.detect(frame, maskWidth) : null;
       return { objects, parts };
     },
     close() { detector.close(); verifier.close(); },

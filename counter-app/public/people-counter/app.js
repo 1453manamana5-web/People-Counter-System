@@ -36,6 +36,7 @@ let detector = null;
 let detectorLoading = null;
 let inferencePending = null;
 let trackingEpoch = 0;
+let maskWidth = 288;
 let startAttempt = 0;
 let stream = null;
 let running = false;
@@ -92,6 +93,7 @@ function uuid() {
 }
 function status(label, kind = "") {
   const el = $("status");
+  el.removeAttribute?.("data-vision");
   el.textContent = label;
   if ($("startTitle")) $("startTitle").textContent = label;
   el.className = "state " + kind;
@@ -267,7 +269,7 @@ function renderDirectionTest() {
       " ／ 逆方向 B→A " + (testDirections.reverse ? "除外を確認" : "待機")
     : "";
 }
-function resetTracking() { trackingEpoch++; tracker.reset(); }
+function resetTracking() { maskWidth = 288; trackingEpoch++; tracker.reset(); }
 function suggestCalibrationLines() {
   const [low, high] = tracker.axis === "x" ? [settings.left, settings.right] : [settings.top, settings.bottom];
   const [start, end] = tracker.direction === 1 ? [low, high] : [100 - high, 100 - low];
@@ -337,11 +339,11 @@ function drawOverlay(detections, tracks = []) {
     (settings.right - settings.left) * w / 100, (settings.bottom - settings.top) * h / 100);
   const {start, end} = directionSides();
   const lines = [
-    { at: tracker.lineAt(tracker.first), name: "A " + start, color: "#09ccff", labelY: 26 },
-    { at: tracker.lineAt(tracker.second), name: "B " + end, color: "#ffa312", labelY: 50 },
+    { at: tracker.lineAt(tracker.first), name: "A " + start, color: "#09ccff" },
+    { at: tracker.lineAt(tracker.second), name: "B " + end, color: "#ffa312" },
   ];
   ctx.lineWidth = Math.max(2, w / 420);
-  ctx.font = "bold " + Math.max(16, w / 42) + "px sans-serif";
+
   for (const line of lines) {
     ctx.strokeStyle = line.color;
     ctx.fillStyle = line.color;
@@ -352,13 +354,11 @@ function drawOverlay(detections, tracks = []) {
       ctx.moveTo(x, settings.top * h / 100); ctx.lineTo(x, settings.bottom * h / 100);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillText(line.name, Math.min(w - 90, x + 7), line.labelY);
     } else {
       const y = line.at * h;
       ctx.moveTo(settings.left * w / 100, y); ctx.lineTo(settings.right * w / 100, y);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillText(line.name, 11, Math.max(25, y - 9));
     }
   }
   ctx.setLineDash([]);
@@ -370,7 +370,7 @@ function drawOverlay(detections, tracks = []) {
     ctx.lineWidth = Math.max(2, w / 330);
     ctx.strokeRect(d.box.originX * sx, d.box.originY * sy, d.box.width * sx, d.box.height * sy);
     ctx.fillStyle = color;
-    ctx.font = "bold " + Math.max(13, w / 57) + "px sans-serif";
+    ctx.font = "bold " + Math.max(12*w/(canvas.clientWidth||w), w / 57) + "px sans-serif";
     ctx.fillText((ids?.has(d.box) ? "ID " + ids.get(d.box) + " · " : "") + (d.bodyVerified ? (d.legVerified ? "人物・胴体＋脚足確認" : "人物・胴体確認") : "候補・人数に含めません"), d.box.originX * sx + 3, Math.max(15, d.box.originY * sy - 6));
     if (d.bodyVerified) {
       ctx.fillStyle = "rgba(249, 220, 114, 0.18)";
@@ -390,6 +390,23 @@ function drawOverlay(detections, tracks = []) {
       else ctx.lineTo(point.x * w, point.y * h);
     });
     ctx.stroke();
+  }
+  // Keep labels inside the video, clear of the top toolbar and on opposite sides of A/B.
+  const unit = w / (canvas.clientWidth || w);
+  const font = Math.min(Math.max(14 * unit, w / 60), h / 12, w / 17);
+  ctx.font = "bold " + font + "px sans-serif";
+  for (const line of lines) {
+    const before = (line === lines[0]) === (tracker.direction === 1);
+    const width = (ctx.measureText?.(line.name).width ?? font*5) + font;
+    const height = font * 1.65;
+    const horizontal = tracker.axis === "x";
+    const x = horizontal ? w * line.at + (before ? -width - unit*4 : unit*4) : w * .22 - width/2;
+    const y = horizontal ? Math.max(h*.24, 70*unit) : h * line.at + (before ? -height - unit*3 : unit*3);
+    const left = Math.max(0, Math.min(x,w-width)), top = Math.max(0,Math.min(y,h-height));
+    ctx.fillStyle = "rgba(6,18,35,.9)";
+    ctx.fillRect(left,top,width,height);
+    ctx.fillStyle = line.color;
+    ctx.fillText(line.name,left+font*.5,top+font*1.17);
   }
 }
 function discardDetector(model = detector, pending = inferencePending) {
@@ -532,9 +549,10 @@ function drawAnalysis() {
   const mode = adaptive?.isolated() ? adaptive.engine() : {width:736,lighting:false};
   if (mode && video.videoWidth && video.videoHeight) {
     const width = Math.min(mode.width,video.videoWidth);
-    if (analysisFrame.width !== width) {
+    const height = Math.max(1,Math.round(video.videoHeight * width/video.videoWidth));
+    if (analysisFrame.width !== width || analysisFrame.height !== height) {
       analysisFrame.width = width;
-      analysisFrame.height = Math.max(1,Math.round(video.videoHeight * width/video.videoWidth));
+      analysisFrame.height = height;
     }
   }
   analysisCtx.drawImage(video, 0, 0, analysisFrame.width, analysisFrame.height);
@@ -562,7 +580,7 @@ async function tick(now) {
     inferenceStarted = started;
     const pixels = readDiagnostics(now);
     drawAnalysis();
-    const work = modelWork = Promise.resolve(model.detectForVideo(analysisFrame, now));
+    const work = modelWork = Promise.resolve(model.detectForVideo(analysisFrame, now, settings.bodyMode === 'legs' ? 320 : maskWidth));
     inferencePending = work;
     let result;
     try { result = await withDeadline(work, MAX_INFERENCE_MS, "解析が応答しないため停止しました。もう一度計測を開始してください。"); }
@@ -572,6 +590,9 @@ async function tick(now) {
     if (inferenceMs >= MAX_INFERENCE_MS) throw new Error("解析が遅いため停止しました。ほかのアプリを閉じて再試行してください。");
     const candidates = peopleFromResult(result.objects, analysisFrame.width, analysisFrame.height, settings.profile);
     const { annotated, accepted } = verifyBodies(candidates, result.parts, analysisFrame.width, analysisFrame.height, settings.bodyMode);
+    // Retry at the alternate scale on the next live frame, never count a frame twice.
+    if (!candidates.length) maskWidth = 288;
+    else if (!accepted.length) maskWidth = maskWidth === 288 ? 320 : 288;
     const eligible = accepted.filter(inArea);
     const tracks = paused || trial?.ended || !areaContainsLines() ? [] : tracker.update(eligible, now);
     const visibleTracks = tracks.filter(t => t.lastSeen === now);
@@ -605,6 +626,10 @@ async function tick(now) {
     $("tracking").textContent = candidates.length
       ? (settings.bodyMode === "legs" ? "胴体＋脚足確認 " : "胴体確認 ") + eligible.length + "人 · 追跡確認 " + confirmed + "人 · 対象外 " + (candidates.length - eligible.length) + "件"
       : "肩〜腰の胴体が映る人物を探しています";
+    const summary=eligible.length ? "人物確認 "+eligible.length+"人" :
+      accepted.length ? "白枠の外です" : candidates.length ? (settings.bodyMode==="legs"?"脚・足先を確認中":"胴体を確認中") : "人物を探しています";
+    const indicator=$("status");
+    if(!paused&&indicator.dataset&&indicator.dataset.vision!==summary)indicator.dataset.vision=summary;
     recentTimes.push(now);
     recentTimes = recentTimes.filter(t => now - t < 2000);
     if (adaptive) adaptive.frame({now,inferenceMs,pixels,reverseSeen:adaptive.isolated() && visibleTracks.some(t => t.reverseSeen),
@@ -803,6 +828,7 @@ async function startCamera({automaticRetry = false,verifyRecovery=false} = {}) {
     analysisFrame.width = Math.min(640, video.videoWidth);
     analysisFrame.height = Math.max(1, Math.round(video.videoHeight * analysisFrame.width / video.videoWidth));
     video.style.display = "block"; $("placeholder").hidden = true;
+    renderDirections();
     status("AIモデル読込中", "loading");
     await withDeadline(loadDetector(), 45000, "モデル読込が応答しません。ネット接続を確認して画面を再読み込みしてください。");
     if (attempt !== startAttempt || checkRemoteCapture()) return;
@@ -957,7 +983,9 @@ async function previewWhileWaiting(ledger){
   try{await withDeadline(video.play(),12000,"映像を再生できません。");}
   catch(e){if(attempt===startAttempt)stopCamera();throw e;}
   if(!allowed()){if(attempt===startAttempt)stopCamera();return;}
+  canvas.width=video.videoWidth;canvas.height=video.videoHeight;
   $("placeholder").hidden=true;
+  renderDirections();
   checkRemoteCapture();
 }
 let checkingStart=false;

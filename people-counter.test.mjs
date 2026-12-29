@@ -261,7 +261,7 @@ function cameraLoopHarness(pipeline) {
   const api = load(document, { addEventListener() {} }, {}, fn => { scheduled.push(fn); return scheduled.length; }, () => {},
     LineTracker, PROFILES, peopleFromResult, verifyBodies, createVisionPipeline, withDeadline, MAX_INFERENCE_MS);
   api.activate(pipeline);
-  return { api, scheduled };
+  return { api, scheduled, video:element('video') };
 }
 const cameraFrameResult = () => ({ objects: { detections: [detection(0.9, { originX: 110, originY: 20, width: 100, height: 180 })] }, parts: mask([torso()]) });
 test('async camera loop schedules the next frame only after the current model finishes', async () => {
@@ -456,4 +456,17 @@ test('duplicate and out-of-order frames cannot confirm a crossing', () => {
   assert.equal(counts.length,1);
   tracker.update(at(.71),300);
   assert.equal(counts.length,1);
+});
+
+test("missed torso retries a fresh frame at the alternate scale and keeps the working scale",async()=>{
+  const widths=[];
+  const {api,video}=cameraLoopHarness({detectForVideo(frame,time,width){
+    widths.push(width);
+    const result=cameraFrameResult();
+    if(widths.length===1)result.parts=mask();
+    if(widths.length===4)result.objects.detections=[];
+    return result;
+  }});
+  for(let i=1;i<=5;i++){video.currentTime=i;await api.tick(i*200);}
+  assert.deepEqual(widths,[288,320,320,320,288]);
 });

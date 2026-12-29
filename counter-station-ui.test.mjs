@@ -13,7 +13,7 @@ test("station UI retains unique control IDs and loads the public station",()=>{
 test("station screen script and updated ledger shell are available offline",()=>{
  const sw=read("counter-offline.js"),html=read("index.html")+read("station-start.mjs"),ledger=read("local-ui.mjs");
  for(const asset of ["style.css?v=24","local-ui.mjs?v=5","station-ui.mjs?v=17","ledger-ui.mjs?v=43","station-start.mjs?v=12","camera.css?v=2","camera-ui.mjs?v=2"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
- assert.ok(sw.includes("pcs-counter-v47"));assert.ok(ledger.includes("pcs-counter-v47"));assert.ok(read("ledger-ui.mjs").includes("pcs-counter-v47"));
+ assert.ok(sw.includes("pcs-counter-v48"));assert.ok(ledger.includes("pcs-counter-v48"));assert.ok(read("ledger-ui.mjs").includes("pcs-counter-v48"));
 });
 
 test("count screen distinguishes event totals from the standalone trial counter",()=>{const html=read("index.html"),ui=read("station-ui.mjs"),ledger=read("ledger-ui.mjs");assert.match(html,/id="stationCount"/);assert.match(html,/id="total"/);assert.match(ui,/summary\.exits:summary\.entries/);assert.match(ledger,/resultScope === settings/);});
@@ -70,4 +70,20 @@ test("public station opens without a device and shares only local totals",async(
  assert.equal(JSON.parse(storage.get("pcs-public-summary-v1")).occupancy,1);
  window.counterLedger.update({revision:5,events:[]});
  assert.equal(window.counterLedger.summary().entries,0);
+});
+
+test("both camera roles draw A and B inside the video for all four directions",()=>{
+ const src=read("app.js");
+ const draw=src.slice(src.indexOf("function drawOverlay("),src.indexOf("function discardDetector("));
+ const sides=src.slice(src.indexOf("const entranceSides"),src.indexOf("function renderDirections"));
+ for(const role of ["in","out"])for(const axis of ["x","y"])for(const direction of [-1,1]){
+   const labels=[],canvas={width:960,height:720,clientWidth:360};
+   const ctx=new Proxy({fillText:(name,x,y)=>labels.push({name,x,y}),measureText:()=>({width:160})},{get:(o,k)=>o[k]??(()=>{})});
+   const tracker={axis,direction,first:.4,second:.6,lineAt:v=>direction===1?v:1-v};
+   new Function("window","canvas","analysisFrame","ctx","settings","tracker","$",sides+draw+";drawOverlay([])")(
+     {counterLedger:{role:()=>role}},canvas,canvas,ctx,{left:0,right:100,top:0,bottom:100},tracker,()=>({checked:false}));
+   assert.deepEqual(labels.map(l=>l.name),role==="in"?["A 廊下側","B 展示室側"]:["A 展示室側","B 廊下側"]);
+   assert.ok(labels.every(l=>l.x>=0&&l.x+160<=canvas.width&&l.y>0&&l.y<canvas.height));
+   assert.ok((labels[1][axis]-labels[0][axis])*direction>0);
+ }
 });

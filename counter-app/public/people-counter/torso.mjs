@@ -39,8 +39,8 @@ export async function createTorsoVerifier() {
   const bodyPix = await runtime();
   const model = await bodyPix.load({ architecture: 'MobileNetV1', outputStride: 16, multiplier: 0.75, quantBytes: 2 });
   return {
-    async detect(frame) {
-      return inferPartMask(globalThis.tf, bodyPix, model, frame);
+    async detect(frame, maskWidth) {
+      return inferPartMask(globalThis.tf, bodyPix, model, frame, maskWidth);
     },
     close() { model.dispose(); },
   };

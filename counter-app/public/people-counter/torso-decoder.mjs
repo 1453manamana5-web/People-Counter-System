@@ -1,9 +1,9 @@
 // Read BodyPix's public baseModel outputs directly. Argmax supplies the part ID
 // without the stock decoder's integer matrix multiplication (unsupported by
 // TFJS's WASM backend). No face or pose decoding is needed for torso counting.
-export async function inferPartMask(tf, bodyPix, model, frame) {
+export async function inferPartMask(tf, bodyPix, model, frame, maskWidth = 288) {
   const sourceH = frame.shape?.[0] || frame.height, sourceW = frame.shape?.[1] || frame.width;
-  const scale = Math.min(1, 320 / sourceW), width = Math.round(sourceW * scale), height = Math.round(sourceH * scale);
+  const scale = Math.min(1, maskWidth / sourceW), width = Math.round(sourceW * scale), height = Math.round(sourceH * scale);
   const targetW = Math.floor(width / 16) * 16 + 1, targetH = Math.floor(height / 16) * 16 + 1;
   const targetAspect = targetW / targetH;
   const padX = width / height < targetAspect ? Math.round((height * targetAspect - width) / 2) : 0;

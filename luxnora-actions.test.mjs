@@ -340,3 +340,19 @@ test("Verified previous-year requests share one bounded read, bypass cache on re
   assert.match((await run("前年の入場者数は？")).text,/絞れません/);
   assert.equal(reads,3);
 });
+
+test("event trash confirmation needs an explicit current target and standalone request",async()=>{
+  const {eventTrashRequest:parse}=await moduleAt("luxnora/operatorRequest");
+  for(const q of ["今のイベントを削除してほしい","このイベント消して","選択中のイベントをゴミ箱に移してください","現在のイベントを削除してもらえますか？"])
+    assert.equal(parse(q),"confirm",q);
+  for(const q of ["イベントを削除して","全イベントを削除して","前のイベントを消して","今のイベントを完全削除して","今のイベントを削除しないで","このイベントの記録を消して","このイベントを削除してと言われた","このイベントを削除していい？","閉場してからこのイベントを削除して"])
+    assert.notEqual(parse(q),"confirm",q);
+});
+
+test("conversational endings preserve the requested operation",()=>{
+  for(const q of ["入口を一時停止してもらえると助かります","入口を一時停止して欲しいです"]){
+    const request=ask(q);
+    assert.equal(request?.action,"pause");
+    assert.equal(request.side,"in");
+  }
+});

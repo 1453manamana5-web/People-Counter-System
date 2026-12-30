@@ -575,21 +575,22 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   }
   const saveNew=async(draft:EventDraft)=>(await registerEvent(draft)).ok;
   async function moveEvent(item:ArchivedSeries,restore:boolean){
-    if(!authReady||submitting.current||creating.current||!navigator.onLine)return;
+    if(!authReady||submitting.current||creating.current||!navigator.onLine)return "接続と端末の承認を確認してください。";
     const description="「"+item.name+"」"+String.fromCharCode(10)+item.venue+"　"+item.dates.join("、");
     if(!window.confirm(description+(restore?
       "\nイベントを復元しますか？ 受付の再開は「端末」から行えます。":
-      "\n全日程をゴミ箱に移しますか？ 受付の接続申請を停止し、記録は復元用に残します。")))return;
+      "\n全日程をゴミ箱に移しますか？ 受付の接続申請を停止し、記録は復元用に残します。")))return "キャンセルしました。変更はありません。";
     submitting.current=true;setWorking(true);setNotice("");
     try{
       const next=restore?item.id+"_"+item.dates[0]:catalog?.days.find(d=>d.eventId!==item.id)?.id??"";
       if(eventId&&next!==eventId)await disconnectReception();
       await changeEventTrash(item,restore);
       selectDay(next,"live");
-      setNotice(restore?"イベントを復元しました。":"ゴミ箱に移しました。イベント管理から復元できます。");
+      const message=restore?"イベントを復元しました。":"ゴミ箱に移しました。イベント管理から復元できます。";
+      setNotice(message);return message;
     }catch(err){
-      setNotice(err instanceof Error&&!("code" in err)?err.message:"変更を確認できません。通信状況と権限を確認してください。");
-      fetchEvents();
+      const message=err instanceof Error&&!("code" in err)?err.message:"変更を確認できません。通信状況と権限を確認してください。";
+      setNotice(message);fetchEvents();return message;
     }finally{submitting.current=false;setWorking(false);}
   }
   async function purge(item:ArchivedSeries){
@@ -674,6 +675,12 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     navigator.onLine&&activeScope.current===scope&&counterAuth("manager").currentUser?.uid===manager.uid;
   const unavailable="状態が変わりました。開催日・通信と管理端末の承認を確認してください。";
   const controls:Controls={
+    async trashCurrent(){
+      if(!series||!eventDays.length)return "対象のイベントを選択してください。";
+      if(!canAct()||working||createBusy||!actionContext.ready)return unavailable;
+      if(blocked)return "「"+series.name+"」は全日程が準備中または終了済みになってから削除できます。";
+      return moveEvent({...series,dates:eventDays.map(d=>d.date).sort()},false);
+    },
     allowed:authReady&&!working&&!create&&!createBusy,context:actionContext,catalog,
     create:draft=>canAct()?registerEvent(draft,true):Promise.resolve(false),
     async dispatch(request,expected,monitor){

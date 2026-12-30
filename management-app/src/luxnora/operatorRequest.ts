@@ -1,4 +1,4 @@
-import {localAction,nameOf,unsafeInstruction,type InstructionContext} from "./actionLanguage";
+import {localAction,nameOf,polite,unsafeInstruction,type InstructionContext} from "./actionLanguage";
 import type {LocalAction} from "./actionTypes";
 import {sideName} from "./actionPolicy";
 import type {Evidence} from "./assistant";
@@ -56,3 +56,18 @@ export function operatorRequest(raw:string,e:Evidence,context:Context):LocalActi
 export function previousTarget(last:{remote:Remote;key:string;at:number}|undefined,now:number,key?:string){
   return last&&now>=last.at&&now-last.at<300000&&last.key===key?last.remote.side:undefined;
 }
+
+// Only the original, standalone user message may enter the native confirmation.
+export function eventTrashRequest(raw:string):"confirm"|"clarify"|undefined{
+  const q=raw.normalize("NFKC").trim().replace(/[ \t、,]/g,"").replace(/[。!]+$/,"");
+  if(!/イベント/.test(q)||!/削除|消し|消す|消去|ゴミ箱|ごみ箱/.test(q))return;
+  const request=q.replace(/^(?:ルクノラ|Luxnora)/i,"").replace(/^(?:お願い(?:します)?|すみません|ちょっと)/,"")
+    .replace(polite,"").replace(/(?:お願い(?:します)?)\??$/,"");
+  const verb=/(?:削除|消去)(?:して(?:おいて)?|しといて|したい(?:です)?|を)?$|消し(?:て(?:おいて)?|といて|たい(?:です)?)$|(?:ゴミ箱|ごみ箱)(?:へ|に)(?:移して|入れて|送って)?$/;
+  if(!verb.test(request))return;
+  const target=request.replace(verb,"").replace(/(?:を|の|は)$/,"");
+  if(/^(?:今の|現在の|この|今選んで(?:いる|る)|(?:今|現在)?(?:選択中|表示中|開いている|開いてる|選択している|使っている)の?)イベント$/.test(target))return "confirm";
+  if(/(?:チャット|履歴|記録|端末|開催日|データ|復元|戻し|取り消し|画面|開い|方法|やり方)/.test(target))return;
+  return "clarify";
+}
+export const trashHint="削除するイベントを選択して「このイベントをゴミ箱に移して」と単独で送ってください。全日程が対象です。完全削除は行いません。";

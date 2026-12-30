@@ -11,7 +11,7 @@ import type {Insight} from "./insights";
 import type {Plan} from "./language";
 import {actionLabel} from "./actionPolicy";
 import {readOnlyLanguage} from "./actionLanguage";
-import {operatorRequest,previousTarget} from "./operatorRequest";
+import {eventTrashRequest,trashHint,operatorRequest,previousTarget} from "./operatorRequest";
 import {localQuery} from "./localQueries";
 import {createHistoryMemo} from "./session";
 import {advice,modelDecision} from "./modelDecision";
@@ -211,6 +211,18 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     const now=Date.now();
     if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
       collapse(false);setProblem("メールアドレスや識別子らしき文字列を取り除いてください。");return;
+    }
+    const trash=eventTrashRequest(question);
+    if(trash){
+      stopQueue();
+      if(trash==="clarify"||part||waiting){respond(question,trashHint);return;}
+      if(!controls?.allowed||!controls.trashCurrent||screen.create){
+        respond(question,"編集中の画面を閉じ、接続と端末の承認を確認してください。");return;
+      }
+      busy(true);
+      try{respond(question,await controls.trashCurrent(),"イベント管理");}
+      finally{busy(false);}
+      return;
     }
     if(!part&&!waiting){
       const parts=splitInstructions(question);

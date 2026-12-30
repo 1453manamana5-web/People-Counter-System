@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {CloudChat,type CloudModel} from "./CloudChat";
 import {assignmentKey,remoteNames,type Controls,type Remote} from "./operations";
-import {operatorRequest,previousTarget} from "./operatorRequest";
+import {eventTrashRequest,trashHint,operatorRequest,previousTarget} from "./operatorRequest";
 import {Review,type Proposal} from "./Review";
 import {splitInstructions} from "./workspaceTools";
 import type {ScreenView} from "./screen";
@@ -206,6 +206,16 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
     if(preview){const plan=interpret(text);const rich=plan.plans.filter(goal=>goal.chart).map(goal=>insights(goal,evidence));addReply(text,rich.length?rich.map(item=>({text:(item?.title??"分析")+"（模擬）"})):[{text:"検証用です。グラフまたは報告書を指定してください。"}],[],rich);setInput("");return;}
     if(screen&&controls&&view?.ready&&!screen.create){
       if(review||cloudBusy)return;
+      const trash=eventTrashRequest(text);
+      if(trash){
+        setInput("");
+        if(trash==="clarify"||waiting||working||queueState.waiting||!controls.allowed||!controls.trashCurrent){
+          askSide(undefined);addReply(text,[{text:trashHint}]);return;
+        }
+        setCloudBusy(true);
+        void controls.trashCurrent().then(message=>addReply(text,[{text:message}])).finally(()=>setCloudBusy(false));
+        return;
+      }
       const now=Date.now(),last=lastStation.current;
       const next=operatorRequest(text,evidence,{now,selected:screen.selected,waiting:waiting?.action,
         previous:last?previousTarget(last,now,assignmentKey(evidence,last.remote)):undefined});

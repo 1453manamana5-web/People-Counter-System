@@ -23,7 +23,7 @@ const dayTerms:Record<DayAction,RegExp>={
   reopen:/閉場.*(?:取り消|取消|戻|中止)/,finish:/(?:開催日|イベント|今日の開催).*(?:終了|終わらせ)/,
   verify:/(?:集計|人数|記録).*(?:確定|最終承認)/,
 };
-const ambiguous={kind:"help",message:"依頼と操作の対応を確認できません。変更・送信はしていません。対象と作業を一つずつ指定してください。"} as const;
+const ambiguous={kind:"help",message:"変更・送信はしていません。「入口を一時停止して」「開場時刻を10時に変更して」のように、対象と操作を組み合わせてください。"} as const;
 type Decision=PlanRequest|Proposal|Clarification|{kind:"tool";request:ToolRequest}|undefined;
 
 // Schema validation prevents arbitrary payloads. These checks additionally bind

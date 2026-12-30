@@ -1,3 +1,4 @@
+import type {RegionPatch} from "./luxnora/semanticAction";
 import {useEffect,useRef,useState} from "react";
 import {doc,onSnapshot,runTransaction,serverTimestamp} from "firebase/firestore";
 import {getFirebaseDb,getFirebaseUid} from "../../counter-app/src/managerFirebaseClient";
@@ -10,17 +11,18 @@ const sliders=[
   ["left","左端",0,100],["right","右端",0,100],["top","上端",0,100],["bottom","下端",0,100]
 ] as const;
 
-export function LiveView({station,day,enabled}:{station:CounterStation;day:string;enabled:boolean}){
+export function LiveView({station,day,enabled,suggested}:{suggested?:RegionPatch;station:CounterStation;day:string;enabled:boolean}){
   const [open,setOpen]=useState(false),[region,edit]=useState<Region>();
   const [paused,pause]=useState(false),[note,setNote]=useState("");
   const [pending,setPending]=useState(false);
+  const staged=useRef(false);
   const responseTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const container=useRef<HTMLDivElement>(null);
   const video=useRef<HTMLVideoElement>(null),pipe=useRef<RTCDataChannel|null>(null);
   useEffect(()=>{
     setPending(false);
     if(!open)return;
-    edit(undefined);pause(false);
+    edit(undefined);pause(false);staged.current=false;
     let disposed=false,answered=false,stop:(()=>void)|undefined;
     const db=getFirebaseDb(),ref=doc(db,"events",day,"counterPreview",station.uid);
     const id=crypto.randomUUID();
@@ -35,7 +37,14 @@ export function LiveView({station,day,enabled}:{station:CounterStation;day:strin
       try{
         const row=JSON.parse(e.data);
         if(!disposed&&row.settings&&typeof row.message==="string"){
-          clearTimeout(timer);clearTimeout(responseTimer.current);setPending(false);edit(row.settings);pause(row.paused===true);setNote(row.message);
+          clearTimeout(timer);clearTimeout(responseTimer.current);setPending(false);
+          // Stage the proposed coordinates only after a confirmed pause. No
+          // change is transmitted until the operator inspects and applies it.
+          if(!staged.current&&suggested&&Object.keys(suggested).length&&row.paused===true){
+            edit({...row.settings,...suggested});staged.current=true;
+            setNote("提案した値を表示中です。映像で位置を確認し、設定を反映してください。");
+          }else{edit(row.settings);setNote(row.message);}
+          pause(row.paused===true);
         }
       }catch{fail()}
     };

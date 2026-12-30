@@ -8,18 +8,18 @@ import type {analyze,CounterOperation,CounterMode} from "./counterManagementData
 type Analysis=ReturnType<typeof analyze>;
 type Range={start:number;end:number};
 const jstInput=(at:number)=>new Date(at+32400000).toISOString().slice(0,16);
-export function CounterAnalysisTools({report,rows,from,to,mode,scope,name,venue,current,luxPeriod,luxStamp,onSelectAt}: {
-  report:Analysis; rows:CounterOperation[]; from:number;to:number;mode:CounterMode;scope:string;
+export function CounterAnalysisTools({printOnly,report,rows,from,to,mode,scope,name,venue,current,luxPeriod,luxStamp,onSelectAt}: {
+  printOnly?:boolean;report:Analysis; rows:CounterOperation[]; from:number;to:number;mode:CounterMode;scope:string;
   name:string;venue?:string;current:boolean;luxPeriod?:Plan["period"];luxStamp?:number;onSelectAt?:(at:number|undefined)=>void;
 }) {
-  const [period,setPeriod]=useState("all");
+  const [period,setPeriod]=useState(luxPeriod!==undefined?"lux":"all");
   const [custom,setCustom]=useState<Range|null>(null);
   const [notice,setNotice]=useState("");
   const print=useRef<HTMLElement>(null);
   const [cursor,setCursor]=useState<number|null>(null);
   useEffect(()=>{
     document.body.classList.add("cm-report-ready");
-    return ()=>document.body.classList.remove("cm-report-ready");
+    return ()=>{if(!document.querySelector(".cm-print-report"))document.body.classList.remove("cm-report-ready");};
   },[]);
   useEffect(()=>{
     if(luxPeriod!==undefined){setPeriod("lux");setCursor(null);}
@@ -56,6 +56,11 @@ export function CounterAnalysisTools({report,rows,from,to,mode,scope,name,venue,
     catch(error){setNotice(error instanceof Error?error.message:"グラフ画像を保存できませんでした。");}
   }
   return <section className="cm-section cm-analysis-tools" data-lux-focus="range">
+    {printOnly?<button disabled={!valid} onClick={()=>{
+      if(!print.current)return;
+      document.body.classList.add("lux-printing");print.current.classList.add("lux-print-active");
+      try{window.print();}finally{document.body.classList.remove("lux-printing");print.current?.classList.remove("lux-print-active");}
+    }}>{valid?dateText(start)+" – "+dateText(end)+" を印刷・PDF保存":"対象期間に計測がありません"}</button>:<>
     <div className="cm-section-top"><div><h2>期間別の集計</h2><p className="cm-caption">{valid?dateText(start)+" – "+dateText(end):"集計期間がありません"}</p></div>
       <label>表示期間 <select value={period} onChange={e=>{setPeriod(e.target.value);setCursor(null);}}><option value="all">選択中の開催日</option><option value="15">直近15分</option><option value="60">直近1時間</option><option value="custom">任意期間</option>{luxPeriod!==undefined&&<option value="lux">Luxnoraの指定期間</option>}</select></label></div>
     {period==="custom"&&<form className="cm-form" onSubmit={e=>{
@@ -81,6 +86,7 @@ export function CounterAnalysisTools({report,rows,from,to,mode,scope,name,venue,
       <button onClick={()=>download(backupFile(scope,mode,name,venue,from,to,rows),key+".json")}>開催日のJSONバックアップ</button>
     </div>
     {notice&&<p role="status" className="cm-warning">{notice}</p>}
+    </>}
     {createPortal(<section ref={print} className="cm-print-report">
       <h1>開催実績報告書</h1><p>{name}{venue?" · "+venue:""}　{mode==="live"?"本番":"試験"}</p>
       <p>{valid?dateText(start)+" – "+dateText(end):"—"} （日本時間）</p>

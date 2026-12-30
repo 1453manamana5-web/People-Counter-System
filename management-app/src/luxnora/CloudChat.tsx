@@ -1,4 +1,4 @@
-import {splitInstructions,explicitTool,reportFor,targetTools,toolNames,type ToolRequest} from "./workspaceTools";
+import {splitInstructions,explicitTool,targetTools,toolNames,type ToolRequest} from "./workspaceTools";
 import {useLayoutEffect,type ReactNode,useEffect,useMemo,useRef,useState,type RefObject} from "react";
 import {createPortal} from "react-dom";
 import {luxnoraOrigin} from "../../../shared/luxnoraEndpoint";
@@ -15,7 +15,8 @@ import {eventTrashRequest,trashHint,operatorRequest,previousTarget} from "./oper
 import {localQuery} from "./localQueries";
 import {createHistoryMemo} from "./session";
 import {advice,modelDecision} from "./modelDecision";
-import {intentInput,type Clarification} from "./intent";
+import {semanticAction,managementLabel,type Managed} from "./semanticAction";
+import {type Clarification} from "./intent";
 import {requestFor,findingText,remoteNames,assignmentKey,type Controls,type Remote,type PlanRequest} from "./operations";
 import {contextFor,type Turn} from "./chatHistory";
 import {Review,type Proposal} from "./Review";
@@ -46,7 +47,7 @@ const failures:Record<number,string>={
 };
 
 export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evidence,operator,model,onModelChange,ready,focus,open,show,prompt,busy}:Props) {
-  const [proposal,propose]=useState<Proposal|null>(null);
+  const [proposal,propose]=useState<Proposal|Managed|null>(null);
   const [source,setSource]=useState("");
   const [waiting,askSide]=useState<Clarification>();
   const [last,remember]=useState<{remote:Remote;key:string;at:number}>();
@@ -163,7 +164,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
   function stopQueue(){
     setQueue([]);setHold(false);
   }
-  function present(action:PlanRequest|Clarification|Proposal,origin:string){
+  function present(action:PlanRequest|Clarification|Proposal|Managed,origin:string){
     collapse(true);setDraft("");setSource(origin);askSide(undefined);
     if(toolsOpen&&!workspace)toggleTools();
     if(action.kind==="visit"){
@@ -187,7 +188,9 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       askSide(action);return;
     }
     if(!online){respond(origin,"現在オフラインです。変更・送信はしていません。再接続後にもう一度依頼してください。","未実行");stopQueue();return;}
-    if(workspace)append({question:origin,answer:actionLabel(action)+"の結果を保存していません。最新の状態を確認してください。",label:"操作の依頼",model:"Luxnora",local:true});
+    if(action.kind==="managed"&&!controls.renderManagement){respond(origin,"管理アプリを更新してください。");stopQueue();return;}
+    const label=action.kind==="managed"?managementLabel(action.action):actionLabel(action);
+    if(workspace)append({question:origin,answer:label+"の確認が完了していません。最新の状態を確認してください。",label:"操作の依頼",model:"Luxnora",local:true});
     propose(action);
   }
 
@@ -212,7 +215,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
       collapse(false);setProblem("メールアドレスや識別子らしき文字列を取り除いてください。");return;
     }
-    const trash=eventTrashRequest(question);
+    const trash=!available&&eventTrashRequest(question);
     if(trash){
       stopQueue();
       if(trash==="clarify"||part||waiting){respond(question,trashHint);return;}
@@ -238,13 +241,14 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     const prior=reference?.plan;
     const ledgerReference=prior&&!["stations","sync"].includes(prior.chart??"")&&
       ["entries","exits","occupancy","graph","briefing","crowd"].includes(prior.intent);
-    const instruction=operatorRequest(question,evidence,{now,selected:include?selected:undefined,
+    const comparisonExport=/比較|年度|前年|去年|昨年/.test(question)&&/CSV|平均|出力|書き出/i.test(question);
+    const instruction=available&&comparisonExport?undefined:operatorRequest(question,evidence,{now,selected:include?selected:undefined,
       waiting:waiting?.action,previous,period:ledgerReference?prior?.period:undefined,metric:prior?.intent,asOf:ledgerReference?reference?.at:undefined});
     if(instruction?.kind==="cancel"){
       stopQueue();askSide(undefined);remember(undefined);recent.current=undefined;
       respond(question,"未実行の依頼を取り消しました。","取り消し");return;
     }
-    if(instruction?.kind==="tool"){openFeature(instruction.request,question);return;}
+    if(!available&&instruction?.kind==="tool"){openFeature(instruction.request,question);return;}
     // Only an explicit operator request for a non-identifying download may run
     // immediately. Raw records and backups are always reviewed before saving.
     if(instruction?.kind==="file"&&["png","csv"].includes(instruction.format)&&controls?.exportFile&&online&&!screen.create){
@@ -259,13 +263,17 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       finally{active.current=null;setPending("");busy(false);}
       return;
     }
-    if(instruction){
+    // Keep precise local proposals (including private names and record filters).
+    // A partial match, a help message or a screen shortcut must never preempt
+    // the semantic planner when an operation is available.
+    if(instruction&&instruction.kind!=="tool"&&(!available||waiting||
+       instruction.kind!=="help")){
       const prompt=waiting&&instruction.kind==="remote"?source+" → "+question:question;
       present(instruction,prompt.slice(0,500));return;
     }
     const action=requestFor(question,now,include?selected:undefined);
     if(action&&(action.kind==="health"||action.kind==="visit")){present(action,question);return;}
-    if(/昨年|去年|前年/.test(question)&&!/比較画面|画面を開|使い方|設定方法/.test(question)){
+    if(!comparisonExport&&/昨年|去年|前年/.test(question)&&!/比較画面|画面を開|使い方|設定方法/.test(question)){
       if(!online){respond(question,"年度比較はオンラインで確定記録を取得する必要があります。","未取得");setHold(true);return;}
       const controller=new AbortController();
       active.current=controller;setPending(question);busy(true);setDraft("");
@@ -285,8 +293,8 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       }finally{active.current=null;setPending("");busy(false);}
       return;
     }
-    const result=localQuery(question,{...evidence,now},{...screen,selected:include?selected:undefined},prior);
-    if(result){
+    const localResult=localQuery(question,{...evidence,now},{...screen,selected:include?selected:undefined},prior);
+    function answerLocally(result:NonNullable<typeof localResult>){
       if(shareHistory)recent.current=result.plan?{at:now,plan:result.plan}:undefined;
       if(result.open&&result.autoOpen){
         openFeature(result.open,question,result.text);
@@ -296,9 +304,16 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       }
       return;
     }
+    // Only unambiguous numeric lookups bypass inference. Broad matches like
+    // "入口" can describe either a question or an instruction.
+    const lookup=/何人|何名|何台|何件|何回|何時|何分|いくつ|混雑状況|準備状況/.test(question)||
+      /(?:人数|入場者数|退場者数|集計|滞在|入場|退場)(?:は|って)?[?？]?$/.test(question);
+    if(localResult&&(!available||!comparisonExport&&!/印刷|PDF/i.test(question)&&(lookup||localResult.insight))){
+      answerLocally(localResult);return;
+    }
     const feature=explicitTool(question);
-    if(feature&&!feature.operation&&!feature.schedule&&(!readOnlyLanguage(question)||feature.tool==="menu")){
-      if(feature.tool==="menu"&&!workspace)respond(question,"人数の集計、期間指定の報告書・CSV・PNG、受付の診断・同期・一時停止、開催状態と予定の変更ができます。変更前には内容を確認します。");
+    if(feature&&(!available||feature.tool==="menu")&&!feature.operation&&!feature.schedule&&(!readOnlyLanguage(question)||feature.tool==="menu")){
+      if(feature.tool==="menu"&&!workspace)respond(question,"開催日の切替・運営、イベントの作成・削除・復元、端末や権限の管理、記録の修正、集計・出力、設定変更を依頼できます。変更前には対象と内容を確認します。");
       else openFeature(feature,question);
       return;
     }
@@ -330,7 +345,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       if(counterAuth("manager").currentUser?.uid!==operator){failed(failures[403]);return;}
       const response=await fetch(luxnoraOrigin+"/ask",{
         method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
-        body:JSON.stringify({model,...intentInput(question,screenText,now,undefined,!!workspace),history}),credentials:"omit",redirect:"error",
+        body:JSON.stringify({model,protocol:"actions-v2",question,screen:screenText.slice(0,2600),history}),credentials:"omit",redirect:"error",
         cache:"no-store",signal:controller.signal,
       });
       if(!response.ok){
@@ -347,22 +362,23 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       const current=live.current;
       if(!current.open||current.viewKey!==viewKey||current.shareHistory!==shareHistory||current.include!==include)return;
       const confirmedSide=previous&&last&&assignmentKey(current.evidence,last.remote)===last.key?previous:undefined;
-      const intent=modelDecision(result.answer,question,{now,day:evidence.day?.date,mode:evidence.mode,
-        selected:include?selected:undefined,previous:confirmedSide},!!workspace);
-      if(intent?.kind==="tool"){
-        openFeature(intent.request.tool==="report"?reportFor(question):intent.request,question);
-        return;
-      }
-      if(workspace&&intent?.kind==="visit"){openFeature({tool:targetTools[intent.target]},question);return;}
-      if(intent&&intent.kind!=="visit"){
+      const context={now,day:evidence.day?.date,mode:evidence.mode,selected:include?selected:undefined,previous:confirmedSide};
+      // Old Workers may still answer using the narrower v1 schema during rollout.
+      const intent=/^\s*\{\s*"intent"\s*:/.test(result.answer)?
+        modelDecision(result.answer,question,context,!!workspace):semanticAction(result.answer,question,evidence,context);
+      if(!current.ready)return;
+      if(intent){
         const stale=current.evidence.day?.version!==evidence.day?.version||current.evidence.scope!==evidence.scope||
+          current.evidence.name!==evidence.name||current.evidence.venue!==evidence.venue||
           intent.kind==="remote"&&assignmentKey(current.evidence,intent)!==assignmentKey(evidence,intent);
         if(stale)present({kind:"help",message:"開催状態または対象が変わりました。変更・送信はしていません。"},question);
+        else if(intent.kind==="tool")openFeature(intent.request,question);
         else present(intent,question);
         return;
       }
-      const turn={question,answer:intent?.kind==="visit"?destinations[intent.target]+"を表示できます。":advice(result.answer),label:include?snapshot.label:"画面なし",
-        target:intent?.kind==="visit"?intent.target:safeTarget(result.target),model:result.model==="apeir"?modes.apeir.name:modes.luxnora.name};
+      if(localResult){answerLocally(localResult);return;}
+      const turn={question,answer:advice(result.answer),label:include?snapshot.label:"画面なし",
+        target:safeTarget(result.target),model:result.model==="apeir"?modes.apeir.name:modes.luxnora.name};
       append(turn);
       setDraft("");
     }catch{
@@ -391,7 +407,13 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     if(workspace)workspace.openTool({tool:targetTools[target]},owner);
     else {focus(target);show(false);}
   }
-  const review=proposal&&controls?<Review proposal={proposal} source={workspace?undefined:source} controls={controls} evidence={evidence} busy={busy}
+  const review=proposal?.kind==="managed"?controls?.renderManagement?.({
+    action:proposal.action,source,busy,finish:result=>{
+      if(!result.ok)stopQueue();
+      workspace?.outcome?.(result.text);propose(null);
+      if(!workspace)respond(source,result.text,"操作結果");
+    },
+  }):proposal&&controls?<Review proposal={proposal} source={workspace?undefined:source} controls={controls} evidence={evidence} busy={busy}
       cancel={()=>{stopQueue();workspace?.outcome?.("取り消しました。");propose(null);if(!workspace)setLocal("取り消しました。");}}
       complete={(text,sent,ok,actual)=>{
         const action=actual??proposal;
@@ -442,7 +464,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       {include&&<p>{screenText}</p>}
       <label><input type="checkbox" checked={shareHistory} disabled={!!pending} onChange={e=>{setShareHistory(e.target.checked);workspace?.setSharing({screen:include,history:e.target.checked});}}/> 直近の会話（最大2往復）</label>
       {history.map((t,i)=><p key={i}>{t.label}　{t.question}{"\n"}{t.answer}</p>)}
-      <p>人数の集計、ファイル出力、対応する操作はこの端末で処理します。記録や設定の変更、受付への指示は確認後に実行します。</p>
+      <p>人数の集計や定型の依頼は端末で処理し、それ以外はAIが目的と操作を読み取ります。変更・送信の前に対象を確認できます。</p>
       <p>AIへの質問と選択した情報をCloudflareに送ります。個人情報は書かないでください。映像や画面画像は送りません。</p>
 
       {shareHistory&&last&&<p>直前に指示を送った側を端末内で最大5分間参照します。</p>}

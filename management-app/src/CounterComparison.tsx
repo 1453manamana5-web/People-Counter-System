@@ -50,14 +50,14 @@ function coverage(row:DisplayRow) {
   return {...summary,state};
 }
 
-export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog:SeriesAndDays;initialSeriesId?:string;initialView?:"day"|"year"}) {
+export function CounterComparison({catalog,initialSeriesId,initialView,initialAverage=false}:{initialAverage?:boolean;catalog:SeriesAndDays;initialSeriesId?:string;initialView?:"day"|"year"}) {
   const events=useMemo(()=>datasets(catalog),[catalog]);
   const annual=useMemo(()=>annualDatasets(events),[events]);
   const [view,setView]=useState<"day"|"year">(initialView??"day");
   useEffect(()=>{if(initialView)setView(initialView);},[initialView]);
   const [eventKey,setEventKey]=useState(initialSeriesId??"");
   const [annualKeys,setAnnualKeys]=useState<[string,string]>(["",""]);
-  const [average,setAverage]=useState(false);
+  const [average,setAverage]=useState(initialAverage);
   const [allDays,setAllDays]=useState(false);
   const [snapshot,setSnapshot]=useState<Snapshot|null>(null);
   const [pending,setPending]=useState(false);

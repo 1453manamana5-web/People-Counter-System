@@ -26,7 +26,7 @@ export type ActionContext={
   ready:boolean;admin:boolean;synced:boolean;unreadable?:number;venue?:string;pending:CounterStation[];
 };
 export type Confirmation={
-  key:string;empty?:boolean;requestUid?:string;recordId?:string;
+  key:string;empty?:boolean;requestUid?:string;assignedRole?:Side;assignedName?:string;recordId?:string;
 };
 export type Outcome={ok:boolean;text:string};
 export type Progress=(message:string)=>void;

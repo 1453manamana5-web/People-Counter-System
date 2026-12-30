@@ -340,6 +340,11 @@ export async function saveCounterStation(eventId: string, stationUid: string, pa
     const dedicated=day.exists();
     if(expected){
       const before=expected.station;
+      if(update.role&&before.status==="approved"&&update.role!==before.role){
+        const seen=optionalMillis(station?.lastSeen);
+        if(day.get("stage")==="finished"||station?.pending!==0||station?.camera!==false||!seen||Math.abs(Date.now()-seen)>180000)
+          throw Error("停止と同期を再確認してから役割を変更してください。");
+      }
       if(day.get("version")!==expected.dayVersion||stationUid!==before.uid||station?.device!==before.device||
         station?.name!==before.name||station?.status!==before.status||station?.role!==before.role||
         optionalMillis(station?.requestedAt)!==before.requestedAt||optionalMillis(station?.updatedAt)!==before.updatedAt)

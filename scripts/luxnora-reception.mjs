@@ -61,6 +61,8 @@ export async function receptionTest({browser,manager,url,day,send,confirm,checkT
     await checkText("承認しました");
     await page.locator("#luxStationOpen").waitFor();
     await page.waitForFunction(()=>window.counterLedger?.paired()&&window.counterLedger.summary()?.mode==="live");
+    // Pairing and the first synchronized totals arrive on different subscriptions.
+    await page.waitForFunction(()=>window.counterLedger.summary()?.occupancy===3);
     await shot("reception");
     await open();
     assert.match(await dialog.innerText(),/本番 · 入口/);

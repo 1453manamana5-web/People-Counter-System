@@ -47,8 +47,10 @@ export async function applyChange(e:Evidence,context:ActionContext,series:Counte
     case "request":{
       const station=candidates(p,context).find(s=>s.uid===check.requestUid);
       if(!station)return failed(staleReview);
-      await saveCounterStation(day.id,station.uid,{status:p.decision,role:station.role},undefined,{dayVersion:day.version,station});
-      return done("「"+station.name+"」の申請を"+(p.decision==="approved"?sideName[station.role]+"として承認":"却下")+"しました。");
+      const role=p.decision==="approved"?check.assignedRole??station.role:station.role;
+      const name=p.decision==="approved"?check.assignedName?.trim()??station.name:station.name;
+      await saveCounterStation(day.id,station.uid,{status:p.decision,role,name},undefined,{dayVersion:day.version,station});
+      return done("「"+name+"」の申請を"+(p.decision==="approved"?sideName[role]+"として承認":"却下")+"しました。");
     }
     case "revision":{
       const target=matchingRecords(e,p).find(row=>row.id===check.recordId);

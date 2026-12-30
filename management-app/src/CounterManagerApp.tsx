@@ -1,3 +1,5 @@
+import {ManagementReview,type ManagementPrompt,type Choice} from "./luxnora/ManagementReview";
+import {decideManagerRequest} from "./counterManagerRequests";
 import {applyChange,exportRequestedFile,runRemote} from "./luxnora/actionService";
 import {counterAuth} from "../../counter-app/src/firebaseConfig";
 import {detect,type Controls} from "./luxnora/operations";
@@ -493,7 +495,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const choose = async (next:string,nextMode=mode) => {
     if(submitting.current||creating.current)return;
     setNotice("");
-    if(next===eventId||!eventId){selectDay(next,nextMode);return;}
+    if(next===eventId||!eventId){selectDay(next,nextMode);return true;}
     if(!authReady||!navigator.onLine){setNotice(switchError);return;}
     submitting.current=true;setWorking(true);
     setNotice("受付端末の接続を解除しています…");
@@ -501,6 +503,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       const count=await disconnectReception();
       selectDay(next,nextMode);
       setNotice(count?("受付"+count+"台の承認を解除しました。接続には再申請が必要です。"):"");
+      return true;
     }catch{setNotice(switchError);}
     finally{submitting.current=false;setWorking(false);}
   };
@@ -582,10 +585,11 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       "\n全日程をゴミ箱に移しますか？ 受付の接続申請を停止し、記録は復元用に残します。")))return "キャンセルしました。変更はありません。";
     submitting.current=true;setWorking(true);setNotice("");
     try{
-      const next=restore?item.id+"_"+item.dates[0]:catalog?.days.find(d=>d.eventId!==item.id)?.id??"";
+      const next=restore?item.id+"_"+item.dates[0]:item.id!==series?.id?eventId:
+        catalog?.days.find(d=>d.eventId!==item.id)?.id??"";
       if(eventId&&next!==eventId)await disconnectReception();
       await changeEventTrash(item,restore);
-      selectDay(next,"live");
+      if(next!==eventId)selectDay(next,"live");
       const message=restore?"イベントを復元しました。":"ゴミ箱に移しました。イベント管理から復元できます。";
       setNotice(message);return message;
     }catch(err){
@@ -594,24 +598,26 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     }finally{submitting.current=false;setWorking(false);}
   }
   async function purge(item:ArchivedSeries){
-    if(!admin||!authReady||working||submitting.current||creating.current)return;
-    if(!navigator.onLine){setNotice("オンラインで完全削除してください。");return;}
+    const cancelled={ok:false,text:"完全削除を開始していません。"};
+    if(!admin||!authReady||working||submitting.current||creating.current)return cancelled;
+    if(!navigator.onLine){setNotice("オンラインで完全削除してください。");return cancelled;}
     const action=item.purging?"完全削除を再開":"完全に削除";
     if(!window.confirm("「"+item.name+"」を"+action+"しますか？\n"+item.venue+"　"+item.dates.join("、")+
-      "\n全開催日とサーバー上の計測記録、受付端末の登録・操作履歴を削除します。開始後は復元できません。端末内の記録は残ります。"))return;
+      "\n全開催日とサーバー上の計測記録、受付端末の登録・操作履歴を削除します。開始後は復元できません。端末内の記録は残ります。"))return cancelled;
     submitting.current=true;setWorking(true);setNotice("「"+item.name+"」を完全削除しています…");
     try{
       await purgeCounterEvent(item,message=>setRemoval({id:item.id,message}));
       setRemoval(undefined);
       setCatalog(previous=>previous?{...previous,trash:previous.trash?.filter(t=>t.id!==item.id)}:previous);
-      setNotice("「"+item.name+"」を完全に削除しました。");
+      const text="「"+item.name+"」を完全に削除しました。";
+      setNotice(text);return {ok:true,text};
     }catch(error){
       const code=(error as {code?:string})?.code;
       const reason=code==="permission-denied"?"削除権限を確認できません。":code==="resource-exhausted"?"サーバーの利用上限に達しました。":
         code?"通信エラー（"+code+"）。":error instanceof Error?error.message:"削除結果を確認できません。";
       const message=reason+" 一覧を更新してから再試行してください。";
       setRemoval({id:item.id,message,error:true});
-      setNotice(message);
+      setNotice(message);return {ok:false,text:message};
     }finally{submitting.current=false;setWorking(false);}
   }
   const eventDays=catalog?.days.filter(d=>d.eventId===series?.id)??[];
@@ -674,7 +680,160 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const canAct=()=>authReady&&!denied&&!create&&!submitting.current&&!creating.current&&
     navigator.onLine&&activeScope.current===scope&&counterAuth("manager").currentUser?.uid===manager.uid;
   const unavailable="状態が変わりました。開催日・通信と管理端末の承認を確認してください。";
+  function renderManagement(prompt:ManagementPrompt){
+    const a=prompt.action;
+    const done=(text:string)=>({ok:true,text});
+    const fail=(text:string)=>({ok:false,text});
+    let choices:Choice[]=[],note="",blockedMessage="",button="";
+    const one=(label:string,run:Choice["run"],content?:ReactNode)=>{
+      choices=[{label,key:JSON.stringify([a.op,scope,day?.version,manager.uid,manager.role,label]),match:true,run,content}];
+    };
+    const context=eventName+" · "+(day?.date??"")+" · "+modeTitle[mode];
+    if(["approveManager","rejectManager","transfer","purge","import","unverify","revoke"].includes(a.op)&&!admin)
+      blockedMessage="この操作は管理者のみ実行できます。";
+    else switch(a.op){
+      case "select":{
+        note="別の開催日に切り替えると、受付端末の承認を解除します。再接続には再申請が必要です。";
+        button="開催日を切り替える";
+        choices=(catalog?.days??[]).map(d=>{
+          const item=catalog?.series.find(s=>s.id===d.eventId);
+          return {key:JSON.stringify([d.id,d.version,item?.name,item?.venue]),label:[item?.name,item?.venue,d.date].join(" · "),
+            match:!!(a.name||a.date)&&(!a.name||item?.name===a.name)&&(!a.date||a.date===d.date),
+            disabled:d.id===eventId?"現在選択中の開催日です。":"",
+            run:async()=>await choose(d.id,"live")?done("開催日を切り替えました。"):fail(switchError)};
+        });
+        break;
+      }
+      case "trash":case "restoreEvent":case "purge":{
+        const removing=a.op==="trash",permanent=a.op==="purge";
+        const items=removing?(catalog?.series??[]).map(s=>({...s,dates:(catalog?.days??[]).filter(d=>d.eventId===s.id).map(d=>d.date).sort()})):catalog?.trash??[];
+        note=permanent?"全日程の記録を完全に削除します。復元できません。":
+          removing?"全日程をゴミ箱に移します。記録は復元できます。":"全日程を復元します。";
+        if(!permanent)note+=" 開催日の切り替えを伴う場合は受付端末の再申請が必要です。";
+        button="対象を確認して続ける";
+        choices=items.map((item:ArchivedSeries)=>{
+          const days=catalog?.days.filter(d=>d.eventId===item.id)??[];
+          const running=days.some(d=>!["prepare","finished"].includes(d.id===day?.id?day.stage:d.stage));
+          return {key:JSON.stringify([item,days.map(d=>d.version)]),label:item.name+" · "+item.venue,detail:item.dates.join("、"),
+            match:!permanent&&(a.name?item.name===a.name:removing&&item.id===series?.id)&&(!a.date||item.dates.includes(a.date)),
+            disabled:removing&&(!days.length||running)?"全日程が準備中または終了済みのときに削除できます。":
+              !permanent&&item.purging?"完全削除を開始したため復元できません。":"",
+            run:async()=>{
+              if(permanent)return purge(item);
+              const message=await moveEvent(item,!removing);
+              return {ok:message.startsWith(removing?"ゴミ箱に移しました":"イベントを復元しました"),text:message};
+            }};
+        });
+        break;
+      }
+      case "role":case "revoke":case "preview":{
+        if(!actionContext.ready||!summaryData.stationsFromServer)blockedMessage=unavailable;
+        const revoke=a.op==="revoke",preview=a.op==="preview";
+        note=context;
+        if(revoke)note+="\n旧端末が現地で停止していることを確認してください。未同期分は送信できなくなります。";
+        else if(!preview)note+="\n停止・同期済みの端末が対象です。旧方向での未同期記録がないことを確認してください。";
+        else if(a.region&&Object.keys(a.region).length)note+="\n共有開始後に計測を一時停止すると指定値をプレビューできます。";
+        button=revoke?"停止を確認して承認を解除":"停止と同期を確認して役割変更";
+        choices=stations.filter(s=>!preview||s.mode===mode).map(s=>{
+          const role=s.role==="in"?"out":"in";
+          return {key:JSON.stringify([day?.version,s.uid,s.device,s.role,s.updatedAt,s.name]),
+            label:roleTitle[s.role]+" · "+s.name,match:s.role===a.side,
+            detail:!preview&&!revoke?"変更後　"+roleTitle[role]:"",
+            disabled:preview||revoke?"":day?.stage==="finished"?"開催日は終了しています。":
+              stations.some(other=>other.role===role)?"変更先には別の端末が割り当てられています。":
+              s.pending!==0||s.camera!==false||!s.lastSeen||Date.now()-s.lastSeen>freshMs?"停止と同期、端末の通信状態を確認してください。":"",
+            content:preview?<LiveView key={s.uid} day={eventId} station={s} enabled={ready&&!working} suggested={a.region}/>:undefined,
+            run:preview?undefined:async()=>{
+              if(!day||!actionContext.ready)return fail(unavailable);
+              await saveCounterStation(eventId,s.uid,revoke?{status:"revoked"}:{role},undefined,{dayVersion:day.version,station:s});
+              return done(revoke?"受付端末の承認を解除しました。":"受付端末の役割を"+roleTitle[role]+"に変更しました。");
+            }};
+        });
+        break;
+      }
+      case "approveManager":case "rejectManager":{
+        const approve=a.op==="approveManager";
+        if(!managerInbox.requests)blockedMessage="管理端末の申請を取得できません。";
+        note="申請者と端末UIDを本人と照合してから選択してください。";
+        button=approve?"副管理者として承認":"申請を却下";
+        choices=(managerInbox.requests??[]).map(request=>({
+          key:JSON.stringify([request.uid,request.name,request.requestedAt.toMillis()]),
+          label:request.name+" · "+request.uid,detail:stamp(request.requestedAt.toMillis()),
+          run:async()=>{
+            await decideManagerRequest(request,approve?"approved":"rejected");
+            return done(approve?"副管理者として承認しました。":"管理端末の申請を却下しました。");
+          }}));
+        break;
+      }
+      case "transfer":
+        one("引き継ぎ先を選んでください。引き継ぎ後、この端末はログアウトします。",undefined,
+          <MemberList manager={manager} transferOnly enabled={authReady&&!working}/>);
+        break;
+      case "unverify":
+        if(!actionContext.ready||!day?.finalized)blockedMessage="確定済みの開催日を選択してください。";
+        button="集計確定を取り消す";
+        one(context,async()=>{
+          if(!day)return fail(unavailable);
+          await operateCounterDay(day.id,day.version,"unverify",{empty:false,synced:false});
+          return done("集計を確認待ちに戻しました。");
+        });
+        break;
+      case "import":
+        if(!ready||!operations)blockedMessage=unavailable;
+        one(context,undefined,<Suspense fallback={loadingPanel}><CounterRestorePanel key={scope} scope={eventId}
+          mode={mode} name={eventName} config={config} rows={operations??[]} enabled={ready&&!working}/></Suspense>);
+        break;
+      case "compare":{
+        const matches=catalog?.series.filter(s=>s.name===a.name);
+        const id=matches?.length===1?matches[0].id:day?.eventId;
+        if(!catalog)blockedMessage=unavailable;
+        note="本番の比較対象を確認して取得してください。比較結果をCSVで保存できます。";
+        one(a.basis==="year"?"年度別の比較":"開催日ごとの比較",undefined,catalog&&<Suspense fallback={loadingPanel}>
+          <CounterComparison catalog={catalog} initialSeriesId={id} initialView={a.basis} initialAverage={a.average}/>
+        </Suspense>);
+        break;
+      }
+      case "resolve":{
+        if(!actionContext.ready||!operations||!analysis||config?.verified)blockedMessage="未確定の開催日と通信状態を確認してください。";
+        const conflicts=new Set(analysis?.issues.filter(i=>i.code==="修正競合").map(i=>i.target));
+        note=context+" · 修正履歴を確認し、採用する内容を保存してください。";
+        choices=(analysis?.effective??[]).filter(row=>conflicts.has(row.originalId)&&(!a.side||row.direction===a.side)&&
+          (a.minute===undefined||row.at>=a.minute&&row.at<a.minute+60000)).map(row=>({
+            key:row.id,label:stamp(row.at)+" · "+roleTitle[row.direction]+" · "+row.id.slice(-6),match:true,
+            content:<Records key={row.id} initialTarget={row.originalId} eventId={eventId} mode={mode} rows={operations??[]}
+              report={analysis} enabled={ready&&!working} loading={false} perform={perform} now={now} onFilter={()=>{}}/>
+          }));
+        break;
+      }
+      case "print":
+        if(!analysis||!operations||config?.opened==null)blockedMessage="計測済みの開催日を選択してください。";
+        one(context,undefined,analysis&&operations&&config?.opened!=null&&<Suspense fallback={loadingPanel}>
+          <CounterAnalysisTools printOnly report={analysis} rows={operations} from={config.opened} to={config.closed??reportNow}
+            mode={mode} scope={eventId} name={eventName} venue={series?.venue} current={summaryData.current} luxPeriod={a.period}/>
+        </Suspense>);
+        break;
+      case "calm":case "beta":{
+        const key=a.op==="calm"?"pcs-calm":betaKey;
+        const value=String(a.enabled);
+        one("この端末のみ · "+(a.enabled?"オン":"オフ"),async()=>{
+          localStorage.setItem(key,value);
+          if(a.op==="calm")document.body.toggleAttribute("data-calm",a.enabled);
+          window.dispatchEvent(new StorageEvent("storage",{key,newValue:value}));
+          return done("設定を"+(a.enabled?"オン":"オフ")+"にしました。");
+        });
+        break;
+      }
+      case "lock":one("この管理端末",async()=>{lock();return done("ロックしました。");});break;
+      case "local":one("端末内の記録に移動します。",async()=>{location.assign("?local");return done("移動します。");});break;
+      case "refresh":one("権限と最新のデータを再取得します。",async()=>{
+        fetchEvents();retrySubscription(n=>n+1);managerInbox.retry();recheck();return done("再取得を開始しました。");
+      });break;
+      default:{const unsupported:never=a;return unsupported;}
+    }
+    return <ManagementReview {...prompt} choices={choices} canAct={canAct} blocked={blockedMessage} note={note} button={button||undefined}/>;
+  }
   const controls:Controls={
+    renderManagement,
     async trashCurrent(){
       if(!series||!eventDays.length)return "対象のイベントを選択してください。";
       if(!canAct()||working||createBusy||!actionContext.ready)return unavailable;
@@ -1021,14 +1180,14 @@ function EventControls({eventId,mode,config,enabled,admin,perform}:{eventId:stri
   </section>;
 }
 
-function Records({eventId,mode,rows,report,enabled,loading,perform,now,initialDirection,onFilter,range}:{
-  range?:{from:number;to:number;untilExclusive:boolean};
+function Records({initialTarget,eventId,mode,rows,report,enabled,loading,perform,now,initialDirection,onFilter,range}:{
+  initialTarget?:string;range?:{from:number;to:number;untilExclusive:boolean};
   report:ReturnType<typeof analyze>|null;
   onFilter:(value:"in"|"out"|"all")=>void;
   eventId:string;mode:CounterMode;rows:CounterOperation[];enabled:boolean;loading:boolean;perform:Mutation;now:number;initialDirection?:"in"|"out";
 }) {
   const operations = useMemo(() => report ?? reconcile(rows,eventId,mode),[report,rows,eventId,mode]);
-  const [target,setTarget] = useState("");
+  const [target,setTarget] = useState(initialTarget??"");
   const [page,setPage] = useState(0);
   const [filter,setFilter]=useState<"in"|"out"|"all">(initialDirection??"all");
   useEffect(()=>onFilter(filter),[filter,onFilter]);
@@ -1042,7 +1201,7 @@ function Records({eventId,mode,rows,report,enabled,loading,perform,now,initialDi
   const revisions = selected ? rows.filter(row => row.kind==="revision" && row.target===selected.originalId) : [];
   const siblings = conflict && selected ? revisions.filter(row => row.kind === "revision" && row.parent === selected.id).map(row => row.id) : [];
   return <section className="cm-section">
-    <div className="cm-section-top"><div><h2>正方向の通過記録</h2><p className="cm-caption">時刻は日本時間 · {sorted.length}件</p></div><div className="cm-record-tools"><label>方向 <select aria-label="通過方向" value={filter} onChange={e=>{setFilter(e.target.value as typeof filter);setPage(0);setTarget("");}}><option value="all">すべて</option><option value="in">入場</option><option value="out">退場</option></select></label><button disabled={!sorted.length} onClick={() => {
+    {!initialTarget&&<><div className="cm-section-top"><div><h2>正方向の通過記録</h2><p className="cm-caption">時刻は日本時間 · {sorted.length}件</p></div><div className="cm-record-tools"><label>方向 <select aria-label="通過方向" value={filter} onChange={e=>{setFilter(e.target.value as typeof filter);setPage(0);setTarget("");}}><option value="all">すべて</option><option value="in">入場</option><option value="out">退場</option></select></label><button disabled={!sorted.length} onClick={() => {
       download(passageCsv(sorted),"counter-"+eventId+"-"+mode+".csv");
     }}>CSVを出力</button></div></div>
     {limiting&&range&&<p className="cm-caption">{range.to>range.from?dateText(range.from)+"〜"+dateText(range.to):"集計期間がありません"}
@@ -1054,10 +1213,11 @@ function Records({eventId,mode,rows,report,enabled,loading,perform,now,initialDi
           <td>{confidence(row)}</td><td><button onClick={() => {setTarget(row.originalId);requestAnimationFrame(()=>document.getElementById("record-detail")?.scrollIntoView({block:"center"}))}}>詳細</button></td></tr>)}</tbody></table>
         {sorted.length>25 && <div className="cm-pagination"><button disabled={start===0} onClick={() => setPage(start/25-1)}>前へ</button><span>{start+1}–{Math.min(start+25,sorted.length)} / {sorted.length}</span><button disabled={start+25>=sorted.length} onClick={() => setPage(start/25+1)}>次へ</button></div>}
       </div>}
-    <details id="record-detail" open={selected ? true : undefined}><summary>{selected ? "記録の詳細・修正" : "未計測の通過を手動追加"}</summary>
+    </>}
+    <details id={initialTarget?undefined:"record-detail"} open={selected ? true : undefined}><summary>{selected ? "記録の詳細・修正" : "未計測の通過を手動追加"}</summary>
       {selected&&<div className="plain"><strong>{new Date(selected.at).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"})}　{roleTitle[selected.direction]}</strong>
         <p>認識信頼度　{confidence(selected)}　{selected.source==="manual"?"手動":"自動"}</p><p>端末ID　<code>{selected.device}</code></p>
-        <p>{selected.clockWarning}</p><button onClick={()=>setTarget("")}>選択を解除</button></div>}
+        <p>{selected.clockWarning}</p>{!initialTarget&&<button onClick={()=>setTarget("")}>選択を解除</button>}</div>}
       <PassageEditor key={selected?.id??"new"} selected={selected} enabled={enabled} now={now}
         conflict={!!conflict} commit={(form) => {
           if (conflict && (siblings.length < 2 || !window.confirm("競合した修正履歴を保持し、入力した内容を採用しますか？"))) return;

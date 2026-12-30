@@ -6,7 +6,7 @@ import type {LocalAction} from "./actionTypes";
 export type Revision={
   kind:"revision";
   match:{direction?:"in"|"out";minute?:number;source?:"auto"|"manual"};
-  edit:{invalid:true}|{direction:"in"|"out"}|{person:"staff"}|{at:number};
+  edit:{invalid:true}|{invalid:false;person:"visitor"}|{direction:"in"|"out"}|{person:"staff"}|{at:number};
   reason:string;
 };
 const help=(message:string):LocalAction=>({kind:"help",message});
@@ -58,8 +58,11 @@ export function matchingRecords(e:Evidence,p:Revision){
   const {minute,direction,source}=p.match;
   const choices:EffectiveCounterPassage[]=[];
   let last=-Infinity;
+  const restoring="invalid" in p.edit&&!p.edit.invalid;
   for(const row of e.analysis?.effective??[]){
-    if(row.invalid||row.person!=="visitor"||row.mode!==e.mode||row.eventId!==e.day?.id||
+    const excluded=row.invalid||row.person!=="visitor";
+    if(restoring!==excluded)continue;
+    if(row.mode!==e.mode||row.eventId!==e.day?.id||
       direction&&row.direction!==direction||source&&row.source!==source)continue;
     if(minute!==undefined){
       if(row.at<minute||row.at>=minute+60000)continue;
@@ -77,6 +80,6 @@ export function correctedPassage(record:EffectiveCounterPassage,p:Revision):Coun
   return {...copy,...clock,...p.edit};
 }
 export function revisionName(p:Revision){
-  return "invalid" in p.edit?"通過1件を集計から除外":"direction" in p.edit?"通過方向を修正":
+  return "invalid" in p.edit?(p.edit.invalid?"通過1件を集計から除外":"通過1件を来場者の集計に戻す"):"direction" in p.edit?"通過方向を修正":
     "person" in p.edit?"通過1件を部員に変更":"通過時刻を修正";
 }

@@ -53,7 +53,11 @@ export function Review({proposal,source,evidence,controls,cancel,complete,busy}:
   const [initial]=useState(()=>({evidence,context:controls.context}));
   const [empty,setEmpty]=useState(false);
   const requests=p.kind==="request"?candidates(p,controls.context):[];
-  const [requestUid,select]=useState(()=>requests.length===1&&(p.kind==="request"&&(p.name||p.side))?requests[0].uid:"");
+  const [assignedRole,assign]=useState<"in"|"out">();
+  const [assignedName,rename]=useState<string>();
+  const [requestUid,selectRequest]=useState(()=>requests.length===1&&(p.kind==="request"&&(p.name||p.side))?requests[0].uid:"");
+  function select(uid:string){selectRequest(uid);assign(undefined);rename(undefined);}
+  const applicant=requests.find(row=>row.uid===requestUid);
   const records=p.kind==="revision"?matchingRecords(evidence,p):[];
   const [recordId,setRecordId]=useState(()=>records.length===1?records[0].id:"");
   const selected=records.find(row=>row.id===recordId);
@@ -74,7 +78,7 @@ export function Review({proposal,source,evidence,controls,cancel,complete,busy}:
   // Capture the identity at proposal time. Edits may change fields or side, but
   // must not silently accept a new assignment/version from a later snapshot.
   const key=reviewKey(initial.evidence,p,initial.context);
-  const check:Confirmation={key,empty,requestUid,recordId};
+  const check:Confirmation={key,empty,requestUid,assignedRole,assignedName,recordId};
   const blocked=!controls.allowed||!navigator.onLine?"接続と管理端末の権限を確認してください。":
     blockedReason(evidence,p,controls.context,check,Date.now());
   function correct(){
@@ -156,6 +160,12 @@ export function Review({proposal,source,evidence,controls,cancel,complete,busy}:
         <option value="">選択してください</option>
         {requests.map(s=><option key={s.uid} value={s.uid}>{s.name} · {sideName[s.role]} · {dateText(s.requestedAt)}</option>)}
       </select></label>
+      {p.decision==="approved"&&applicant&&<>
+        <label>登録名<input disabled={saving} maxLength={60} value={assignedName??applicant.name} onChange={e=>rename(e.target.value)}/></label>
+        <label>担当<select disabled={saving} value={assignedRole??applicant.role} onChange={e=>assign(e.target.value==="in"?"in":"out")}>
+          <option value="in">入口</option><option value="out">出口</option>
+        </select></label>
+      </>}
       <p>実際に申請した端末の名前・役割・申請日時を確認してください。</p>
     </>}
     {p.kind==="rename"&&<>
@@ -170,7 +180,7 @@ export function Review({proposal,source,evidence,controls,cancel,complete,busy}:
         </option>)}
       </select></label>}
       {selected&&after&&<>
-        <p>修正前　{jstTime(selected.at).replace("T"," ")} · {selected.direction==="in"?"入場":"退場"} · {selected.source==="manual"?"手動":"自動"}</p>
+        <p>修正前　{jstTime(selected.at).replace("T"," ")} · {selected.direction==="in"?"入場":"退場"} · {selected.source==="manual"?"手動":"自動"}{selected.invalid?" · 無効":selected.person==="staff"?" · 部員":""}</p>
         <p>修正後　{after.invalid?"来場者の集計から除外":jstTime(after.at).replace("T"," ")+" · "+(after.direction==="in"?"入場":"退場")+" · "+(after.person==="staff"?"部員（集計対象外）":"来場者")}</p>
       </>}
       <label>修正理由<input value={p.reason} placeholder="理由を入力" maxLength={180} disabled={saving} onChange={e=>change({...p,reason:e.target.value})}/></label>

@@ -99,7 +99,8 @@ export function blockedReason(e:Evidence,p:Proposal,context:ActionContext|undefi
       const requests=candidates(p,context);
       const target=requests.find(s=>s.uid===check.requestUid);
       if(!target)return requests.length?"対象の申請を選んでください。":"該当する承認待ちの受付端末がありません。";
-      if(p.decision==="approved"&&e.stations.some(s=>s.role===target.role))return "その役割は別の端末が使用中です。";
+      if(check.assignedName!==undefined&&(invalidName(check.assignedName)||check.assignedName.length>60))return "端末名は1〜60文字で入力してください。";
+      if(p.decision==="approved"&&e.stations.some(s=>s.role===(check.assignedRole??target.role)))return "その役割は別の端末が使用中です。";
       return "";
     }
     case "rename":{

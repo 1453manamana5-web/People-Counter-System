@@ -146,7 +146,7 @@ function useManagerDirectory(manager:CounterManager,all:boolean){
   return {accounts,own,rows,current:!!result?.current,failed:result?.failed};
 }
 
-export function MemberList({manager,enabled}:{manager:CounterManager;enabled:boolean}){
+export function MemberList({manager,enabled,transferOnly=false}:{transferOnly?:boolean;manager:CounterManager;enabled:boolean}){
   const {accounts,own,rows,current,failed}=useManagerDirectory(manager,true);
   const [error,setError]=useState("");
   const [busy,setBusy]=useState("");
@@ -174,9 +174,9 @@ export function MemberList({manager,enabled}:{manager:CounterManager;enabled:boo
     {failed&&<p role="alert">一覧を取得できません。管理端末を開き直してください。</p>}
     {admin&&current&&!rows.some(p=>p.role==="subAdmin")&&<p className="cm-caption">権限を渡すには「承認待ち」で相手を副管理者として承認してください。</p>}
     {error&&<p role="alert">{error}</p>}
-    {accounts.map(({key,accountId,name,devices})=>{
+    {accounts.filter(a=>!transferOnly||a.devices[0]?.role==="subAdmin").map(({key,accountId,name,devices})=>{
       const p=devices[0];
-      return <details className="plain" key={key}>
+      return <details open={transferOnly||undefined} className="plain" key={key}>
       <summary>{accountId?name:(p.uid===manager.uid&&name==="管理者"?"この端末":name+(p.uid===manager.uid?"（この端末）":""))}　{p.role==="admin"?"管理者":"副管理者"}{accountId&&current&&"・"+devices.length+"台"}</summary>
       {devices.map(device=><p key={device.uid}>
         {accountId&&<strong>{device.uid===manager.uid?"この端末":"端末 "+device.uid.slice(-6)}<br/></strong>}

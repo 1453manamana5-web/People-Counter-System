@@ -75,9 +75,10 @@ const access=(role,enabled=true)=>Response.json({fields:{role:{stringValue:role}
 test("Firestore authorizes the current manager before inference, fails closed on denial",async()=>{
   assert.equal(await manager(auth,async(url,options)=>{
     assert.match(url,/counterManagers\/managerA\?/);
+    assert.equal(options.redirect,"manual");
     assert.equal(options.headers.Authorization,auth);return access("subAdmin");
   }),true);
-  for(const denied of [access("admin",false),access("staff"),new Response(null,{status:403})])
+  for(const denied of [Response.redirect("https://example.com"),access("admin",false),access("staff"),new Response(null,{status:403})])
     assert.equal(await manager(auth,async()=>denied),false);
   assert.equal(await manager(null),false);
 });

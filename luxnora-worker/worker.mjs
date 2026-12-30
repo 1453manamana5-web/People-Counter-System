@@ -35,7 +35,7 @@ export async function manager(auth, request = fetch) {
       !/^[\w-]{1,128}$/.test(claims.sub)) return false;
   const url = "https://firestore.googleapis.com/v1/projects/"+project+
     "/databases/(default)/documents/counterManagers/"+claims.sub+"?mask.fieldPaths=enabled&mask.fieldPaths=role";
-  const check = await request(url, {headers:{Authorization:auth}, redirect:"error"});
+  const check = await request(url, {headers:{Authorization:auth}, redirect:"manual"});
   if (check.status>=500 || check.status===429) throw Error("manager unavailable");
   if (!check.ok) return false;
   const {fields} = await check.json();

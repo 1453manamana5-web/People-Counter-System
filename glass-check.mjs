@@ -30,6 +30,8 @@ console.log('NAVTEST',width,n,before,result);
 if(!before){
 assert.deepEqual(result,[0,0,[n-1],false]);
 await p.touchscreen.tap(x,y);
+await p.waitForTimeout(500);
+console.log('NAVTEST tap',await p.evaluate(()=>hits));
 assert.deepEqual(await p.evaluate(()=>hits),[n-1,0]);
 await touch('Start',100,450);await touch('Move',100,350);await touch('Move',100,250);await touch('End');await p.waitForTimeout(120);
 assert.ok(await p.evaluate(()=>scrollY>0));

@@ -1,3 +1,4 @@
+import type {Choice} from "./ManagementReview";
 import {groups,toolNames,type ToolRequest} from "./workspaceTools";
 import {useEffect,useRef,useState,type ReactNode} from "react";
 import {CloudChat,type CloudModel} from "./CloudChat";
@@ -106,14 +107,27 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
   function choose(id?:string){
     if(busy)return;
     display(undefined);
-    save({...archive,active:id??newThread().active});
+    save({...current.current,active:id??newThread().active});
     setTools(false);showDrawer(false);
     requestAnimationFrame(()=>area.current?.focus());
   }
   function remove(id:string){
-    if(busy||!window.confirm("このチャットの履歴をこのブラウザから削除しますか？"))return;
-    save(deleteThread(archive,id));
+    if(busy||!window.confirm("このチャットの履歴をこのブラウザから削除しますか？"))return false;
+    save(deleteThread(current.current,id));
     if(id===archive.active){display(undefined);setTools(false);}
+    return true;
+  }
+  function threadChoices(op:"newChat"|"deleteChat"|"switchChat"):Choice[]{
+    if(op==="newChat")return [{key:"new",label:"新しいチャットで開始",match:true,run:async()=>{
+      choose();return {ok:true,text:"新しいチャットを開始しました。"};
+    }}];
+    return archive.threads.filter(t=>op==="deleteChat"||t.id!==archive.active).map(t=>({
+      key:JSON.stringify([t.id,t.updated]),label:(t.id===archive.active?"現在の会話 · ":"")+stamp.format(t.updated)+" · "+t.turns[0].question,
+      run:async()=>{
+        if(op==="deleteChat")return remove(t.id)?{ok:true,text:"チャットを削除しました。"}:{ok:false,text:"削除を取り消しました。"};
+        choose(t.id);return {ok:true,text:"会話を切り替えました。"};
+      },
+    }));
   }
   useEffect(()=>{
     const desktop=matchMedia("(min-width: 761px)");
@@ -197,7 +211,7 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
       </div>
       {error&&<p role="alert">履歴の変更を保存できませんでした。ブラウザの保存設定と空き容量を確認してください。</p>}
       {notice&&latest?.answer!==notice&&<small className="lx-notice" role="status">{notice}</small>}
-      <CloudChat key={archive.active} workspace={{openTool,inline,dismissMenu:tool==="menu"?()=>display(undefined):undefined,owner:feature?.owner,area,turns:active?.turns??[],append,startSaving,finishSaving,outcome,sharing,setSharing}}
+      <CloudChat key={archive.active} workspace={{threadChoices,openTool,inline,dismissMenu:tool==="menu"?()=>display(undefined):undefined,owner:feature?.owner,area,turns:active?.turns??[],append,startSaving,finishSaving,outcome,sharing,setSharing}}
         operator={operator} ready open show={()=>{}} screen={visibleScreen(screen,feature?.request)} evidence={evidence} controls={controls} focus={focus}
         busy={setBusy} model={model} onModelChange={setModel} toolsOpen={tools} toggleTools={()=>setTools(v=>!v)}/>
     </div>

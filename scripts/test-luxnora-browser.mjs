@@ -471,6 +471,46 @@ try{
   assert.equal(await review.getByLabel("操作対象").inputValue(),"out");
   await confirm("キャンセル");
   await checkText("取り消しました");
+  phase(currentStep);
+
+  currentStep="direct member changes and explicit force deletion, emulator only";
+  const member=doc(db,"counterManagers","member");
+  await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),"counterManagers","member"),{name:"本部タブレット",role:"subAdmin",enabled:true}));
+  for(const [op,question,label,expected] of [
+    ["promoteMember","私も管理者のままで部員を管理者に昇格して","管理者に昇格","admin"],
+    ["demoteMember","別の管理者を副管理者に戻して","副管理者に変更","subAdmin"],
+    ["removeMember","部員の強制削除をお願い","登録を強制削除",undefined],
+  ]){
+    mockAnswer=JSON.stringify({op});
+    await send(question);
+    const button=managed.getByRole("button",{name:label,exact:true});
+    await button.waitFor();
+    assert.equal(await button.count(),1);
+    page.once("dialog",dialog=>dialog.accept());
+    await button.click();
+    await checkText("管理端末の操作が完了");
+    assert.equal((await getDocFromServer(member)).get("role"),expected);
+  }
+  mockAnswer=JSON.stringify({op:"chatModel",model:"pro"});
+  await send("ルクノラをProに切り替えて");
+  await managed.getByText("実行する").click();
+  await checkText("Proに変更しました");
+  assert.equal(await page.getByLabel("AIモデルを選択").inputValue(),"apeir");
+  mockAnswer=JSON.stringify({op:"forcePurge"});
+  await send("今のイベントを強制削除して");
+  page.once("dialog",dialog=>dialog.accept("別のイベント"));
+  await managed.getByText("対象を確認して続ける").click();
+  await checkText("開始していません");
+  assert.equal((await getDocFromServer(ref)).get("name"),"試験文化祭");
+  await send("今のイベントを強制削除して");
+  page.once("dialog",async dialog=>{
+    page.once("dialog",confirmation=>confirmation.accept());
+    await dialog.accept("試験文化祭");
+  });
+  await managed.getByText("対象を確認して続ける").click();
+  for(let i=0;i<60&&(await getDocFromServer(ref)).exists();i++)await new Promise(resolve=>setTimeout(resolve,200));
+  assert.equal((await getDocFromServer(ref)).exists(),false);
+  assert.equal((await rows()).length,0);
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
   phase(currentStep);

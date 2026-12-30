@@ -285,7 +285,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       clearTimeout(timeout);
       setCatalogError("");
       setCatalog(next);
-      setEventId(prior=>prior&&!next.trash?.some(row=>prior.startsWith(row.id+"_"))?prior:[...next.days].sort((a,b)=>b.date.localeCompare(a.date))[0]?.id || "");
+      setEventId(prior=>prior&&next.days.some(row=>row.id===prior)?prior:[...next.days].sort((a,b)=>b.date.localeCompare(a.date))[0]?.id || "");
     },failed);
     return ()=>{clearTimeout(timeout);stop();};
   },[authReady,revision,manager.uid]);
@@ -578,6 +578,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   }
   const saveNew=async(draft:EventDraft)=>(await registerEvent(draft)).ok;
   async function moveEvent(item:ArchivedSeries,restore:boolean){
+    if(!admin)return "この操作は管理者のみ実行できます。";
     if(!authReady||submitting.current||creating.current||!navigator.onLine)return "接続と端末の承認を確認してください。";
     const description="「"+item.name+"」"+String.fromCharCode(10)+item.venue+"　"+item.dates.join("、");
     if(!window.confirm(description+(restore?
@@ -587,7 +588,6 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     try{
       const next=restore?item.id+"_"+item.dates[0]:item.id!==series?.id?eventId:
         catalog?.days.find(d=>d.eventId!==item.id)?.id??"";
-      if(eventId&&next!==eventId)await disconnectReception();
       await changeEventTrash(item,restore);
       if(next!==eventId)selectDay(next,"live");
       const message=restore?"イベントを復元しました。":"ゴミ箱に移しました。イベント管理から復元できます。";
@@ -597,16 +597,18 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       setNotice(message);fetchEvents();return message;
     }finally{submitting.current=false;setWorking(false);}
   }
-  async function purge(item:ArchivedSeries){
+  async function purge(item:ArchivedSeries,force=false){
     const cancelled={ok:false,text:"完全削除を開始していません。"};
     if(!admin||!authReady||working||submitting.current||creating.current)return cancelled;
     if(!navigator.onLine){setNotice("オンラインで完全削除してください。");return cancelled;}
-    const action=item.purging?"完全削除を再開":"完全に削除";
+    if(force&&window.prompt("強制削除すると、開催中でも全日程の受付が停止し、未同期の記録は取り込めません。復元できません。\n"+
+      item.venue+"　"+item.dates.join("、")+"\n確認のため「"+item.name+"」と入力してください。")!==item.name)return cancelled;
+    const action=force?"強制削除":item.purging?"完全削除を再開":"完全に削除";
     if(!window.confirm("「"+item.name+"」を"+action+"しますか？\n"+item.venue+"　"+item.dates.join("、")+
       "\n全開催日とサーバー上の計測記録、受付端末の登録・操作履歴を削除します。開始後は復元できません。端末内の記録は残ります。"))return cancelled;
     submitting.current=true;setWorking(true);setNotice("「"+item.name+"」を完全削除しています…");
     try{
-      await purgeCounterEvent(item,message=>setRemoval({id:item.id,message}));
+      await purgeCounterEvent(item,message=>setRemoval({id:item.id,message}),force);
       setRemoval(undefined);
       setCatalog(previous=>previous?{...previous,trash:previous.trash?.filter(t=>t.id!==item.id)}:previous);
       const text="「"+item.name+"」を完全に削除しました。";
@@ -627,7 +629,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     {catalog.trash.map(item=><div key={item.id} className="pcs-row">
       <div><strong>{item.name}</strong><p className="cm-caption">{item.venue}　{item.dates.join("、")}</p>
       {removal?.id===item.id&&<p role={removal.error?"alert":"status"} className={removal.error?"cm-warning":"cm-caption"}>{removal.message}</p>}</div>
-      {item.purging?<small>完全削除中・復元不可</small>:<button disabled={!authReady||working} onClick={()=>void moveEvent(item,true)}>復元</button>}
+      {item.purging?<small>完全削除中・復元不可</small>:admin&&<button disabled={!authReady||working} onClick={()=>void moveEvent(item,true)}>復元</button>}
       {admin&&<button style={{color:"#af2035"}} disabled={!authReady||working} onClick={()=>void purge(item)}>{removal?.id===item.id&&!removal.error?"削除中…":item.purging?"削除を再開":"完全に削除"}</button>}
     </div>)}
   </details>;
@@ -689,7 +691,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       choices=[{label,key:JSON.stringify([a.op,scope,day?.version,manager.uid,manager.role,label]),match:true,run,content}];
     };
     const context=eventName+" · "+(day?.date??"")+" · "+modeTitle[mode];
-    if(["approveManager","rejectManager","transfer","purge","import","unverify","revoke"].includes(a.op)&&!admin)
+    if(["approveManager","rejectManager","transfer","promoteMember","demoteMember","removeMember","trash","restoreEvent","purge","forcePurge","import","unverify","revoke","role"].includes(a.op)&&!admin)
       blockedMessage="この操作は管理者のみ実行できます。";
     else switch(a.op){
       case "select":{
@@ -704,22 +706,22 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         });
         break;
       }
-      case "trash":case "restoreEvent":case "purge":{
-        const removing=a.op==="trash",permanent=a.op==="purge";
+      case "trash":case "restoreEvent":case "purge":case "forcePurge":{
+        const force=a.op==="forcePurge",removing=a.op==="trash"||force,permanent=a.op==="purge"||force;
         const items=removing?(catalog?.series??[]).map(s=>({...s,dates:(catalog?.days??[]).filter(d=>d.eventId===s.id).map(d=>d.date).sort()})):catalog?.trash??[];
-        note=permanent?"全日程の記録を完全に削除します。復元できません。":
+        note=force?"開催中の受付も停止し、全日程と記録を強制削除します。復元できません。":permanent?"全日程の記録を完全に削除します。復元できません。":
           removing?"全日程をゴミ箱に移します。記録は復元できます。":"全日程を復元します。";
-        if(!permanent)note+=" 開催日の切り替えを伴う場合は受付端末の再申請が必要です。";
+        if(!permanent)note+=" 対象イベントの受付は再申請が必要です。";
         button="対象を確認して続ける";
-        choices=items.map((item:ArchivedSeries)=>{
+        choices=items.filter(item=>!permanent||(!a.name||item.name===a.name)&&(!a.date||item.dates.includes(a.date))).map((item:ArchivedSeries)=>{
           const days=catalog?.days.filter(d=>d.eventId===item.id)??[];
           const running=days.some(d=>!["prepare","finished"].includes(d.id===day?.id?day.stage:d.stage));
-          return {key:JSON.stringify([item,days.map(d=>d.version)]),label:item.name+" · "+item.venue,detail:item.dates.join("、"),
-            match:!permanent&&(a.name?item.name===a.name:removing&&item.id===series?.id)&&(!a.date||item.dates.includes(a.date)),
-            disabled:removing&&(!days.length||running)?"全日程が準備中または終了済みのときに削除できます。":
+          return {key:JSON.stringify([item,days.map(d=>d.version)]),label:item.name+" · "+item.venue+(permanent?" · "+item.id.slice(-6):""),detail:item.dates.join("、"),
+            match:(!permanent||force)&&(a.name?item.name===a.name:removing&&item.id===series?.id)&&(!a.date||item.dates.includes(a.date)),
+            disabled:removing&&(!days.length||(!force&&running))?"全日程が準備中または終了済みのときに削除できます。":
               !permanent&&item.purging?"完全削除を開始したため復元できません。":"",
             run:async()=>{
-              if(permanent)return purge(item);
+              if(permanent)return purge(item,force);
               const message=await moveEvent(item,!removing);
               return {ok:message.startsWith(removing?"ゴミ箱に移しました":"イベントを復元しました"),text:message};
             }};
@@ -765,6 +767,11 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           }}));
         break;
       }
+      case "removeMember":case "promoteMember":case "demoteMember":
+        one("対象を確認し、管理端末ごとに実行してください。",undefined,
+          <MemberList manager={manager} action={a.op} enabled={authReady&&!working}
+            onDone={text=>prompt.finish(done(text))}/>);
+        break;
       case "transfer":
         one("引き継ぎ先を選んでください。引き継ぎ後、この端末はログアウトします。",undefined,
           <MemberList manager={manager} transferOnly enabled={authReady&&!working}/>);
@@ -793,15 +800,22 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </Suspense>);
         break;
       }
-      case "resolve":{
-        if(!actionContext.ready||!operations||!analysis||config?.verified)blockedMessage="未確定の開催日と通信状態を確認してください。";
+      case "recordDetail":case "resolve":{
+        const detail=a.op==="recordDetail";
+        if(!actionContext.ready||!operations||!analysis||(!detail&&config?.verified))blockedMessage="未確定の開催日と通信状態を確認してください。";
         const conflicts=new Set(analysis?.issues.filter(i=>i.code==="修正競合").map(i=>i.target));
-        note=context+" · 修正履歴を確認し、採用する内容を保存してください。";
-        choices=(analysis?.effective??[]).filter(row=>conflicts.has(row.originalId)&&(!a.side||row.direction===a.side)&&
-          (a.minute===undefined||row.at>=a.minute&&row.at<a.minute+60000)).map(row=>({
+        note=context+(detail?" · 通過記録の詳細":" · 修正履歴を確認し、採用する内容を保存してください。");
+        const matches=(analysis?.effective??[]).filter(row=>(detail||conflicts.has(row.originalId))&&(!a.side||row.direction===a.side)&&
+          (a.minute===undefined||row.at>=a.minute&&row.at<a.minute+60000)).sort((x,y)=>y.at-x.at);
+        if(detail&&!a.latest&&a.minute===undefined){
+          one("通過記録を選んでください。",undefined,<Records eventId={eventId} mode={mode} rows={operations??[]}
+            report={analysis} enabled={ready&&!working&&!config?.verified} initialDirection={a.side} loading={false} perform={perform} now={now} onFilter={()=>{}}/>);
+          break;
+        }
+        choices=matches.filter(row=>!a.latest||row.at===matches[0].at).map(row=>({
             key:row.id,label:stamp(row.at)+" · "+roleTitle[row.direction]+" · "+row.id.slice(-6),match:true,
             content:<Records key={row.id} initialTarget={row.originalId} eventId={eventId} mode={mode} rows={operations??[]}
-              report={analysis} enabled={ready&&!working} loading={false} perform={perform} now={now} onFilter={()=>{}}/>
+              report={analysis} enabled={ready&&!working&&!config?.verified} loading={false} perform={perform} now={now} onFilter={()=>{}}/>
           }));
         break;
       }
@@ -823,6 +837,10 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         });
         break;
       }
+      case "newChat":case "switchChat":case "deleteChat":case "chatModel":case "shareScreen":case "shareHistory":
+        choices=prompt.chatChoices??[];
+        if(!choices.length)blockedMessage="切り替えられる履歴がありません。";
+        break;
       case "lock":one("この管理端末",async()=>{lock();return done("ロックしました。");});break;
       case "local":one("端末内の記録に移動します。",async()=>{location.assign("?local");return done("移動します。");});break;
       case "refresh":one("権限と最新のデータを再取得します。",async()=>{
@@ -835,6 +853,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const controls:Controls={
     renderManagement,
     async trashCurrent(){
+      if(!admin)return "この操作は管理者のみ実行できます。";
       if(!series||!eventDays.length)return "対象のイベントを選択してください。";
       if(!canAct()||working||createBusy||!actionContext.ready)return unavailable;
       if(blocked)return "「"+series.name+"」は全日程が準備中または終了済みになってから削除できます。";
@@ -956,7 +975,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             config={config} rows={operations??[]} enabled={ready&&!working}/>}
           {page==="event"&&(!feature||tool==="event")&&<section className="cm-section"><div className="pcs-row"><h2>イベント管理</h2><button className="cm-primary" disabled={!authReady} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>＋ 新規作成</button></div>
             {catalog?.days.map(d=><button className="plain" key={d.id} aria-current={d.id===eventId?"true":undefined} onClick={()=>choose(d.id,"live")}>{catalog.series.find(row=>row.id===d.eventId)?.name}　{d.date}　{d.start}–{d.end}　{stageLabels[d.id===eventId&&day?day.stage:d.stage]}</button>)}
-            {series&&<div className="event-remove">
+            {admin&&series&&<div className="event-remove">
+              <button style={{color:"#af2035"}} disabled={!authReady||working||!eventDays.length} onClick={()=>void purge({...series,dates:eventDays.map(d=>d.date).sort()},true)}>全日程を強制削除</button>
               <button disabled={!authReady||working||blocked||!ready} onClick={()=>void moveEvent({...series,dates:eventDays.map(d=>d.date).sort()},false)}>ゴミ箱に移す</button>
               <p className="cm-caption">{blocked?"全日程が準備中または終了済みのときに削除できます。":"「"+series.name+"」の全日程が対象です。削除後はゴミ箱から復元できます。"}</p>
             </div>}
@@ -1132,7 +1152,7 @@ return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<
             event.preventDefault();
             const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
             const fields = new FormData(event.currentTarget);
-            const name = String(fields.get("name") ?? "").trim(), role = fields.get("role") === "out" ? "out":"in";
+            const name = String(fields.get("name") ?? "").trim(), role = !admin ? station.role : fields.get("role") === "out" ? "out":"in";
             if (!name || !enabled) return;
             const status = button?.value as "approved" | "rejected" | "revoked" | "" | undefined;
             if ((status==="approved"||status==="rejected")&&(!admin||!window.confirm(name+"の申請を"+(status==="approved"?roleTitle[role]+"として承認":"却下")+"しますか？")))return;
@@ -1146,7 +1166,7 @@ return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<
                 !window.confirm("役割変更の前に端末を停止し、以前の役割の未同期記録がないことを確認してください。続行しますか？")) return;
             void perform(() => saveCounterStation(eventId,station.uid,{name,role,...(status ? {status}:{})}),"端末情報を更新しました。");
           }}><label>名前<input name="name" defaultValue={station.name} maxLength={60} required disabled={!enabled}/></label>
-            <label>役割<select name="role" key={station.status==="pending"?stations.filter(row=>row.status==="approved").map(row=>row.role).sort().join(","):station.role} defaultValue={station.status==="pending"?(stations.some(row=>row.status==="approved"&&row.role==="in")?"out":"in"):station.role} disabled={!enabled||finished}><option value="in">入口</option><option value="out">出口</option></select></label>
+            <label>役割<select name="role" key={station.status==="pending"?stations.filter(row=>row.status==="approved").map(row=>row.role).sort().join(","):station.role} defaultValue={station.status==="pending"?(stations.some(row=>row.status==="approved"&&row.role==="in")?"out":"in"):station.role} disabled={!enabled||finished||!admin}><option value="in">入口</option><option value="out">出口</option></select></label>
             {station.status === "pending" ? <><button className="cm-primary" disabled={!enabled||finished||!admin||dedicated&&stations.filter(row=>row.status==="approved").length>=2} value="approved">承認</button><button disabled={!enabled||!admin} value="rejected">却下</button></>
               : station.status === "approved" ? <><button disabled={!enabled}>変更を保存</button>{admin&&<button disabled={!enabled} value="revoked">承認を解除</button>}</>
               : <button disabled={!enabled} value="approved">再承認</button>}

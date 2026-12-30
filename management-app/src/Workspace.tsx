@@ -1,7 +1,7 @@
 import {memo,useEffect,useState,useId} from "react";
 import {collection,getDocsFromServer,onSnapshot,orderBy,query,where,limit} from "firebase/firestore";
 import {activeManagers,managerAccounts} from "./managerAccounts";
-import {transferManager} from "./counterManagerRequests";
+import {manageMembers,transferManager,type MemberAction} from "./counterManagerRequests";
 import {getFirebaseDb,signOutTransferredManager} from "../../counter-app/src/managerFirebaseClient";
 import type {CounterManager} from "./counterAuth";
 import type {CounterStation} from "./counterManagementData";
@@ -146,11 +146,42 @@ function useManagerDirectory(manager:CounterManager,all:boolean){
   return {accounts,own,rows,current:!!result?.current,failed:result?.failed};
 }
 
-export function MemberList({manager,enabled,transferOnly=false}:{transferOnly?:boolean;manager:CounterManager;enabled:boolean}){
+const memberLabels={promoteMember:"管理者に昇格",demoteMember:"副管理者に変更",removeMember:"登録を強制削除"};
+export function MemberList({manager,enabled,transferOnly=false,action,onDone}:{
+  transferOnly?:boolean;manager:CounterManager;enabled:boolean;action?:MemberAction;onDone?:(text:string)=>void;
+}){
   const {accounts,own,rows,current,failed}=useManagerDirectory(manager,true);
   const [error,setError]=useState("");
   const [busy,setBusy]=useState("");
   const admin=manager.role==="admin";
+  const [notice,notify]=useState("");
+  function available(person:CounterManager,op:MemberAction){
+    return person.uid!==manager.uid&&(op==="removeMember"||person.role===(op==="promoteMember"?"subAdmin":"admin"));
+  }
+  function memberButtons(targets:CounterManager[]){
+    if(!admin||transferOnly||!targets.length)return null;
+    const ops:MemberAction[]=action?[action]:["promoteMember","demoteMember","removeMember"];
+    return ops.filter(op=>targets.every(t=>available(t,op))).map(op=>
+      <button key={op} type="button" disabled={!enabled||!current||!!busy} onClick={()=>void change(targets,op)}>
+        {targets.length>1?targets.length+"台まとめて":""}{memberLabels[op]}
+      </button>);
+  }
+  async function change(targets:CounterManager[],op:MemberAction){
+    if(!admin||busy||!enabled||!current||!navigator.onLine||!targets.every(t=>available(t,op)))return;
+    const list=targets.map(t=>"「"+t.name+"」（UID末尾 "+t.uid.slice(-6)+"）").join("\n");
+    const effect=op==="removeMember"?"管理権限と申請情報を削除します。再利用には申請と承認が必要です。通過履歴は残ります。":
+      op==="promoteMember"?"イベントの強制削除と他の管理者の権限変更も可能になります。この端末にも管理者権限が残ります。":
+      "対象端末からのイベント削除や権限変更ができなくなります。";
+    if(!window.confirm(list+"\n"+memberLabels[op]+"しますか？\n"+effect))return;
+    setBusy(targets[0].uid);setError("");notify("");
+    try{
+      await manageMembers(manager.uid,targets,op);
+      const text=targets.length+"台の管理端末の操作が完了しました（"+memberLabels[op]+"）。";
+      notify(text);onDone?.(text);
+    }catch(err){
+      setError(err instanceof Error&&!("code" in err)?err.message:"変更を確認できません。通信状態と管理者権限を確認してください。");
+    }finally{setBusy("");}
+  }
   const handoverNote=(own?.devices.length??0)>1?"同じアカウントのほかの端末には管理者権限が残ります。":"";
 
   async function handOver(person:CounterManager){
@@ -172,18 +203,22 @@ export function MemberList({manager,enabled,transferOnly=false}:{transferOnly?:b
   return <section className="cm-section" aria-busy={!!busy}><h2>管理端末</h2>
     {admin&&current&&<p className="cm-caption">{accounts.length}アカウント・{rows.length}台</p>}
     {failed&&<p role="alert">一覧を取得できません。管理端末を開き直してください。</p>}
-    {admin&&current&&!rows.some(p=>p.role==="subAdmin")&&<p className="cm-caption">権限を渡すには「承認待ち」で相手を副管理者として承認してください。</p>}
+    {notice&&<p role="status">{notice}</p>}
+    {action&&current&&!rows.some(p=>available(p,action))&&<p>操作対象になる他の管理端末はありません。</p>}
+    {!action&&admin&&current&&!rows.some(p=>p.role==="subAdmin")&&<p className="cm-caption">権限を渡すには「承認待ち」で相手を副管理者として承認してください。</p>}
     {error&&<p role="alert">{error}</p>}
-    {accounts.filter(a=>!transferOnly||a.devices[0]?.role==="subAdmin").map(({key,accountId,name,devices})=>{
+    {accounts.filter(a=>action?a.devices.some(t=>available(t,action)):!transferOnly||a.devices[0]?.role==="subAdmin").map(({key,accountId,name,devices})=>{
       const p=devices[0];
-      return <details open={transferOnly||undefined} className="plain" key={key}>
+      return <details open={transferOnly||!!action||undefined} className="plain" key={key}>
       <summary>{accountId?name:(p.uid===manager.uid&&name==="管理者"?"この端末":name+(p.uid===manager.uid?"（この端末）":""))}　{p.role==="admin"?"管理者":"副管理者"}{accountId&&current&&"・"+devices.length+"台"}</summary>
       {devices.map(device=><p key={device.uid}>
         {accountId&&<strong>{device.uid===manager.uid?"この端末":"端末 "+device.uid.slice(-6)}<br/></strong>}
         端末UID　<code>{device.uid}</code>
+        {memberButtons([device])}
       </p>)}
+      {devices.length>1&&memberButtons(devices)}
       <p>イベントの作成・運営、記録の修正{p.role==="admin"?"、端末の承認":""}</p>
-      {admin&&p.uid!==manager.uid&&p.role==="subAdmin"&&<>
+      {!action&&admin&&p.uid!==manager.uid&&p.role==="subAdmin"&&<>
         <p className="cm-caption">権限を渡すと、この端末はログアウトします。{handoverNote}</p>
         <button type="button" disabled={!enabled||!current||!!busy} onClick={()=>void handOver(p)}>
           {busy===p.uid?"引き継ぎ中…":"管理者権限を渡す"}

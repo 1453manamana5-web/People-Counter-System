@@ -1,7 +1,7 @@
 import test,{before,after,beforeEach} from "node:test";
 import {readFileSync} from "node:fs";
 import {initializeTestEnvironment,assertSucceeds,assertFails} from "@firebase/rules-unit-testing";
-import {doc,getDoc,getDocs,collection,setDoc,updateDoc,writeBatch,serverTimestamp} from "firebase/firestore";
+import {doc,getDoc,getDocs,collection,setDoc,deleteDoc,updateDoc,writeBatch,serverTimestamp} from "firebase/firestore";
 const event="12345678-1234-4234-8234-123456789012", day=event+"_2027-11-14";
 const station="12345678-1234-4234-8234-123456789013";
 let env;
@@ -40,6 +40,8 @@ test("pending station cannot approve itself; a manager can grant a listed reques
  unprivileged.update(doc(deputy,"events",day,"counterDevices","station"),{status:"approved",...deputyAudit});
  unprivileged.set(doc(deputy,"events",day,"counterAssignments","in"),{uid:"station",...deputyAudit});
  await assertFails(unprivileged.commit());
+ await assertFails(updateDoc(doc(deputy,"events",day,"counterDevices","station"),{status:"rejected",...deputyAudit}));
+ await assertFails(updateDoc(doc(deputy,"events",day,"counterDevices","station"),{role:"out",...deputyAudit}));
  const admin=manager(),batch=writeBatch(admin),audit={updatedAt:serverTimestamp(),updatedByUid:"admin"};
  batch.update(doc(admin,"events",day,"counterDevices","station"),{status:"approved",...audit});
  batch.set(doc(admin,"events",day,"counterAssignments","in"),{uid:"station",...audit});
@@ -51,6 +53,8 @@ test("native event and both mode configs can be created together",async()=>{
  batch.set(doc(db,"counterDays",d),{eventId:id,date:"2027-11-15",start:"09:00",end:"15:00",stage:"prepare",opened:null,trialOpened:null,closing:null,ended:null,emptyConfirmed:null,finalized:null,version:0,operation:"",...audit});
  for(const mode of ["live","test"])batch.set(doc(db,"events",d,"counterConfig",mode),{opened:null,closed:null,paused:true,verified:false,version:0,...audit});
  await assertSucceeds(batch.commit());
+ await assertFails(updateDoc(doc(db,"counterEvents",id),{name:"【ゴミ箱】test",...audit}));
+ await assertFails(deleteDoc(doc(db,"counterEnrollmentDays",d)));
 });
 
 test("approved anonymous admin may list managers; deputy and legacy password may not",async()=>{
@@ -245,4 +249,18 @@ test("assigned reception can get only its specific schedule and loses access on 
  await assertFails(updateDoc(ref,{start:"10:00"}));
  await env.withSecurityRulesDisabled(async ctx=>updateDoc(doc(ctx.firestore(),"events",day,"counterDevices","station"),{status:"revoked"}));
  await assertFails(getDoc(ref));
+});
+
+test("only a remaining admin can delete or change another grant, with a server audit and no identity rewrite",async()=>{
+ const a=manager(),d=manager("deputy");
+ const change={role:"admin",updatedAt:serverTimestamp(),updatedByUid:"admin"};
+ await assertFails(deleteDoc(grantRef(a,"admin")));
+ await assertFails(deleteDoc(grantRef(d,"admin")));
+ await assertFails(updateDoc(grantRef(a,"admin"),{...change,role:"subAdmin"}));
+ await assertFails(updateDoc(grantRef(d,"deputy"),{...change,updatedByUid:"deputy"}));
+ await assertFails(updateDoc(grantRef(d,"unverifiedDeputy"),{...change,updatedByUid:"deputy"}));
+ await assertFails(updateDoc(grantRef(a,"deputy"),{...change,accountId:"admin"}));
+ await assertFails(updateDoc(grantRef(a,"deputy"),{...change,updatedByUid:"deputy"}));
+ await assertSucceeds(updateDoc(grantRef(a,"deputy"),change));
+ await assertSucceeds(deleteDoc(grantRef(a,"deputy")));
 });

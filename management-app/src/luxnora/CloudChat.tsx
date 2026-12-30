@@ -15,7 +15,8 @@ import {eventTrashRequest,trashHint,operatorRequest,previousTarget} from "./oper
 import {localQuery} from "./localQueries";
 import {createHistoryMemo} from "./session";
 import {advice,modelDecision} from "./modelDecision";
-import {semanticAction,managementLabel,type Managed} from "./semanticAction";
+import type {Choice} from "./ManagementReview";
+import {semanticAction,managementLabel,type Managed,type ManagementAction} from "./semanticAction";
 import {type Clarification} from "./intent";
 import {requestFor,findingText,remoteNames,assignmentKey,type Controls,type Remote,type PlanRequest} from "./operations";
 import {contextFor,type Turn} from "./chatHistory";
@@ -30,7 +31,7 @@ const modes={
 export type CloudModel = keyof typeof modes;
 type Sharing={screen:boolean;history:boolean};
 type Props = {
-  workspace?:{startSaving?:(question:string)=>void;finishSaving?:()=>void;outcome?:(text:string)=>void;inline?:ReactNode;dismissMenu?:()=>void;owner?:Turn;openTool:(request:ToolRequest,owner?:Turn)=>void;area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
+  workspace?:{threadChoices?:(op:"newChat"|"switchChat"|"deleteChat")=>Choice[];startSaving?:(question:string)=>void;finishSaving?:()=>void;outcome?:(text:string)=>void;inline?:ReactNode;dismissMenu?:()=>void;owner?:Turn;openTool:(request:ToolRequest,owner?:Turn)=>void;area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
   controls?:Controls;toolsOpen:boolean; toggleTools:()=>void;
   evidence:Evidence; screen:ScreenView; operator:string; model:CloudModel; onModelChange:(next:CloudModel)=>void; ready:boolean;
   focus:(target:Target)=>void; show:(next:boolean)=>void; open:boolean;
@@ -407,11 +408,40 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     if(workspace)workspace.openTool({tool:targetTools[target]},owner);
     else {focus(target);show(false);}
   }
+  function chatChoices(action:ManagementAction):Choice[]|undefined{
+    const one=(label:string,apply:()=>void):Choice[]=>[{key:action.op+label,label,match:true,run:async()=>{
+      apply();return {ok:true,text:label+"に変更しました。"};
+    }}];
+    switch(action.op){
+      case "chatModel":{
+        const next=action.model==="auto"?"auto":action.model==="core"?"luxnora":"apeir";
+        return one("AIモデルを"+modes[next].name,()=>onModelChange(next));
+      }
+      case "shareScreen":case "shareHistory":{
+        const screen=action.op==="shareScreen";
+        return one((screen?"今の画面情報":"直近の会話")+"の送信を"+(action.enabled?"オン":"オフ"),()=>{
+          const next={screen:screen?action.enabled:include,history:screen?shareHistory:action.enabled};
+          setInclude(next.screen);setShareHistory(next.history);workspace?.setSharing(next);
+          if(!next.history){remember(undefined);recent.current=undefined;comparisonMemo.clear();}
+        });
+      }
+      case "newChat":case "switchChat":case "deleteChat":
+        if(workspace)return workspace.threadChoices?.(action.op);
+        if(action.op==="switchChat")return [];
+        return [{key:action.op,label:"この端末で現在開いている会話を消去します。",match:true,run:async()=>{
+          setTurns([]);remember(undefined);askSide(undefined);recent.current=undefined;comparisonMemo.clear();
+          return {ok:true,text:"会話を消去しました。"};
+        }}];
+    }
+  }
   const review=proposal?.kind==="managed"?controls?.renderManagement?.({
-    action:proposal.action,source,busy,finish:result=>{
+    action:proposal.action,source,busy,chatChoices:chatChoices(proposal.action),finish:result=>{
       if(!result.ok)stopQueue();
       workspace?.outcome?.(result.text);propose(null);
-      if(!workspace)respond(source,result.text,"操作結果");
+      if(!workspace){
+        if(result.ok&&(proposal.action.op==="deleteChat"||proposal.action.op==="newChat"))setLocal(result.text);
+        else respond(source,result.text,"操作結果");
+      }
     },
   }):proposal&&controls?<Review proposal={proposal} source={workspace?undefined:source} controls={controls} evidence={evidence} busy={busy}
       cancel={()=>{stopQueue();workspace?.outcome?.("取り消しました。");propose(null);if(!workspace)setLocal("取り消しました。");}}

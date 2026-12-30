@@ -34,6 +34,18 @@ test("real modules: manager application reaches the inbox and approval grants ac
   const grant=await firestore.getDocFromServer(firestore.doc(applicantDb,"counterManagers","applicant"));
   assert.deepEqual(grant.data(),{name:"本部の管理iPad",role:"subAdmin",enabled:true});
   await firestore.getDocsFromServer(firestore.collection(applicantDb,"counterEvents"));
+  const deputy={...latest,role:"subAdmin"},leader={...latest,role:"admin"};
+  await assert.rejects(applicant.manageMembers("applicant",[deputy],"promoteMember"),/自分以外/);
+  await assert.rejects(admin.manageMembers("approver",[{...deputy,name:"別名"}],"removeMember"),/登録が変わり/);
+  await admin.manageMembers("approver",[deputy],"promoteMember");
+  await firestore.getDocsFromServer(firestore.collection(applicantDb,"counterManagers"));
+  await assert.rejects(admin.manageMembers("approver",[deputy],"removeMember"),/登録が変わり/);
+  await admin.manageMembers("approver",[leader],"demoteMember");
+  await assert.rejects(firestore.getDocsFromServer(firestore.collection(applicantDb,"counterManagers")),{code:"permission-denied"});
+  await admin.manageMembers("approver",[deputy],"removeMember");
+  await assert.rejects(firestore.getDocsFromServer(firestore.collection(applicantDb,"counterEvents")),{code:"permission-denied"});
+  await applicant.requestManagerAccess("applicant","再申請");
+  assert.equal((await inbox())[0].name,"再申請");
  } finally {await env.cleanup();}
 });
 

@@ -275,9 +275,13 @@ test("event trash removes all enrollment days, blocks stale operations and resto
   assert.deepEqual(catalog,before);
   for(const d of before.days)await api.publishCounterEnrollment(d.id);
   assert.equal((await station.listCounterEnrollmentDays()).length,2);
+  await station.requestCounterStation(first,{device:crypto.randomUUID(),role:"in",name:"入口"});
+  await managerModules(dbFor(env,"owner"),"owner").data.saveCounterStation(first,"door",{status:"approved",role:"in"});
   await assert.rejects(api.changeEventTrash({...item,name:"stale"},false));
+  assert.equal((await station.readCounterStation(first)).status,"approved");
   const archived=takeSnapshot(api.watchCatalog, value=>value.trash?.length===1);
   await api.changeEventTrash(item,false);
+  assert.equal((await station.readCounterStation(first)).status,"revoked");
   const deleted=await api.listCounterSeries();
   assert.deepEqual(await archived,deleted);
   assert.deepEqual(deleted,{series:[],days:[],trash:[item]});
@@ -361,6 +365,16 @@ test("only admin can permanently purge archived days and nested records, with re
   const make=()=>api.createCounterSeries({name:"文化祭",venue:"教室",days:dates.map(date=>({date,start:"09:00",end:"15:00"}))});
   const id=await make(),other=await make();
   const item={name:"文化祭",venue:"教室",id:id.split("_")[0],dates};
+  const deputy=managerModules(dbFor(env,"subAdmin"),"subAdmin").events;
+  await assert.rejects(deputy.changeEventTrash(item,false),{code:"permission-denied"});
+  const liveId=await make(),live={...item,id:liveId.split("_")[0]};
+  await api.operateCounterDay(liveId,0,"open",{empty:false,synced:false});
+  await assert.rejects(api.changeEventTrash(live,false),/準備中/);
+  await assert.rejects(deputy.purgeCounterEvent(live,undefined,true),{code:"permission-denied"});
+  await assert.rejects(api.purgeCounterEvent({...live,dates:dates.slice(1)},undefined,true),/開催日が変更/);
+  await assert.rejects(api.purgeCounterEvent({...live,name:"違う"},undefined,true),/イベントが変更/);
+  await api.purgeCounterEvent(live,undefined,true);
+  assert.equal((await api.listCounterSeries()).days.some(d=>d.eventId===live.id),false);
   await assert.rejects(api.purgeCounterEvent(item));
   await api.changeEventTrash(item,false);
   await assert.rejects(managerModules(dbFor(env,"subAdmin"),"subAdmin").events.purgeCounterEvent(item),{code:"permission-denied"});
@@ -394,5 +408,22 @@ test("only admin can permanently purge archived days and nested records, with re
   await assert.rejects(api.changeEventTrash(retry,true));
   await api.purgeCounterEvent(retry);
   assert.equal((await api.listCounterSeries()).trash.length,0);
+ }finally{await env.cleanup();}
+});
+
+test("an admin can archive, restore and force-delete a week-long event at the name limit", {timeout:60000},async()=>{
+ const env=await initializeTestEnvironment({projectId:"demo-people-counter",firestore:{rules:readFileSync("firestore.rules","utf8")}});
+ try{
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(ctx=>firestore.setDoc(firestore.doc(ctx.firestore(),"counterManagers","admin"),{name:"admin",role:"admin",enabled:true}));
+  const api=managerModules(dbFor(env,"admin"),"admin").events;
+  const week=Array.from({length:7},(_,i)=>"2027-12-0"+(i+1));
+  const name="祭".repeat(100);
+  const full=await api.createCounterSeries({name,venue:"教室",days:week.map(date=>({date,start:"09:00",end:"15:00"}))});
+  const longest={id:full.split("_")[0],name,venue:"教室",dates:week};
+  await api.changeEventTrash(longest,false);
+  await api.changeEventTrash(longest,true);
+  await api.purgeCounterEvent(longest,undefined,true);
+  assert.deepEqual(await api.listCounterSeries(),{series:[],days:[],trash:[]});
  }finally{await env.cleanup();}
 });

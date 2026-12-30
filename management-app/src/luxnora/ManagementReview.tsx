@@ -3,7 +3,7 @@ import {managementLabel,type ManagementAction} from "./semanticAction";
 import type {Outcome} from "./actionTypes";
 
 export type ManagementPrompt={
-  action:ManagementAction;source:string;busy:(value:boolean)=>void;finish:(result:Outcome)=>void;
+  action:ManagementAction;source:string;chatChoices?:Choice[];busy:(value:boolean)=>void;finish:(result:Outcome)=>void;
 };
 export type Choice={
   // Never use a position in a mutable list to identify the target.

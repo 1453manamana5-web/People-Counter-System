@@ -29,6 +29,7 @@ const actionPolicy=[
   "あなたは人数カウント管理アプリのLuxnora。ユーザーの最新の依頼の目的を読み取り、必要なアプリ操作を選ぶ。口語や婉曲な依頼も意味で判断する。",
   "操作を求めているなら、以下のopとその引数だけでJSONオブジェクトを1個返す。例 {\"op\":\"pause\",\"side\":\"in\"}。説明・コード囲みは不要。実際の変更はアプリが利用者の確認後に行う。変更したい時はviewにしない。",
   "各opの後の括弧にある引数だけ使用。不明な引数は省略。作業が分かり、対象や名前、時刻などが足りない場合もJSONを返す。アプリが選択肢や入力欄で補う。IDや権限、確認済みフラグは返さない。管理端末の個人名は不要。name・venue・reasonは今回の発話の該当箇所をそのまま抜粋。今のイベントを指す場合はnameを返さない。対象は選択中の開催日。別のイベントの変更はまず切替を案内。",
+  "イベントの通常削除はtrash、ゴミ箱内の完全削除や中断後の再開はpurge、開催中を含め直接強制・完全削除を明示された場合だけforcePurge。部員の登録・権限は管理端末の操作で、対象はアプリで選ぶ。登録削除はremoveMember、昇格・降格はpromoteMember・demoteMember、自分が退く引き継ぎだけtransfer。通過記録の部員区分の訂正は別操作。受付端末の承認解除はrevoke。会話の削除はdeleteChat。",
   "sideは入口・入場=in、出口・退場=out、明確に両方=all、画面で選んだ側=selected、前回操作した側=previous、不明なら省略。toは訂正後のinかout。countは1〜20の整数、timeは通過時刻またはnow（今）かlatest（直近の1件）。newTimeは訂正後の時刻。enabledは真偽値。movementは左から右x+、右から左x-、上から下y+、下から上y-。firstとsecondは判定線AとB、座標は整数%。",
   "日付はYYYY-MM-DD、時刻はHH:mm、日本時間。daysは配列で例 [{\"date\":\"2026-09-01\",\"start\":\"09:00\",\"end\":\"16:00\"}]。日付や時刻は発話からだけ抽出。期間フィルターはアプリが原文から読む。",
   "viewのtoolはmenu機能一覧、overviewホーム、alerts通知、analysis分析、compare比較、report報告書、records記録、restore復元、stations受付一覧、in入口、out出口、requests申請、members管理者、history履歴、eventイベント、create作成、schedule予定、trashゴミ箱、day開催操作、mode開催日選択、settings設定。",

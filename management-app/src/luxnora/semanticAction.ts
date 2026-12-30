@@ -6,17 +6,24 @@ import type {Clarification} from "./intent";
 import {safeTool,type ToolRequest} from "./workspaceTools";
 import {clocksIn,instructionDates,normalizeInstruction,requestedPeriod} from "./instructionTime";
 import {polite,sideOf,stripNames,type InstructionContext} from "./actionLanguage";
+import type {MemberAction} from "../counterManagerRequests";
 
 type Side="in"|"out";
 type Op=keyof typeof catalog;
 export type RegionPatch=Partial<Record<"first"|"second"|"left"|"right"|"top"|"bottom",number>&{movement:string}>;
+export type ChatAction=
+  | {op:"shareScreen"|"shareHistory";enabled:boolean}
+  | {op:"chatModel";model:"auto"|"core"|"pro"}
+  | {op:"newChat"|"switchChat"|"deleteChat"};
 export type ManagementAction=
-  | {op:"trash"|"select"|"restoreEvent"|"purge";name?:string;date?:string}
+  | ChatAction
+  | {op:MemberAction}
+  | {op:"trash"|"select"|"restoreEvent"|"purge"|"forcePurge";name?:string;date?:string}
   | {op:"role"|"revoke"|"preview";side?:Side;region?:RegionPatch}
   | {op:"approveManager"|"rejectManager"|"transfer"|"import"|"unverify"|"lock"|"local"|"refresh"}
   | {op:"calm"|"beta";enabled:boolean}
   | {op:"compare";basis:"day"|"year";average:boolean;name?:string}
-  | {op:"resolve";side?:Side;minute?:number}
+  | {op:"resolve"|"recordDetail";side?:Side;minute?:number;latest?:boolean}
   | {op:"print";period?:Plan["period"]};
 export type Managed={kind:"managed";action:ManagementAction};
 type Decision=Proposal|Managed|Clarification|{kind:"tool";request:ToolRequest}|{kind:"health"}|{kind:"help";message:string};
@@ -69,7 +76,7 @@ export function semanticAction(answer:string,raw:string,e:Evidence,ctx:Instructi
     !/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/.test(v)&&text.includes(v.normalize("NFKC"))?v.trim():undefined;
   const name=literal(data.name),venue=literal(data.venue),reason=literal(data.reason)??"";
   if([data.name,data.venue,data.reason,data.time,data.newTime,data.start,data.end,data.date].some(v=>v!=null&&typeof v!=="string"))return invalid;
-  if(data.name&&!name&&!(["schedule","trash"].includes(op)&&data.name===e.name)||data.venue&&!venue&&data.venue!==e.venue)return invalid;
+  if(data.name&&!name&&!(["schedule","trash","forcePurge"].includes(op)&&data.name===e.name)||data.venue&&!venue&&data.venue!==e.venue)return invalid;
   if(data.side!==undefined&&(typeof data.side!=="string"||!["in","out","all","previous","selected","unknown",""].includes(data.side)))return invalid;
   const requested=data.side==="previous"?ctx.previous:data.side==="selected"?ctx.selected?.item:data.side;
   const side=requested==="in"||requested==="out"?requested:undefined;
@@ -92,9 +99,13 @@ export function semanticAction(answer:string,raw:string,e:Evidence,ctx:Instructi
     }));
     return {kind:"event",draft:{name:name??"",venue:venue??"",days}};
   }
-  if(op==="select"||op==="trash"||op==="restoreEvent"||op==="purge"){
+  if(op==="select"||op==="trash"||op==="restoreEvent"||op==="purge"||op==="forcePurge"){
     if(data.date&&!dates.includes(String(data.date))||dates.length>1||dates.includes(""))return invalid;
-    if(op==="purge"&&!/完全|永久|復元できな|元に戻せな/.test(q))return help("完全削除は復元できません。通常の削除ではゴミ箱に移します。");
+    const explicit=/強制|完全|永久|復元できな|元に戻せな/.test(q)&&/削除|消|破棄|廃棄|抹消/.test(q);
+    if((op==="purge"||op==="forcePurge")&&!explicit&&!(op==="purge"&&/削除.*再開/.test(q)))
+      return help("完全削除は復元できません。通常の削除ではゴミ箱に移します。");
+    if(op==="forcePurge"&&(/(?:ゴミ箱|ごみ箱)(?:内|にある|の|から)/.test(q)||/部員|管理端末|チャット|通過記録/.test(q)))
+      return help("強制削除の対象を確認してください。イベント全体は削除していません。");
     return managed({op,name,date:dates[0]});
   }
   if(op==="compare"){
@@ -138,7 +149,7 @@ export function semanticAction(answer:string,raw:string,e:Evidence,ctx:Instructi
       const region=readRegion(data,text);
       return region?managed({op,side,region}):help("判定線Aは20〜48%、Bは52〜80%、各端は0〜100%で指定してください。");
     }
-    case "resolve":case "restorePassage":case "add":case "invalidate":case "staff":case "redirect":case "retime":{
+    case "recordDetail":case "resolve":case "restorePassage":case "add":case "invalidate":case "staff":case "redirect":case "retime":{
       const at=(v:unknown)=>clock(v)&&e.day?Date.parse(e.day.date+"T"+v+":00+09:00"):undefined;
       if(op==="add"){
         const count=data.count;
@@ -148,6 +159,10 @@ export function semanticAction(answer:string,raw:string,e:Evidence,ctx:Instructi
         return {kind:"passage",direction:side,at:data.time==="now"?ctx.now:at(data.time),count:given?+given:count??1,reason};
       }
       const minute=at(data.time);
+      if(op==="recordDetail"){
+        if(data.time&&data.time!=="latest"&&minute===undefined)return invalid;
+        return managed({op,side,minute,latest:data.time==="latest"});
+      }
       if(op==="resolve")return managed({op,side,minute});
       if(minute==null&&data.time!=="latest")return help("修正する通過の時刻か、直近の1件かを指定してください。");
       const newTime=at(data.newTime);
@@ -163,7 +178,11 @@ export function semanticAction(answer:string,raw:string,e:Evidence,ctx:Instructi
       if(op==="json"&&period!==undefined)return help("バックアップは開催日全体を対象にします。");
       return {kind:"file",format:op,period,direction:side};
     }
-    case "calm":case "beta":return typeof data.enabled==="boolean"?managed({op,enabled:data.enabled}):help("オンにするかオフにするか指定してください。");
+    case "chatModel":
+      return data.model==="auto"||data.model==="core"||data.model==="pro"?managed({op,model:data.model}):invalid;
+    case "shareHistory":case "shareScreen":case "calm":case "beta":return typeof data.enabled==="boolean"?managed({op,enabled:data.enabled}):help("オンにするかオフにするか指定してください。");
+    case "newChat":case "switchChat":case "deleteChat":
+    case "promoteMember":case "demoteMember":case "removeMember":
     case "approveManager":case "rejectManager":case "transfer":case "import":case "unverify":case "lock":case "local":case "refresh":
       return managed({op});
     default:{const unsupported:never=op;return unsupported;}

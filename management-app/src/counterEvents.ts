@@ -1,4 +1,4 @@
-import {type QuerySnapshot,collection,doc,getDocsFromServer,onSnapshot,query,limit,where,runTransaction,serverTimestamp,writeBatch} from "firebase/firestore";
+import {type Transaction,type QuerySnapshot,collection,doc,getDocsFromServer,onSnapshot,query,limit,where,runTransaction,serverTimestamp,writeBatch} from "firebase/firestore";
 import {getFirebaseDb,getFirebaseUid} from "../../counter-app/src/managerFirebaseClient";
 import {emptyDay,scheduledStep,scheduleValid,stationConfig,transition,stageLabels,type Day,type DaySchedule,type Command} from "./counterLifecycle";
 
@@ -75,7 +75,7 @@ export async function changeEventTrash(event:ArchivedSeries,restore:boolean){
   const db=getFirebaseDb(),uid=await getFirebaseUid();
   const ref=doc(db,"counterEvents",event.id);
   const name=restore?event.name:trashLabel+event.name;
-  if(Array.from(name).length>100)throw Error("イベント名を95文字以内に短くしてから削除してください。");
+  if(Array.from(event.name).length>100)throw Error("イベント名が長すぎます。");
   if(!event.dates.length)throw Error("開催日を確認できません。再読み込みしてください。");
   await runTransaction(db,async tx=>{
     const current=await tx.get(ref);
@@ -89,7 +89,10 @@ export async function changeEventTrash(event:ArchivedSeries,restore:boolean){
       if(!restore&&day.stage!=="prepare"&&day.stage!=="finished")
         throw Error("全日程を準備中または終了済みにしてから削除してください。");
     }
-    if(!restore)for(const id of ids)tx.delete(doc(db,"counterEnrollmentDays",id));
+    if(!restore){
+      await releaseStations(tx,ids,uid);
+      for(const id of ids)tx.delete(doc(db,"counterEnrollmentDays",id));
+    }
     tx.update(ref,{name,...audit(uid)});
   });
 }
@@ -213,7 +216,7 @@ export async function editCounterSchedule(series:CounterSeries, day:Day, fields:
 
 /** First retire the days atomically. The archived parent is the retry record
  * until all children (including nested command history) have been removed. */
-export async function purgeCounterEvent(event:ArchivedSeries,progress:(message:string)=>void=()=>{}){
+export async function purgeCounterEvent(event:ArchivedSeries,progress:(message:string)=>void=()=>{},force=false){
   let stopped=false;
   function check(){
     if(stopped)throw Error("削除を中断しました。");
@@ -240,8 +243,8 @@ export async function purgeCounterEvent(event:ArchivedSeries,progress:(message:s
   await step(runTransaction(db,async tx=>{
     check();
     const current=await tx.get(ref);
-    if(current.get("name")!==trashLabel+event.name||current.get("venue")!==event.venue)
-      throw Error("イベントが変更されました。ゴミ箱を再確認してください。");
+    if(current.get("name")!==(force?event.name:trashLabel+event.name)||current.get("venue")!==event.venue)
+      throw Error("イベントが変更されました。最新の一覧を再確認してください。");
     const saved=current.get("purgeDates");
     if(saved){
       if(JSON.stringify(saved)!==JSON.stringify(dates))throw Error("削除対象が変更されました。");
@@ -250,11 +253,11 @@ export async function purgeCounterEvent(event:ArchivedSeries,progress:(message:s
     if(days.size!==ids.length||days.docs.some(d=>!ids.includes(d.id)))throw Error("開催日が変更されました。");
     const rows=await Promise.all(days.docs.map(d=>tx.get(d.ref)));
     for(const row of rows){
-      if(row.get("eventId")!==event.id||!["prepare","finished"].includes(row.get("stage")))
+      if(row.get("eventId")!==event.id||(!force&&!["prepare","finished"].includes(row.get("stage"))))
         throw Error("開催中のイベントは完全削除できません。");
     }
     check();
-    tx.update(ref,{purgeDates:dates,...audit(uid)});
+    tx.update(ref,{...(force?{name:trashLabel+event.name}:{}),purgeDates:dates,...audit(uid)});
     for(const row of rows){
       tx.delete(doc(db,"counterEnrollmentDays",row.id));
       tx.delete(row.ref);
@@ -319,10 +322,14 @@ export async function purgeCounterEvent(event:ArchivedSeries,progress:(message:s
 export async function disconnectReception(){
   const db=getFirebaseDb(),uid=await getFirebaseUid();
   const days=await getDocsFromServer(collection(db,"counterDays"));
-  const slots=days.docs.filter(day=>day.get("finalized")==null).flatMap(day=>
-    ["in","out"].map(role=>({id:day.id,role,ref:doc(db,"events",day.id,"counterAssignments",role)})));
-  if(!slots.length)return 0;
-  return runTransaction(db,async tx=>{
+  const ids=days.docs.filter(day=>day.get("finalized")==null).map(day=>day.id);
+  if(!ids.length)return 0;
+  return runTransaction(db,tx=>releaseStations(tx,ids,uid));
+}
+
+async function releaseStations(tx:Transaction,ids:string[],uid:string){
+    const db=getFirebaseDb();
+    const slots=ids.flatMap(id=>["in","out"].map(role=>({id,role,ref:doc(db,"events",id,"counterAssignments",role)})));
     const assigned=await Promise.all(slots.map(async slot=>({...slot,uid:(await tx.get(slot.ref)).get("uid")})));
     const active=assigned.filter(slot=>typeof slot.uid==="string"&&slot.uid);
     const devices=await Promise.all(active.map(slot=>tx.get(doc(db,"events",slot.id,"counterDevices",slot.uid))));
@@ -333,5 +340,4 @@ export async function disconnectReception(){
       tx.set(active[i].ref,{uid:null,...audit(uid)});
     });
     return devices.length;
-  });
 }

@@ -100,3 +100,39 @@ export async function transferManager(expectedUid: string, target: {uid: string;
     tx.update(incoming, {role: "admin"});
   });
 }
+
+export type MemberAction = "promoteMember" | "demoteMember" | "removeMember";
+type Member = Pick<import("./counterAuth").CounterManager, "uid" | "name" | "role" | "accountId">;
+
+// Only act on the exact selection shown in the local directory. Re-read both
+// sides on every transaction retry, including when an administrator was revoked.
+export async function manageMembers(expectedUid: string, targets: Member[], action: MemberAction) {
+  const db = getFirebaseDb(), uid = await getFirebaseUid();
+  if (uid !== expectedUid || !targets.length || targets.some(t => t.uid === uid) ||
+      new Set(targets.map(t => t.uid)).size !== targets.length) {
+    throw Error("自分以外の管理端末を選択してください。");
+  }
+  await runTransaction(db, async tx => {
+    const actor = await tx.get(doc(db, "counterManagers", uid));
+    if (actor.get("enabled") !== true || actor.get("role") !== "admin") throw Error("管理者権限が必要です。");
+    const grants = await Promise.all(targets.map(t => tx.get(doc(db, "counterManagers", t.uid))));
+    const requests = action === "removeMember"
+      ? await Promise.all(targets.map(t => tx.get(doc(db, requestCollection, t.uid)))) : [];
+    grants.forEach((grant, i) => {
+      const target = targets[i];
+      if (grant.get("enabled") !== true || grant.get("role") !== target.role || grant.get("name") !== target.name ||
+          (target.role === "admin" && grant.get("accountId") !== target.accountId) ||
+          (action === "promoteMember" && target.role !== "subAdmin") ||
+          (action === "demoteMember" && target.role !== "admin")) {
+        throw Error("対象の登録が変わりました。管理端末の一覧を確認してください。");
+      }
+      if (action === "removeMember") {
+        if (requests[i].exists()) tx.delete(requests[i].ref);
+        tx.delete(grant.ref);
+      } else {
+        tx.update(grant.ref, {role: action === "promoteMember" ? "admin" : "subAdmin",
+          updatedAt: serverTimestamp(), updatedByUid: uid});
+      }
+    });
+  });
+}

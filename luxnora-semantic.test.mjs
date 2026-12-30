@@ -19,7 +19,7 @@ test("the deployed system contract and app share every command, with no caller-c
     assert.ok(task.messages[0].content.includes(op+"("+keys.join(",")+") "+label),op);
     const example={op};
     for(const key of keys){
-      const field={side:"in",name:"夏祭",venue:"体育館",days:[{date:"2026-12-30",start:"09:00",end:"15:00"}],
+      const field={model:"auto",side:"in",name:"夏祭",venue:"体育館",days:[{date:"2026-12-30",start:"09:00",end:"15:00"}],
         date:"2026-12-30",start:"09:00",end:"15:00",count:2,time:"latest",newTime:"15:00",reason:"誤記",to:"out",
         movement:"y+",first:30,second:70,left:5,right:95,top:10,bottom:90,enabled:true,tool:"records",average:true,basis:"year"}[key];
       assert.notEqual(field,undefined,key);example[key]=field;
@@ -30,7 +30,7 @@ test("the deployed system contract and app share every command, with no caller-c
     if(example.date||example.days)q+=" 12月30日";
     if(example.time)q+=" 直近 誤記 2人 15時";
     if(example.first)q+=" 30 70 5 95 10 90";
-    if(op==="purge")q+=" 完全削除";
+    if(op==="purge"||op==="forcePurge")q+=" 完全削除";
     const parsed=decide(q,example);
     assert.ok(parsed&&parsed.kind!=="help",op+JSON.stringify(parsed));
     assert.equal(decide(q,{...example,uid:"forged"}).kind,"help",op);
@@ -73,4 +73,16 @@ test("Cloudflare percent strings are checked against the message; missing device
   assert.equal(decide(q,{...response,first:"34%"}).kind,"help");
   assert.equal(decide("申請してきた受付を仲間に入れてあげて",{op:"approve",side:"in"}).side,undefined);
   assert.equal(decide("受付担当の機械を外したくない",{op:"approve",side:"in"}).kind,"help");
+});
+
+test("force deletion requires explicit intent and keeps records, member access and event data separate",()=>{
+  for(const q of ["今のイベントを削除して","強制終了して","イベントを強制削除しないで","部員の強制削除","ゴミ箱の催しを完全削除して"]){
+    assert.equal(decide(q,{op:"forcePurge"}).kind,"help",q);
+  }
+  assert.equal(decide("今のイベントを強制削除して",{op:"forcePurge"}).action.op,"forcePurge");
+  assert.equal(decide("部員を強制削除して",{op:"removeMember"}).action.op,"removeMember");
+  assert.equal(decide("権限を変更する方法",{op:"demoteMember"}).kind,"help");
+  assert.equal(decide("ほかの部員にも管理を任せたい",{op:"promoteMember",uid:"unknown"}).kind,"help");
+  assert.equal(decide("直近の入場を詳しく見せて",{op:"recordDetail",side:"in",time:"latest"}).action.latest,true);
+  assert.equal(decide("モデルを変えて",{op:"chatModel",model:"unknown"}).kind,"help");
 });

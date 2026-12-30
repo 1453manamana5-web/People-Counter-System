@@ -1,6 +1,7 @@
+import {occupancyPath} from "./occupancyPath";
 import {useId,useRef,useState} from "react";
 type Point = {at:number;occupancy:number};
-export type Line = {name:string; points:Point[];color?:string; dashed?:boolean};
+export type Line = {name:string; points:Point[];color?:string; dashed?:boolean;actual?:boolean};
 const time = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
 const clamp=(v:number,min:number,max:number)=>Math.min(max,Math.max(min,v));
 function plotRows(rows:Point[],start:number,end:number){
@@ -14,12 +15,13 @@ function plotRows(rows:Point[],start:number,end:number){
   if(stride<=1)return data;
   const out:Point[]=[data[0]];
   for(let i=0;i<data.length;i+=stride){
-    let low=data[i],high=low;
-    for(const p of data.slice(i,i+stride)){
-      if(p.occupancy<low.occupancy)low=p;
-      if(p.occupancy>high.occupancy)high=p;
+    let low=i,high=i;
+    const last=Math.min(data.length,i+stride)-1;
+    for(let j=i+1;j<=last;j++){
+      if(data[j].occupancy<data[low].occupancy)low=j;
+      if(data[j].occupancy>data[high].occupancy)high=j;
     }
-    out.push(...[low,high].sort((a,b)=>a.at-b.at));
+    for(const index of [...new Set([low,high,last])].sort((a,b)=>a-b))out.push(data[index]);
   }
   out.push(data.at(-1)!);
   return out;
@@ -65,11 +67,12 @@ export function Trend({lines,from,to,title="滞在人数の推移"}:{lines:Line[
         {order.map(i=>{
           const pts=groups[i];
           if(!pts.length)return null;
-          const coords=pts.map(p=>x(p.at)+","+y(p.occupancy)).join(" ");
-          return <g key={i} opacity={selected<0||selected===i?1:.2}>{lines.length===1&&<polygon points={coords+" "+x(pts.at(-1)!.at)+",90 "+x(pts[0].at)+",90"} fill={"url(#"+key+")"}/>}
-            {lines.length>1&&<polyline points={coords} stroke="white" strokeWidth="5.5" fill="none" strokeLinejoin="round"
+          const path=lines[i].actual?occupancyPath(pts,x,y,2.2)
+            :"M"+pts.map(p=>x(p.at)+" "+y(p.occupancy)).join(" L");
+          return <g key={i} opacity={selected<0||selected===i?1:.2}>{lines.length===1&&<path d={path+" V90 H"+x(pts[0].at)+" Z"} fill={"url(#"+key+")"}/>}
+            {lines.length>1&&<path d={path} stroke="white" strokeWidth="5.5" fill="none" strokeLinejoin="round"
               vectorEffect="non-scaling-stroke" strokeDasharray={dash(i)}/>}
-            <polyline points={coords} stroke={ink(i)} vectorEffect="non-scaling-stroke" strokeDasharray={dash(i)}
+            <path d={path} stroke={ink(i)} vectorEffect="non-scaling-stroke" strokeDasharray={dash(i)}
               strokeWidth={selected===i?4:3} fill="none" strokeLinecap="round" strokeLinejoin="round"/></g>
         })}
       </svg>

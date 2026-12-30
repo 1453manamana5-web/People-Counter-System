@@ -6,6 +6,7 @@ import {getFirebaseDb,signOutTransferredManager} from "../../counter-app/src/man
 import type {CounterManager} from "./counterAuth";
 import type {CounterStation} from "./counterManagementData";
 import {commandLabels,type Command} from "./counterLifecycle";
+import {occupancyPath} from "./occupancyPath";
 import {Trend} from "./Trend";
 import type {Evidence} from "./luxnora/assistant";
 
@@ -23,24 +24,28 @@ type VisitPoint={at:number;occupancy:number};
 function MiniTrend({rows,start,end}:{rows:VisitPoint[];start:number;end:number}){
   const id=useId();
   // Keep both extrema in each time interval, even on very busy days.
-  const bins=new Map<number,{low:VisitPoint;high:VisitPoint}>();
+  const bins=new Map<number,{low:number;high:number;last:number}>();
   const duration=Math.max(1,end-start);
   let low=0,high=0;
-  for(const row of rows){
+  for(const [index,row] of rows.entries()){
     low=Math.min(low,row.occupancy);high=Math.max(high,row.occupancy);
     const slot=Math.floor(48*(row.at-start)/duration);
     const pair=bins.get(slot);
-    if(!pair)bins.set(slot,{low:row,high:row});
-    else if(row.occupancy<pair.low.occupancy)pair.low=row;
-    else if(row.occupancy>pair.high.occupancy)pair.high=row;
+    if(!pair)bins.set(slot,{low:index,high:index,last:index});
+    else{
+      if(row.occupancy<rows[pair.low].occupancy)pair.low=index;
+      if(row.occupancy>rows[pair.high].occupancy)pair.high=index;
+      pair.last=index;
+    }
   }
-  const points=Array.from(bins.values()).flatMap(b=>b.low===b.high?[b.low]:b.low.at<b.high.at?[b.low,b.high]:[b.high,b.low]);
+  const points=Array.from(bins.values()).flatMap(b=>[...new Set([b.low,b.high,b.last])].sort((a,b)=>a-b).map(i=>rows[i]));
   const y=(v:number)=>54-46*(v-low)/Math.max(1,high-low);
   const last=y(rows.at(-1)?.occupancy??0);
-  const line=["M2 "+y(0),...points.map(p=>"L"+(2+152*(p.at-start)/duration)+" "+y(p.occupancy)),"L154 "+last].join(" ");
+  const line=occupancyPath([{at:start,occupancy:0},...points,{at:start+duration,occupancy:rows.at(-1)?.occupancy??0}],
+    at=>2+152*Math.min(1,Math.max(0,(at-start)/duration)),y,8);
   return <svg viewBox="0 0 160 62" aria-hidden="true" className="home-trend">
     <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-      <stop stopColor="#318bff" stopOpacity=".34"/><stop offset="1" stopColor="#83ccff" stopOpacity=".03"/>
+      <stop stopColor="#318bff" stopOpacity=".20"/><stop offset="1" stopColor="#83ccff" stopOpacity=".03"/>
     </linearGradient></defs>
     <path d={line+" V61 H2 Z"} fill={"url(#"+id+")"}/>
     <path d={line} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round"/>
@@ -110,7 +115,7 @@ export function Summary({evidence,go}:{evidence:Evidence;go:(page:"event")=>void
       <div data-lux-ask="peak">最大滞在人数<strong>{fmt(peak)}<small>人</small></strong></div>
       <div data-lux-ask="mean">平均滞在人数<strong>{fmt(mean)}<small>人</small></strong></div>
     </div>
-    {start!=null&&r?<><Trend lines={[{name:"滞在人数",points},...(prediction.length?[{name:"予測",points:[points.at(-1)!,...prediction],color:"#6857c7",dashed:true}]:[])]} from={start} to={prediction.at(-1)?.at??end}/>
+    {start!=null&&r?<><Trend lines={[{name:"滞在人数",actual:true,points},...(prediction.length?[{name:"予測",points:[points.at(-1)!,...prediction],color:"#6857c7",dashed:true}]:[])]} from={start} to={prediction.at(-1)?.at??end}/>
       {!current&&!sealed&&<p className="cm-caption">暫定値　通信状況や未同期の記録により変わります。</p>}
     </>:<div className="empty-action"><p>{config?"計測開始後に滞在人数の推移が表示されます。":"集計の設定を確認しています。"}</p><button onClick={()=>go("event")}>開催状況を確認</button></div>}
     {r&&<><h2>時間帯別の入退場</h2><p className="cm-caption">入場（青）・退場（水色）</p><div className="bars">{r.hours.map(p=><div key={p.at} data-lux-ask="graph" data-lux-at={p.at}>

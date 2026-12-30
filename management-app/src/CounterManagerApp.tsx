@@ -66,7 +66,7 @@ const initialData = (): DataState => ({config:{data:null,source:"pending"},stati
 
 // Track the pill independently of the committed page until the finger lifts.
 function GlassNav({children,local=false}:{children:ReactNode;local?:boolean}) {
-  const gesture=useRef<{id:number;start:number;buttons:HTMLButtonElement[];center:number;width:number;moving:boolean}|null>(null);
+  const gesture=useRef<{id:number;start:number;startY:number;pressed:HTMLButtonElement;buttons:HTMLButtonElement[];center:number;width:number;moving:boolean}|null>(null);
   const blockClick=useRef(false);
   function start(e:NavPointer<HTMLElement>){
     if(!e.isPrimary||e.button!==0||gesture.current)return;
@@ -80,7 +80,7 @@ function GlassNav({children,local=false}:{children:ReactNode;local?:boolean}) {
     const width=(nav.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))/buttons.length;
     if(!width)return;
     button.setPointerCapture(e.pointerId);
-    gesture.current={id:e.pointerId,start:e.clientX,buttons,center:left+width/2,width,moving:false};
+    gesture.current={id:e.pointerId,start:e.clientX,startY:e.clientY,pressed:button,buttons,center:left+width/2,width,moving:false};
   }
   function track(e:NavPointer<HTMLElement>){
     const g=gesture.current;
@@ -100,7 +100,15 @@ function GlassNav({children,local=false}:{children:ReactNode;local?:boolean}) {
     if(!g||g.id!==e.pointerId)return;
     const target=commit&&g.moving?track(e):undefined;
     gesture.current=null;
-    if(!g.moving)return;
+    if(!g.moving){
+      // A browser may suppress the compatibility click after a swipe.
+      // Commit touch taps once on release, ignoring pure vertical swipes.
+      if(commit&&e.pointerType==="touch"){
+        blockClick.current=true;
+        if(Math.abs(e.clientY-g.startY)<14&&Math.abs(e.clientX-g.start)<14)g.pressed.click();
+      }
+      return;
+    }
     blockClick.current=true;
     e.currentTarget.style.removeProperty("--drag-x");
     delete e.currentTarget.dataset.dragging;

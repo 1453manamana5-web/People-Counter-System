@@ -35,7 +35,8 @@ export async function manager(auth, request = fetch) {
       !/^[\w-]{1,128}$/.test(claims.sub)) return false;
   const url = "https://firestore.googleapis.com/v1/projects/"+project+
     "/databases/(default)/documents/counterManagers/"+claims.sub+"?mask.fieldPaths=enabled&mask.fieldPaths=role";
-  const check = await request(url, {headers:{Authorization:auth}, redirect:"error", cache:"no-store"});
+  const check = await request(url, {headers:{Authorization:auth}, redirect:"error"});
+  if (check.status>=500 || check.status===429) throw Error("manager unavailable");
   if (!check.ok) return false;
   const {fields} = await check.json();
   return fields?.enabled?.booleanValue === true && ["admin","subAdmin"].includes(fields.role?.stringValue);
@@ -72,17 +73,34 @@ export default {
     if (req.headers.get("content-type")?.split(";")[0]!=="application/json") return reply(415);
     const length = Number(req.headers.get("content-length"));
     if (!length || length>24576) return reply(413);
+    let stage = "limit";
     try {
       const limit = await env.LIMIT.limit({key:req.headers.get("CF-Connecting-IP") || "unknown"});
       if (!limit.success) return reply(429);
-      const task = input(await req.json().catch(()=>null));
+      const data = await req.json().catch(()=>null);
+      const task = input(data);
       if (!task) return reply(400);
+      stage = "manager";
       if (!(await manager(req.headers.get("authorization")))) return reply(403);
-      const raw = await env.AI.run(models[task.model],{messages:task.messages,max_tokens:1024,...(task.model==="luxnora"?{chat_template_kwargs:{enable_thinking:false}}:{})});
-      const parsed = result(raw);
-      return parsed ? reply(200,{...parsed,model:task.model}) : reply(502);
-    } catch (error) {
-      return reply(error?.status===429 || /quota|neuron|rate limit|429/i.test(String(error)) ? 429 : 503);
+      stage = "inference";
+      const candidates = [task.model];
+      if (data.model==="auto") candidates.push(task.model==="luxnora" ? "apeir" : "luxnora");
+      for (const model of candidates) {
+        try {
+          const raw = await env.AI.run(models[model], {
+            messages:task.messages, max_tokens:1024,
+            ...(model==="luxnora" ? {chat_template_kwargs:{enable_thinking:false}} : {}),
+          });
+          const parsed = result(raw);
+          if (parsed) return reply(200,{...parsed,model});
+        } catch (error) {
+          if (error?.status===429 || /quota|neuron|rate limit|429|exceeded.*limit/i.test(String(error))) return reply(429);
+          if (model===candidates.at(-1) || [401,403].includes(error?.status)) throw error;
+        }
+      }
+      return reply(502);
+    } catch {
+      return reply(503,{stage});
     }
   },
 };

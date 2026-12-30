@@ -321,7 +321,13 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
         body:JSON.stringify({model,...intentInput(question,screenText,now,undefined,!!workspace),history}),credentials:"omit",redirect:"error",
         cache:"no-store",signal:controller.signal,
       });
-      if(!response.ok){failed(failures[response.status]??"クラウドが応答できません（HTTP "+response.status+"）。時間をおいて試してください。");return;}
+      if(!response.ok){
+        const stage=response.status===503?(await response.json().catch(()=>null))?.stage:null;
+        if(stage==="manager")failed("管理端末の権限確認サービスに接続できません。時間をおいて再送してください。");
+        else if(stage==="limit")failed("利用回数を確認できません。時間をおいて再送してください。");
+        else failed(failures[response.status]??"クラウドが応答できません（HTTP "+response.status+"）。時間をおいて試してください。");
+        return;
+      }
       const result=await response.json().catch(()=>null);
       if(controller.signal.aborted)throw Error();
       if(counterAuth("manager").currentUser?.uid!==operator){failed(failures[403]);return;}

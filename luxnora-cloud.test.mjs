@@ -105,3 +105,26 @@ test("Origin, rate, authorization, token isolation and one inference per request
   env.AI.run=async()=>{calls++;throw Error("quota");};
   assert.equal((await worker.fetch(request(),env)).status,429);assert.equal(calls,2);
 });
+
+test("Auto switches once inside Workers AI, fixed modes stay fixed, manager errors fail closed",async t=>{
+  const ask=model=>{
+    const body=JSON.stringify({...task,model});
+    return worker.fetch(new Request("https://example.com/ask",{method:"POST",body,
+      headers:{origin:"https://1453manamana5-web.github.io","content-type":"application/json",
+        "content-length":String(Buffer.byteLength(body)),authorization:auth}}),env);
+  };
+  let down=false;
+  t.mock.method(globalThis,"fetch",async()=>down?new Response(null,{status:503}):access("admin",true));
+  const calls=[];
+  const env={LIMIT:{limit:async()=>({success:true})},AI:{run:async model=>{
+    calls.push(model);
+    if(model.includes("gemma"))throw Error("unavailable");
+    return {choices:[{message:{content:"確認"}}]};
+  }}};
+  assert.deepEqual(await (await ask("auto")).json(),{answer:"確認",model:"apeir"});
+  assert.equal(calls.length,2);
+  assert.equal((await ask("luxnora")).status,503);
+  down=true;
+  assert.deepEqual(await (await ask("auto")).json(),{stage:"manager"});
+  assert.equal(calls.length,3);
+});

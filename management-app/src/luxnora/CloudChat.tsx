@@ -37,6 +37,9 @@ type Props = {
 };
 const selector="[data-lux-ask],[data-lux-focus]";
 const failures:Record<number,string>={
+  400:"質問や会話履歴の形式を確認できません。新しいチャットで試してください。",
+  413:"送信内容が長すぎます。質問を短くするか、会話共有をオフにしてください。",
+  503:"AIサービスが一時的に応答できません。時間をおいて再送してください。",
   403:"管理端末の承認を確認できません。接続状態と権限を確認してください。",
   429:"利用上限に達しました。時間をおいてから試してください。自動再送はしません。",
   502:"回答を読み取れませんでした。質問を短くして試してください。",
@@ -296,9 +299,14 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       setHold(true);return;
     }
     collapse(false);
+    function failed(message:string){
+      if(!workspace){setProblem(message);return;}
+      append({question,answer:message,label:"未完了",model:"Luxnora",local:true});
+      setHold(true);
+    }
     workspace?.startSaving?.(question);
     const user=counterAuth("manager").currentUser;
-    if(!user?.isAnonymous||user.uid!==operator){workspace?.finishSaving?.();setProblem(failures[403]);return;}
+    if(!user?.isAnonymous||user.uid!==operator){failed(failures[403]);workspace?.finishSaving?.();return;}
     const controller=new AbortController();
     askSide(undefined);
     active.current=controller;setPending(question);busy(true);setProblem("");
@@ -306,16 +314,18 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     const timer=window.setTimeout(()=>{timedOut=true;controller.abort();},45000);
     try {
       const token=await user.getIdToken();
-      if(controller.signal.aborted || counterAuth("manager").currentUser?.uid!==operator)throw Error();
+      if(controller.signal.aborted)throw Error();
+      if(counterAuth("manager").currentUser?.uid!==operator){failed(failures[403]);return;}
       const response=await fetch(luxnoraOrigin+"/ask",{
         method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
         body:JSON.stringify({model,...intentInput(question,screenText,now,undefined,!!workspace),history}),credentials:"omit",redirect:"error",
         cache:"no-store",signal:controller.signal,
       });
-      if(!response.ok){setProblem(failures[response.status]??"クラウドが応答できません。時間をおいて試してください。");return;}
-      const result=await response.json();
-      if(typeof result?.answer!=="string"||!result.answer.trim())throw Error();
-      if(controller.signal.aborted||counterAuth("manager").currentUser?.uid!==operator)return;
+      if(!response.ok){failed(failures[response.status]??"クラウドが応答できません（HTTP "+response.status+"）。時間をおいて試してください。");return;}
+      const result=await response.json().catch(()=>null);
+      if(controller.signal.aborted)throw Error();
+      if(counterAuth("manager").currentUser?.uid!==operator){failed(failures[403]);return;}
+      if(typeof result?.answer!=="string"||!result.answer.trim()){failed(failures[502]);return;}
       const current=live.current;
       if(!current.open||current.viewKey!==viewKey||current.shareHistory!==shareHistory||current.include!==include)return;
       const confirmedSide=previous&&last&&assignmentKey(current.evidence,last.remote)===last.key?previous:undefined;
@@ -338,7 +348,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       append(turn);
       setDraft("");
     }catch{
-      setProblem(timedOut?"応答が遅いため待機を終了しました。":controller.signal.aborted?"回答の待機を中止しました。":"接続できません。ネットワークとクラウド設定を確認してください。");
+      failed(timedOut?"45秒以内に回答が届きませんでした。時間をおいて再送してください。":navigator.onLine===false?"オフラインです。接続が戻ってから再送してください。":controller.signal.aborted?"回答の待機を中止しました。":"接続できません。ネットワークとクラウド設定を確認してください。");
     }finally{workspace?.finishSaving?.();clearTimeout(timer);active.current=null;setPending("");busy(false);}
   }
   const viewTarget=selected?.item==="in"||selected?.item==="out"?selected.item:
@@ -394,7 +404,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       {turns.map((row,i)=>pending&&i===turns.length-1&&row.local&&row.label==="未完了"?null:<div className="lux-turn" key={i}>
         <p className="lux-question">{row.question}</p>
         {!(workspace&&proposal&&row.label==="操作の依頼"&&i===turns.length-1)&&<>
-          <small>{row.model}{!workspace||row.local?" · "+row.label:""}</small><p className="lux-response">{row.answer}</p>
+          <small>{row.model}{!workspace||row.local?" · "+row.label:""}</small><p className="lux-response" role={row.local&&row.label==="未完了"&&i===turns.length-1?"alert":undefined}>{row.answer}</p>
         </>}
         {charts.current.has(row)&&<InsightView insight={charts.current.get(row)!}/>}
         {workspace&&row.local&&row.label==="未完了"&&<button type="button" disabled={!!pending||!!proposal||!!queue.length} onClick={()=>{setDraft(row.question);workspace.area.current?.focus();}}>入力欄に戻す</button>}

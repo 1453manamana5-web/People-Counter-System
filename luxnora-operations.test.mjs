@@ -205,3 +205,17 @@ test("Opening a tool from a saved chat cannot replay a previous operation or sch
   assert.equal(row.schedule,undefined);
   assert.deepEqual(contextFor([row]),[]);
 });
+
+test("Interrupted chat restores the question without inventing a connection failure",()=>{
+  const question="行列ができた場合の対策を考えて";
+  const save=answer=>restore(JSON.stringify(appendTurn(newThread(),{
+    question,answer,label:"未完了",model:"Luxnora",local:true
+  },Date.now()))).threads[0].turns[0];
+  const legacy=save("回答を保存する前に通信が中断されました。");
+  assert.equal(legacy.question,question);
+  assert.match(legacy.answer,/入力欄に戻して/);
+  assert.doesNotMatch(legacy.answer,/通信が中断/);
+  const limited=save("利用上限に達しました。");
+  assert.equal(limited.answer,"利用上限に達しました。");
+  assert.deepEqual(contextFor([legacy,limited]),[]);
+});

@@ -388,6 +388,9 @@ try{
   mockStatus=429;
   await send("行列ができた場合の対策を考えて");
   await page.getByRole("alert").filter({hasText:"利用上限"}).waitFor();
+  assert.doesNotMatch(await page.locator(".lx-thread-log").innerText(),/回答を保存する前に通信が中断/);
+  await page.getByRole("button",{name:"入力欄に戻す"}).last().click();
+  assert.equal(await page.getByLabel("Luxnora にメッセージ",{exact:true}).inputValue(),"行列ができた場合の対策を考えて");
   await send("今何人いる？");
   await checkText("3人");
   assert.equal(cloud.length,4);

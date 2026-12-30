@@ -4,7 +4,7 @@ import {CloudChat,type CloudModel} from "./CloudChat";
 import type {Evidence,Target} from "./assistant";
 import type {Controls} from "./operations";
 import type {ScreenView} from "./screen";
-import {appendTurn,deleteThread,historyKey,newThread,restore,type Turn,type Archive} from "./chatHistory";
+import {incompleteAnswer,appendTurn,deleteThread,historyKey,newThread,restore,type Turn,type Archive} from "./chatHistory";
 
 const stamp=new Intl.DateTimeFormat("ja-JP",{month:"numeric",day:"numeric",timeZone:"Asia/Tokyo"});
 function load(key:string){
@@ -92,7 +92,7 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
     }else save(appendTurn(data,turn,Date.now()));
   }
   function startSaving(question:string){
-    const mark:Turn={question,answer:"回答を保存する前に通信が中断されました。",label:"未完了",model:"Luxnora",local:true};
+    const mark:Turn={question,answer:incompleteAnswer,label:"未完了",model:"Luxnora",local:true};
     append(mark);
     checkpoint.current=mark;
   }

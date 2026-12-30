@@ -7,11 +7,12 @@ export type Archive={active:string;threads:Thread[]};
 export const historyKey=(operator:string,scope:string)=>"pcs-luxnora-chats-v1:"+JSON.stringify([operator,scope]);
 export const newThread=()=>({active:crypto.randomUUID(),threads:[] as Thread[]});
 const text=(s:unknown,n:number):s is string=>typeof s==="string"&&s.length>0&&s.length<=n;
+export const incompleteAnswer="この質問の回答は履歴に残っていません。入力欄に戻して再送できます。";
 function cleanTurn(t:Turn):Turn[]{
   if(!text(t?.question,500)||!text(t.answer,2400)||!text(t.label,80)||!text(t.model,32))return [];
   // Older cloud answers stored the display name. Local actions use the app name.
   const model=t.local===true?t.model:t.model==="Luxnora"?"Core":t.model==="Apeir"?"Pro":t.model;
-  return [{question:t.question,answer:t.answer,label:t.label,model,local:t.local===true,target:safeTarget(t.target),tool:t.local===true?safeTool(t.tool):undefined}];
+  return [{question:t.question,answer:t.local===true&&t.label==="未完了"&&t.answer==="回答を保存する前に通信が中断されました。"?incompleteAnswer:t.answer,label:t.label,model,local:t.local===true,target:safeTarget(t.target),tool:t.local===true?safeTool(t.tool):undefined}];
 }
 export function restore(raw:string|null):Archive{
   const empty=newThread();

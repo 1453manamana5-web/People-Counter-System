@@ -1,4 +1,4 @@
-import {analyze, csv, estimateClock, uploadPending} from './ledger.mjs?v=2';
+import {analyze, csv, estimateClock, uploadPending} from './ledger.mjs?v=3';
 import {initialConnection,observeConnection} from './connection.mjs?v=17';
 import {sameStationScope,stationResults} from './station-command.mjs?v=18';
 import {createVisionPipeline} from './vision.mjs?v=17';
@@ -1135,7 +1135,12 @@ function attach(value) {
   schedule(500);
   scheduleControl(500);
 }
-window.counterLedger = {reportCameraState,refreshStart,capture, subtract, preview:async(...args)=>(await remoteApi()).watchPreview(settings.eventId,...args), device:()=>device, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, enrollmentDays: async () => readStatus(async()=>(await deadline(remoteApi(),'通信機能の読み込み')).listCounterEnrollmentDays(),'開催日一覧の取得'), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode,
+window.counterLedger = {
+  syncNow:()=>sync(false),
+  syncStatus:()=>({mode:settings?.mode,version:control?.version,network,busy,
+    assignment:releaseWatch?.station?.updatedAt?.toMillis?.(),pending:result&&resultScope===settings?activePending:undefined,
+    other:Math.max(0,pending-activePending)}),
+  reportCameraState,refreshStart,capture, subtract, preview:async(...args)=>(await remoteApi()).watchPreview(settings.eventId,...args), device:()=>device, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, enrollmentDays: async () => readStatus(async()=>(await deadline(remoteApi(),'通信機能の読み込み')).listCounterEnrollmentDays(),'開催日一覧の取得'), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode,
     deviceCount} : null, attach, changed:()=>{changed();if(!busy&&navigator.onLine&&network!=='同期エラー')schedule(800)}, captureBlockReason};
 if (window.counterRecordStore) attach(window.counterRecordStore);
 fillRecord();
@@ -1149,7 +1154,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v50') &&
+      ready = (await caches.keys()).includes('pcs-counter-v52') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

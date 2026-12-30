@@ -81,7 +81,7 @@ export function analyze(rows, {eventId, mode, opened, closed, now = Date.now(), 
     });
   }
   let previous = opened, occupancy = 0, area = 0, entries = 0, exits = 0, entrySum = 0, exitSum = 0;
-  const timeline = [], hours = new Map(), signatures = new Set();
+  const timeline = [], hours = new Map(), signatures = new Map();
   const corrected = effective.filter(r => {
     if (r.invalid || r.person !== 'visitor') return false;
     if (!validWindow || !Number.isFinite(r.at) || r.at < opened || r.at > end) {
@@ -91,8 +91,14 @@ export function analyze(rows, {eventId, mode, opened, closed, now = Date.now(), 
     if (r.clockWarning) warn(r.clockWarning, r.rawAt, r.originalId);
     if (!['in','out'].includes(r.direction)) {warn('通過方向が不正', r.rawAt, r.originalId); return false;}
     const signature = JSON.stringify([r.device, r.direction, r.at]);
-    if (signatures.has(signature) && r.source === 'manual') warn('同時刻の手動記録を確認', r.at, r.originalId);
-    signatures.add(signature);
+    // A manager can record a group that crossed together. Only members of
+    // that same submission share a passageId, actor, reason and creation time.
+    const group = r.source === 'manual' && r.passageId && r.actorUid === r.device &&
+      r.createdAt != null && r.sequence == null && !r.modified
+      ? JSON.stringify([r.passageId, r.createdAt, r.reason]) : null;
+    if (signatures.has(signature) && r.source === 'manual' && (!group || signatures.get(signature) !== group))
+      warn('同時刻の手動記録を確認', r.at, r.originalId);
+    signatures.set(signature, group);
     return true;
   }).sort((a,b) => a.at - b.at);
   for (let i = 0; i < corrected.length;) {

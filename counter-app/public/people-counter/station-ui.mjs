@@ -82,7 +82,7 @@ function refreshStatus(){
  const badge=$("stationRoleBadge");badge.textContent=!approved?"未接続":role==="out"?"出口":role==="in"?"入口":"未設定";badge.dataset.role=approved?role||"":"";
 
  assign("stationApproval",$("counterStationState").textContent||"未設定");
- assign("stationControl",$("counterRemoteControl").textContent||"");
+
  assign("stationCameraState","カメラ："+$("status").textContent);
  const summary=window.counterLedger?.summary?.();
  workspace.dataset.mode=summary?.mode??"";

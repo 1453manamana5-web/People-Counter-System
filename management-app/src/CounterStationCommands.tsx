@@ -12,7 +12,10 @@ type Command={
 const scope=(day:string,uid:string)=>doc(getFirebaseDb(),"events",day,"counterCommands",uid);
 function readCommand(value:Record<string,unknown>|undefined):Command|null {
   return value && value.issuedAt instanceof Timestamp && typeof value.id==="string" && typeof value.action==="string" &&
-    Object.prototype.hasOwnProperty.call(stationActions,value.action) ? value as Command : null;
+    Object.hasOwn(stationActions,value.action) && (
+      value.state==="issued" || value.state==="running" && value.startedAt instanceof Timestamp ||
+      value.state==="finished" && value.finishedAt instanceof Timestamp && typeof value.result==="string" &&
+        Object.hasOwn(stationResults,value.result)) ? value as Command : null;
 }
 function describe(command:Command,now:number) {
   if (command.state==="finished") {
@@ -22,7 +25,7 @@ function describe(command:Command,now:number) {
   if (command.state==="running") return now-(command.startedAt?.toMillis()??now)>=240000?"実行結果未確認":"端末受信・実行中";
   return now-command.issuedAt.toMillis()>=120000?"期限切れ":"端末の受信待ち";
 }
-export async function issue(day:string,stationUid:string,action:Action,expected?:{role:string;mode:string;device?:string;assignment?:number;version?:number}) {
+export async function issue(day:string,stationUid:string,action:Action,expected?:{role:string;mode:string;device?:string;assignment?:number;version?:number;pendingOnly?:true}) {
   const db=getFirebaseDb(),uid=await getFirebaseUid(),ref=scope(day,stationUid),id=crypto.randomUUID();
   await runTransaction(db,async tx=>{
     const [state,previous]=await Promise.all([
@@ -34,10 +37,13 @@ export async function issue(day:string,stationUid:string,action:Action,expected?
         !(station.lastSeen instanceof Timestamp) || !(station.updatedAt instanceof Timestamp) ||
         station.lastSeen.toMillis()<station.updatedAt.toMillis() || Date.now()-station.lastSeen.toMillis()>90000)
       throw new Error("端末の通信と割り当てを確認してください。");
+    if(expected?.pendingOnly&&(action!=="sync"||!Number.isSafeInteger(station.pending)||station.pending<=0))
+      throw new Error("未同期が解消されたか、現在の件数を確認できません。送信していません。");
     const config=await tx.get(doc(db,"events",day,"counterConfig",station.mode));
     const version=config.get("version");
     if (!Number.isSafeInteger(version) || version!==station.configVersion)
       throw new Error("端末が最新の運用設定を適用した後に送信できます。");
+    if(previousData&&!old)throw new Error("前回の操作状態を読み取れません。");
     if (old) {
       const status=describe(old,Date.now());
       if (status==="端末の受信待ち" || status==="端末受信・実行中")
@@ -46,6 +52,47 @@ export async function issue(day:string,stationUid:string,action:Action,expected?
     }
     tx.set(ref,{id,action,device:station.device,role:station.role,mode:station.mode,
       assignment:station.updatedAt,configVersion:version,state:"issued",issuedAt:serverTimestamp(),issuedBy:uid});
+  });
+  return id;
+}
+
+// Follow only the command just issued. A local write, cached snapshot or a
+// replacement from another manager is not evidence of execution at reception.
+export function watchCommandResult(day:string,stationUid:string,id:string,signal:AbortSignal,progress:(text:string)=>void){
+  return new Promise<{ok:boolean;text:string}>(resolve=>{
+    const unconfirmed="実行結果を確認できません。再送前に「遠隔操作」の履歴を確認してください。";
+    let stop:(()=>void)|undefined,timer:ReturnType<typeof setTimeout>|undefined,done=false;
+    function finish(text:string,ok=false){
+      if(done)return;
+      done=true;
+      clearTimeout(timer);
+      stop?.();
+      signal.removeEventListener("abort",abort);
+      resolve({ok,text});
+    }
+    function abort(){finish("結果の待機を終了しました。送信済みの指示は取り消されません。");}
+    if(signal.aborted){abort();return;}
+    signal.addEventListener("abort",abort,{once:true});
+    timer=setTimeout(()=>finish(unconfirmed),120000);
+    try{
+      stop=onSnapshot(scope(day,stationUid),{includeMetadataChanges:true},snapshot=>{
+        if(done||snapshot.metadata.hasPendingWrites||snapshot.metadata.fromCache)return;
+        const command=readCommand(snapshot.data());
+        if(!command||command.id!==id){finish(unconfirmed);return;}
+        const now=Date.now();
+        const status=describe(command,now);
+        if(command.state==="finished"){finish(status,command.result==="ok");return;}
+        const running=command.state==="running",windowMs=running?240000:120000;
+        const since=(running?command.startedAt!:command.issuedAt).toMillis();
+        const left=Math.min(windowMs,since+windowMs-now);
+        const timeout=running?unconfirmed:"受信期限が過ぎました。実行結果は未確認です。";
+        if(left<=0){finish(timeout);return;}
+        clearTimeout(timer);
+        timer=setTimeout(()=>finish(timeout),left);
+        progress(status);
+      },()=>finish(unconfirmed));
+      if(done)stop();
+    }catch{finish(unconfirmed);}
   });
 }
 

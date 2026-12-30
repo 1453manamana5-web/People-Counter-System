@@ -1,3 +1,4 @@
+import {reportRange} from "../counterReport";
 import {answer,diagnose,luxRange,type Evidence} from "./assistant";
 import type {Plan} from "./language";
 import {recoveryReports} from "./visual";
@@ -21,13 +22,13 @@ export function insights(plan:Plan,data:Evidence) {
   const {analysis,config}=data;
   if(!analysis||config?.opened==null)return {title:labels[kind],kind,points:[],unit:"",partial:true};
   const {from,to,untilExclusive}=luxRange(plan.period,config.opened,Math.min(data.now,config.closed??Infinity));
-  const within=(at:number)=>at>=from&&(at<to||at===to&&!untilExclusive);
-  const rangeValid=from<=to;
+  const range=reportRange(analysis,from,to,untilExclusive);
+  const rangeValid=range.valid;
   const bins=new Map<number,{entries:number;exits:number;peak:number}>();
   const step=Math.max(1,Math.ceil((to-from)/hour/48))*hour;
   const start=Math.floor(from/step)*step;
-  const prior=analysis.timeline.filter(point=>point.at<from).at(-1)?.occupancy??0;
-  const timeline=analysis.timeline.filter(point=>within(point.at));
+  const prior=range.first;
+  const timeline=range.series;
   let last=prior, index=0;
   const hasObservations=analysis.effective.some(row=>!row.invalid&&row.person==="visitor");
   if(rangeValid&&hasObservations)for(let at=start;at<=to&&(at<to||!untilExclusive);at+=step) {
@@ -38,24 +39,23 @@ export function insights(plan:Plan,data:Evidence) {
     }
     bins.set(at,slot);
   }
-  for(const row of analysis.effective) {
-    if(!within(row.at)||row.invalid||row.person!=="visitor")continue;
+  for(const row of range.records) {
     const slot=bins.get(Math.floor(row.at/step)*step);
     if(slot)slot[row.direction==="in"?"entries":"exits"]++;
   }
   const slots=[...bins].map(([at,slot])=>({at,label:timeLabel(at),...slot}));
   const average=plan.period===undefined?(analysis.sumAverage??(data.current?analysis.estimate:null)):null;
-  let total=analysis.effective.filter(row=>row.at<from&&!row.invalid&&row.person==="visitor"&&row.direction==="in").length;
+  let total=analysis.effective.filter(row=>row.at>=config.opened!&&row.at<from&&!row.invalid&&row.person==="visitor"&&row.direction==="in").length;
   const points:Point[]=kind==="dwell"?(average==null?[]:[{label:analysis.sumAverage==null?"暫定":"確定",value:Math.round(average/6000)/10}]):kind==="occupancy"&&rangeValid&&hasObservations?
     [{at:from,label:timeLabel(from),value:prior},...timeline.map(point=>({at:point.at,label:timeLabel(point.at),value:point.occupancy})),
       {at:to,label:timeLabel(to),value:timeline.at(-1)?.occupancy??prior}]:
     slots.map(slot=>({...slot,value:kind==="cumulative"?(total+=slot.entries):kind==="crowd"?slot.peak:kind==="exits"?slot.exits:slot.entries}));
   return {title:labels[kind],kind,points,unit:kind==="dwell"?"分":kind==="occupancy"||kind==="crowd"?"人":"回",partial:!data.current,
-    report:kind==="report"?{name:data.name,date:data.day?.date,mode:data.mode,range:timeLabel(from)+" ～ "+timeLabel(to),
-      entries:analysis.entries,exits:analysis.exits,peak:analysis.timeline.length?Math.max(...slots.map(slot=>slot.peak),0):null,average,
+    report:kind==="report"&&rangeValid?{name:data.name,date:data.day?.date,mode:data.mode,range:timeLabel(from)+" ～ "+timeLabel(to),
+      entries:range.entries,exits:range.exits,peak:analysis.timeline.length?range.peak.occupancy:null,average,
       provisional:analysis.sumAverage==null,issues:analysis.issues.length,slots,
       terminals:stations.map(station=>station.name+"："+diagnose(station,data.now)),
       recovery:recoveryReports(data).map(item=>item.text),
-      summary:answer({intent:"briefing",focus:false,readOnly:true},data).text}:undefined};
+      summary:answer({intent:"briefing",period:plan.period,focus:false,readOnly:true},data).text}:undefined};
 }
 export type Insight=NonNullable<ReturnType<typeof insights>>;

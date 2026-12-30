@@ -125,3 +125,29 @@
   .lx-queue span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #cm-content .lx-queue button{flex:none;min-height:38px;font-size:13px;color:#124d9c;background:white}
 }
+@media screen {
+  .lx-review {min-width:0}
+  .lx-review fieldset {min-width:0;display:grid;gap:8px;border:0;margin:0;padding:0}
+  .lx-review label {gap:10px}
+  .lx-review label span small {display:block}
+  .cm-shell .lx-review select,.cm-shell .lx-room .lx-review input {
+    width:100%;min-width:0;min-height:44px;padding:7px;border:1px solid #b6cbe8;
+    background:white;color:#102c57;border-radius:10px;box-sizing:border-box;font:inherit;font-size:16px}
+  .cm-shell .lx-review label.lx-check {display:flex;align-items:flex-start;cursor:pointer}
+  .cm-shell :is(.lux-panel,.lx-room) .lx-review label.lx-check input {
+    flex:none;width:20px;height:20px;min-height:20px;accent-color:#135fdc}
+  .cm-shell .lx-review .lx-amend {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;
+    padding-top:10px;border-top:1px solid #86a5ce44;margin:0;min-width:0}
+  .cm-shell .lx-review .lx-amend input {min-width:0;width:100%;padding-inline:10px;font-size:16px}
+  .cm-shell .lx-review .lx-amend button {white-space:nowrap;font-size:14px;padding-inline:10px}
+  .lx-review .lx-warning {color:#8c3e0b}
+  .cm-shell .lx-review .lx-progress-text {white-space:pre-line}
+  .lx-review .lx-confirm-buttons {display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+  .cm-shell .lx-review button:disabled {opacity:.6;cursor:default}
+  .cm-shell .lux-panel .lx-review {max-height:min(66dvh,620px);overflow-y:auto;overscroll-behavior:contain}
+  .lx-offline {text-align:center;color:#915008;margin:6px 10px}
+  .lx-thread-log .lux-insight {padding:14px;border:1px solid #dbe7f7;border-radius:16px}
+  .lx-thread-log .lux-insight svg {width:100%;height:auto}
+  .lx-thread-log .lux-insight table {font-size:14px;width:100%}
+  .lx-thread-log .lux-insight summary {cursor:pointer}
+}

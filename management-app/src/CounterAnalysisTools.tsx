@@ -2,20 +2,12 @@ import {luxRange} from "./luxnora/assistant";
 import type {Plan} from "./luxnora/language";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {createPortal} from "react-dom";
-import {analyze,csv,type CounterOperation,type CounterMode} from "./counterManagementData";
+import {dateText,download,graphImage,reportRange,visitCsv,backupFile} from "./counterReport";
+import type {analyze,CounterOperation,CounterMode} from "./counterManagementData";
 
 type Analysis=ReturnType<typeof analyze>;
 type Range={start:number;end:number};
-const formatter=new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
-const dateText=(at:number)=>formatter.format(at);
 const jstInput=(at:number)=>new Date(at+32400000).toISOString().slice(0,16);
-function download(contents:Blob,name:string) {
-  const url=URL.createObjectURL(contents);
-  const anchor=document.createElement("a");
-  anchor.download=name;anchor.href=url;document.body.append(anchor);anchor.click();anchor.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),2000);
-}
-
 export function CounterAnalysisTools({report,rows,from,to,mode,scope,name,venue,current,luxPeriod,luxStamp,onSelectAt}: {
   report:Analysis; rows:CounterOperation[]; from:number;to:number;mode:CounterMode;scope:string;
   name:string;venue?:string;current:boolean;luxPeriod?:Plan["period"];luxStamp?:number;onSelectAt?:(at:number|undefined)=>void;
@@ -35,36 +27,18 @@ export function CounterAnalysisTools({report,rows,from,to,mode,scope,name,venue,
   const requested=luxPeriod!==undefined&&period==="lux"?luxRange(luxPeriod,from,to):null;
   const start=requested?.from??(period==="15"?Math.max(from,to-15*60000):period==="60"?Math.max(from,to-3600000):period==="custom"?Math.max(from,custom?.start??from):from);
   const end=requested?.to??(period==="custom"?Math.min(to,custom?.end??to):to);
-  const valid=end>start;
-  const untilExclusive=requested?.untilExclusive;
-  // Moving the time slider only changes the marker. Keep full-resolution
-  // samples for the cursor, PNG and CSV without recomputing the entire plot.
-  const {series,first,records,entries,exits,peak,last,graph,x,y,path,hours}=useMemo(()=>{
-    const within=(at:number)=>at>=start&&at<=end&&(!untilExclusive||at!==end);
-    const series=valid?report.timeline.filter(point=>within(point.at)):[];
-    const first=report.timeline.reduce((value,point)=>point.at<start?point.occupancy:value,0);
-    const records=valid?report.effective.filter(row=>within(row.at)&&!row.invalid&&row.person==="visitor"):[];
-    const slots=new Map<number,{in:number;out:number}>();
-    let entries=0,exits=0;
-    for(const row of records){
-      const hour=Math.floor(row.at/3600000)*3600000;
-      const slot=slots.get(hour)??{in:0,out:0};
-      slot[row.direction]++;
-      slots.set(hour,slot);
-      if(row.direction==="in")entries++;
-      else if(row.direction==="out")exits++;
-    }
-    const hours=[...slots].sort(([a],[b])=>a-b);
-    const peak=series.reduce((state,point)=>point.occupancy>state.occupancy?point:state,{at:start,occupancy:first});
-    const last=series.at(-1)?.occupancy??first;
+  const range=useMemo(()=>reportRange(report,start,end,requested?.untilExclusive),[report.timeline,report.effective,start,end,requested?.untilExclusive]);
+  const {valid,series,first,records,entries,exits,peak,last,hours}=range;
+  // Keep the full-resolution plot stable when only the slider moves.
+  const {graph,x,y,path}=useMemo(()=>{
     const graph=[{at:start,occupancy:first},...series,{at:end,occupancy:last}];
     const min=graph.reduce((value,point)=>Math.min(value,point.occupancy),0);
     const max=graph.reduce((value,point)=>Math.max(value,point.occupancy),1);
     const x=(at:number)=>30+(at-start)*530/Math.max(1,end-start);
     const y=(people:number)=>125-(people-min)*105/(max-min);
     const path=graph.reduce((line,point,index)=>index===0?"M"+x(point.at)+" "+y(point.occupancy):line+"H"+x(point.at)+"V"+y(point.occupancy),"");
-    return {series,first,records,entries,exits,peak,last,graph,x,y,path,hours};
-  },[report.timeline,report.effective,start,end,valid,untilExclusive]);
+    return {graph,x,y,path};
+  },[series,first,last,start,end]);
   const duration=(end-start)/3600000;
   const mean=period==="all"?(report.sumAverage??(current?report.estimate:null)):null;
   const highlighted=Math.min(cursor??0,graph.length-1);
@@ -77,29 +51,9 @@ export function CounterAnalysisTools({report,rows,from,to,mode,scope,name,venue,
     ["1時間あたりの入場",valid?(entries/duration).toFixed(1)+"回":"—"],
   ];
   const key="counter-"+scope+"-"+mode;
-  function png() {
-    const canvas=document.createElement("canvas");
-    canvas.width=1100;canvas.height=560;
-    const ctx=canvas.getContext("2d");
-    if (!ctx) return setNotice("このブラウザではグラフ画像を生成できません。");
-    ctx.fillStyle="#fff";ctx.fillRect(0,0,1100,560);
-    ctx.fillStyle="#20272b";ctx.font="24px sans-serif";ctx.fillText("滞在人数の推移",42,45);
-    ctx.font="15px sans-serif";ctx.fillText(name+" · "+dateText(start)+"–"+dateText(end),42,73,990);
-    const lo=series.reduce((a,b)=>Math.min(a,b.occupancy),Math.min(first,0));
-    const hi=series.reduce((a,b)=>Math.max(a,b.occupancy),Math.max(first,1));
-    const x=(at:number)=>90+(at-start)/(end-start)*950;
-    const y=(n:number)=>474-(n-lo)/(hi-lo)*350;
-    ctx.font="15px sans-serif";
-    for(const mark of new Set([lo,0,hi])) {
-      ctx.strokeStyle="#e0e4e6";ctx.beginPath();ctx.moveTo(90,y(mark));ctx.lineTo(1040,y(mark));ctx.stroke();
-      ctx.fillText(String(mark),50,y(mark)+5);
-    }
-    ctx.strokeStyle="#1b639d";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x(start),y(first));
-    let previous=first;
-    for(const point of series){ctx.lineTo(x(point.at),y(previous));ctx.lineTo(x(point.at),y(point.occupancy));previous=point.occupancy;}
-    ctx.lineTo(x(end),y(previous));ctx.stroke();
-    ctx.fillStyle="#20272b";ctx.fillText(dateText(start),90,515);ctx.textAlign="right";ctx.fillText(dateText(end),1040,515);
-    canvas.toBlob(blob=>blob?download(blob,key+".png"):setNotice("グラフ画像を保存できませんでした。"),"image/png");
+  async function png(){
+    try{download(await graphImage(range,name),key+".png");}
+    catch(error){setNotice(error instanceof Error?error.message:"グラフ画像を保存できませんでした。");}
   }
   return <section className="cm-section cm-analysis-tools" data-lux-focus="range">
     <div className="cm-section-top"><div><h2>期間別の集計</h2><p className="cm-caption">{valid?dateText(start)+" – "+dateText(end):"集計期間がありません"}</p></div>
@@ -121,11 +75,10 @@ export function CounterAnalysisTools({report,rows,from,to,mode,scope,name,venue,
       <output>{dateText(graph[highlighted].at)} · {graph[highlighted].occupancy}人</output>
     </figure>}
     <div className="cm-form">
-      <button disabled={!valid} onClick={()=>download(new Blob([csv([["日時（UTC）","記録","区分"],...records.map(row=>[new Date(row.at).toISOString(),row.direction==="in"?"入場":"退場",row.source==="auto"?"自動":"手動"])])],{type:"text/csv;charset=utf-8"}),key+".csv")}>期間のCSV</button>
+      <button disabled={!valid} onClick={()=>download(visitCsv(records),key+".csv")}>期間のCSV</button>
       <button disabled={!valid} onClick={png}>グラフPNG</button>
       <button disabled={!valid} onClick={()=>{if(print.current){window.print();}}}>報告書を印刷・PDF保存</button>
-      <button onClick={()=>download(new Blob([JSON.stringify({schema:"counter-day-backup",version:1,scope,mode,name,venue,
-        savedAt:Date.now(),window:{from,to},operations:rows},null,2)],{type:"application/json"}),key+".json")}>開催日のJSONバックアップ</button>
+      <button onClick={()=>download(backupFile(scope,mode,name,venue,from,to,rows),key+".json")}>開催日のJSONバックアップ</button>
     </div>
     {notice&&<p role="status" className="cm-warning">{notice}</p>}
     {createPortal(<section ref={print} className="cm-print-report">

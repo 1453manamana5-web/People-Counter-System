@@ -1,3 +1,23 @@
+// Normalize speech for *read-only* requests. This module cannot emit commands.
+export function queryTerms(raw:string){
+  return raw.normalize("NFKC").replace(/入り口/g,"入口")
+    .replace(/(?:入って[く来]る|入る)(?:方|ほう|側)/g,"入口")
+    .replace(/(?:出て[い行]く|出る|帰る)(?:方|ほう|側)/g,"出口")
+    .replace(/(?:まだ)?(?:届いて|送れて|送信できて|同期できて|同期されて|反映されて|上がって)(?:い?ない|い?ません)|同期待ち|送信待ち/g,"未同期")
+    .replace(/(?:今|いま|現在)(?:の)?(?:会場|館|場|部屋)?(?:の)?中に(?:いる|おる|居る)(?:人|方|ほう)?/g,"現在の滞在人数")
+    .replace(/(?:いま|今|現在)(?:の)?(?:どれだけ|どのくらい|どれぐらい)(?:の)?(?:人が|人|来場者が)?(?:いる|おる)/g,"今何人いる")
+    .replace(/(?:いま|現在|今)全体で(?:どのくらい|どれくらい)/g,"今の状況をまとめて")
+    .replace(/(?:お)?昼から(?!(?:\d|午))/g,"12時から")
+    .replace(/(?:いま|今|現在)(?:の)?(?:入ってる|入っている)(?:人数|人の数|人|のは)/g,"現在の滞在人数");
+}
+
+export function correctedStation(raw:string){
+  const q=queryTerms(raw).replace(/[\s。!?]/g,"");
+  const m=/^(?:(?:ごめん(?:なさい)?|いや|あ|やっぱり|訂正|違う|間違えた|すみません)[、,]?)*(?:(?:入口|出口)(?:の方|側|端末)?(?:じゃなくて?|ではなくて?|やのうて|やなくて?|じゃなしに|でなく)[、,]?)?(入口|出口)(?:の方|のほう|端末|側)?(?:やった|だった|です|のこと|に訂正|に変更|にして|だけで|でお願い|の間違い|を見て)$/.exec(q);
+  return m?m[1]==="入口"?"in" as const:"out" as const:undefined;
+}
+export const pendingWords=/未同期|未送信|(?:入口|出口|端末).*何件(?:残|たま|溜)/;
+
 export const knowledge = {
   occupancy: ["今何人いる", "今何人おる", "部屋にどれくらい人がいる", "現在の滞在人数", "残ってる人は何人"],
   entries: ["今日何人来た", "何人入りましたか", "入った人数", "来場者の累計は", "今日の来場回数"],
@@ -23,7 +43,7 @@ export type Plan = {intent:Intent;chart?:ChartKind;deliverable?:Deliverable;expe
 export type Dependency = {task: number; after: number; when: "previous-year-lower" | "anomaly"};
 export type Interpretation = {dependencies?: Dependency[]; constraints?: {readOnly: true};plans:Plan[];message?:string;reset?:boolean};
 
-const normalize = (raw:string) => raw.normalize("NFKC").toLowerCase().replace(/[\s？！?!。]/g,"")
+const normalize = (raw:string) => queryTerms(raw).toLowerCase().replace(/[\s？！?!。]/g,"")
   .replace(/おおよそ|だいたい/g,"").replace(/きょう|本日/g,"今日").replace(/いま/g,"今")
   .replace(/何名|何にん|何ニン/g,"何人").replace(/足を運んだ|お越しになった|来はった|来よった/g,"来た")
   .replace(/帰っちゃった|帰らはった|出ていった/g,"帰った").replace(/この先|このあと/g,"この後")
@@ -77,6 +97,8 @@ export function interpret(raw:string,previous?:Plan):Interpretation {
   if (raw.length>320) return {plans:[],message:"一度に入力できるのは320文字までです。"};
   if (/取り消|キャンセル|やっぱりいい|なしで$/.test(raw.trim().replace(/[。？！?!]+$/,""))) return {plans:[],reset:true,message:"依頼を取り消しました。"};
   const plain=normalize(raw);
+  const correction=previous?.intent==="stations"?correctedStation(raw):undefined;
+  if(previous&&correction)return {plans:[{...previous,role:correction,readOnly:true,focus:false}],constraints:{readOnly:true}};
   if(/^(?:こんにちは|こんばんは|おはよう(?:ございます)?|よろしく(?:お願いします)?|ありがとう(?:ございます)?|了解|わかった|おっけー|ok)$/.test(plain))
     return {plans:[],message:/ありがとう|了解|わかった|おっけー|ok/.test(plain)?"承知しました。ほかに確認したいことがあれば伝えてください。":"こんにちは。人数集計、端末の状態確認、混雑予測などをお手伝いできます。"};
   if(/^(?:何ができる(?:の|ん|んですか)?|何できる|使い方(?:を教えて)?|ヘルプ|できること(?:を教えて)?|機能(?:を教えて)?|君は何者|あなたは誰)$/.test(plain))
@@ -131,10 +153,10 @@ export function interpret(raw:string,previous?:Plan):Interpretation {
     if (/設定は変えない|設定を変えない|設定はそのまま|操作しない/.test(clause) && !role&&!period) continue;
     const restored=/(?:通信|接続|同期).*(?:復旧|回復|戻っ).*(?:人数|来場|入場|退場).*(?:どう|増|減|変)/.test(clause);
     const pace=/(?:この|今の|現在の)ペース(?:で|が)(?:あと|残り)?(\d{1,3}|[一二三四五六七八九十]+)(分|時間)(?:後|続)/.exec(clause);
-    const pending=/未同期|未送信/.test(clause)&&/件数|何件|いくつ|どのくらい|どれくらい/.test(clause)&&
+    const pending=pendingWords.test(clause)&&/件数|何件|いくつ|どのくらい|どれくらい|の数|数えて|たまって|残って|溜まって/.test(clause)&&
       !/台帳|全体の合計|人数への影響|何件減る/.test(clause)&&period===undefined&&!operational;
     if(/報告書|レポート/.test(clause)&&/作|出力|印刷|PDF|pdf|プレビュー|見せ|表示/.test(clause)){
-      plans.push({intent:"briefing",chart:"report",focus:false,readOnly:true});
+      plans.push({intent:"briefing",chart:"report",period,focus:false,readOnly:true});
       continue;
     }
     if(/グラフ|チャート|可視化|時間帯別|推移/.test(clause)&&!/記録画面|履歴|予測|予想|この後/.test(clause)){
@@ -151,9 +173,11 @@ export function interpret(raw:string,previous?:Plan):Interpretation {
     else if(restored||pace) intent="forecast";
     else if(/受付|開場|運用/.test(clause)&&/準備|始められ|開始でき|始めていい/.test(clause)) intent="readiness";
     else if(/入口|出口|端末|カメラ|受付|同期|通信|認識|計測機器/.test(clause)&&/見守|監視|しばらく.*確認/.test(clause)) intent="routine";
-    else if(/入退場|入場.*退場|退場.*入場/.test(clause)&&/人数|回数|何人|合計|集計|それぞれ|状況/.test(clause)&&!/記録|履歴|グラフ|推移/.test(clause)) {
+    else if(/入退場|(?:入場|来場).*退場|退場.*(?:入場|来場)/.test(clause)&&/人数|者数|回数|何人|合計|集計|それぞれ|状況/.test(clause)&&!/記録|履歴|グラフ|推移|昨年|去年|前年/.test(clause)) {
       const common={period:allDay?undefined:period,focus:false,readOnly:true};
-      plans.push({intent:"entries",...common},{intent:"exits",...common});continue;
+      plans.push({intent:"entries",...common},{intent:"exits",...common});
+      if(/滞在|今いる|現在人数|会場内|残って/.test(clause))plans.push({intent:"occupancy",...common});
+      continue;
     }
     else if(/端末|入口|出口|カメラ|受付|同期|通信|認識/.test(clause)&&/正常|大丈夫|問題|異常|稼働|動作|動いて|繋が|つなが|接続|状態|診断|調子|同期|未送信|未同期|確認|チェック|見て|調べ|オンライン|オフライン|止ま|反応/.test(clause)&&!/入場|退場|来場|滞在人数|通過記録/.test(clause)) intent="stations";
     else if((/記録|集計|数字|人数|来場者数|カウント|計測|データ/.test(clause)&&/おかし|合わ|矛盾|不一致|漏れ|誤差|整合性|異常|間違|正しいか|信用/.test(clause))||/^(?:もし)?(?:問題|異常)が(?:あったら|あれば)(?:教えて|知らせて)/.test(clause)) intent="issues";

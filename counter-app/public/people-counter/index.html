@@ -7,10 +7,10 @@
 <meta name="description" content="交通研究部 人数計測アプリ。映像は保存しません。">
 <title>人数計測 | 交通研究部</title>
 <link rel="stylesheet" href="./style.css?v=24">
-<link rel="stylesheet" href="./camera.css?v=3">
-<link rel="modulepreload" href="./app.js?v=28">
+<link rel="stylesheet" href="./camera.css?v=4">
+<link rel="modulepreload" href="./app.js?v=29">
 <link rel="modulepreload" href="./adaptive-ui.mjs?v=17">
-<link rel="modulepreload" href="./station-ui.mjs?v=17">
+<link rel="modulepreload" href="./station-ui.mjs?v=18">
 <link rel="modulepreload" href="./camera-ui.mjs?v=4">
 </head>
 <body>
@@ -24,7 +24,7 @@
 </nav>
 <a class="local-access" href="?local">この端末だけで試す</a>
 <main class="station-main">
-<div id="stationStatus" class="station-status" aria-label="端末の状態"><p id="ledgerState" role="status" hidden></p><p id="stationCameraState" hidden></p><p id="message" hidden class="message" role="alert">初回はAIモデルの読込にインターネット接続が必要です。Safariでカメラの使用を許可してください。</p><p id="ledgerError" role="alert" class="message error"></p></div>
+<div id="stationStatus" class="station-status" aria-label="端末の状態"><p id="ledgerState" role="status" hidden></p><p id="stationCameraState" hidden></p><p id="stationControl" data-screen="capture" hidden></p><p id="message" hidden class="message" role="alert">初回はAIモデルの読込にインターネット接続が必要です。Safariでカメラの使用を許可してください。</p><p id="ledgerError" role="alert" class="message error"></p></div>
 <section id="pairingIntro" class="pairing-intro"><h1 id="pairingTitle">受付端末</h1><p id="pairingHint" role="status">計測画面を準備しています。</p><button type="button" class="button secondary" id="releaseBackup" hidden></button></section>
 <button hidden type="button" id="directionShortcut" class="button secondary" data-go="adjust">入口・出口が変わりました。通過方向を確認する →</button>
 <div class="station-workspace" id="stationWorkspace">
@@ -43,7 +43,7 @@
               <span id="status" class="state" role="status" aria-live="polite">待機中</span>
             </div>
             <div class="switcher" aria-label="担当の切り替え"><button data-side="in">入口</button><button data-side="out">出口</button></div>
-            <div class="camera-tools"><button id="tune" aria-pressed="false">判定線を調整</button><button data-go="setup" aria-label="端末設定">⚙</button></div>
+            <div class="camera-tools"><button id="luxStationOpen" type="button" aria-haspopup="dialog" aria-label="Luxnora に依頼" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" width="20" height="20" aria-hidden="true"><path d="M6.5 4 4 15.5Q3 20 8 20H19" stroke-width="4"/><path d="M10.5 14.5Q15 14.5 17 10" stroke-width="3.5"/><circle cx="18.5" cy="4.5" r="2.4" fill="currentColor" stroke="none"/></svg><span>Luxnora</span></button><button id="tune" aria-pressed="false">判定線を調整</button><button data-go="setup" aria-label="端末設定">⚙</button></div>
             <div class="tuning" hidden id="tuning"><label>通過方向<select id="quickMove"><option value="x+">左 → 右</option><option value="x-">右 → 左</option><option value="y+">上 → 下</option><option value="y-">下 → 上</option></select></label>
             <small>線や白枠をドラッグ</small><button data-go="adjust">詳細設定</button></div>
             <div class="camera-actions capture-actions">
@@ -71,7 +71,7 @@
             
             
           </div>
-<section class="card station-quick" data-screen="capture" hidden><h2>保存先</h2><p id="stationApproval">未設定</p><p id="stationControl"></p><button type="button" class="button secondary" data-go="setup">端末設定を開く →</button></section>
+<section class="card station-quick" data-screen="capture" hidden><h2>保存先</h2><p id="stationApproval">未設定</p><button type="button" class="button secondary" data-go="setup">端末設定を開く →</button></section>
 <section class="station-panel" data-screen="setup">
 <div id="shareCard" hidden class="card"><h2>遠隔調整</h2><label><input type="checkbox" id="shareAllowed"> 管理端末とのカメラ共有を許可</label>
 <p>接続中の映像は直接送信し、録画しません。共有は5分で終了します。</p><p id="shareNote" role="status"></p></div>
@@ -155,6 +155,7 @@
         <p id="adaptiveCamera" role="status"></p>
         <div class="lux-station">
           <div class="lux-station-heading"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./luxnora-mark.svg?v=17#idle"><img id="luxStationMark" src="./luxnora-mark.svg?v=17#idle" alt="" width="31" height="28"></picture><p id="luxStationState" aria-live="polite">Luxnora</p></div>
+          <button class="button primary" id="luxStationAsk" type="button" aria-haspopup="dialog" hidden>Luxnora に依頼</button>
           <button class="button secondary" id="luxStationCheck" type="button">稼働状態を診断</button>
           <details><summary>最近の復旧記録</summary><p id="luxStationHistory">このセッションで表示できる復旧記録はありません。</p></details>
         </div>
@@ -257,6 +258,27 @@
 <footer>交通研究部　人数計測</footer>
 </main>
 </div>
-<script type="module" src="./station-start.mjs?v=14"></script>
+<dialog id="luxStationDialog" aria-labelledby="luxStationTitle">
+  <header>
+    <div><h2 id="luxStationTitle">Luxnora</h2><p id="luxStationContext"></p></div>
+    <button type="button" id="luxStationClose" aria-label="会話を閉じる">×</button>
+  </header>
+  <p class="lux-local-note">この受付端末への依頼を端末内で処理します。</p>
+  <div id="luxStationExamples">
+    <button type="button" data-ask="今何人？">今の人数</button>
+    <button type="button" data-ask="診断して">稼働状態を診断</button>
+    <button type="button" data-ask="判定線を提案して">判定線を提案</button>
+  </div>
+  <p role="status" id="luxStationReply"></p>
+  <div id="luxStationReview" hidden>
+    <button type="button" id="luxStationCancel">キャンセル</button>
+    <button type="button" id="luxStationApply" disabled>実行する</button>
+  </div>
+  <form id="luxStationForm" autocomplete="off">
+    <input maxlength="200" type="text" id="luxStationInput" aria-label="受付への依頼" placeholder="例　計測を一時停止して" enterkeyhint="send">
+    <button type="submit" id="luxStationSend" aria-label="依頼を送信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </form>
+</dialog>
+<script type="module" src="./station-start.mjs?v=16"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
-const version = 'pcs-counter-v50';
+const version = 'pcs-counter-v52';
 const assets = 'pcs-counter-model-assets-v1';
-const shell = ['./', 'index.html', 'style.css?v=24', 'camera.css?v=3','station-start.mjs?v=14','camera-ui.mjs?v=4','preview.mjs?v=2','app.js?v=28',
-  'ledger-ui.mjs?v=45','local-ui.mjs?v=7','station-ui.mjs?v=17',
-  'ledger.mjs?v=2', 'luxnora-mark.svg?v=17', 'luxnora-core.mjs?v=18', 'station-command.mjs?v=18', 'connection.mjs?v=17', 'adaptive-ui.mjs?v=17', 'adaptive-environment.mjs?v=17', 'adaptive-calibration.mjs?v=17', ...['tracker','detection','body-check','vision','records','health','torso','torso-decoder']
+const shell = ['./', 'index.html', 'style.css?v=24', 'camera.css?v=4','station-start.mjs?v=16','luxnora-station.mjs?v=1','camera-ui.mjs?v=4','preview.mjs?v=2','app.js?v=29',
+  'ledger-ui.mjs?v=47','local-ui.mjs?v=9','station-ui.mjs?v=18',
+  'ledger.mjs?v=3', 'luxnora-mark.svg?v=17', 'luxnora-core.mjs?v=18', 'station-command.mjs?v=18', 'connection.mjs?v=17', 'adaptive-ui.mjs?v=17', 'adaptive-environment.mjs?v=17', 'adaptive-calibration.mjs?v=17', ...['tracker','detection','body-check','vision','records','health','torso','torso-decoder']
     .map(name => name + (name==='records' ? '.mjs?v=21' : name==='tracker' ? '.mjs?v=19' : '.mjs?v=17'))];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));

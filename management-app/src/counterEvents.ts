@@ -121,7 +121,7 @@ export async function createCounterSeries(details:{name:string;venue:string;days
 }
 
 // Publish only the event label/date needed by unregistered reception installations.
-export async function publishCounterEnrollment(id:string) {
+export async function publishCounterEnrollment(id:string,expected?:{version:number;name:string}) {
   const db=getFirebaseDb();
   await runTransaction(db,async tx=>{
     const ref=doc(db,"counterEnrollmentDays",id);
@@ -129,12 +129,19 @@ export async function publishCounterEnrollment(id:string) {
     if(!day||day.stage==="finished")throw Error("終了した開催日は申請を受け付けられません。");
     const series=(await tx.get(doc(db,"counterEvents",day.eventId))).data();
     if(typeof series?.name!=="string"||archived(series.name))throw Error("イベント名を確認できません。");
+    if(expected&&(day.version!==expected.version||series.name!==expected.name))
+      throw Error("開催状態またはイベント名が変更されました。申請受付の対象をもう一度確認してください。");
     const current=await tx.get(ref);
     if(current.get("name")!==series.name||current.get("date")!==day.date)tx.set(ref,{name:series.name,date:day.date});
   });
 }
 
-export async function operateCounterDay(id:string, expected:number, command:Command, review:{empty:boolean;synced:boolean},automatic=false) {
+type DayReview={
+  empty:boolean;synced:boolean;
+  checked?:{name:string;venue?:string;start:string;end:string;
+    stations:ReadonlyArray<{role:string;uid:string;device:string;updatedAt?:number}>};
+};
+export async function operateCounterDay(id:string, expected:number, command:Command, review:DayReview,automatic=false) {
   const uid=await getFirebaseUid(),db=getFirebaseDb(),op=crypto.randomUUID();
   const ref=doc(db,"counterDays",id);
   await runTransaction(db,async transaction=>{
@@ -142,6 +149,10 @@ export async function operateCounterDay(id:string, expected:number, command:Comm
     if (!current || current.version!==expected) throw new Error("他の管理端末で状態が更新されました。最新の表示を確認してください。");
     const event=await transaction.get(doc(db,"counterEvents",current.eventId));
     if(!event.exists()||archived(event.get("name")))throw Error("削除されたイベントは操作できません。");
+    const checked=review.checked;
+    if(checked&&(checked.name!==event.get("name")||checked.venue!==event.get("venue")||
+       checked.start!==current.start||checked.end!==current.end))
+      throw Error("確認後にイベント情報が変更されました。開催日と会場を確認してください。");
     const {id:_id,...fields}=current;
     const now=Date.now();
     let at=now;
@@ -158,10 +169,16 @@ export async function operateCounterDay(id:string, expected:number, command:Comm
     // also cleans up assignments left by older versions of the manager.
     const assignments=command==="finish" || command==="verify" ? await Promise.all(['in','out'].map(role=>transaction.get(doc(db,'events',id,'counterAssignments',role)))) : [];
     const active=assignments.filter(row=>typeof row.get('uid')==='string');
+    if(checked&&assignments.length&&(checked.stations.length!==active.length||
+        active.some(slot=>!checked.stations.some(s=>s.uid===slot.get("uid")&&s.role===slot.id))))
+      throw Error("確認後に受付端末の割り当てが変わりました。最新の受付端末を確認してください。");
     const devices=await Promise.all(active.map(row=>transaction.get(doc(db,'events',id,'counterDevices',row.get('uid')))));
     for(let i=0;i<active.length;i++){
       const station=devices[i];
       if(station.get("status")!=="approved"||station.get("role")!==active[i].id)throw new Error('端末の割り当て情報を確認してください。');
+      if(checked&&!checked.stations.some(s=>s.role===active[i].id&&s.device===station.get("device")&&
+         s.updatedAt!=null&&s.updatedAt===station.get("updatedAt")?.toMillis?.()))
+        throw Error("確認後に受付端末の登録情報が変わりました。最新の割り当てを確認してください。");
       transaction.update(station.ref,{status:'revoked',...audit(uid)});
       transaction.set(active[i].ref,{uid:null,...audit(uid)});
     }

@@ -14,7 +14,7 @@ export const toolNames={
 } as const;
 export type Tool=keyof typeof toolNames;
 export type DayAction=Exclude<Command,"unverify">;
-export type ToolRequest={tool:Tool;period?:Plan["period"];operation?:DayAction;schedule?:{field:"start"|"end";time:string}};
+export type ToolRequest={tool:Tool;direction?:"in"|"out";period?:Plan["period"];operation?:DayAction;schedule?:{field:"start"|"end";time:string}};
 export const groups:{name:string;tools:Tool[]}[]=[
   {name:"イベント",tools:["event","create","schedule","day","mode","trash"]},
   {name:"データ",tools:["overview","analysis","compare","report","records","restore"]},
@@ -121,13 +121,16 @@ export function remoteShortcut(question:string):Remote|undefined{
 // Only split independent instructions. Never detach a condition or a negation.
 export function splitInstructions(question:string):string[]{
   const q=question.trim();
-  if(/しない|しなく|せず|ないで|やめて|禁止|以外|なら|場合|たら|とき|時に|なければ|できれば|「|」|『|』|["{}]/.test(q))return [q];
+  if(/しない|しなく|せず|ずに|不要|拒否せず|。?と言|って言|と入力|例文|しちゃ(?:だめ|ダメ|いけ)|欲しく|ほしく|やらない|出さな|しなけれ|せんで|ないで|止めな|止めず|するな|ほしくない|欲しくない|してもいい|してはいけ|んといて|やめて|禁止|以外|なら|れば|場合|たら|とき|時に|なければ|できれば|方法|やり方|手順|説明|例えば|仮に|「|」|『|』|["{}]/.test(q))return [q];
+  // A continuation supplying fields belongs to the same draft. In particular
+  // a reason after 「追加して、」 must never become an unrelated cloud message.
+  if(/(?:[、,，。;；]|\n)\s*(?:理由|メモ|会場|場所|イベント名|日付|開催日|時間|人数|名前)(?:は|が|[:：=])/.test(q))return [q];
+  const pair=/^((?:(?:本日|今日|午前中?|午後|直近[0-9０-９]+(?:分|時間)|今)(?:の)?)?(?:集計|人数|入場者数|退場者数|入退場|レポート|報告書))と(?:その|同じ期間の)?(CSV|グラフ)(?:を|も)?(?:出して|お願い|作って|見せて)(?:ください)?[。！!]*$/i.exec(q.replace(/\s/g,""));
+  if(pair)return [pair[1]+"を教えて",/^csv$/i.test(pair[2])?"同じ期間のCSVを出して":"同じ期間のグラフを見せて"];
   const shared=/^((?:入口|出口|グラフ|分析|比較|通過記録|記録|端末|設定|イベント|承認待ち|ゴミ箱)(?:(?:と|、|,|，|・)(?:入口|出口|グラフ|分析|比較|通過記録|記録|端末|設定|イベント|承認待ち|ゴミ箱))+)(の映像)?(?:を|も)?(?:見せて|開いて|表示して|出して)[。！!]*$/.exec(q.replace(/\s/g,""));
   if(shared)return shared[1].split(/と|、|,|，|・/).map(name=>name+(shared[2]??"")+"を見せて");
-  const both=/^(入口と出口|出口と入口)(?:の計測)?を(一時停止|再開|診断|同期)して[。！!]*$/.exec(q);
-  if(both)return both[1].split("と").map(side=>side+"を"+both[2]+"して");
-  const parts=q.replace(/(して|見せて|開いて|出して|教えて|お願い)(?:から|そして|それから|あと)?(?=入口|出口|承認待ち|ゴミ箱|グラフ|記録|端末|分析|設定|レポート)/g,"$1\n")
-    .split(/(?:[\n。;；]+|(?<=して|開いて|見せて|出して|教えて|お願い|ください|ます|する|確認|一時停止|再開|診断|同期|から)[、,，]+|そして|それから|続いて)/)
+  const parts=q.replace(/(して|見せて|開いて|出して|教えて|お願い|止めて|止めといて|動かして|作って)(?:から|そして|それから|あと)?(?=入口|出口|承認待ち|ゴミ箱|グラフ|記録|端末|分析|設定|レポート)/g,"$1\n")
+    .split(/(?:[\n。;；]+|(?<=して|開いて|見せて|出して|教えて|お願い|止めて|止めといて|動かして|作って|ください|ます|する|確認|一時停止|再開|診断|同期|から)[、,，]+|そして|それから|続いて)/)
     .map(s=>s.replace(/(して|見せて|開いて)から$/,"$1").replace(/^[\s、,，]*(?:あと|次に|それと|さらに)?\s*/,"").trim()).filter(Boolean);
   return parts.length>1?parts:[q];
 }

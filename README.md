@@ -7,6 +7,10 @@
 - [受付画面](https://1453manamana5-web.github.io/People-Counter-System/people-counter/) で名前を入力して申請します。承認後は入口・出口の担当と映像の通過方向を確かめてから計測を開始します。各開催日の入口・出口は各1台です。
 - 端末だけで試す場合は [受付の単体モード](https://1453manamana5-web.github.io/People-Counter-System/people-counter/?local) を開きます。[同じブラウザの管理画面](https://1453manamana5-web.github.io/People-Counter-System/counter-management/?local) で確認できます。このモードの記録は Firebase に同期されません。
 
+## Luxnora に依頼する
+
+管理画面では「入口の計測を一時停止して」「直近30分のレポートを出して」、受付画面では「未同期は何件？」「計測を再開して」などと入力できます。変更する前に対象と操作を確認します。[操作例と設定方法](docs/luxnora-cloud.md) を参照してください。
+
 ## 当日の確認
 
 1. 事前にオンラインで申請・承認とカメラの許可を済ませ、認識モデルを読み込みます。実際の照明と通行方向で試験し、画面の「判定線を調整」で検出エリアと2本の線を合わせます。認識信頼度は検出器の指標で、計数精度の保証には使えません。

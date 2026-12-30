@@ -254,7 +254,7 @@ function cameraLoopHarness(pipeline) {
   };
   const document = { hidden: false, getElementById: element, createElement: () => element('analysis'), addEventListener() {} };
   const source = readFileSync(new URL('./counter-app/public/people-counter/app.js', import.meta.url), 'utf8')
-    .replace(/^import .*;\n/gm, '').replace('void initialize();', '');
+    .replace(/^import .*;\n/gm, '').replace(/^export /gm, '').replace('void initialize();', '');
   const load = new Function('document', 'window', 'navigator', 'requestAnimationFrame', 'cancelAnimationFrame',
     'LineTracker', 'PROFILES', 'peopleFromResult', 'verifyBodies', 'createVisionPipeline', 'withDeadline', 'MAX_INFERENCE_MS', 'BroadcastChannel', source +
     '\nreturn {tick, stopCamera, configureTracker, activate(p){detector=p;running=true;}, tracks(){return tracker.tracks.length;}};');

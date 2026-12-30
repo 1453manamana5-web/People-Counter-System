@@ -20,6 +20,23 @@ type Props={
   onToolChange:()=>void;notice:string;admin:boolean;
   operator:string;controls:Controls;evidence:Evidence;screen:ScreenView;focus:(target:Target)=>void};
 
+// References like 「この端末」 must use the visible tool and never a hidden
+// dashboard selection or a device name from a prior chat.
+function visibleScreen(base:ScreenView,request?:ToolRequest):ScreenView{
+  if(!request)return base;
+  switch(request.tool){
+    case "in":case "out":return {...base,page:"stations",selected:{item:request.tool}};
+    case "stations":case "members":case "requests":case "history":
+      return {...base,page:"stations",tab:["stations","members","requests","history"].indexOf(request.tool)};
+    case "records":return {...base,page:"records",direction:request.direction??"all"};
+    case "analysis":case "compare":case "report":
+      return {...base,page:"analysis",tab:request.tool==="report"?3:request.tool==="compare"?1:0};
+    case "day":case "schedule":case "event":case "mode":case "trash":return {...base,page:"event"};
+    case "settings":return {...base,page:"settings"};
+    default:return base;
+  }
+}
+
 // Dashboard keys this workspace by the authenticated operator, event day and mode.
 export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,controls,evidence,screen,focus}:Props){
   const storage=historyKey(operator,evidence.scope??"");
@@ -53,6 +70,7 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
   const area=useRef<HTMLTextAreaElement>(null);
   const panel=useRef<HTMLElement>(null);
   const active=archive.threads.find(t=>t.id===archive.active);
+  const latest=active?.turns.at(-1);
 
   const current=useRef(archive);
   function save(next:Archive){
@@ -178,9 +196,9 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
         <button type="button" className="lx-mobile" aria-label="新規チャットを開始" disabled={busy} onClick={()=>choose()}><ComposeIcon/></button>
       </div>
       {error&&<p role="alert">履歴の変更を保存できませんでした。ブラウザの保存設定と空き容量を確認してください。</p>}
-      {notice&&<small className="lx-notice" role="status">{notice}</small>}
-      <CloudChat key={archive.active} workspace={{openTool,inline,dismissMenu:()=>display(undefined),owner:feature?.owner,area,turns:active?.turns??[],append,startSaving,finishSaving,outcome,sharing,setSharing}}
-        operator={operator} ready open show={()=>{}} screen={screen} evidence={evidence} controls={controls} focus={focus}
+      {notice&&latest?.answer!==notice&&<small className="lx-notice" role="status">{notice}</small>}
+      <CloudChat key={archive.active} workspace={{openTool,inline,dismissMenu:tool==="menu"?()=>display(undefined):undefined,owner:feature?.owner,area,turns:active?.turns??[],append,startSaving,finishSaving,outcome,sharing,setSharing}}
+        operator={operator} ready open show={()=>{}} screen={visibleScreen(screen,feature?.request)} evidence={evidence} controls={controls} focus={focus}
         busy={setBusy} model={model} onModelChange={setModel} toolsOpen={tools} toggleTools={()=>setTools(v=>!v)}/>
     </div>
     </section>

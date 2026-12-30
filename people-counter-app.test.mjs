@@ -12,7 +12,7 @@ import {openRecordStore,totalOf} from './counter-app/public/people-counter/recor
 import {CameraHealth,MAX_INFERENCE_MS,withDeadline} from './counter-app/public/people-counter/health.mjs';
 import {analyze,csv,uploadPending} from './counter-app/public/people-counter/ledger.mjs';
 const source=readFileSync(new URL('./counter-app/public/people-counter/app.js',import.meta.url),'utf8')
- .replace(/^import .*;\n/gm,'').replace('void initialize();','');
+ .replace(/^import .*;\n/gm,'').replace(/^export /gm,'').replace('void initialize();','');
 function harness({factory=new IDBFactory(), denyLocal=false, savedOptions=null, pipelineFactory, ledger, adaptive, online=true}={}) {
  const nodes=new Map(), listeners=new Map(), tracks=[], raf=new Map(), timers=new Map(), clock={now:0};
  let modelLoads=0,mediaStarts=0,next=0;
@@ -36,7 +36,7 @@ function harness({factory=new IDBFactory(), denyLocal=false, savedOptions=null, 
   createVisionPipeline:async()=>{modelLoads++;return pipelineFactory?pipelineFactory(modelLoads,clock):{async detectForVideo(){return{objects:{detections:[]},parts:null}},close(){}}}
  });
  vm.runInContext(source+`\nglobalThis.api={initialize,record,flush:()=>eventQueue,startCamera,stopCamera,tick,newSession,checkCameraHealth,refreshRecords,
-  stationAction:window.counterStationAction, ledger:()=>recordStore.ledger(), options:()=>localGet(OPTIONS_KEY),
+  stationAction:window.counterStationAction, stationAssistant, ledger:()=>recordStore.ledger(), options:()=>localGet(OPTIONS_KEY),
   release:()=>leaseRelease,state:()=>({counter,session,records:events.map(e=>({...e})),running,status:$('status').textContent,message:$('message').textContent,detectorCached:!!detector})};`,context);
  const api=context.api;
  return{api,element,document,listeners,tracks,clock,stats:()=>({modelLoads,mediaStarts}),async close(){api.stopCamera();await api.flush();await api.release()}};
@@ -436,4 +436,43 @@ test("revocation ends a waiting preview",async()=>{
  a.listeners.get("pcs-counter-control-changed")();
  assert.equal(a.tracks[0].readyState,"ended");
  await a.close();
+});
+
+test('reception instructions recheck session, role, pauses, actual storage and camera execution',async t=>{
+ const ledger={local:true,paired:()=>true,role:()=>"in",attach(){},capture:()=>undefined,summary:()=>({entries:0,exits:0,occupancy:0,mode:"test"})};
+ const a=harness({ledger});
+ t.after(()=>a.close());
+ await a.api.initialize();
+ const station=a.api.stationAssistant;
+ const get=()=>station.snapshot();
+ const run=(type,key=get().key,value)=>station.execute({type,value},key);
+ const original=get();
+ assert.equal(await run("add"),"ok");
+ assert.equal(a.api.state().counter,1);
+ ledger.role=()=>"out";
+ assert.equal(await run("add",original.key),"stale");
+ assert.equal(a.api.state().counter,1);
+ assert.equal(await run("sync"),"local");
+ assert.equal(await run("geometry",get().key,{...get().settings,first:35,second:65}),"ok");
+ assert.equal(get().settings.first,35);
+ assert.equal(JSON.parse(a.api.options()).second,65);
+ assert.equal(await run("geometry",get().key,{...get().settings,left:40}),"failed");
+ assert.equal(get().settings.left,0);
+ const key=get().key;
+ assert.equal(await run("start",key),"ok");
+ assert.equal(a.stats().mediaStarts,1);
+ assert.equal(await run("start",key),"stale");
+ assert.equal(await run("geometry",get().key,{...get().settings,first:30}),"failed");
+ assert.equal(await run("pause"),"ok");
+ assert.equal(get().camera.paused,true);
+ assert.equal(await run("geometry",get().key,{...get().settings,first:30}),"ok");
+ assert.equal(get().settings.first,30);
+ assert.equal(await run("resume"),"ok");
+ assert.equal(get().camera.paused,false);
+ assert.equal(await run("stop"),"ok");
+ assert.equal(a.api.state().running,false);
+ assert.equal(await run("diagnose"),"local");
+ assert.equal(await run("unapproved"),"failed");
+ a.document.hidden=true;
+ assert.equal(await run("start"),"stale");
 });

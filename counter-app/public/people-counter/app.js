@@ -189,6 +189,7 @@ function record(delta, type, confidence) {
       announce();
       if (passage) window.counterLedger?.changed();
     }
+    return result.status==="saved";
   }).catch(storageFailure);
   return eventQueue;
 }
@@ -703,37 +704,35 @@ window.counterStationCamera = () => ({
   alert: $("status").textContent.includes("保存") && !initialized ? "storage" :
     adaptive?.stationStatus?.().alert,
 });
-function showLuxDiagnosis() {
-  if (document.hidden) return;
-  if (recoveryProbe||recoveryTimer||remoteRecoveryResult||$("luxStationState")?.dataset.state==="recovering") return;
+async function showLuxDiagnosis() {
+  if(document.hidden)return "interrupted";
+  if(recoveryProbe||recoveryTimer||remoteRecoveryResult||$("luxStationState")?.dataset.state==="recovering")return "busy";
   luxState("checking","camera");
   const ticket=luxMotionVersion;
   const before=video.currentTime;
-  luxMotionTimer=setTimeout(()=>{
-    if (ticket!==luxMotionVersion) return;
-    const status=$("luxStationState");
-    if(!status) return;
-    const snapshot=window.counterStationCamera();
-    status.dataset.state="idle";
-    status.textContent=snapshot.camera&&snapshot.ai
-      ? video.currentTime!==before?"Luxnora · カメラ映像の更新を確認":"Luxnora · サンプル時間内の映像更新は未確認"
-      : "Luxnora · カメラまたは認識は停止中";
-    const mark=$("luxStationMark");
-    if(mark) mark.src="./luxnora-mark.svg?v=17#idle";
-  },420);
-}
-$("luxStationCheck")?.addEventListener("click",()=>{
-  showLuxDiagnosis();
   checkCameraHealth();
-});
+  // A check completes on a new frame. A competing recovery, stale sample, or
+  // hidden tab cannot be reported as a successful diagnosis to the manager.
+  await new Promise(resolve=>setTimeout(resolve,420));
+  if(ticket!==luxMotionVersion||document.hidden)return "interrupted";
+  const badge=$("luxStationState");
+  const snapshot=window.counterStationCamera();
+  const moving=snapshot.camera&&video.currentTime!==before;
+  if(badge){
+    badge.dataset.state="idle";
+    badge.textContent=snapshot.camera&&snapshot.ai
+      ? moving?"Luxnora · カメラ映像の更新を確認":"Luxnora · サンプル時間内の映像更新は未確認"
+      : snapshot.paused?"Luxnora · 計測は一時停止中":"Luxnora · カメラまたは認識は停止中";
+  }
+  const mark=$("luxStationMark");
+  if(mark) mark.src="./luxnora-mark.svg?v=17#idle";
+  return moving&&snapshot.ai?"ok":"local";
+}
+$("luxStationCheck")?.addEventListener("click",()=>void showLuxDiagnosis());
 window.counterStationAction = async action => {
   if (document.hidden) return "local";
   if (action==="pause"||action==="resume")return pause(action==="pause")?"ok":"local";
-  if (action === "diagnose") {
-    showLuxDiagnosis();
-    checkCameraHealth();
-    return "ok"; // Current health is published by the normal heartbeat.
-  }
+  if (action === "diagnose")return showLuxDiagnosis();
   if (action === "recalibrate") {
     message("管理画面から再調整の依頼が届きました。「AI診断と設置アシスタント」を開いて現地で確認してください。", true);
     return "local";
@@ -856,21 +855,22 @@ async function startCamera({automaticRetry = false,verifyRecovery=false} = {}) {
     message(reason || "開始に失敗しました: " + (error?.message || String(error)), true);
   }
 }
+function applyStationGeometry(value){
+  if(trial||adaptive?.isolated()||running&&!paused||previewOnly||recoveryProbe||remoteRecoveryResult)return false;
+  const bounds={first:[20,48],second:[52,80],left:[0,100],right:[0,100],top:[0,100],bottom:[0,100]};
+  if(!value||!Object.entries(bounds).every(([key,[a,b]])=>Number.isInteger(value[key])&&value[key]>=a&&value[key]<=b)||
+     value.second-value.first<10||value.right-value.left<10||value.bottom-value.top<10||
+     !["x+","x-","y+","y-"].includes(value.movement))return false;
+  const prev=settings;
+  settings={...settings,movement:value.movement,...Object.fromEntries(Object.keys(bounds).map(k=>[k,value[k]]))};
+  configureTracker();
+  if(!areaContainsLines()||!localSet(OPTIONS_KEY,JSON.stringify(settings))){settings=prev;configureTracker();return false}
+  return true;
+}
 window.counterTuning={
   read:()=>({...settings}),
   pause,
-  apply(value){
-    if(!running||trial||adaptive?.isolated()||!paused)return false;
-    const bounds={first:[20,48],second:[52,80],left:[0,100],right:[0,100],top:[0,100],bottom:[0,100]};
-    if(!value||!Object.entries(bounds).every(([key,[a,b]])=>Number.isInteger(value[key])&&value[key]>=a&&value[key]<=b)||
-       value.second-value.first<10||value.right-value.left<10||value.bottom-value.top<10||
-       !["x+","x-","y+","y-"].includes(value.movement))return false;
-    const prev=settings;
-    settings={...settings,movement:value.movement,...Object.fromEntries(Object.keys(bounds).map(k=>[k,value[k]]))};
-    configureTracker();
-    if(!areaContainsLines()||!localSet(OPTIONS_KEY,JSON.stringify(settings))){settings=prev;configureTracker();return false}
-    return true;
-  },
+  apply:value=>running&&paused&&applyStationGeometry(value),
   paused:()=>paused
 };
 function updateSettings(event) {
@@ -992,7 +992,7 @@ async function previewWhileWaiting(ledger){
   checkRemoteCapture();
 }
 let checkingStart=false;
-startButton.addEventListener("click",async()=>{
+async function requestStart(allowPreview=true){
   if(checkingStart||running||startButton.disabled)return;
   const ledger=window.counterLedger;
   if(ledger?.refreshStart&&ledger.captureBlockReason()){
@@ -1001,6 +1001,7 @@ startButton.addEventListener("click",async()=>{
     try{
       if(!await ledger.refreshStart()){
         if(checkRemoteCapture()){
+          if(!allowPreview)return;
           try{await previewWhileWaiting(ledger);}
           catch(e){status("カメラを起動できません","bad");message(e.name==="NotAllowedError"?"ブラウザでカメラを許可してください。":e.message,true);}
           return;
@@ -1015,12 +1016,14 @@ startButton.addEventListener("click",async()=>{
   }
   if(previewOnly)stopCamera();
   await startCamera();
-});
-stopButton.addEventListener("click", () => {
+}
+startButton.addEventListener("click",()=>requestStart());
+function stopLocally(){
   stopCamera();
   status("停止中");
   message("計測を停止しました。人数の記録は保存されています。");
-});
+}
+stopButton.addEventListener("click",stopLocally);
 $("addButton").addEventListener("click", () => record(1, "manual"));
 $("minusButton").addEventListener("click", () => {
   if (window.counterLedger?.subtract) {
@@ -1132,5 +1135,55 @@ adaptive?.attach({
   },
   reset: resetTracking, controls: renderTrials,
 });
+// Local, user-initiated controls. Never add these to the remote command contract.
+export const stationAssistant={
+  snapshot(){
+    const ledger=window.counterLedger;
+    const scope=ledger?.syncStatus?.();
+    const paired=ledger?.paired?.()===true;
+    const camera=window.counterStationCamera();
+    const isolated=!!(trial||adaptive?.isolated());
+    const role=ledger?.role?.(),totals=ledger?.summary?.();
+    const busy=!!(checkingStart||recoveryProbe||remoteRecoveryResult||recoveryTimer||ledger?.setupBusy?.()||
+      !running&&!previewOnly&&startButton.disabled);
+    const key=JSON.stringify([session,ledger?.day?.(),role,scope?.mode,scope?.version,scope?.assignment,paired,isolated,
+      startAttempt,paused,running,previewOnly,settings]);
+    return {key,paired,role,totals,camera,running,isolated,busy,ready:initialized,local:!!ledger?.local,
+      mode:scope?.mode??totals?.mode,pending:scope?.pending,other:scope?.other,network:scope?.network,
+      status:$("status").textContent,blocked:ledger?.captureBlockReason?.(),syncing:scope?.busy,
+      settings:{...settings},suggested:suggestCalibrationLines(),geometry:areaContainsLines()};
+  },
+  async execute(action,key){
+    const current=this.snapshot();
+    if(document.hidden||!current.paired||!current.ready||key!==current.key)return "stale";
+    if(action.type==="diagnose")return showLuxDiagnosis();
+    if(action.type==="sync"){
+      if(current.local||!window.counterLedger?.syncNow)return "local";
+      if(current.syncing)return "busy";
+      return await window.counterLedger.syncNow()?"ok":"failed";
+    }
+    if(current.busy||current.isolated)return "busy";
+    switch(action.type){
+      case "geometry":return applyStationGeometry(action.value)?"ok":"failed";
+      case "add":
+        if(current.blocked||$("addButton").disabled)return "local";
+        return await record(1,"manual")?"ok":"failed";
+      case "start":
+        if(current.running||!current.geometry)return "local";
+        await requestStart(false);
+        return running&&!paused?"ok":"local";
+      case "stop":
+        if(!running&&!previewOnly)return "local";
+        if(tracker.tracks.length)return "busy";
+        stopLocally();
+        return running||stream?"failed":"ok";
+      case "pause":case "resume":case "camera":case "engine":
+        if(!running||tracker.tracks.length)return "busy";
+        if((action.type==="camera"||action.type==="engine")&&paused)return "local";
+        return window.counterStationAction(action.type);
+      default:return "failed";
+    }
+  },
+};
 renderLuxHistory();
 void initialize();

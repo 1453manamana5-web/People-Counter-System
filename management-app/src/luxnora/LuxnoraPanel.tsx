@@ -1,6 +1,9 @@
-import {Component,useEffect,useRef,useState,type FormEvent,type ReactNode} from "react";
+import {useEffect,useRef,useState,type FormEvent} from "react";
 import {CloudChat,type CloudModel} from "./CloudChat";
-import type {Controls} from "./operations";
+import {assignmentKey,remoteNames,type Controls,type Remote} from "./operations";
+import {operatorRequest,previousTarget} from "./operatorRequest";
+import {Review,type Proposal} from "./Review";
+import {splitInstructions} from "./workspaceTools";
 import type {ScreenView} from "./screen";
 import {InsightView} from "./InsightView";
 import {insights,type Insight} from "./insights";
@@ -16,7 +19,6 @@ import {rememberOutcomes,scopedContext,type ContextMemory} from "./context";
 import {readComparisonDays} from "../counterComparisonData";
 import {observeLedger} from "./reasoning";
 import {createHistoryMemo} from "./session";
-import {processLuxnoraRequest} from "./core";
 import {loadMemory,rememberExperience} from "./memory";
 import type {SeriesAndDays} from "../counterEvents";
 import {TaskQueue,type QueueState,type Task} from "./taskQueue";
@@ -57,21 +59,17 @@ function AnswerPreview({data}:{data:Preview}){
   </section>;
 }
 const activityLabel:Record<string,string>={checking:"原因調査中",recovering:"復旧処理を報告",verified:"復旧確認を報告",failed:"現地での対応が必要",continued:"計測継続を報告"};
-export class LuxnoraBoundary extends Component<{children:ReactNode},{failed:boolean}> {
-  state={failed:false};
-  static getDerivedStateFromError(){return {failed:true};}
-  render() {
-    return this.state.failed
-      ? <p className="cm-warning" role="status">Luxnoraを表示できません。<button type="button" onClick={()=>this.setState({failed:false})}>再試行</button></p>
-      : this.props.children;
-  }
-}
-
 export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,focus,cancel,operator="preview",view,target,focusMessage="",preview}:{controls?:Controls;screen?:ScreenView;shortcut?:(text:string)=>Promise<string>|undefined;view?:ViewState;operator?:string;evidence:Evidence;catalog?:SeriesAndDays|null;focus:(target:Target,plan?:Plan)=>void;cancel:()=>void;target?:Target;focusMessage?:string;preview?:PreviewState}) {
   const [input,setInput]=useState("");
   const [cloud,setCloud]=useState(Boolean(screen));
   const [toolsOpen,setToolsOpen]=useState(false);
   const [cloudBusy,setCloudBusy]=useState(false);
+  const [review,setReview]=useState<{source:string;proposal:Proposal}>();
+  const [waiting,askSide]=useState<{source:string;action:Remote["action"]}>();
+  const lastStation=useRef<{remote:Remote;key:string;at:number}|undefined>(undefined);
+  useEffect(()=>{
+    if(!view?.ready||cloud){setReview(undefined);askSide(undefined);lastStation.current=undefined;}
+  },[view?.ready,cloud]);
   const [model,setModel]=useState<CloudModel>("auto");
   const scope=evidence.scope??"";
   const profile:Profile=preview||screen?"swift":"auto";
@@ -95,7 +93,7 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
   const working=queueState.active;
   const last=notes.at(-1);
   const detailed=last?.previews.some(Boolean)||last?.insights.some(Boolean)||last?.response.some(row=>row.target==="compare"||row.target==="graph"||row.text.length>150);
-  const experience=useExperience(evidence,working||cloudBusy?"analysis":notes.length?"complete":"idle",cloud?2:detailed?3:(notes.length>1||monitor||offered)?2:1,target,preview);
+  const experience=useExperience(evidence,working||cloudBusy?"analysis":notes.length?"complete":"idle",cloud?2:review||detailed?3:(notes.length>1||monitor||offered)?2:1,target,preview);
   const {dock,open,setOpen,stage,alert,profile:visualProfile,rendering,channels}=experience;
   const isOpen=useRef(open);
   useEffect(()=>{isOpen.current=open;},[open]);
@@ -103,7 +101,7 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
     isOpen.current=next;
     setOpen(next);
     if(!next){
-      setToolsOpen(false);
+      setToolsOpen(false);askSide(undefined);if(!cloudBusy)setReview(undefined);
       if(!working&&!queueState.waiting&&!monitor){
         setNotes([]);setOffered(null);setQueueNotice("");setActivity([]);
       }
@@ -155,6 +153,8 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
     const currentScope=()=>latest.current.view?.ready?latest.current.evidence.scope:undefined;
     const startingScope=currentScope();
     const allow=()=>Boolean(queue.current?.isLatest(task))&&currentScope()===startingScope;
+    const {processLuxnoraRequest}=await import("./core");
+    if(signal.aborted||currentScope()!==startingScope)return;
     const result=await processLuxnoraRequest({text,profile,context:previous.current,signal,
       allowConfirmation:allow,memo:historyMemo,
       read:async(day,window,signal)=>(await readComparisonDays([day],signal,window))[0],
@@ -204,6 +204,32 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
   function send(text:string){
     if(!text) return;
     if(preview){const plan=interpret(text);const rich=plan.plans.filter(goal=>goal.chart).map(goal=>insights(goal,evidence));addReply(text,rich.length?rich.map(item=>({text:(item?.title??"分析")+"（模擬）"})):[{text:"検証用です。グラフまたは報告書を指定してください。"}],[],rich);setInput("");return;}
+    if(screen&&controls&&view?.ready&&!screen.create){
+      if(review||cloudBusy)return;
+      const now=Date.now(),last=lastStation.current;
+      const next=operatorRequest(text,evidence,{now,selected:screen.selected,waiting:waiting?.action,
+        previous:last?previousTarget(last,now,assignmentKey(evidence,last.remote)):undefined});
+      const source=waiting?waiting.source+" → "+text:text;
+      askSide(undefined);
+      if(next&&next.kind!=="cancel"&&next.kind!=="tool"){
+        setInput("");
+        if(working||queueState.waiting){
+          addReply(text,[{text:"処理中の依頼が終わった後に、もう一度依頼してください。"}]);return;
+        }
+        if(splitInstructions(text).length>1){
+          addReply(text,[{text:"従来の操作では依頼を一つずつ指定してください。"}]);return;
+        }
+        if(next.kind==="help"){addReply(text,[{text:next.message}]);return;}
+        if(next.kind==="choose"){
+          askSide({source:text,action:next.action});
+          addReply(text,[{text:"「"+remoteNames[next.action]+"」の対象を入口・出口・両方から選んで入力してください。"}]);return;
+        }
+        setReview({source,proposal:next});return;
+      }
+      if(waiting&&next?.kind==="cancel"){
+        addReply(text,[{text:"取り消しました。"}]);setInput("");return;
+      }
+    }
     const cancellation=recognizeCancellation(text);
     if(cancellation?.reset) {
       cancelRequest();
@@ -236,7 +262,7 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
     }}>
       {screen&&(!cloud||toolsOpen)&&<div className="lx-controls">
         <strong className="lx-title">{cloud?"Luxnora":"従来の操作"}</strong>
-        <button type="button" className="lx-switch" disabled={cloudBusy||working||!!queueState.waiting}
+        <button type="button" className="lx-switch" disabled={cloudBusy||working||!!queueState.waiting||!!review}
           onClick={()=>{setToolsOpen(false);setCloud(!cloud)}}>{cloud?"従来の操作":"AIに戻る"}</button>
         <button type="button" aria-label="会話を閉じる" onClick={()=>changeOpen(false)}>×</button>
       </div>}
@@ -244,7 +270,14 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
         {focusMessage&&<small role="status">{focusMessage}</small>}
         <CloudChat controls={controls} evidence={evidence} screen={screen} operator={operator} model={model} onModelChange={setModel} toolsOpen={toolsOpen} toggleTools={()=>setToolsOpen(v=>!v)} ready={!!view?.ready}
           focus={focus} show={setOpen} open={open} prompt={prompt} busy={setCloudBusy}/>
-      </>:<>
+      </>:review&&controls?(
+        <Review evidence={evidence} proposal={review.proposal} source={review.source} controls={controls} busy={setCloudBusy}
+          cancel={()=>{addReply(review.source,[{text:"取り消しました。"}]);setReview(undefined);}}
+          complete={(text,sent,ok,actual)=>{
+            if(actual?.kind==="remote")lastStation.current=sent&&ok?{remote:actual,key:assignmentKey(evidence,actual),at:Date.now()}:undefined;
+            addReply(review.source,[{text}]);setReview(undefined);
+          }}/>
+      ):<>
       <div ref={replies} className="lux-answers" role="log" aria-label="会話">
         {(working||queueState.paused||queueState.waiting>0)&&<div className="lux-progress">
           <p role="status">{queueState.paused?"中断中":working?"依頼を確認しています…":"待機中"}{queueState.waiting>0?"（待機 "+queueState.waiting+"件）":""}</p>

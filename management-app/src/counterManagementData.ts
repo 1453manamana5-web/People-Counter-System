@@ -1,6 +1,6 @@
 import {
-  collection, doc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp, setDoc, Timestamp,
-  type DocumentData, type QueryDocumentSnapshot, type SnapshotMetadata,
+  collection, doc, getDocFromServer, getDocsFromServer, limit, onSnapshot, query, runTransaction, serverTimestamp, setDoc, Timestamp, where,
+  type DocumentData, type QueryDocumentSnapshot, type SnapshotMetadata, type Transaction,
 } from "firebase/firestore";
 import { ensureFirebaseAuth, getFirebaseDb, getFirebaseUid } from "../../counter-app/src/managerFirebaseClient";
 import type {
@@ -313,7 +313,8 @@ export async function findCounterPair(eventId: string, code: string) {
 }
 
 type StationPatch = {status?: Exclude<CounterStationStatus,"pending">; name?: string; role?: CounterDirection};
-export async function saveCounterStation(eventId: string, stationUid: string, patch: StationPatch, code?: string): Promise<void> {
+export async function saveCounterStation(eventId: string, stationUid: string, patch: StationPatch, code?: string,
+  expected?:{dayVersion:number;station:CounterStation}): Promise<void> {
   if (!isPathPart(eventId) || !isPathPart(stationUid)) throw new Error("対象端末を確認してください。");
   const update: StationPatch = {};
   if (patch.status !== undefined) {
@@ -337,6 +338,13 @@ export async function saveCounterStation(eventId: string, stationUid: string, pa
     const station=(await transaction.get(reference)).data();
     const day=await transaction.get(doc(db,"counterDays",eventId));
     const dedicated=day.exists();
+    if(expected){
+      const before=expected.station;
+      if(day.get("version")!==expected.dayVersion||stationUid!==before.uid||station?.device!==before.device||
+        station?.name!==before.name||station?.status!==before.status||station?.role!==before.role||
+        optionalMillis(station?.requestedAt)!==before.requestedAt||optionalMillis(station?.updatedAt)!==before.updatedAt)
+        throw new Error("受付の申請・割り当てまたは開催状態が変更されました。新しい内容を確認してください。");
+    }
     if(day.get("stage")==="finished"&&update.status==="approved")throw new Error("終了した開催日は再承認できません。");
     if (!station) throw new Error("端末の登録情報が見つかりません。");
     const pairing=code && /^[0-9]{6}$/.test(code) ? doc(db,"events",eventId,"counterPairCodes",code) : null;
@@ -363,7 +371,21 @@ function defined<T extends object>(payload: T): T {
   return Object.fromEntries(Object.entries(payload).filter(([,value]) => value !== undefined)) as T;
 }
 
-export async function appendCounterOperation(operation: CounterOperation): Promise<void> {
+type ReviewedRun={operator:string;version:number};
+async function verifyRun(tx:Transaction,eventId:string,mode:CounterMode,version:number,at?:number){
+  const db=getFirebaseDb();
+  const [day,settings]=await Promise.all([
+    tx.get(doc(db,"counterDays",eventId)),tx.get(doc(db,"events",eventId,"counterConfig",mode)),
+  ]);
+  const config=decodeConfig(settings.data());
+  if(!config||day.get("version")!==version||settings.get("version")!==version||day.get("finalized")!=null||
+    config.verified||config.opened==null||at!=null&&(at<config.opened||at>Math.min(config.closed??Infinity,Date.now()))||
+    (day.get("stage")==="trial")!==(mode==="test"))
+    throw new Error("計測期間または集計の状態が変わりました。最新の状態を確認してください。");
+}
+
+export async function appendCounterOperation(operation:CounterOperation,review?:ReviewedRun):Promise<void>{
+
   const {id,eventId,mode} = operation;
   checkedScope(eventId,mode);
   const uid = await getFirebaseUid();
@@ -372,9 +394,16 @@ export async function appendCounterOperation(operation: CounterOperation): Promi
   if (!decodeOperation(id,eventId,mode,payload)) throw new Error("人数計測の通過記録が不正です。");
   const db = getFirebaseDb();
   const reference = doc(db,"events",eventId,"counterRuns",mode,"operations",id);
+  if(review){
+    if(uid!==review.operator||operation.kind!=="revision")throw new Error("管理端末または修正内容が変わりました。");
+    // Older clients and reception withdrawals use independent revision IDs.
+    const edits=await getDocsFromServer(query(reference.parent,where("payload.parent","==",operation.parent),limit(1)));
+    if(!edits.empty)throw new Error("別の修正が保存されています。記録を確認し直してください。");
+  }
   await runTransaction(db, async transaction => {
     const current = await transaction.get(reference);
-    if (current.exists()) throw new Error("同じIDの通過記録がすでに存在します。");
+    if (current.exists()) throw new Error(operation.kind==="revision"?
+      "すでに修正された記録です。最新の履歴を確認してください。":"同じIDの通過記録がすでに存在します。");
     if (operation.kind === "revision") {
       const path = (rowId: string) => doc(db,"events",eventId,"counterRuns",mode,"operations",rowId);
       const root = await transaction.get(path(operation.target));
@@ -383,6 +412,12 @@ export async function appendCounterOperation(operation: CounterOperation): Promi
         decodeOperation(operation.parent,eventId,mode,(await transaction.get(path(operation.parent))).get("payload"));
       if (recording?.kind !== "passage" || !parent || (parent.kind === "revision" && parent.target !== operation.target)) {
         throw new Error("修正元の通過記録を読み直してください。");
+      }
+      if(review){
+        const previous=passageFields(parent.kind==="passage"?parent:parent.after);
+        if(!previous||JSON.stringify(previous)!==JSON.stringify(passageFields(operation.before)))
+          throw new Error("元の記録との一致を確認できません。");
+        await verifyRun(transaction,eventId,mode,review.version,operation.after.invalid?undefined:operation.after.at);
       }
     }
     transaction.set(reference,{payload,receivedAt:serverTimestamp()});
@@ -396,13 +431,51 @@ export async function addCounterPassage(eventId:string,mode:CounterMode,fields:C
     device:device || await getFirebaseUid(),rawAt:form.at,createdAt:Date.now(),station:form.direction,source:"manual",reason:reason.trim()});
 }
 
+// A single parent has one ordinary successor. Simultaneous manager edits
+// compete for that same slot in Firestore, including after transaction retries.
+// Explicit reconciliation of pre-existing siblings remains a separate step.
+async function successorId(parent:string){
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("counter-revision:"+parent));
+  const id=new Uint8Array(bytes,0,16);
+  id[6]=(id[6]&15)|128;
+  id[8]=(id[8]&63)|128;
+  const hex=Array.from(id,n=>n.toString(16).padStart(2,"0")).join("");
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join("-");
+}
 export async function reviseCounterPassage(eventId:string,mode:CounterMode,record:EffectiveCounterPassage,
-  fields:CounterPassageFields,reason:string,resolves:string[] = [],device?:string): Promise<void> {
+  fields:CounterPassageFields,reason:string,resolves:string[] = [],device?:string,review?:ReviewedRun): Promise<void> {
   const before = passageFields(record), after = passageFields(fields);
   if (!before || !after || !isReason(reason) || resolves.length > 100 || !resolves.every(isOperationId) ||
       record.eventId !== eventId || record.mode !== mode) throw new Error("通過記録と修正理由を確認してください。");
   const now = Date.now();
-  await appendCounterOperation({id:"edit:" + crypto.randomUUID(),kind:"revision",eventId,mode,
+  const id="edit:"+(resolves.length?crypto.randomUUID():await successorId(record.id));
+  await appendCounterOperation({id,kind:"revision",eventId,mode,
     device:device || await getFirebaseUid(),rawAt:now,createdAt:now,station:record.station ?? record.direction,
-    target:record.originalId,parent:record.id,before,after,resolves:[...new Set(resolves)],reason:reason.trim()});
+    target:record.originalId,parent:record.id,before,after,resolves:[...new Set(resolves)],reason:reason.trim()},review);
+}
+
+// Add a group reported as passing together at one real time. Their operation IDs
+// remain distinct, and a shared manual passageId identifies this one observation.
+// Recheck the confirmed day/config in the write transaction, including on retries.
+export async function recordVisitorGroup(eventId:string,mode:CounterMode,version:number,
+  input:{direction:CounterDirection;at:number;count:number;reason:string},operator:string){
+  checkedScope(eventId,mode);
+  const {direction,at,count}=input,reason=input.reason.trim();
+  if(!isDirection(direction)||!Number.isSafeInteger(at)||!Number.isSafeInteger(count)||count<1||count>20||
+     !isReason(reason)||at>Date.now())throw new Error("人数・方向・時刻・理由を確認してください。");
+  const uid=await getFirebaseUid(),db=getFirebaseDb();
+  if(uid!==operator)throw new Error("管理端末の認証が変わりました。");
+  const createdAt=Date.now();
+  const group=count>1?{passageId:crypto.randomUUID()}:{};
+  const entries=Array.from({length:count},()=>({
+    id:"ledger:"+crypto.randomUUID(),eventId,mode,device:uid,actorUid:uid,createdAt,rawAt:at,at,
+    kind:"passage",station:direction,direction,person:"visitor",invalid:false,source:"manual",reason,...group,
+  }));
+  await runTransaction(db,async tx=>{
+    await verifyRun(tx,eventId,mode,version,at);
+    for(const payload of entries){
+      if(!decodeOperation(payload.id,eventId,mode,payload))throw new Error("通過記録の内容を確認してください。");
+      tx.set(doc(db,"events",eventId,"counterRuns",mode,"operations",payload.id),{payload,receivedAt:serverTimestamp()});
+    }
+  });
 }

@@ -1,32 +1,36 @@
-import {detect,recipients,assignmentKey,type Controls} from "./luxnora/operations";
+import {applyChange,exportRequestedFile,runRemote} from "./luxnora/actionService";
+import {counterAuth} from "../../counter-app/src/firebaseConfig";
+import {detect,type Controls} from "./luxnora/operations";
 import {LiveView} from "./LiveView";
 import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterManagerEnrollment";
 import type {ToolRequest,Tool} from "./luxnora/workspaceTools";
 import {Home,Summary,Preferences,betaKey,betaEnabled,Activity,MemberList,stationState} from "./Workspace";
 import {purgeCounterEvent,disconnectReception,publishCounterEnrollment,changeEventTrash,watchCatalog,type ArchivedSeries} from "./counterEvents";
 import {Trend} from "./Trend";
+import {confidence,dateText,download,passageCsv} from "./counterReport";
 import {previousOperation} from "./luxnora/adapt";
 import type {Plan} from "./luxnora/language";
-import {LuxnoraBoundary,LuxnoraPanel} from "./luxnora/LuxnoraPanel";
+import {LuxnoraBoundary} from "./luxnora/LuxnoraBoundary";
 import {canOpenTarget,matchesProposal} from "./luxnora/application";
-import {diagnose,type Target} from "./luxnora/assistant";
+import {diagnose,luxRange,type Target} from "./luxnora/assistant";
 import {forecast,type Forecast} from "./luxnora/forecast";
 import {lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as NavPointer, type ReactNode} from "react";
 import {bounded, counterEvents, authCode, permissionDenied, verifyManager, watchCounterAuth, watchManagerRole, type CounterEvent, type CounterManager} from "./counterAuth";
 
 import {
-  addCounterPassage, analyze, csv, pauseCounterEvent, reviseCounterPassage, saveCounterConfig, saveCounterStation,
+  addCounterPassage, analyze, pauseCounterEvent, reviseCounterPassage, saveCounterConfig, saveCounterStation,
   subscribeCounterEvent, type CounterConfig, type CounterMode, type CounterOperation, type CounterSnapshot, type CounterStation,
 } from "./counterManagementData";
 import {createCounterSeries,editCounterSchedule,operateCounterDay,watchCounterDay,type SeriesAndDays} from "./counterEvents";
 import {stageLabels,scheduledStep,type Day} from "./counterLifecycle";
 import {CounterDayPanel,CounterScheduleEditor,NewCounterEvent,type EventDraft,type LuxnoraEventProvider} from "./CounterEventPanels";
-import {CounterRemotePanel,issue} from "./CounterStationCommands";
+import {CounterRemotePanel} from "./CounterStationCommands";
 import {createLiveAnalysis, reconcile, type EffectiveCounterPassage} from "../../counter-app/public/people-counter/ledger.mjs";
 
 const CounterRestorePanel = lazy(async () => ({default:(await import("./CounterRestorePanel")).CounterRestorePanel}));
 const CounterComparison = lazy(async () => ({default:(await import("./CounterComparison")).CounterComparison}));
 const CounterAnalysisTools = lazy(async () => ({default:(await import("./CounterAnalysisTools")).CounterAnalysisTools}));
+const LuxnoraPanel = lazy(async () => ({default:(await import("./luxnora/LuxnoraPanel")).LuxnoraPanel}));
 const ChatWorkspace = lazy(async () => ({default:(await import("./luxnora/ChatWorkspace")).ChatWorkspace}));
 const loadingPanel = <p role="status">読み込み中…</p>;
 const base = import.meta.env.BASE_URL;
@@ -541,24 +545,27 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     ],{duration:240,easing:"cubic-bezier(.2,.75,.25,1)"});
     return ()=>animation?.cancel();
   },[page]);
-  async function saveNew(draft:EventDraft) {
-    if (!authReady || creating.current || submitting.current) return false;
+  async function registerEvent(draft:EventDraft,keepSelection=false) {
+    if (!authReady || creating.current || submitting.current) return {ok:false,text:"管理端末の承認と処理中の操作を確認してください。"};
     creating.current=true;setCreateBusy(true);setNotice("");
+    const finish=(ok:boolean,text:string)=>{setNotice(text);return {ok,text};};
     try {
       const dayId=await createCounterSeries(draft);
-      if(eventId){
+      // Creating a future event in chat must not revoke the running reception.
+      if(!keepSelection&&eventId){
         try{await disconnectReception();}
-        catch{setCreate(false);setNotice("イベントは作成済みです。"+switchError);return true;}
+        catch{setCreate(false);return finish(true,"イベントは作成済みです。"+switchError);}
       }
-      selectDay(dayId,"live");setPage("event");setCreate(false);
+      if(!keepSelection||!eventId){selectDay(dayId,"live");setPage("event");setCreate(false);}
       const published=await publishCounterEnrollment(dayId).then(()=>true,()=>false);
-      setNotice(published?"イベントを作成しました。受付端末から接続を申請できます。":"作成済みです。「端末」で接続申請の受付を開始してください。");
-      return true;
+      return finish(true,"「"+draft.name.trim()+"」を作成しました。"+
+        (published?"受付端末から接続を申請できます。":"接続申請の受付を開始できませんでした。「端末」で確認してください。")+
+        (keepSelection&&eventId?"現在の開催日と受付の接続はそのままです。":""));
     } catch(error) {
-      setNotice(error instanceof Error ? error.message : "イベントを保存できませんでした。");
-      return false;
+      return finish(false,error instanceof Error&&!("code" in error)?error.message:"イベントの保存を確認できません。再試行前にイベント一覧を確認してください。");
     } finally {creating.current=false;setCreateBusy(false);}
   }
+  const saveNew=async(draft:EventDraft)=>(await registerEvent(draft)).ok;
   async function moveEvent(item:ArchivedSeries,restore:boolean){
     if(!authReady||submitting.current||creating.current||!navigator.onLine)return;
     const description="「"+item.name+"」"+String.fromCharCode(10)+item.venue+"　"+item.dates.join("、");
@@ -614,9 +621,6 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     const text=input.normalize("NFKC").replace(/[\s。!?]/g,"");
     const answer=(msg:string)=>Promise.resolve(msg);
     if(create)return;
-    if(/^(?:新しい|新規)?イベントを作成して$/.test(text)){
-      setCreate(true);return answer("作成画面を開きました。内容を確認して保存してください。");
-    }
     if(/^設定(?:画面)?を開いて$/.test(text)){navigate("settings");return answer("設定を開きました。")}
     if(/^(?:接続)?申請を(?:確認して|見せて)$/.test(text)){
       navigate("stations");setDeviceTab(2);return answer("承認待ちは"+requests+"件です。");
@@ -633,14 +637,6 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       });
       return answer(scores.length?scores.join("\n")+"\n検出モデルの信頼度です。計測の正答率とは異なります。":"信頼度を記録した通過がまだありません。");
     }
-    const match=/^(入口|出口|すべて|全て|全)(?:の)?(?:受付)?(?:端末)?(?:の)?(?:計測)?(?:を)?(一時停止|再開|同期)(?:して|する|してください)$/.exec(text);
-    if(!match)return;
-    if(!ready||working||!navigator.onLine||!day||day.stage==="finished")return answer("開催状態・通信・権限を確認してから指示してください。");
-    const targets=scopeStations.filter(s=>match[1]==="入口"?s.role==="in":match[1]==="出口"?s.role==="out":true);
-    if(!targets.length)return answer("この集計区分に対応する端末を確認できません。");
-    const action=match[2]==="一時停止"?"pause":match[2]==="再開"?"resume":"sync";
-    if(!window.confirm(eventName+"（"+modeTitle[mode]+"）の"+targets.map(s=>roleTitle[s.role]+"・"+s.name).join("、")+"に「"+match[2]+"」の指示を送りますか？"))return answer("取り消しました。");
-    return Promise.allSettled(targets.map(s=>issue(eventId,s.uid,action,{role:s.role,mode,device:s.device,assignment:s.updatedAt,version:s.configVersion}))).then(results=>results.map((r,i)=>targets[i].name+"　"+(r.status==="fulfilled"?"送信済み。実行結果は遠隔操作で確認できます。":"送信できませんでした。接続と最新の設定を確認してください。")).join("\n"));
   }
   const eventSuggestions:LuxnoraEventProvider=async draft=>previousOperation(catalog,draft);
 
@@ -653,23 +649,79 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const remaining=live&&day?Math.ceil((Date.parse(day.date+"T"+day.end+":00+09:00")-now)/60000):0;
   const stage=!authReady?"オフライン":!eventId?"":!ready?status:mode==="test"?"試験":live?"開催中":day?stageLabels[day.stage]:config?.closed!=null?"計測終了":status;
   const openRequests=()=>{setCreate(false);navigate("stations");setDeviceTab(2);};
-  const summaryData={scope,sealed,name:eventName,mode,now,config,day,stations,analysis,prediction,current,
+  // A just-committed operation can be newer than the last 10-second UI tick.
+  // Never let an export cut off records already included in this analysis.
+  const reportNow=Math.max(now,analysisTime);
+  const summaryData={scope,sealed,name:eventName,venue:series?.venue,mode,now:reportNow,config,day,stations,analysis,prediction,current,
     ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server"};
   const problems=useMemo(()=>detect(summaryData,invalidRows),[data,analysis,mode,now,invalidRows]);
-  const controls:Controls={
-    allowed:authReady&&!working&&!create&&!createBusy,
-    create:saveNew,
-    async dispatch(request,expected){
-      if(!ready||working||create||!navigator.onLine||!day||day.stage==="finished"||
-        !activeDay?.verified||activeDay.id!==eventId||activeScope.current!==scope||
-        expected!==assignmentKey(summaryData,request))return {sent:false,text:"状態が変わったため送信していません。最新の端末と開催状態を確認してください。"};
-      const targets=recipients(stations,mode,request);
-      if(!targets.length)return {sent:false,text:"対象の端末がありません。"};
-      const results=await Promise.allSettled(targets.map(s=>issue(eventId,s.uid,request.action,
-        {role:s.role,mode,device:s.device,assignment:s.updatedAt,version:s.configVersion})));
-      return {sent:results.every(r=>r.status==="fulfilled"),text:results.map((result,i)=>targets[i].name+"　"+(result.status==="fulfilled"?"指示を送信しました。実行結果は端末の遠隔操作で確認してください。":"送信できませんでした。端末の通信と設定を確認してください。")).join("\n")};
-    }
+  const synced=mode==="live"&&ready&&!invalidRows&&pending===0&&analysis?.occupancy===0&&analysis.issues.length===0&&
+    day?.stage==="finished"&&day.ended!=null&&config?.closed===day.ended&&
+    stations.every(station=>station.mode==="live"&&station.pending===0&&(station.lastSeen??0)>=day.ended!);
+  const actionContext={
+    ready:ready&&nativeDay&&activeDay?.id===eventId&&activeDay.verified,
+    admin,synced,unreadable:invalidRows,venue:series?.venue,pending:pendingStations,
   };
+  const canAct=()=>authReady&&!denied&&!create&&!submitting.current&&!creating.current&&
+    navigator.onLine&&activeScope.current===scope&&counterAuth("manager").currentUser?.uid===manager.uid;
+  const unavailable="状態が変わりました。開催日・通信と管理端末の承認を確認してください。";
+  const controls:Controls={
+    allowed:authReady&&!working&&!create&&!createBusy,context:actionContext,catalog,
+    create:draft=>canAct()?registerEvent(draft,true):Promise.resolve(false),
+    async dispatch(request,expected,monitor){
+      if(!canAct()||!actionContext.ready)return {sent:false,ok:false,text:unavailable};
+      return runRemote(summaryData,request,expected,monitor);
+    },
+    async manage(request,confirmation){
+      if(!canAct()||!actionContext.ready)return {ok:false,text:unavailable};
+      submitting.current=true;setWorking(true);setNotice("");
+      try{
+        const result=await bounded(applyChange(summaryData,actionContext,series,manager.uid,request,confirmation));
+        // Changing stage can also change mode (and hence the chat's identity).
+        if(request.kind==="day"&&result.ok&&["open","trial","prepare"].includes(request.operation))setNotice(result.text);
+        return result;
+      }catch(error){
+        if(permissionDenied(error))recheck();
+        return {ok:false,text:permissionDenied(error)?"権限または対象の状態が変わりました。最新の状態を確認してください。":
+          error instanceof Error&&!("code" in error)?error.message:"保存結果を確認できません。再試行の前に最新の状態を確認してください。"};
+      }finally{submitting.current=false;setWorking(false);}
+    },
+    async exportFile(request,signal){
+      if(!canAct()||!ready||invalidRows)return {ok:false,text:invalidRows?"読み取れない記録があります。出力前に集計を確認してください。":unavailable};
+      return exportRequestedFile(summaryData,eventId,series?.venue,operations,request,signal);
+    },
+    openTool({tool,period,direction:filter}){
+      if(create||!authReady||denied)return;
+      if(tool==="requests")return openRequests();
+      if(tool==="create"){setCreate(true);return;}
+      if(tool==="members"||tool==="history"){
+        navigate("stations");setDeviceTab(tool==="history"?3:1);return;
+      }
+      if(tool==="report"||tool==="analysis"&&period!==undefined){
+        navigate("analysis");setDataTab(3);
+        if(period!==undefined)setFocusRequest({target:"graph",stamp:Date.now(),plan:{intent:"graph",focus:true,readOnly:true,period}});
+        return;
+      }
+      if(tool==="records"||tool==="restore"){
+        navigate("records",filter);
+        if(period!==undefined)setFocusRequest({target:"records",stamp:Date.now(),plan:{intent:"records",focus:true,readOnly:true,period}});
+        return;
+      }
+      if(tool==="alerts"){setInbox(true);return;}
+      if(tool==="mode"&&eventMenu.current){eventMenu.current.open=true;return;}
+      if(tool==="in"||tool==="out"){navigate("stations",tool);return;}
+      if(tool==="compare"){navigate("analysis");setDataTab(1);return;}
+      if(tool==="overview"){navigate("home");return;}
+      if(tool==="menu"||tool==="schedule"||tool==="day"||tool==="trash"||tool==="mode")navigate("event");
+      else navigate(tool);
+    },
+  };
+  const recordPeriod=focusRequest?.target==="records"?focusRequest.plan?.period:undefined;
+  function recordBounds(period?:Plan["period"]){
+    if(period===undefined)return;
+    if(config?.opened==null)return {from:0,to:0,untilExclusive:true};
+    return luxRange(period,config.opened,Math.min(reportNow,config.closed??Infinity));
+  }
   // Both entry points render the same components with the same authorization and writes.
   function renderSurface(page:Page,dataTab:number,deviceTab:number,create:boolean,feature?:ToolRequest,
     open?:(r:ToolRequest)=>void,back?:()=>void){
@@ -703,9 +755,9 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {page==="home"&&<Home key={scope} evidence={summaryData} requests={requests} openInbox={feature?()=>open?.({tool:"requests"}):openRequests} go={go} peak={peak} connected={ready}/>}
           {page==="analysis"&&dataTab===0&&<Summary key={scope} evidence={summaryData} go={go}/>}
           {page==="analysis"&&dataTab===3&&!analysis&&<p>計測を開始するとレポートを作成できます。</p>}
-          {page==="analysis"&&(dataTab===3||focusRequest?.plan?.period)&&analysis&&operations&&config?.opened!=null&&<CounterAnalysisTools key={scope}
+          {page==="analysis"&&(dataTab===3||feature?.period||focusRequest?.plan?.period)&&analysis&&operations&&config?.opened!=null&&<CounterAnalysisTools key={scope}
             onSelectAt={selectChartAt} luxPeriod={feature?feature.period:focusRequest?.target==="graph"?focusRequest.plan?.period:undefined} luxStamp={focusRequest?.stamp}
-            report={analysis} rows={operations} from={config.opened} to={config.closed??now} mode={mode} scope={eventId}
+            report={analysis} rows={operations} from={config.opened} to={config.closed??reportNow} mode={mode} scope={eventId}
             name={eventName} venue={series?.venue} current={ready&&!invalidRows&&stationsCurrent&&pending===0}/>}
           {page==="analysis"&&dataTab===1&&catalog&&<div data-lux-focus="compare"><CounterComparison key={day?.eventId??"catalog"} catalog={catalog} initialSeriesId={day?.eventId} initialView="year"/></div>}
 
@@ -714,7 +766,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {page==="stations"&&deviceTab===0&&<div className="pcs-row"><h2>受付端末</h2><button disabled={!ready||working||day?.stage==="finished"} onClick={()=>void perform(()=>publishCounterEnrollment(eventId),"接続申請を受け付けています。受付画面で開催日を再確認してください。")}>接続申請を受け付ける</button></div>}
           {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList expand={tool==="in"||tool==="out"?tool:undefined} onDetail={(role,open)=>setViewStation(prior=>open?{scope,role}:prior?.role===role?undefined:prior)} totals={analysis?.effective??[]} stations={deviceTab===2&&day?.stage==="finished"?[]:allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
             loading={data?.stations.source === "pending" || !data} perform={perform} eventId={eventId} version={day?.version} />}
-          {page === "records" && tool!=="restore" && <div data-lux-focus="records"><Records report={analysis} onFilter={setRecordFilter} key={scope+":"+(direction??"all")} initialDirection={direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
+          {page === "records" && tool!=="restore" && <div data-lux-focus="records"><Records range={recordBounds(feature?feature.period:recordPeriod)} report={analysis} onFilter={setRecordFilter} key={scope+":"+(feature?.direction??direction??"all")+":"+(focusRequest?.stamp??0)} initialDirection={feature?.direction??direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
             loading={data?.operations.source==="pending" || !data} perform={perform} now={now} /></div>}
           {page==="records"&&tool!=="records"&&admin&&config?.verified&&<section className="cm-section">
             <h2>確定済みの集計を再確認</h2>
@@ -744,9 +796,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {page === "event" && (!feature||tool==="day") && <div data-lux-focus="event">{nativeDay && day ? <CounterDayPanel key={day.id+"/"+day.version} day={day} now={now}
             proposal={feature?feature.operation:luxProposal?.operation} proposalId={focusRequest?.stamp}
             canOperate={ready&&!working&&activeDay?.id===eventId&&activeDay.verified} stations={stations}
-            synced={mode==="live"&&ready&&!invalidRows&&pending===0&&analysis?.occupancy===0&&analysis.issues.length===0&&
-              day.stage==="finished"&&day.ended!=null&&config?.closed===day.ended&&
-              stations.every(station=>station.mode==="live"&&station.pending===0&&(station.lastSeen??0)>=day.ended!)}
+            synced={synced}
             goStations={()=>go("stations")}
             onAction={(command,review)=>{setFocusRequest(null);void perform(()=>operateCounterDay(day.id,day.version,command,review),
               command==="finish"?"開催日を終了し、すべての受付端末の承認を解除しました。":"操作を保存しました。端末の通信状況を確認してください。",
@@ -853,11 +903,11 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </>}
       </main>
     </div>
-    {!denied&&page!=="luxnora"&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><LuxnoraPanel controls={controls} screen={{findings:problems,page,create,tab:page==="stations"?deviceTab:page==="analysis"?dataTab:0,
+    {!denied&&page!=="luxnora"&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><Suspense fallback={null}><LuxnoraPanel controls={controls} screen={{findings:problems,page,create,tab:page==="stations"?deviceTab:page==="analysis"?dataTab:0,
       hasEvent:Boolean(eventId),requests,invalid:invalidRows,direction:recordFilter,
       selected:create?undefined:page==="stations"&&deviceTab===0&&viewStation?.scope===scope?{item:viewStation.role}:
         page==="analysis"&&(dataTab===3||focusRequest?.plan?.period)&&chartSelection?.scope===scope&&chartSelection.at!=null
-          ?{item:"graph",at:chartSelection.at}:undefined}} shortcut={shortcut} operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={summaryData} focus={luxFocus} target={focusRequest?.target} focusMessage={focusMessage} cancel={()=>{setFocusRequest(null);setFocusMessage("");}}/></LuxnoraBoundary>}
+          ?{item:"graph",at:chartSelection.at}:undefined}} shortcut={shortcut} operator={manager.uid} view={{page,ready:authReady,chartAt:page==="analysis"&&chartSelection?.scope===scope?chartSelection.at:undefined,stationRole:page==="stations"&&viewStation?.scope===scope?viewStation.role:undefined}} catalog={catalog} evidence={summaryData} focus={luxFocus} target={focusRequest?.target} focusMessage={focusMessage} cancel={()=>{setFocusRequest(null);setFocusMessage("");}}/></Suspense></LuxnoraBoundary>}
   </div>;
 }
 type Analysis = ReturnType<typeof analyze>;
@@ -956,11 +1006,8 @@ function EventControls({eventId,mode,config,enabled,admin,perform}:{eventId:stri
   </section>;
 }
 
-function confidence(row:EffectiveCounterPassage){
-  const score=row.source==="auto"&&row.reason?.match(/^認識信頼度 (\d{1,3}(?:\.\d+)?)%$/)?.[1];
-  return score?score+"%":"—";
-}
-function Records({eventId,mode,rows,report,enabled,loading,perform,now,initialDirection,onFilter}:{
+function Records({eventId,mode,rows,report,enabled,loading,perform,now,initialDirection,onFilter,range}:{
+  range?:{from:number;to:number;untilExclusive:boolean};
   report:ReturnType<typeof analyze>|null;
   onFilter:(value:"in"|"out"|"all")=>void;
   eventId:string;mode:CounterMode;rows:CounterOperation[];enabled:boolean;loading:boolean;perform:Mutation;now:number;initialDirection?:"in"|"out";
@@ -970,7 +1017,10 @@ function Records({eventId,mode,rows,report,enabled,loading,perform,now,initialDi
   const [page,setPage] = useState(0);
   const [filter,setFilter]=useState<"in"|"out"|"all">(initialDirection??"all");
   useEffect(()=>onFilter(filter),[filter,onFilter]);
-  const sorted = useMemo(() => operations.effective.filter(row=>filter==="all"||row.direction===filter).sort((a,b) => b.at-a.at),[operations.effective,filter]);
+  const [limiting,limitRecords]=useState(!!range);
+  const sorted = useMemo(() => operations.effective.filter(row=>(filter==="all"||row.direction===filter)&&
+    (!limiting||!range||row.at>=range.from&&(row.at<range.to||!range.untilExclusive&&row.at===range.to)))
+    .sort((a,b) => b.at-a.at),[operations.effective,filter,limiting,range?.from,range?.to,range?.untilExclusive]);
   const selected = sorted.find(row => row.originalId === target);
   const start = Math.min(page,Math.max(0,Math.ceil(sorted.length/25)-1))*25;
   const conflict = selected && operations.issues.some(row => row.target === selected.originalId && row.code === "修正競合");
@@ -978,12 +1028,10 @@ function Records({eventId,mode,rows,report,enabled,loading,perform,now,initialDi
   const siblings = conflict && selected ? revisions.filter(row => row.kind === "revision" && row.parent === selected.id).map(row => row.id) : [];
   return <section className="cm-section">
     <div className="cm-section-top"><div><h2>正方向の通過記録</h2><p className="cm-caption">時刻は日本時間 · {sorted.length}件</p></div><div className="cm-record-tools"><label>方向 <select aria-label="通過方向" value={filter} onChange={e=>{setFilter(e.target.value as typeof filter);setPage(0);setTarget("");}}><option value="all">すべて</option><option value="in">入場</option><option value="out">退場</option></select></label><button disabled={!sorted.length} onClick={() => {
-      const content = csv([["記録ID","日時（UTC）","方向","区分","無効","認識信頼度"],...sorted.map(row =>
-        [row.originalId,new Date(row.at).toISOString(),row.direction==="in"?"入場":"退場",row.person==="staff"?"部員":"来場者",row.invalid?"無効":"",confidence(row)])]);
-      const url = URL.createObjectURL(new Blob([content],{type:"text/csv;charset=utf-8"}));
-      const anchor = document.createElement("a");anchor.href=url;anchor.download="counter-"+eventId+"-"+mode+".csv";document.body.append(anchor);anchor.click();anchor.remove();
-      setTimeout(() => URL.revokeObjectURL(url),1500);
+      download(passageCsv(sorted),"counter-"+eventId+"-"+mode+".csv");
     }}>CSVを出力</button></div></div>
+    {limiting&&range&&<p className="cm-caption">{range.to>range.from?dateText(range.from)+"〜"+dateText(range.to):"集計期間がありません"}
+      <button type="button" onClick={()=>{limitRecords(false);setPage(0);setTarget("");}}>期間指定を解除</button></p>}
     {loading ? <p className="cm-empty">記録を読み込んでいます。</p> : sorted.length === 0 ? <p className="cm-empty">保存済みの通過記録がありません。</p> :
       <div className="cm-table-wrap"><table><thead><tr><th>日時</th><th>方向</th><th>状態</th><th>認識信頼度</th><th>操作</th></tr></thead><tbody>
         {sorted.slice(start,start+25).map(row => <tr key={row.originalId}><td>{stamp(row.at)}</td><td><StationBadge role={row.direction}/></td>

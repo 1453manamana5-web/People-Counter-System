@@ -1,14 +1,20 @@
 import type {EventDraft} from "../CounterEventPanels";
 import type {CounterStation} from "../counterManagementData";
 import type {Evidence} from "./assistant";
+import type {ActionContext,Change,Confirmation,FileRequest,Outcome,Progress} from "./actionTypes";
 import type {Destination,Pick} from "./screen";
 
 export const remoteNames={pause:"一時停止",resume:"再開",sync:"同期を再試行",diagnose:"端末診断",stop:"計測を停止",camera:"カメラを再取得",engine:"認識エンジンを再初期化",recalibrate:"現地に再調整を依頼"};
-export type Remote={kind:"remote";side:"in"|"out"|"all";action:keyof typeof remoteNames};
+export type Remote={kind:"remote";side:"in"|"out"|"all";action:keyof typeof remoteNames;pendingOnly?:true};
 export type PlanRequest=Remote|{kind:"event";draft:EventDraft}|{kind:"help";message:string}|{kind:"health"}|{kind:"visit";target:Destination};
 export type Controls={
-  create:(draft:EventDraft)=>Promise<boolean>;
-  dispatch:(request:Remote,expected:string)=>Promise<{sent:boolean;text:string}>;
+  catalog?:import("../counterEvents").SeriesAndDays|null;
+  create:(draft:EventDraft)=>Promise<boolean|Outcome>;
+  dispatch:(request:Remote,expected:string,monitor?:{progress:Progress;signal:AbortSignal})=>Promise<{sent:boolean;text:string;ok?:boolean}>;
+  context?:ActionContext;
+  openTool?:(request:import("./workspaceTools").ToolRequest)=>void;
+  manage?:(request:Change,confirmation:Confirmation)=>Promise<Outcome>;
+  exportFile?:(request:FileRequest,signal:AbortSignal)=>Promise<Outcome>;
   allowed:boolean;
 };
 const pad=(n:number)=>String(n).padStart(2,"0");
@@ -50,7 +56,7 @@ export function recipients(stations:CounterStation[],mode:Evidence["mode"],r:Rem
   return stations.filter(s=>s.status==="approved"&&s.mode===mode&&(r.side==="all"||r.side===s.role));
 }
 export function assignmentKey(e:Evidence,r:Remote){
-  return JSON.stringify([e.scope,e.mode,e.day?.version,e.day?.stage,...recipients(e.stations,e.mode,r)
+  return JSON.stringify([e.scope,e.mode,e.name,e.day?.id,e.day?.date,e.day?.version,e.day?.stage,...recipients(e.stations,e.mode,r)
     .map(s=>[s.uid,s.device,s.name,s.role,s.updatedAt,s.configVersion])]);
 }
 

@@ -24,7 +24,7 @@ body .station-shell{max-width:1310px;margin:auto}
 .station-shell #ledgerError:empty{display:none}
 .station-shell .station-status:has(> :last-child:empty):not(:has(> :not([hidden]):not(:empty))){display:none}
 .station-shell:not(.capturing) :is(.camera-tools,.switcher,#tuning){display:none}
-.station-shell.capturing{--glass:rgba(14,26,43,.65);--rim:1px solid #ffffff6b;position:fixed;inset:0;max-width:none;padding:0;margin:0;overflow:hidden;background:#0c1523;color:white}
+.station-shell.capturing{--glass:rgba(10,24,42,.54);--active:rgba(214,234,255,.32);--rim:1px solid #ffffff52;position:fixed;inset:0;max-width:none;padding:0;margin:0;overflow:hidden;background:#0c1523;color:white}
 .capturing :is(.topbar,#stationNav,footer,.capture-card>.hint,#trackingDetails,.capture-card h2,.station-quick h2,.station-quick button,#stationApproval,.count-foot,#stationCountNote,#stationEventTotals,#stationCameraState){display:none!important}
 .capturing #stationWorkspace,.capturing .station-main{display:block;position:static;margin:0;padding:0}
 .capturing .capture-card{position:static;padding:0;background:none;border:none;box-shadow:none}
@@ -33,19 +33,27 @@ body .station-shell{max-width:1310px;margin:auto}
 .capturing .placeholder{background:radial-gradient(ellipse at 50% 55%,#1c334e,#0c1523);font-size:14px;color:#d8e5f4}
 .capturing .placeholder-symbol{border-color:#69809b}
 .capturing :is(.count-card,.switcher,.camera-tools,.capture-actions,.station-status,.station-quick,#status,#tuning,#directionShortcut,#endShare){position:fixed;z-index:3;margin:0;color:white}
-.capturing :is(.count-card,.switcher,.camera-tools button,.capture-actions button,#status,#tuning,#endShare){background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:var(--rim);box-shadow:0 4px 16px #0001}
+.station-shell.capturing :is(.count-card,.switcher,.camera-tools button,.capture-actions button,#status,#tuning,#endShare,#directionShortcut,.station-status p:not(:empty),#stationControl:not(:empty)){background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:var(--rim);box-shadow:inset 0 1px #fff1,0 4px 16px #0002;color:white;text-shadow:0 1px 3px #0009}
 .capturing :is(.switcher,.camera-tools,.capture-actions,#tuning){display:flex;align-items:center;gap:6px}
 .capturing .switcher,.capturing .camera-tools,.capturing #status{top:max(14px,env(safe-area-inset-top));border-radius:50px}
-.capturing #status{left:16px;padding:10px 16px;font-size:14px;max-width:30%;line-height:1.4}
+.capturing #status{left:16px;padding:10px 16px;font-size:14px;max-width:32%;line-height:1.4;white-space:normal;overflow-wrap:anywhere;border-radius:18px;text-align:left}
 .capturing .switcher{left:50%;transform:translateX(-50%);padding:4px}
 .capturing .camera-tools{right:16px}
 .capturing button{cursor:pointer;min-height:38px;border:none;background:none;color:white;font:600 15px system-ui;border-radius:40px;padding:6px 16px}
 .capturing .camera-tools button{min-height:44px;padding:8px 14px}
 .capturing button:disabled{opacity:.55}
-.capturing .switcher button[aria-pressed=true],.capturing #tune[aria-pressed=true],.capturing #startButton,.capturing #pause{color:#09244e;background:#fff}
+.station-shell.capturing .switcher button[aria-pressed=true]{color:white;background:var(--active);box-shadow:inset 0 0 0 1px #ffffff61;text-shadow:0 1px 3px #0008}
+.station-shell.capturing .capture-card :is(#startButton,#pause,#tune[aria-pressed=true]){background:rgba(22,88,185,.58);border-color:#cde6ff99}
+.station-shell.capturing .nudge button,.station-shell.capturing #tuning button{background:#ffffff17}
+.station-shell.capturing button:disabled{opacity:1;color:#ffffffad}
+.capturing [data-repeat]{display:none!important}
 .capturing .count-card{display:block;right:max(18px,env(safe-area-inset-right));top:45%;translate:0 -50%;width:174px;border-radius:20px;padding:15px}
 .capturing .count-card h1,.capturing .count-card .local-pill,.capturing .count-number{color:white;background:none;padding:0;min-width:0;margin:0}
 .capturing .count-card h1{font-size:14px}
+.capturing .count-card .section-head{gap:4px;flex-wrap:wrap}
+.capturing .count-card .local-pill{white-space:normal;overflow-wrap:anywhere}
+.capturing .placeholder{padding-inline:14%}
+.capturing .placeholder :is(strong,span){overflow-wrap:anywhere;max-width:100%}
 .capturing .count-number,.capturing .count-number span{font-size:40px;line-height:1.3;letter-spacing:0}
 .capturing .count-number small{font-size:15px;color:white}
 .capturing .nudge{display:flex;gap:14px;justify-content:center;margin:10px 0 14px}
@@ -58,13 +66,13 @@ body .station-shell{max-width:1310px;margin:auto}
 .capturing #stopButton{font-size:13px;padding:6px;min-height:36px}
 .capturing #tuning{left:16px;top:76px;padding:6px 12px;border-radius:12px}
 .capturing #tuning label{display:flex;align-items:center;gap:8px;margin:0;color:white}
-.capturing #tuning select{width:auto;min-height:32px;background:white;color:#071e49;padding:4px}
+.capturing #tuning select{width:auto;min-height:32px;background:#0c1d3966;color:white;border:var(--rim);padding:4px;color-scheme:dark}
 .capturing .station-status,.capturing .station-quick{display:block;bottom:max(12px,env(safe-area-inset-bottom));left:14px;right:215px;max-width:640px;padding:0;background:none;box-shadow:none;border:none;pointer-events:none}
 .capturing .station-quick{bottom:auto;top:72px;width:fit-content}
-.capturing .station-status p:not(:empty),.capturing #stationControl:not(:empty){color:white;font-size:12px;padding:5px 11px;background:#081627be;line-height:1.5;margin:2px 0;width:fit-content;border-radius:10px}
-.capturing #ledgerError:not(:empty),.capturing #message.error{background:#8c2b31}
-.capturing #directionShortcut{top:20%;left:12px;max-width:75%;background:#fff;color:#071d49}
-.capturing #endShare{left:50%;translate:-50% 0;top:72px;background:#ad2841}
+.capturing .station-status p:not(:empty),.capturing #stationControl:not(:empty){color:white;font-size:12px;padding:5px 11px;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.5;margin:2px 0;width:fit-content;border-radius:10px}
+.station-shell.capturing :is(#ledgerError:not(:empty),#message.error:not(:empty),#endShare){background:rgba(127,26,42,.68)}
+.capturing #directionShortcut{top:clamp(88px,20%,155px);left:16px;width:fit-content;max-width:calc(100% - 206px);padding:10px 16px;white-space:normal;overflow-wrap:anywhere;line-height:1.5;border-radius:20px}
+.capturing #endShare{left:50%;translate:-50% 0;top:72px}
 @media(max-height:585px),(max-width:750px){
   .capturing .count-card{width:136px;padding:9px;right:8px;top:43%}
   .capturing .count-card h1,.capturing .count-card .local-pill{font-size:11px}
@@ -91,6 +99,8 @@ body .station-shell{max-width:1310px;margin:auto}
   .capturing .nudge{gap:3px}
   .capturing .capture-actions{width:auto;left:16px;right:16px;top:auto;bottom:20px;flex-direction:row}
   .capturing #endShare{left:8px;translate:0 0;top:62px;padding:6px 10px;font-size:12px}
+  .capturing #directionShortcut{top:118px;left:12px;max-width:calc(100% - 24px)}
+  .capturing:has(#directionShortcut:not([hidden])) .station-status{top:184px}
   .capturing .station-status{top:110px;bottom:auto;left:8px;right:8px}
   .station-shell.capturing .capture-actions button{flex:1 1 0;width:auto}
   .capturing .station-quick{left:8px;top:52px;right:150px}
@@ -112,3 +122,29 @@ body .station-shell{max-width:1310px;margin:auto}
 }
 .capturing #status[data-vision]{border-radius:15px}
 .capturing #status[data-vision]::after{content:attr(data-vision);display:block;font-size:12px;font-weight:600;color:#fff;line-height:1.4}
+
+.capturing #directionShortcut:not([hidden]){z-index:4}
+.capturing .station-status p,.capturing .station-quick{max-width:100%}
+.capturing .count-number{gap:4px}
+.capturing .count-number span{font-size:min(40px,18cqw)}
+.capturing .venue{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px}
+.capturing .venue strong{margin:0}
+@media(max-width:580px) and (orientation:portrait){
+  .capturing .count-card{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:3px 6px;padding:9px}
+  .capturing .count-card .section-head{grid-column:1;grid-row:1;display:flex;justify-content:center}
+  .capturing .count-number{grid-column:1;grid-row:2;justify-content:center;margin:0}
+  .capturing .count-number span{font-size:clamp(18px,5.4vw,26px)}
+  .capturing .nudge{grid-column:2;grid-row:1/3;margin:0}
+  .capturing .venue{grid-column:3;grid-row:1/3;display:grid;justify-content:center;align-content:center}
+  .capturing .placeholder{padding:12px}
+}
+@media(max-height:460px) and (orientation:landscape){
+  .capturing #directionShortcut{top:78px;max-width:calc(100% - 175px)}
+  .capturing #status{max-width:28%;padding:5px 8px}
+  .capturing .count-card{top:45%;padding:7px}
+  .capturing .count-card .section-head{margin-bottom:3px}
+  .capturing .count-number{margin:2px 0}
+  .capturing .nudge{margin:4px 0}
+  .capturing .venue{padding-top:3px}
+  .capturing .capture-actions{gap:4px}
+}

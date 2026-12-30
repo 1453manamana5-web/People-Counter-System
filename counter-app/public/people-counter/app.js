@@ -683,7 +683,7 @@ function checkRemoteCapture() {
   }
   lastBlock=reason;
   if (running || stream || activeLeaseOwner || recoveryTimer || startButton.disabled) stopCamera();
-  status(reason, "bad");
+  status(reason.includes("通過方向") && window.counterLedger?.directionCheck?.() ? "方向確認待ち" : reason, "bad");
   message(reason, true);
   return true;
 }

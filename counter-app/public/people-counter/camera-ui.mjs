@@ -57,6 +57,22 @@ for(const button of document.querySelectorAll("[data-side]"))button.onclick=()=>
   $("ledgerRole").value=button.dataset.side;
   $("ledgerSetup").requestSubmit();
 };
+// Suppress repeated copies only on the capture screen. Keep unrelated errors visible.
+function deduplicate(){
+  const seen=new Set();
+  const direction=!$("directionShortcut").hidden;
+  for(const id of ["status","ledgerError","stationControl","message","startTitle","startHint"]){
+    const el=$(id),text=el.textContent.trim();
+    const repeated=seen.has(text)||(direction&&id!=="status"&&text.includes("入口・出口")&&text.includes("通過方向"));
+    el.toggleAttribute("data-repeat",!!text&&repeated);
+    if(!el.hidden&&text)seen.add(text);
+  }
+}
+const labels=new MutationObserver(deduplicate);
+for(const id of ["status","ledgerError","stationControl","message","startTitle","startHint","directionShortcut"]){
+  labels.observe($(id),{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:["hidden"]});
+}
+deduplicate();
 const observer=new MutationObserver(update);
 observer.observe($("stationWorkspace"),{attributes:true,attributeFilter:["data-page"]});
 observer.observe($("stopButton"),{attributes:true,attributeFilter:["disabled"]});

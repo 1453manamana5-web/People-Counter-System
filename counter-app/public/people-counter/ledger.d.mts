@@ -63,6 +63,8 @@ export function analyze(rows: CounterOperation[], context: {
   integralAverage: number | null;
   estimate: number | null;
 };
+export function createLiveAnalysis(rows: CounterOperation[], context: Omit<Parameters<typeof analyze>[1], "now">):
+  (now: number) => ReturnType<typeof analyze>;
 export function reconcile(rows: CounterOperation[], eventId: string, mode: CounterMode): Pick<ReturnType<typeof analyze>, "effective" | "selected" | "issues">;
 export function csv(rows: unknown[][]): string;
 export function estimateClock(sent: number, received: number, server: number, elapsed?: number): {

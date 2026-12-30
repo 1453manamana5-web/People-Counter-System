@@ -5,7 +5,7 @@ import { PROFILES, peopleFromResult } from "./detection.mjs?v=17";
 import { verifyBodies } from "./body-check.mjs?v=17";
 import { createVisionPipeline } from "./vision.mjs?v=17";
 
-import { openRecordStore, totalOf } from "./records.mjs?v=20";
+import { openRecordStore } from "./records.mjs?v=21";
 import { CameraHealth, MAX_INFERENCE_MS, withDeadline } from "./health.mjs?v=17";
 const SESSION_KEY = "pcs-public-session-v1";
 const OPTIONS_KEY = "pcs-koken-counter-options-v1";
@@ -114,16 +114,17 @@ function setStorageBusy(busy) {
   if (!busy) $("minusButton").disabled = counter < 1;
 }
 function applySnapshot(snapshot) {
-  if (snapshot.revision < revision) return;
+  if (snapshot.revision <= revision) return;
   const changed = session && snapshot.session !== session;
   if (changed && (running || stream || activeLeaseOwner)) {
     stopCamera(); status("試験が切り替わりました");
     message("別の画面で新しい試験が始まったため、計測を停止しました。", true);
   }
   session = snapshot.session; revision = snapshot.revision; events = snapshot.events;
-  localSet(SESSION_KEY, session); // Compatibility hint only; IndexedDB is authoritative.
+  if (changed || !initialized) localSet(SESSION_KEY, session); // Compatibility hint only; IndexedDB is authoritative.
   window.counterLedger?.update?.(snapshot);
   if (changed) resetTracking();
+  counter = snapshot.total;
   renderRecords();
 }
 function announce() { try { channel?.postMessage({ changed: true }); } catch {} }
@@ -139,7 +140,6 @@ function storageFailure(error) {
   message("記録を保存・確認できないため計測を停止しました: " + (error?.message || String(error)), true);
 }
 function renderRecords() {
-  counter = totalOf(events);
   $("total").textContent = counter.toLocaleString("ja-JP");
   const last = events.at(-1);
   $("latest").textContent = last ? new Date(last.at).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "まだありません";
@@ -601,6 +601,7 @@ async function tick(now) {
       renderDirectionTest();
     }
     drawOverlay(annotated.map(d => d.bodyVerified && !inArea(d) ? {...d, bodyVerified: false} : d), visibleTracks);
+    let diagnostics = "";
     if ($("showTracking").checked) {
       const raw = result.objects.detections?.length ?? 0;
       const states = tracks.map(t => {
@@ -613,19 +614,21 @@ async function tick(now) {
         else if (t.armedAt !== null) reason = "A通過・B待ち";
         return "ID " + t.id + " " + reason;
       });
-      $("diagnostics").textContent = [
+      diagnostics = [
         "AI " + raw + "人 → 候補 " + candidates.length + "人 → 身体確認 " + accepted.length +
           "人 → 白枠内 " + eligible.length + "人 → 追跡中 " + tracks.length + "人（映像内 " + visibleTracks.length + "人）",
         "候補除外 " + (raw - candidates.length) + "件・身体の根拠不足または重複 " + (candidates.length - accepted.length) +
           "件・白枠外 " + (accepted.length - eligible.length) + "件",
         ...states,
       ].join("\n");
-    } else $("diagnostics").textContent = "";
+    }
+    if ($("diagnostics").textContent !== diagnostics) $("diagnostics").textContent = diagnostics;
     const confirmed = tracks.filter(t => t.lastSeen === now && t.hits >= tracker.minHits && t.continuousEvidence &&
       t.scoreSum / t.hits >= tracker.minMeanScore).length;
-    $("tracking").textContent = candidates.length
+    const trackingText = candidates.length
       ? (settings.bodyMode === "legs" ? "胴体＋脚足確認 " : "胴体確認 ") + eligible.length + "人 · 追跡確認 " + confirmed + "人 · 対象外 " + (candidates.length - eligible.length) + "件"
       : "肩〜腰の胴体が映る人物を探しています";
+    if ($("tracking").textContent !== trackingText) $("tracking").textContent = trackingText;
     const summary=eligible.length ? "人物確認 "+eligible.length+"人" :
       accepted.length ? "白枠の外です" : candidates.length ? (settings.bodyMode==="legs"?"脚・足先を確認中":"胴体を確認中") : "人物を探しています";
     const indicator=$("status");

@@ -8,6 +8,22 @@ export async function description(peer){
   });
   return peer.localDescription.sdp;
 }
+// Limit only the WebRTC encoder. The local detector keeps the original
+// camera resolution and frame rate, including during remote calibration.
+export async function configurePreview(sender) {
+  try {
+    const params = sender.getParameters();
+    if (!params.encodings?.length) return;
+    const {width = 0, height = 0} = sender.track?.getSettings?.() ?? {};
+    for (const encoding of params.encodings) {
+      encoding.maxBitrate = Math.min(encoding.maxBitrate ?? Infinity, 900000);
+      encoding.maxFramerate = Math.min(encoding.maxFramerate ?? Infinity, 15);
+      encoding.scaleResolutionDownBy = Math.max(encoding.scaleResolutionDownBy ?? 1, Math.max(width,height)/960);
+    }
+    await sender.setParameters(params);
+  } catch { /* Older Safari versions negotiate their own encoder settings. */ }
+}
+
 export function setupSharing(ledger,camera,video){
   const $=key=>document.getElementById(key);
   const toggle=$("shareAllowed"),end=$("endShare");
@@ -35,7 +51,7 @@ export function setupSharing(ledger,camera,video){
     const stop=()=>{if(peer===active?.peer)close()};
     peer.onconnectionstatechange=()=>{if(["closed","failed","disconnected"].includes(peer.connectionState))stop()};
     const track=video.srcObject.getVideoTracks()[0];
-    peer.addTrack(track,video.srcObject);
+    const sender=peer.addTrack(track,video.srcObject);
     peer.ondatachannel=e=>{
       const channel=e.channel;
       if(channel.label!=="adjust"){channel.close();return}
@@ -54,6 +70,7 @@ export function setupSharing(ledger,camera,video){
     };
     await peer.setRemoteDescription({type:"offer",sdp:data.offer});
     await peer.setLocalDescription(await peer.createAnswer());
+    if (current()) void configurePreview(sender);
     const sdp=await description(peer);
     if(current())await respond(sdp);
   }

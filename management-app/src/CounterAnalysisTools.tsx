@@ -1,6 +1,6 @@
 import {luxRange} from "./luxnora/assistant";
 import type {Plan} from "./luxnora/language";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import {createPortal} from "react-dom";
 import {analyze,csv,type CounterOperation,type CounterMode} from "./counterManagementData";
 
@@ -35,27 +35,42 @@ export function CounterAnalysisTools({report,rows,from,to,mode,scope,name,venue,
   const requested=luxPeriod!==undefined&&period==="lux"?luxRange(luxPeriod,from,to):null;
   const start=requested?.from??(period==="15"?Math.max(from,to-15*60000):period==="60"?Math.max(from,to-3600000):period==="custom"?Math.max(from,custom?.start??from):from);
   const end=requested?.to??(period==="custom"?Math.min(to,custom?.end??to):to);
-  const within=(at:number)=>at>=start&&at<=end&&(!requested?.untilExclusive||at!==end);
   const valid=end>start;
-  const series=valid? report.timeline.filter(point=>within(point.at)):[];
-  const first=report.timeline.reduce((value,point)=>point.at<start?point.occupancy:value,0);
-  const records=valid?report.effective.filter(row=>within(row.at)&&!row.invalid&&row.person==="visitor"):[];
-  const entries=records.filter(row=>row.direction==="in").length;
-  const exits=records.filter(row=>row.direction==="out").length;
-  const peak=series.reduce((state,point)=>point.occupancy>state.occupancy?point:state,{at:start,occupancy:first});
-  const last=series.at(-1)?.occupancy??first;
+  const untilExclusive=requested?.untilExclusive;
+  // Moving the time slider only changes the marker. Keep full-resolution
+  // samples for the cursor, PNG and CSV without recomputing the entire plot.
+  const {series,first,records,entries,exits,peak,last,graph,x,y,path,hours}=useMemo(()=>{
+    const within=(at:number)=>at>=start&&at<=end&&(!untilExclusive||at!==end);
+    const series=valid?report.timeline.filter(point=>within(point.at)):[];
+    const first=report.timeline.reduce((value,point)=>point.at<start?point.occupancy:value,0);
+    const records=valid?report.effective.filter(row=>within(row.at)&&!row.invalid&&row.person==="visitor"):[];
+    const slots=new Map<number,{in:number;out:number}>();
+    let entries=0,exits=0;
+    for(const row of records){
+      const hour=Math.floor(row.at/3600000)*3600000;
+      const slot=slots.get(hour)??{in:0,out:0};
+      slot[row.direction]++;
+      slots.set(hour,slot);
+      if(row.direction==="in")entries++;
+      else if(row.direction==="out")exits++;
+    }
+    const hours=[...slots].sort(([a],[b])=>a-b);
+    const peak=series.reduce((state,point)=>point.occupancy>state.occupancy?point:state,{at:start,occupancy:first});
+    const last=series.at(-1)?.occupancy??first;
+    const graph=[{at:start,occupancy:first},...series,{at:end,occupancy:last}];
+    const min=graph.reduce((value,point)=>Math.min(value,point.occupancy),0);
+    const max=graph.reduce((value,point)=>Math.max(value,point.occupancy),1);
+    const x=(at:number)=>30+(at-start)*530/Math.max(1,end-start);
+    const y=(people:number)=>125-(people-min)*105/(max-min);
+    const path=graph.reduce((line,point,index)=>index===0?"M"+x(point.at)+" "+y(point.occupancy):line+"H"+x(point.at)+"V"+y(point.occupancy),"");
+    return {series,first,records,entries,exits,peak,last,graph,x,y,path,hours};
+  },[report.timeline,report.effective,start,end,valid,untilExclusive]);
   const duration=(end-start)/3600000;
   const mean=period==="all"?(report.sumAverage??(current?report.estimate:null)):null;
-  const graph=[{at:start,occupancy:first},...series,{at:end,occupancy:last}];
   const highlighted=Math.min(cursor??0,graph.length-1);
   const selectedTime=valid&&cursor!==null?graph[highlighted].at:undefined;
   useEffect(()=>{onSelectAt?.(selectedTime);},[onSelectAt,selectedTime]);
   useEffect(()=>()=>onSelectAt?.(undefined),[onSelectAt]);
-  const min=graph.reduce((value,point)=>Math.min(value,point.occupancy),0);
-  const max=graph.reduce((value,point)=>Math.max(value,point.occupancy),1);
-  const x=(at:number)=>30+(at-start)*530/Math.max(1,end-start);
-  const y=(people:number)=>125-(people-min)*105/(max-min);
-  const path=graph.reduce((line,point,index)=>index===0?"M"+x(point.at)+" "+y(point.occupancy):line+"H"+x(point.at)+"V"+y(point.occupancy),"");
   const items=[
     ["累計入場",entries+"回"],["累計退場",exits+"回"],["区間終了時の滞在",last+"人"],["最大滞在",peak.occupancy+"人"],
     ["平均滞在",mean==null?"算出不可":(mean/60000).toFixed(1)+"分 "+(report.sumAverage==null?"（暫定）":"（確定）")],
@@ -119,10 +134,7 @@ export function CounterAnalysisTools({report,rows,from,to,mode,scope,name,venue,
       <table><tbody>{items.map(([label,value])=><tr key={label}><th scope="row">{label}</th><td>{value}</td></tr>)}</tbody></table>
       <p>{current?"入退場は実際の通過時刻に基づく集計です。":"端末状態または未同期の記録により、集計が変わる場合があります。"}</p>
       <h2>時間帯別の入退場（選択期間）</h2>
-      <table><thead><tr><th>時間帯</th><th>入場</th><th>退場</th></tr></thead><tbody>{[...records.reduce((slots,row)=>{
-        const hour=Math.floor(row.at/3600000)*3600000;
-        const slot=slots.get(hour)??{in:0,out:0};slot[row.direction]++;slots.set(hour,slot);return slots;
-      },new Map<number,{in:number;out:number}>())].sort(([a],[b])=>a-b).map(([at,slot])=><tr key={at}><th>{dateText(at)}</th><td>{slot.in}</td><td>{slot.out}</td></tr>)}</tbody></table>
+      <table><thead><tr><th>時間帯</th><th>入場</th><th>退場</th></tr></thead><tbody>{hours.map(([at,slot])=><tr key={at}><th>{dateText(at)}</th><td>{slot.in}</td><td>{slot.out}</td></tr>)}</tbody></table>
     </section>,document.body)}
   </section>;
 }

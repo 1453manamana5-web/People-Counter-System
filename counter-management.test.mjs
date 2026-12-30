@@ -693,3 +693,47 @@ test("parallel startup loads the communication module once and a timed out impor
   assert.equal(await app.api(),app.fakeServer);
   assert.equal(attempts,2);
 });
+
+test("automatic bursts share verified controls only with a healthy watcher, manual sync always rechecks",async()=>{
+  const app=station();
+  let reads=0, pulls=0, fail;
+  const read=app.fakeServer.readCounterStation;
+  app.fakeServer.readCounterStation=async id=>{reads++;return read(id);};
+  app.fakeServer.watchStationRelease=async(_day,_device,_stop,_change,_issue,failed)=>{
+    fail=failed;
+    return ()=>{};
+  };
+  app.setStore({ledger:async()=>[]});
+  app.fakeServer.serverClock=async()=>Date.now();
+  app.fakeServer.pullOperations=async()=>{pulls++;return {rows:[]};};
+  for(let i=0;i<10;i++)assert.equal(await app.sync(true),true);
+  assert.equal(reads,1);
+  assert.equal(pulls,10);
+  assert.equal(await app.sync(),true);
+  assert.equal(reads,2);
+  fail();
+  app.station({status:"revoked"});
+  assert.equal(await app.sync(true),undefined);
+  assert.equal(reads,3);
+  assert.equal(pulls,11);
+  assert.equal(app.paired,false);
+});
+
+test("a restarted reception pulls only after the page committed to the local ledger",async()=>{
+  const indexedDB=new IDBFactory();
+  const cursor={seconds:321,nanoseconds:123,id:"ledger:one"};
+  for(let run=0;run<2;run++){
+    const store=await openRecordStore({indexedDB});
+    const app=station();
+    app.setStore(store);
+    app.fakeServer.serverClock=async()=>Date.now();
+    app.fakeServer.pullOperations=async(eventId,mode,after)=>{
+      assert.deepEqual(after,run===0?undefined:cursor);
+      return after?{rows:[],cursor:after}:{rows:[{eventId,mode,id:cursor.id,kind:"passage",
+        direction:"in",person:"visitor",at:1,rawAt:1,device:"other"}],cursor};
+    };
+    assert.equal(await app.sync(true),true);
+    assert.equal(app.window.counterLedger.summary().entries,1);
+    store.close();
+  }
+});

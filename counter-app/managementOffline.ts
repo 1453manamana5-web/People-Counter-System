@@ -10,7 +10,7 @@ export function managementOffline():Plugin {
       order:"post",
       handler(_,bundle) {
         const shell="counter-management/index.html";
-        const files=Object.keys(bundle).filter(path=>path===shell||path==="people-counter/counter-sync.js"||path.startsWith("assets/")||path.startsWith("counter-management/app-"));
+        const files=Object.keys(bundle).filter(path=>path===shell||path.startsWith("assets/")||path.startsWith("counter-management/app-"));
         if(!files.includes(shell))this.error("Management offline shell is missing");
         const source=readFileSync(new URL("./management-worker.js",import.meta.url),"utf8");
         const digest=createHash("sha256").update(source).update(files.sort().join("\n"));

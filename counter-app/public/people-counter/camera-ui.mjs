@@ -1,4 +1,4 @@
-import {setupSharing} from "./preview.mjs";
+import {setupSharing} from "./preview.mjs?v=2";
 const $=id=>document.getElementById(id);
 const ledger=window.counterLedger, camera=window.counterTuning;
 const frame=$("cameraFrame"), video=$("video");

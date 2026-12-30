@@ -271,11 +271,15 @@ test("event trash removes all enrollment days, blocks stale operations and resto
   const dates=["2027-11-13","2027-11-14"];
   const first=await api.createCounterSeries({name:"文化祭",venue:"教室",days:dates.map(date=>({date,start:"09:00",end:"15:00"}))});
   const before=await api.listCounterSeries(),item={...before.series[0],dates};
+  const catalog=await takeSnapshot(api.watchCatalog, value=>value.days.length===2);
+  assert.deepEqual(catalog,before);
   for(const d of before.days)await api.publishCounterEnrollment(d.id);
   assert.equal((await station.listCounterEnrollmentDays()).length,2);
   await assert.rejects(api.changeEventTrash({...item,name:"stale"},false));
+  const archived=takeSnapshot(api.watchCatalog, value=>value.trash?.length===1);
   await api.changeEventTrash(item,false);
   const deleted=await api.listCounterSeries();
+  assert.deepEqual(await archived,deleted);
   assert.deepEqual(deleted,{series:[],days:[],trash:[item]});
   assert.deepEqual(await station.listCounterEnrollmentDays(),[]);
   await assert.rejects(api.publishCounterEnrollment(first));

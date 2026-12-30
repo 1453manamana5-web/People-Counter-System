@@ -2,9 +2,8 @@ import {detect,recipients,assignmentKey,type Controls} from "./luxnora/operation
 import {LiveView} from "./LiveView";
 import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterManagerEnrollment";
 import type {ToolRequest,Tool} from "./luxnora/workspaceTools";
-import {ChatWorkspace} from "./luxnora/ChatWorkspace";
 import {Home,Summary,Preferences,betaKey,betaEnabled,Activity,MemberList,stationState} from "./Workspace";
-import {purgeCounterEvent,disconnectReception,publishCounterEnrollment,changeEventTrash,watchSeriesChanges,type ArchivedSeries} from "./counterEvents";
+import {purgeCounterEvent,disconnectReception,publishCounterEnrollment,changeEventTrash,watchCatalog,type ArchivedSeries} from "./counterEvents";
 import {Trend} from "./Trend";
 import {previousOperation} from "./luxnora/adapt";
 import type {Plan} from "./luxnora/language";
@@ -12,25 +11,27 @@ import {LuxnoraBoundary,LuxnoraPanel} from "./luxnora/LuxnoraPanel";
 import {canOpenTarget,matchesProposal} from "./luxnora/application";
 import {diagnose,type Target} from "./luxnora/assistant";
 import {forecast,type Forecast} from "./luxnora/forecast";
-import {useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as NavPointer, type ReactNode} from "react";
+import {lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as NavPointer, type ReactNode} from "react";
 import {bounded, counterEvents, authCode, permissionDenied, verifyManager, watchCounterAuth, watchManagerRole, type CounterEvent, type CounterManager} from "./counterAuth";
 
 import {
   addCounterPassage, analyze, csv, pauseCounterEvent, reviseCounterPassage, saveCounterConfig, saveCounterStation,
   subscribeCounterEvent, type CounterConfig, type CounterMode, type CounterOperation, type CounterSnapshot, type CounterStation,
 } from "./counterManagementData";
-import {createCounterSeries,editCounterSchedule,listCounterSeries,operateCounterDay,watchCounterDay,type SeriesAndDays} from "./counterEvents";
+import {createCounterSeries,editCounterSchedule,operateCounterDay,watchCounterDay,type SeriesAndDays} from "./counterEvents";
 import {stageLabels,scheduledStep,type Day} from "./counterLifecycle";
 import {CounterDayPanel,CounterScheduleEditor,NewCounterEvent,type EventDraft,type LuxnoraEventProvider} from "./CounterEventPanels";
-import {CounterComparison} from "./CounterComparison";
-import {CounterRestorePanel} from "./CounterRestorePanel";
 import {CounterRemotePanel,issue} from "./CounterStationCommands";
-import {CounterAnalysisTools} from "./CounterAnalysisTools";
-import type {EffectiveCounterPassage} from "../../counter-app/public/people-counter/ledger.mjs";
+import {createLiveAnalysis, reconcile, type EffectiveCounterPassage} from "../../counter-app/public/people-counter/ledger.mjs";
 
+const CounterRestorePanel = lazy(async () => ({default:(await import("./CounterRestorePanel")).CounterRestorePanel}));
+const CounterComparison = lazy(async () => ({default:(await import("./CounterComparison")).CounterComparison}));
+const CounterAnalysisTools = lazy(async () => ({default:(await import("./CounterAnalysisTools")).CounterAnalysisTools}));
+const ChatWorkspace = lazy(async () => ({default:(await import("./luxnora/ChatWorkspace")).ChatWorkspace}));
+const loadingPanel = <p role="status">読み込み中…</p>;
 const base = import.meta.env.BASE_URL;
-const stamp = (at?: number | null) => typeof at === "number" && Number.isFinite(at)
-  ? new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}).format(at) : "—";
+const stampFormat = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+const stamp = (at?: number | null) => typeof at === "number" && Number.isFinite(at) ? stampFormat.format(at) : "—";
 const hour = (at: number) => new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(at);
 const localInput = (at: number) => new Date(at + 32400000).toISOString().slice(0,16);
 const parsedInput = (value: FormDataEntryValue | null) => value ? Date.parse(String(value) + ":00+09:00") : null;
@@ -148,8 +149,8 @@ function useManager(locked: boolean) {
     const startup = setTimeout(() => {
       if (active && currentUid === undefined) setState({kind:"error",message:"サーバーとの接続を確認してください。"});
     },12000);
-    const update = () => verify();
-    const visible = () => { if (firstOpen.current && document.visibilityState === "visible") verify(true); };
+    const update = () => { if (!document.hidden && navigator.onLine) verify(); };
+    const visible = () => { if (firstOpen.current && document.visibilityState === "visible") verify(true); else update(); };
     const offline = () => setState(prev => prev.manager ? {kind:"stale",manager:prev.manager} : prev);
     const interval = setInterval(update,45000);
     document.addEventListener("visibilitychange",visible);
@@ -234,6 +235,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const [removal,setRemoval]=useState<{id:string,message:string,error?:boolean}>();
   const [working,setWorking] = useState(false);
   const [revision,setRevision] = useState(0);
+  const [subscriptionRetry,retrySubscription] = useState(0);
   const scope = eventId + "/" + mode;
   const activeScope = useRef(scope);
   activeScope.current = scope;
@@ -262,19 +264,17 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
 
   useEffect(() => {
     if (!authReady) return;
-    let current=true;
     setCatalogError("");
-    void bounded(listCounterSeries()).then(next=>{
-      if (!current) return;
+    const failed=()=>setCatalogError("人数カウントのイベント一覧を取得できませんでした。");
+    const timeout=setTimeout(failed,12000);
+    const stop=watchCatalog(next=>{
+      clearTimeout(timeout);
+      setCatalogError("");
       setCatalog(next);
       setEventId(prior=>prior&&!next.trash?.some(row=>prior.startsWith(row.id+"_"))?prior:[...next.days].sort((a,b)=>b.date.localeCompare(a.date))[0]?.id || "");
-    }).catch(()=>{if(current)setCatalogError("人数カウントのイベント一覧を取得できませんでした。");});
-    return ()=>{current=false;};
+    },failed);
+    return ()=>{clearTimeout(timeout);stop();};
   },[authReady,revision,manager.uid]);
-
-  useEffect(()=>{
-    if(authReady)return watchSeriesChanges(()=>setRevision(n=>n+1));
-  },[authReady,manager.uid]);
 
   const nativeDay = !!catalog?.days.some(item=>item.id===eventId);
   useEffect(()=>{
@@ -283,7 +283,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       if (verified) {setActiveDay({id:eventId,row,verified});setNow(Date.now());}
       else setActiveDay(prior=>prior?.id===eventId ? {...prior,verified:false} : null);
     },()=>setActiveDay(prior=>prior?.id===eventId ? {...prior,verified:false}:null));
-  },[eventId,nativeDay]);
+  },[eventId,nativeDay,subscriptionRetry]);
 
   useEffect(() => {
     if (!eventId) return;
@@ -295,7 +295,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     };
     const stop = subscribeCounterEvent(eventId,mode,{config:setPart("config"),stations:setPart("stations"),operations:setPart("operations")});
     return () => {current = false;stop();};
-  },[scope,eventId,mode,manager.uid,revision]);
+  },[scope,eventId,mode,manager.uid,subscriptionRetry]);
 
   useEffect(()=>{const update=()=>{if(!document.hidden)setNow(Date.now());};const id=setInterval(update,10000);document.addEventListener("visibilitychange",update);return()=>{clearInterval(id);document.removeEventListener("visibilitychange",update);};},[]);
 
@@ -303,8 +303,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const ready = authReady && !denied && !!data && Object.values(data).every(part => part.source === "server");
   const config = denied ? null : data?.config.data ?? null;
   const operations = denied ? undefined : data?.operations.data;
-  const allStations = denied ? [] : (data?.stations.data ?? []);
-  const stations=allStations.filter(row=>row.status==="approved");
+  const allStations = useMemo(()=>denied ? [] : (data?.stations.data ?? []),[denied,data?.stations.data]);
+  const stations=useMemo(()=>allStations.filter(row=>row.status==="approved"),[allStations]);
   const hasStation=stations.length>0;
   useEffect(()=>{
     if(!authReady||!hasStation||!activeDay?.verified||activeDay.id!==eventId||!activeDay.row)return;
@@ -331,10 +331,10 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const pendingStations=day?.stage==="finished"?[]:allStations.filter(s=>s.status==="pending");
   const requests=pendingStations.length+(managerInbox.requests?.length??0);
 
-  const scopeStations = stations.filter(station => station.status === "approved" && station.mode === mode);
+  const scopeStations = useMemo(()=>stations.filter(station => station.mode === mode),[stations,mode]);
   const stationsCurrent = (["in","out"] as const).every(role => scopeStations.some(station =>
      station.role === role && station.lastSeen !== undefined && now - station.lastSeen <= freshMs)) &&
-     stations.filter(station => station.status === "approved").every(station =>
+     stations.every(station =>
        station.lastSeen !== undefined && now - station.lastSeen <= freshMs);
   const pending = scopeStations.reduce((sum,station) => sum + (station.pending ?? 0),0);
   const invalidRows = (data?.operations.invalid ?? 0) + (data?.config.invalid ?? 0) + (data?.stations.invalid ?? 0);
@@ -343,9 +343,10 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       (["in","out"] as const).every(role => scopeStations.some(station => station.role === role)) &&
       scopeStations.every(station => (station.lastSeen ?? 0) >= config.closed!));
   const analysisTime = Math.min(config?.closed??Infinity,Math.max(now,config?.opened??0,data?.operations.lastChangeAt??0));
-  const analysis = useMemo(() => config?.opened != null && operations
-    ? analyze(operations,{eventId,mode,opened:config.opened,closed:config.closed,now:analysisTime,verified:sealed}) : null,
-    [operations,config,eventId,mode,analysisTime,sealed]);
+  const reportAt = useMemo(() => config?.opened != null && operations
+    ? createLiveAnalysis(operations,{eventId,mode,opened:config.opened,closed:config.closed,verified:sealed}) : null,
+    [operations,config?.opened,config?.closed,eventId,mode,sealed]);
+  const analysis = useMemo(()=>reportAt?.(analysisTime) ?? null,[reportAt,analysisTime]);
   const current = ready&&!invalidRows&&stationsCurrent&&pending===0;
   const prediction=useMemo(()=>analysis&&config?.opened!=null?forecast({
     now,opened:config.opened,
@@ -522,7 +523,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     setPage(next);setNotice("");
   };
   const peak=useMemo(()=>analysis?.timeline.reduce<{at:number;occupancy:number}|null>(
-    (best,row)=>row.occupancy>(best?.occupancy??0)?row:best,null),[analysis]);
+    (best,row)=>row.occupancy>(best?.occupancy??0)?row:best,null),[analysis?.timeline]);
   const peakPoint=peak?.at;
   useEffect(()=>{
     if(page==="home"&&!focusRequest) window.scrollTo(0,homeScroll.current);
@@ -547,11 +548,11 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       const dayId=await createCounterSeries(draft);
       if(eventId){
         try{await disconnectReception();}
-        catch{setCreate(false);fetchEvents();setNotice("イベントは作成済みです。"+switchError);return true;}
+        catch{setCreate(false);setNotice("イベントは作成済みです。"+switchError);return true;}
       }
       selectDay(dayId,"live");setPage("event");setCreate(false);
       const published=await publishCounterEnrollment(dayId).then(()=>true,()=>false);
-      setNotice(published?"イベントを作成しました。受付端末から接続を申請できます。":"作成済みです。「端末」で接続申請の受付を開始してください。");fetchEvents();
+      setNotice(published?"イベントを作成しました。受付端末から接続を申請できます。":"作成済みです。「端末」で接続申請の受付を開始してください。");
       return true;
     } catch(error) {
       setNotice(error instanceof Error ? error.message : "イベントを保存できませんでした。");
@@ -571,7 +572,6 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       await changeEventTrash(item,restore);
       selectDay(next,"live");
       setNotice(restore?"イベントを復元しました。":"ゴミ箱に移しました。イベント管理から復元できます。");
-      fetchEvents();
     }catch(err){
       setNotice(err instanceof Error&&!("code" in err)?err.message:"変更を確認できません。通信状況と権限を確認してください。");
       fetchEvents();
@@ -596,7 +596,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       const message=reason+" 一覧を更新してから再試行してください。";
       setRemoval({id:item.id,message,error:true});
       setNotice(message);
-    }finally{fetchEvents();submitting.current=false;setWorking(false);}
+    }finally{submitting.current=false;setWorking(false);}
   }
   const eventDays=catalog?.days.filter(d=>d.eventId===series?.id)??[];
   const blocked=eventDays.some(d=>!["prepare","finished"].includes(d.id===day?.id?day.stage:d.stage));
@@ -694,11 +694,11 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         : tool==="trash" ? (trashPanel||<p>ゴミ箱は空です。</p>)
         : feature&&!eventId&&tool!=="event"?<p>開催日を選択してください。 <button onClick={()=>open?.({tool:"mode"})}>開催日を選ぶ</button></p>
         : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>新規イベントを作成</button>{page==="event"&&trashPanel}</>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
-        : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();fetchEvents();}}>再確認</button></p>
+        : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();retrySubscription(n=>n+1);}}>再確認</button></p>
         : <>
           {mode === "test" && page!=="home" && <p className="cm-test">試験運用　ここで表示・修正した内容は本番集計に含まれません。</p>}
           {(data?.operations.source === "error" || data?.config.source === "error" || data?.stations.source === "error") &&
-            <p className="cm-warning" role="status">イベントの一部を取得できませんでした。 <button onClick={fetchEvents}>再試行</button></p>}
+            <p className="cm-warning" role="status">イベントの一部を取得できませんでした。 <button onClick={()=>retrySubscription(n=>n+1)}>再試行</button></p>}
           {invalidRows > 0 && <p className="cm-warning" role="status">読み取れないデータが {invalidRows}件あります。集計を確認してください。</p>}
           {page==="home"&&<Home key={scope} evidence={summaryData} requests={requests} openInbox={feature?()=>open?.({tool:"requests"}):openRequests} go={go} peak={peak} connected={ready}/>}
           {page==="analysis"&&dataTab===0&&<Summary key={scope} evidence={summaryData} go={go}/>}
@@ -714,7 +714,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {page==="stations"&&deviceTab===0&&<div className="pcs-row"><h2>受付端末</h2><button disabled={!ready||working||day?.stage==="finished"} onClick={()=>void perform(()=>publishCounterEnrollment(eventId),"接続申請を受け付けています。受付画面で開催日を再確認してください。")}>接続申請を受け付ける</button></div>}
           {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList expand={tool==="in"||tool==="out"?tool:undefined} onDetail={(role,open)=>setViewStation(prior=>open?{scope,role}:prior?.role===role?undefined:prior)} totals={analysis?.effective??[]} stations={deviceTab===2&&day?.stage==="finished"?[]:allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
             loading={data?.stations.source === "pending" || !data} perform={perform} eventId={eventId} version={day?.version} />}
-          {page === "records" && tool!=="restore" && <div data-lux-focus="records"><Records onFilter={setRecordFilter} key={scope+":"+(direction??"all")} initialDirection={direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
+          {page === "records" && tool!=="restore" && <div data-lux-focus="records"><Records report={analysis} onFilter={setRecordFilter} key={scope+":"+(direction??"all")} initialDirection={direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
             loading={data?.operations.source==="pending" || !data} perform={perform} now={now} /></div>}
           {page==="records"&&tool!=="records"&&admin&&config?.verified&&<section className="cm-section">
             <h2>確定済みの集計を再確認</h2>
@@ -740,7 +740,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {page==="event"&&(!feature||tool==="schedule")&&series&&day&&<CounterScheduleEditor key={day.id+"/"+series.name+"/"+series.venue+"/"+day.start+"/"+day.end}
             initiallyOpen={tool==="schedule"} suggestion={feature?feature.schedule:luxProposal?.schedule} suggestionId={focusRequest?.stamp}
             series={series} day={day} enabled={ready&&!working&&activeDay?.id===eventId&&activeDay.verified}
-            onSave={fields=>{void perform(async()=>{await editCounterSchedule(series,day,fields);fetchEvents();},"イベント情報を保存しました。");}}/>}
+            onSave={fields=>{void perform(()=>editCounterSchedule(series,day,fields),"イベント情報を保存しました。");}}/>}
           {page === "event" && (!feature||tool==="day") && <div data-lux-focus="event">{nativeDay && day ? <CounterDayPanel key={day.id+"/"+day.version} day={day} now={now}
             proposal={feature?feature.operation:luxProposal?.operation} proposalId={focusRequest?.stamp}
             canOperate={ready&&!working&&activeDay?.id===eventId&&activeDay.verified} stations={stations}
@@ -839,8 +839,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </GlassNav>
         {chat?(denied||!authReady?<p className="cm-warning" role="status">管理端末の権限を確認してください。 <button onClick={recheck}>再確認</button></p>:
           <LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}>
-            <ChatWorkspace renderTool={renderTool} onToolChange={()=>setNotice("")} notice={notice} admin={admin} operator={manager.uid} controls={controls} focus={luxFocus} evidence={summaryData}
-              screen={{page:"home",create:false,tab:0,requests,invalid:invalidRows,hasEvent:Boolean(eventId),findings:problems}}/>
+            <Suspense fallback={loadingPanel}><ChatWorkspace renderTool={renderTool} onToolChange={()=>setNotice("")} notice={notice} admin={admin} operator={manager.uid} controls={controls} focus={luxFocus} evidence={summaryData}
+              screen={{page:"home",create:false,tab:0,requests,invalid:invalidRows,hasEvent:Boolean(eventId),findings:problems}}/></Suspense>
           </LuxnoraBoundary>):<>
         {!create&&(page==="analysis"||page==="records"||page==="stations")&&<nav className="subtabs">{(page==="stations"?deviceTabs:dataTabs).map((t,i)=>
           <button key={t} aria-current={(page==="stations"?deviceTab:page==="records"?2:dataTab)===i?"page":undefined} onClick={()=>{
@@ -849,7 +849,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           }}>{t}{page==="stations"&&i===2&&requests>0?" "+requests:""}</button>)}</nav>}
         {!create&&eventId&&page!=="home"&&page!=="settings"&&<div className="pcs-row context"><span>{day?.date}　{series?.venue}</span></div>}
 
-        {renderSurface(page,dataTab,deviceTab,create)}
+        <Suspense fallback={loadingPanel}>{renderSurface(page,dataTab,deviceTab,create)}</Suspense>
         </>}
       </main>
     </div>
@@ -960,11 +960,12 @@ function confidence(row:EffectiveCounterPassage){
   const score=row.source==="auto"&&row.reason?.match(/^認識信頼度 (\d{1,3}(?:\.\d+)?)%$/)?.[1];
   return score?score+"%":"—";
 }
-function Records({eventId,mode,rows,enabled,loading,perform,now,initialDirection,onFilter}:{
+function Records({eventId,mode,rows,report,enabled,loading,perform,now,initialDirection,onFilter}:{
+  report:ReturnType<typeof analyze>|null;
   onFilter:(value:"in"|"out"|"all")=>void;
   eventId:string;mode:CounterMode;rows:CounterOperation[];enabled:boolean;loading:boolean;perform:Mutation;now:number;initialDirection?:"in"|"out";
 }) {
-  const operations = useMemo(() => analyze(rows,{eventId,mode,opened:0,closed:null,now}),[rows,eventId,mode,now]);
+  const operations = useMemo(() => report ?? reconcile(rows,eventId,mode),[report,rows,eventId,mode]);
   const [target,setTarget] = useState("");
   const [page,setPage] = useState(0);
   const [filter,setFilter]=useState<"in"|"out"|"all">(initialDirection??"all");
@@ -1038,9 +1039,10 @@ export function PublicCounter() {
   const [page,setPage]=useState<"home"|"records">("home");
   useEffect(()=>{
     const refresh=()=>setData(readLocal());
-    window.addEventListener("storage",refresh);
+    const onStorage=(event:StorageEvent)=>{if(event.key===null||event.key==="pcs-public-summary-v1")refresh();};
+    window.addEventListener("storage",onStorage);
     window.addEventListener("pageshow",refresh);
-    return ()=>{window.removeEventListener("storage",refresh);window.removeEventListener("pageshow",refresh);};
+    return ()=>{window.removeEventListener("storage",onStorage);window.removeEventListener("pageshow",refresh);};
   },[]);
   const station=base+"people-counter/?local";
   return <div className="cm-shell"><div className="cm-main"><main id="cm-content">

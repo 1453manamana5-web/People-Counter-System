@@ -1,4 +1,4 @@
-import {analyze, csv, estimateClock, uploadPending} from './ledger.mjs';
+import {analyze, csv, estimateClock, uploadPending} from './ledger.mjs?v=2';
 import {initialConnection,observeConnection} from './connection.mjs?v=17';
 import {sameStationScope,stationResults} from './station-command.mjs?v=18';
 import {createVisionPipeline} from './vision.mjs?v=17';
@@ -29,8 +29,7 @@ let syncTimer, syncDue = Infinity;
 let pending = 0;
 let network = '同期未確認';
 let connection = initialConnection;
-let activeCursor;
-let loadedScope;
+let deviceCount = 0;
 let lastSuccessfulPull = 0;
 let syncError = '';
 let lastClockSample = {wall: Date.now(), mono: performance.now()};
@@ -519,6 +518,8 @@ function checkStation(config, remote) {
       localStorage.setItem('pcs-counter-role-check-v1:'+config.eventId,'true');
       localStorage.setItem(setupKey,JSON.stringify({...config,role:assignedRole}));
       config.role=assignedRole;
+      deviceCount=0;
+      changed();
       $('ledgerRole').value=assignedRole;
       roleDirectionCheck=true;
       window.dispatchEvent(new Event('pcs-counter-role-changed'));
@@ -531,6 +532,11 @@ function checkStation(config, remote) {
     storeControl(config,nextControl);
     checkOpening();
     renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));
+    if (releaseWatch?.config === config) {
+      releaseWatch.checkedAt = started;
+      releaseWatch.mode = config.mode;
+      releaseWatch.version = control?.version;
+    }
     if (settings === config && !dayEnded) pollStationCommand(config,remote,station);
     // Finished days still need a final status for record recovery until verification.
     if (settings === config) heartbeat(config,remote,station);
@@ -640,20 +646,32 @@ let refreshTimer;
 function changed() {
   if (!refreshTimer) refreshTimer = setTimeout(() => {refreshTimer = null; void refresh().catch(e => error(e.message));}, 300);
 }
-async function refresh() {
+function readLedger(fresh) {
+  return !fresh && store.ledgerSnapshot ? store.ledgerSnapshot() : store.ledger();
+}
+async function refresh(fresh = false) {
   if (!store || !settings) return;
   const config = settings,requestedMode=config.mode;
-  const rows = await store.ledger();
+  const rows = await readLedger(fresh);
   if (config !== settings||requestedMode!==config.mode) return;
-  pending = rows.filter(r => !r.synced).length;
-  activePending = rows.filter(r => !r.synced && r.eventId === config.eventId && r.mode === config.mode).length;
+  pending = activePending = retainedPending = 0;
+  for (const row of rows) {
+    if (row.synced) continue;
+    pending++;
+    if (row.eventId !== config.eventId || row.mode !== config.mode) continue;
+    activePending++;
+    if (!(automaticPassage(row) || correction(row)) || (assignedRole && row.station !== assignedRole)) retainedPending++;
+  }
   reportDrainedBacklog();
-  retainedPending = rows.filter(r => !r.synced && r.eventId === config.eventId && r.mode === config.mode &&
-    (!(automaticPassage(r)||correction(r)) || (assignedRole && r.station !== assignedRole))).length;
   const windowSettings = control ? {...config,...control} : config;
   result = analyze(rows, {...windowSettings, verified: windowSettings.verified && windowSettings.closed != null &&
     lastSuccessfulPull >= windowSettings.closed && network === 'オンライン'});
   resultScope = config;
+  deviceCount = 0;
+  for (const row of result.effective) {
+    if (row.device===device && row.direction===config.role && !row.invalid &&
+        row.person==='visitor' && row.at >= (control?.opened ?? 0)) deviceCount++;
+  }
   const {entries, exits, occupancy, area, sumAverage, integralAverage, estimate, issues} = result;
   $('ledgerSummary').textContent = [
     '入場 ' + entries + '人　退場 ' + exits + '人　滞在人数 ' + occupancy + '人',
@@ -667,7 +685,7 @@ async function refresh() {
     item.textContent = code + ' · ' + iso(at) + ' · ' + target;
     return item;
   }));
-  if (!editing) {
+  if (!editing && !$('ledgerEdit').hidden) {
     const previous = $('ledgerTarget').value;
     $('ledgerTarget').replaceChildren(new Option('新規通過記録',''), ...result.effective.slice()
       .sort((a,b) => b.at - a.at).map(r => new Option(
@@ -703,7 +721,16 @@ function schedule(ms) {
   if (syncDue <= due) return;
   clearTimeout(syncTimer);
   syncDue = due;
-  syncTimer = setTimeout(() => {syncDue = Infinity; void sync();}, ms);
+  syncTimer = setTimeout(() => {
+    syncDue = Infinity;
+    if (navigator.onLine === false) {
+      // The online event normally wakes us immediately. Keep a fallback
+      // for browsers which missed the event while suspended.
+      schedule(30000);
+      return;
+    }
+    void sync(true);
+  }, ms);
 }
 async function refreshClock(config,remote) {
   const sent=Date.now(), mono=performance.now();
@@ -727,7 +754,15 @@ async function refreshClock(config,remote) {
     renderState();
   }
 }
-async function sync() {
+// Only automatic uploads can share a recent successful check. Keep the
+// independent 15s control timer, live revocation listener and server rules.
+function recentlyChecked(config) {
+  const watch = releaseWatch;
+  return !controlFlight && !controlUnavailable && pairingReady() && watch?.config === config &&
+    watch.stop && !watch.broken && watch.mode === config.mode && watch.version === control?.version &&
+    performance.now() - watch.checkedAt < 12000;
+}
+async function sync(automatic = false) {
   if (busy || !store || !settings || !device) return;
   const config = settings;
   let scopeMode,scopeRole;
@@ -739,7 +774,7 @@ async function sync() {
   try {
     if (navigator.onLine === false) throw new Error('インターネットに接続していません。');
     const remote = await deadline(remoteApi(),'通信機能の読み込み');
-    if (!await checkStation(config,remote)) {
+    if (!(automatic && recentlyChecked(config)) && !await checkStation(config,remote)) {
       network = '未承認';
       syncError = '';
       retry = 15000;
@@ -748,17 +783,22 @@ async function sync() {
     scopeMode = config.mode;
     scopeRole = assignedRole;
     void refreshClock(config,remote);
-    const snapshot = await store.ledger();
+    const snapshot = await readLedger(!automatic);
     // Prioritize the current day. Never attribute a delayed trial response to live records.
     const activeScope = JSON.stringify([config.eventId,scopeMode]);
-    const scopes = new Map([[activeScope,[config.eventId,scopeMode]]]);
-    for (const row of snapshot) if (!row.synced) scopes.set(JSON.stringify([row.eventId,row.mode]),[row.eventId,row.mode]);
+    const scopes = new Map([[activeScope,{eventId:config.eventId,mode:scopeMode,rows:[]}]]);
+    for (const row of snapshot) {
+      if (row.synced) continue;
+      const key = JSON.stringify([row.eventId,row.mode]);
+      if (!scopes.has(key)) scopes.set(key,{eventId:row.eventId,mode:row.mode,rows:[]});
+      scopes.get(key).rows.push(row);
+    }
     const send = (...args) => {
       if (!current()) throw new Error('運用状態が変わったため送信を保留しました。');
       return deadline(remote.pushOperations(...args));
     };
     let activeError;
-    for (const [scope,[eventId,mode]] of scopes) {
+    for (const [scope,{eventId,mode,rows}] of scopes) {
       try {
         if (!current()) break;
         let role = scopeRole;
@@ -768,13 +808,13 @@ async function sync() {
           role = other.role;
         }
         if (!current()) break;
-        const allowed = snapshot.filter(row => automaticPassage(row) && row.station === role);
+        const allowed = rows.filter(row => automaticPassage(row) && row.station === role);
         // A failed write must not stop the other station's counts coming in.
         // Keep dependent corrections queued until their original passages are uploaded.
         try {
           await uploadPending(store, allowed, eventId, mode, send);
           for(const kind of ['passage','revision']){
-            const changes=snapshot.filter(row=>correction(row)&&row.kind===kind&&row.station===role);
+            const changes=rows.filter(row=>correction(row)&&row.kind===kind&&row.station===role);
             await uploadPending(store,changes,eventId,mode,send);
           }
         } catch(e) {
@@ -782,10 +822,11 @@ async function sync() {
         }
         if (!current()) break;
         if (scope !== activeScope) continue;
-        if (loadedScope !== scope) {activeCursor = undefined; loadedScope = scope;}
+        let activeCursor = await store.readCursor?.(eventId,mode);
         do {
           const page = await deadline(remote.pullOperations(eventId,mode,activeCursor));
-          await store.mergeLedger(page.rows);
+          if (!page.rows.length) break;
+          await store.mergeLedger(page.rows, page.cursor && {eventId,mode,cursor:page.cursor});
           activeCursor = page.cursor;
           if (page.rows.length < 200) break;
         } while (current());
@@ -816,7 +857,7 @@ async function sync() {
       schedule(0);
     }
     busy = false;
-    try {await refresh();} catch (e) {error(e.message);}
+    try {await refresh(!automatic);} catch (e) {error(e.message);}
     schedule(network === 'オンライン' ? (activePending > retainedPending ? 3000 : 30000) : retry);
   }
   return network === 'オンライン' && current();
@@ -936,6 +977,7 @@ $('ledgerSetup').addEventListener('submit', async event => {
       window.history.replaceState(null,"",url);
     }
     if (scopeChanged) {
+      deviceCount=0;
       control = loadControl(settings);
       controlUnavailable = !!control;
       if(dayChanged){approvalConfirmed=false;stationState='unchecked';assignedRole=null;dayEnded=loadEnded(settings);roleDirectionCheck=load('pcs-counter-role-check-v1:'+settings.eventId)===true;}
@@ -959,13 +1001,17 @@ $('ledgerSetup').addEventListener('submit', async event => {
 
 $('exportLedger').addEventListener('click', async () => {
   if (!settings || !store) return error('先に運用設定を保存してください。');
-  try {await refresh();} catch (e) {return error(e.message);}
+  try {await refresh(true);} catch (e) {return error(e.message);}
   const kind = $('ledgerExport').value;
   const {effective, selected, hours, timeline, issues, sumAverage, integralAverage, area, estimate, pending} = result;
+  const unsynced = new Set();
+  if (kind === 'passages') {
+    for (const row of selected) if (!row.synced) unsynced.add(row.target ?? row.id);
+  }
   const reports = {
     passages: () => [['記録ID','イベント','運用','元の日時 UTC','補正日時 UTC','端末','設置区分','方向','来場者区分','自動・手動','同期','修正','無効','時刻誤差ms'],
       ...effective.map(r => [r.originalId,r.eventId,r.mode,iso(r.rawAt),iso(r.at),r.device,r.station,r.direction,r.person,r.source,
-        selected.filter(op => op.id === r.originalId || op.target === r.originalId).every(op => op.synced) ? '同期済み' : '未同期',
+        unsynced.has(r.originalId) ? '未同期' : '同期済み',
         r.modified,r.invalid,r.clockUncertainty])],
     edits: () => [['修正ID','元記録ID','直前版ID','修正時刻 UTC','端末','理由','修正前','修正後','同期済み'],
       ...selected.filter(r => r.kind === 'revision').map(r => [r.id,r.target,r.parent,iso(r.rawAt),r.device,r.reason,JSON.stringify(r.before),JSON.stringify(r.after),r.synced])],
@@ -1045,7 +1091,7 @@ async function requestPairing() {
   } finally { pairingBusy=false;$('pairSubmit').disabled=false;renderStation(); }
 }
 $('counterStationApply').addEventListener('click',()=>{if(!$('counterStationApply').disabled)void requestPairing();});
-$('syncLedger').addEventListener('click', () => schedule(0));
+$('syncLedger').addEventListener('click', () => { if (!busy) { clearTimeout(syncTimer); syncDue=Infinity; void sync(); } });
 function resumeConnection() {
   if (document.hidden) return;
   lastCommandPoll = lastHeartbeat = -Infinity;
@@ -1053,14 +1099,16 @@ function resumeConnection() {
   scheduleControl(0);
   schedule(500);
 }
-window.addEventListener('offline', () => {
+function disconnected() {
   connection=observeConnection(connection,{success:false,offline:true});
   controlUnavailable=true;
   network='オフライン';
   syncError='通信が戻るまで記録を端末内に保存します。';
   renderStation();
   renderState();
-});
+}
+window.addEventListener('offline', disconnected);
+if (navigator.onLine === false) disconnected();
 window.addEventListener('online', () => {renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));resumeConnection();});
 window.addEventListener('pageshow', event => { if (event.persisted) resumeConnection(); });
 window.addEventListener('focus', () => {changed(); scheduleControl(0); schedule(500);});
@@ -1068,7 +1116,7 @@ document.addEventListener('visibilitychange', resumeConnection);
 setInterval(() => {if (stationState === 'pending') renderStation();},5000);
 setInterval(() => {
   checkClock(Date.now());
-  changed();
+  if (!document.hidden) changed();
 }, 30000);
 
 if (settings) {
@@ -1088,7 +1136,7 @@ function attach(value) {
   scheduleControl(500);
 }
 window.counterLedger = {reportCameraState,refreshStart,capture, subtract, preview:async(...args)=>(await remoteApi()).watchPreview(settings.eventId,...args), device:()=>device, role: () => settings?.role, configured: () => !!settings, setupBusy: () => pairingBusy||roleChangeBusy, defaultName: () => {if(!device){device=crypto.randomUUID();localStorage.setItem("pcs-counter-device-v1",JSON.stringify(device));}return "受付端末 "+device.slice(-4).toUpperCase();}, enrollmentDays: async () => readStatus(async()=>(await deadline(remoteApi(),'通信機能の読み込み')).listCounterEnrollmentDays(),'開催日一覧の取得'), pairingStatus: () => stationState, day: () => settings?.eventId, paired: pairingReady, directionCheck: () => roleDirectionCheck, confirmDirection: () => {if(!pairingReady())return;try{localStorage.setItem('pcs-counter-role-check-v1:'+settings.eventId,'false');}catch(e){error('確認結果を保存できません。');return;}roleDirectionCheck=false;renderStation();window.dispatchEvent(new Event('pcs-counter-control-changed'));}, ended: () => dayEnded, refreshPairing: () => {scheduleControl(0);schedule(0);}, summary: () => result && resultScope === settings ? {entries:result.entries,exits:result.exits,occupancy:result.occupancy,mode:settings.mode,
-    deviceCount:result.effective.filter(r=>r.device===device&&r.direction===settings.role&&!r.invalid&&r.person==="visitor"&&r.at>=(control?.opened??0)).length} : null, attach, changed:()=>{changed();if(!busy&&navigator.onLine)schedule(800)}, captureBlockReason};
+    deviceCount} : null, attach, changed:()=>{changed();if(!busy&&navigator.onLine&&network!=='同期エラー')schedule(800)}, captureBlockReason};
 if (window.counterRecordStore) attach(window.counterRecordStore);
 fillRecord();
 renderState();
@@ -1101,7 +1149,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v49') &&
+      ready = (await caches.keys()).includes('pcs-counter-v50') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

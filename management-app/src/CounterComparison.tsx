@@ -1,5 +1,5 @@
 import {Trend,type Line} from "./Trend";
-import {useEffect,useRef,useState} from "react";
+import {memo,useEffect,useMemo,useRef,useState} from "react";
 import type {SeriesAndDays} from "./counterEvents";
 import type {Day} from "./counterLifecycle";
 import {readComparisonDays} from "./counterComparisonData";
@@ -51,8 +51,8 @@ function coverage(row:DisplayRow) {
 }
 
 export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog:SeriesAndDays;initialSeriesId?:string;initialView?:"day"|"year"}) {
-  const events=datasets(catalog);
-  const annual=annualDatasets(events);
+  const events=useMemo(()=>datasets(catalog),[catalog]);
+  const annual=useMemo(()=>annualDatasets(events),[events]);
   const [view,setView]=useState<"day"|"year">(initialView??"day");
   useEffect(()=>{if(initialView)setView(initialView);},[initialView]);
   const [eventKey,setEventKey]=useState(initialSeriesId??"");
@@ -194,7 +194,7 @@ export function CounterComparison({catalog,initialSeriesId,initialView}:{catalog
 
 // Align by the time on the event clock in Japan. Outside opening hours there is
 // no sample, so closed venues do not dilute the mean.
-function ComparisonPlot({groups}:{groups:DisplayRow[]}){
+const ComparisonPlot=memo(function ComparisonPlot({groups}:{groups:DisplayRow[]}){
   const lines:Line[]=[];
   const minute=60000;
   for(const [i,group] of groups.entries()){
@@ -215,4 +215,4 @@ function ComparisonPlot({groups}:{groups:DisplayRow[]}){
   if(!lines.length)return null;
   return <><Trend title="同じ時刻の滞在人数" lines={lines} from={Math.min(...lines.map(l=>l.points[0].at))} to={Math.max(...lines.map(l=>l.points.at(-1)!.at))}/>
     <p className="cm-caption">開場中の各日を1分ごとに集計。複数日ある場合は同時刻の平均値です。{groups.length!==lines.length?"表示できない系列があります。":""}</p></>;
-}
+});

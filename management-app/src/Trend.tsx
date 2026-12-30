@@ -3,6 +3,7 @@ import {useId,useRef,useState} from "react";
 type Point = {at:number;occupancy:number};
 export type Line = {name:string; points:Point[];color?:string; dashed?:boolean;actual?:boolean};
 const time = new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+const seconds=new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
 const clamp=(v:number,min:number,max:number)=>Math.min(max,Math.max(min,v));
 function plotRows(rows:Point[],start:number,end:number){
   if(!rows.length||rows[0].at>end||rows[rows.length-1].at<start)return [];
@@ -28,6 +29,7 @@ function plotRows(rows:Point[],start:number,end:number){
 }
 export function Trend({lines,from,to,title="滞在人数の推移"}:{lines:Line[];from:number;to:number;title?:string}){
   const id=useId(), dialog=useRef<HTMLDialogElement>(null);
+  const [expanded,setExpanded]=useState(false);
   const [range,setRange]=useState<[number,number]|null>(null);
   const [focus,setFocus]=useState<string|null>(null);
   const selected=lines.length>1?lines.findIndex(l=>l.name===focus):-1;
@@ -51,7 +53,7 @@ export function Trend({lines,from,to,title="滞在人数の推移"}:{lines:Line[
     const left=clamp(lo+(span-width)*center-span*move,from,end-width);
     setRange([left,left+width]);
   }
-  const seconds=new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"});
+
   function graph(start:number,finish:number,key:string){
     const groups=lines.map(line=>plotRows(line.points,start,finish));
     let top=1,bottom=0;
@@ -87,11 +89,11 @@ export function Trend({lines,from,to,title="滞在人数の推移"}:{lines:Line[
     </div>;
   }
   return <section className="trend" data-lux-focus="graph">
-    <button className="trend-open" onClick={()=>{setRange(null);dialog.current?.showModal()}} aria-label={title+"を拡大"}>
+    <button className="trend-open" onClick={()=>{setRange(null);setExpanded(true);dialog.current?.showModal()}} aria-label={title+"を拡大"}>
       <b>{title}<span aria-hidden="true">⤢</span></b>{graph(from,end,id+"mini")}
     </button>
     {legend()}
-    <dialog className="expanded" ref={dialog} onClose={()=>fingers.current.clear()}>
+    <dialog className="expanded" ref={dialog} onClose={()=>{setExpanded(false);fingers.current.clear();}}>
       <div className="pcs-row"><h2>{title}</h2><button onClick={()=>dialog.current?.close()}>閉じる</button></div>
       <div style={{touchAction:"none"}} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);fingers.current.set(e.pointerId,e.clientX)}}
         onLostPointerCapture={e=>fingers.current.delete(e.pointerId)} onPointerMove={e=>{
@@ -102,7 +104,7 @@ export function Trend({lines,from,to,title="滞在人数の推移"}:{lines:Line[
           const other=[...active].find(([k])=>k!==e.pointerId)?.[1];
           if(other==null)zoom(1,.5,(e.clientX-prev)/box.width);
           else if(Math.abs(prev-other)>8)zoom(Math.abs(e.clientX-other)/Math.abs(prev-other),clamp(((prev+other)/2-box.left)/box.width,0,1));
-        }}>{graph(lo,hi,id+"big")}</div>
+        }}>{expanded&&graph(lo,hi,id+"big")}</div>
       {legend()}
       <div className="pcs-row"><button onClick={()=>zoom(.5)}>－</button><button onClick={()=>setRange(null)}>全時間</button><button onClick={()=>zoom(2)}>＋</button></div>
       <p>2本指で拡大・縮小、横にスライドして時間を移動</p>

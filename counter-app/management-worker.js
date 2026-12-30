@@ -6,7 +6,7 @@ const assets = new Set(files.map(path => new URL(path, root).href));
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll([...assets].map(url => new Request(url, {cache:"reload"})))).then(() => self.skipWaiting()));
+    cache.addAll([...assets].map(url => new Request(url, {cache:url === shell ? "reload" : "default"})))).then(() => self.skipWaiting()));
 });
 // Only announce releases whose complete offline shell installed successfully.
 self.addEventListener("message", event => {
@@ -29,8 +29,6 @@ self.addEventListener("fetch", event => {
     event.respondWith(fetch(request, {cache:"no-cache"}).catch(async () => (await caches.open(cacheName)).match(shell)));
   } else if (assets.has(url.href)) {
     const cached = () => caches.open(cacheName).then(cache => cache.match(url.href, {ignoreVary:true}));
-    event.respondWith(url.pathname.endsWith("/people-counter/counter-sync.js")
-      ? fetch(request).catch(cached)
-      : cached().then(response => response ?? fetch(request)));
+    event.respondWith(cached().then(response => response ?? fetch(request)));
   }
 });

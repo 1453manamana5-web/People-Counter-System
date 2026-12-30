@@ -25,20 +25,28 @@ export function reconcile(rows, eventId, mode) {
   const effective = [];
   for (const [id, original] of originals) {
     let current = original;
-    const edits = revisions.get(id) || [];
-    const applied = new Set();
-    while (true) {
-      const next = edits.filter(edit => edit.parent === current.id);
-      if (!next.length) break;
+    const edits = revisions.get(id);
+    if (!edits) {
+      effective.push({...original, originalId: id, modified: false});
+      continue;
+    }
+    const children = new Map();
+    for (const edit of edits) {
+      const branch = children.get(edit.parent) ?? [];
+      branch.push(edit);
+      children.set(edit.parent, branch);
+    }
+    let applied = 0, conflict = false;
+    while (children.has(current.id)) {
+      const next = children.get(current.id);
       const winners = next.filter(edit => next.every(other => other === edit || edit.resolves?.includes(other.id)));
-      if (winners.length !== 1) { issue('修正競合', Math.min(...next.map(r => r.rawAt)), id); break; }
+      if (winners.length !== 1) { conflict = true; issue('修正競合', Math.min(...next.map(r => r.rawAt)), id); break; }
       const [edit] = winners;
-      if (applied.has(edit.id)) break;
-      for (const sibling of next) applied.add(sibling.id);
-      applied.add(edit.id);
+      // Unique operation IDs make each reachable branch disjoint.
+      applied += next.length;
       current = {...original, ...edit.after, id: edit.id, synced: edit.synced};
     }
-    if (edits.length > applied.size && !issues.some(i => i.target === id && i.code === '修正競合')) issue('修正履歴の欠損', original.rawAt, id);
+    if (edits.length > applied && !conflict) issue('修正履歴の欠損', original.rawAt, id);
     effective.push({...current, originalId: id, modified: current.id !== id});
   }
   for (const [id, edits] of revisions) {
@@ -53,12 +61,14 @@ export function analyze(rows, {eventId, mode, opened, closed, now = Date.now(), 
   const end = closed ?? now;
   const validWindow = Number.isFinite(opened) && Number.isFinite(end) && opened <= end && end <= now;
   if (!validWindow) warn('開閉場時刻を確認してください', now);
-  for (const row of selected) {
-    const queuedAt = row.createdAt ?? row.rawAt;
-    if (!row.synced && now - queuedAt > 300000) warn('未同期が5分以上', queuedAt, row.id);
-  }
   const sequences = new Map();
+  let pending = 0;
   for (const row of selected) {
+    if (!row.synced) {
+      pending++;
+      const queuedAt = row.createdAt ?? row.rawAt;
+      if (now - queuedAt > 300000) warn('未同期が5分以上', queuedAt, row.id);
+    }
     if (row.kind !== 'passage' || !Number.isSafeInteger(row.sequence)) continue;
     const list = sequences.get(row.device) || [];
     list.push(row);
@@ -72,8 +82,8 @@ export function analyze(rows, {eventId, mode, opened, closed, now = Date.now(), 
   }
   let previous = opened, occupancy = 0, area = 0, entries = 0, exits = 0, entrySum = 0, exitSum = 0;
   const timeline = [], hours = new Map(), signatures = new Set();
-  const visits = effective.filter(r => !r.invalid && r.person === 'visitor');
-  const corrected = visits.filter(r => {
+  const corrected = effective.filter(r => {
+    if (r.invalid || r.person !== 'visitor') return false;
     if (!validWindow || !Number.isFinite(r.at) || r.at < opened || r.at > end) {
       warn('通過時刻が集計範囲外', r.rawAt, r.originalId);
       return false;
@@ -103,12 +113,33 @@ export function analyze(rows, {eventId, mode, opened, closed, now = Date.now(), 
   if (validWindow) area += occupancy * (end - previous);
   if (closed != null && occupancy !== 0) warn('閉場時の入退場数不一致', end);
   if (closed != null && entries && entries === exits && Math.abs(exitSum - entrySum - area) > 1) warn('滞在時間の計算が不一致', end);
-  const pending = selected.filter(r => !r.synced).length;
   const complete = validWindow && verified && closed != null && entries > 0 && occupancy === 0 && !issues.some(i => i.code !== '端末時刻差が30秒超（補正済み）') && !pending;
   const provisional = validWindow && closed == null && entries >= 10 && occupancy === 0 && !issues.some(i => i.code !== '端末時刻差が30秒超（補正済み）') && !pending;
   return {effective, selected, issues, pending, timeline, hours: [...hours.values()], entries, exits, occupancy,
     area: validWindow ? area : null, sumAverage: complete ? (exitSum - entrySum) / entries : null,
     integralAverage: complete ? area / entries : null, estimate: provisional ? area / entries : null};
+}
+
+// One immutable manager snapshot can serve many clock ticks. Only the
+// unfinished interval accrues time until a future-dated visit becomes valid.
+export function createLiveAnalysis(rows, context) {
+  let base, start, nextVisit;
+  return now => {
+    if (base && now >= start && now < nextVisit) {
+      if (!base.occupancy || now === start) return base;
+      return {...base, area: base.area + base.occupancy * (now - start)};
+    }
+    const report = analyze(rows, {...context, now});
+    if (context.closed == null && report.area != null && !report.pending) {
+      base = report;
+      start = now;
+      nextVisit = Infinity;
+      for (const row of report.effective) {
+        if (!row.invalid && row.person === 'visitor' && row.at > now && row.at < nextVisit) nextVisit = row.at;
+      }
+    }
+    return report;
+  };
 }
 
 export function csv(rows) {

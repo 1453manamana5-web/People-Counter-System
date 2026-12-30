@@ -1,4 +1,4 @@
-import {useEffect,useState,useId} from "react";
+import {memo,useEffect,useState,useId} from "react";
 import {collection,getDocsFromServer,onSnapshot,orderBy,query,where,limit} from "firebase/firestore";
 import {activeManagers,managerAccounts} from "./managerAccounts";
 import {transferManager} from "./counterManagerRequests";
@@ -21,7 +21,7 @@ export function stationState(row:CounterStation|undefined,now:number){
   return row.camera&&row.ai?"計測中":"待機中";
 }
 type VisitPoint={at:number;occupancy:number};
-function MiniTrend({rows,start,end}:{rows:VisitPoint[];start:number;end:number}){
+const MiniTrend=memo(function MiniTrend({rows,start,end}:{rows:VisitPoint[];start:number;end:number}){
   const id=useId();
   // Keep both extrema in each time interval, even on very busy days.
   const bins=new Map<number,{low:number;high:number;last:number}>();
@@ -51,7 +51,7 @@ function MiniTrend({rows,start,end}:{rows:VisitPoint[];start:number;end:number})
     <path d={line} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round"/>
     <circle cx="154" cy={last} r="4" fill="currentColor"/>
   </svg>;
-}
+});
 
 export function Home({evidence,requests,openInbox,go,peak,connected}:{
   evidence:Evidence;requests:number;openInbox:()=>void;peak?:VisitPoint|null;connected:boolean;

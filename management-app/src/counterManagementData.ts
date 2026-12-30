@@ -203,10 +203,26 @@ export function subscribeCounterEvent(eventId: string, mode: CounterMode, callba
     const rows = new Map<string,CounterOperation>();
     const invalid = new Set<string>();
     const changeTimes = new Map<string,number>();
+    let lastChangeAt: number | undefined;
+    let latestRemoved = false, dirty = false;
+    let published: CounterOperation[] = [];
+    const forgetTime = (id:string) => {
+      if (changeTimes.has(id) && changeTimes.get(id) === lastChangeAt) latestRemoved = true;
+      changeTimes.delete(id);
+    };
     const update = (row: QueryDocumentSnapshot) => {
       if (row.metadata.hasPendingWrites) return;
       const received = row.get("receivedAt");
-      if (received instanceof Timestamp) changeTimes.set(row.id,received.toMillis());
+      dirty = true;
+      if (received instanceof Timestamp) {
+        const time = received.toMillis();
+        if (changeTimes.has(row.id) && time < changeTimes.get(row.id)!) forgetTime(row.id);
+        changeTimes.set(row.id,time);
+        if (lastChangeAt === undefined || time >= lastChangeAt) {
+          lastChangeAt = time;
+          latestRemoved = false;
+        }
+      } else forgetTime(row.id);
       const operation = decodeOperation(row.id,eventId,mode,row.get("payload"));
       if (operation) {rows.set(row.id,operation);invalid.delete(row.id);}
       else {rows.delete(row.id);invalid.add(row.id);}
@@ -217,12 +233,21 @@ export function subscribeCounterEvent(eventId: string, mode: CounterMode, callba
         if (change.type === "removed") {
           rows.delete(change.doc.id);
           invalid.delete(change.doc.id);
-          changeTimes.delete(change.doc.id);
+          forgetTime(change.doc.id);
+          dirty = true;
         } else update(change.doc);
       }
-      let lastChangeAt: number | undefined;
-      for (const stamp of changeTimes.values()) if (lastChangeAt === undefined || stamp > lastChangeAt) lastChangeAt = stamp;
-      operations.next([...rows.values()],snapshot.metadata,invalid.size,lastChangeAt);
+      if (latestRemoved) {
+        lastChangeAt = undefined;
+        for (const stamp of changeTimes.values()) if (lastChangeAt === undefined || stamp > lastChangeAt) lastChangeAt = stamp;
+        latestRemoved = false;
+      }
+      // Keep the last confirmed array stable across cache-only notifications.
+      if (dirty && !snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites) {
+        published = [...rows.values()];
+        dirty = false;
+      }
+      operations.next(published,snapshot.metadata,invalid.size,lastChangeAt);
     }, error => { if (active) operations.fail(error); }));
   })().catch(error => {
     for (const release of cleanup.splice(0)) release();

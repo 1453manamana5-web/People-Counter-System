@@ -1,4 +1,4 @@
-import {collection,doc,getDocsFromServer,onSnapshot,query,limit,where,runTransaction,serverTimestamp,writeBatch} from "firebase/firestore";
+import {type QuerySnapshot,collection,doc,getDocsFromServer,onSnapshot,query,limit,where,runTransaction,serverTimestamp,writeBatch} from "firebase/firestore";
 import {getFirebaseDb,getFirebaseUid} from "../../counter-app/src/managerFirebaseClient";
 import {emptyDay,scheduledStep,scheduleValid,stationConfig,transition,stageLabels,type Day,type DaySchedule,type Command} from "./counterLifecycle";
 
@@ -27,6 +27,10 @@ function readDay(id:string,data:Record<string,unknown>|undefined): Day | null {
 export async function listCounterSeries(): Promise<SeriesAndDays> {
   const db = getFirebaseDb();
   const [events,days] = await Promise.all([getDocsFromServer(collection(db,"counterEvents")),getDocsFromServer(collection(db,"counterDays"))]);
+  return decodeCatalog(events,days);
+}
+
+function decodeCatalog(events:QuerySnapshot,days:QuerySnapshot):SeriesAndDays {
   const series = events.docs.flatMap(row => {
     const {name,venue,purgeDates} = row.data();
     return typeof name==="string" && typeof venue==="string" ? [{id:row.id,name,venue,...(Array.isArray(purgeDates)?{purgeDates}:{} )}] : [];
@@ -44,10 +48,27 @@ export async function listCounterSeries(): Promise<SeriesAndDays> {
   return {series:active,days:allDays.filter(day=>ids.has(day.eventId)),trash};
 }
 
-export function watchSeriesChanges(refresh:()=>void){
-  return onSnapshot(collection(getFirebaseDb(),"counterEvents"),snap=>{
-    if(!snap.metadata.fromCache&&!snap.metadata.hasPendingWrites)refresh();
-  },()=>{/* The initial server read and manual retry remain available. */});
+// Reuse the two query snapshots. A change to one catalog must not trigger
+// a second download of both collections or restart the active ledger.
+export function watchCatalog(next:(catalog:SeriesAndDays)=>void, fail:()=>void) {
+  const db=getFirebaseDb();
+  const sources = ["counterEvents","counterDays"] as const;
+  const latest: Partial<Record<typeof sources[number],QuerySnapshot>> = {};
+  let active=true;
+  const stop = sources.map(source => onSnapshot(collection(db,source),{includeMetadataChanges:true},snap=>{
+    if (!active) return;
+    if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) {
+      delete latest[source];
+      return;
+    }
+    latest[source]=snap;
+    if (latest.counterEvents && latest.counterDays) next(decodeCatalog(latest.counterEvents,latest.counterDays));
+  },()=>{
+    if (!active) return;
+    active=false;
+    fail();
+  }));
+  return ()=>{active=false;for(const unsubscribe of stop)unsubscribe();};
 }
 
 export async function changeEventTrash(event:ArchivedSeries,restore:boolean){

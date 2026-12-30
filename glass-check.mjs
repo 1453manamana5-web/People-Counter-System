@@ -25,6 +25,8 @@ const [x,y,z]=await p.evaluate(()=>{let nav=document.querySelector('nav'),a=nav.
 p.on('console',m=>console.log('NAVTEST',m.text()));
 await p.evaluate(()=>{for(const k of ['pointerdown','pointerup','click','pointercancel'])document.addEventListener(k,e=>console.log(k,e.target.outerHTML.slice(0,90),e.clientX,e.clientY,e.detail),true)});
 console.log('NAVTEST xy',x,y,z,await p.evaluate(()=>[innerWidth,visualViewport.scale]));
+await touch('Start',x,y);await p.waitForTimeout(85);await touch('End');await p.waitForTimeout(400);
+console.log('NAVTEST initial',await p.evaluate(()=>hits));await p.evaluate(()=>hits.length=0);
 await touch('Start',x,y);
 for(let i=1;i<=10;i++)await touch('Move',x+(z-x)*i*i/100,y-Math.min(65,12*i));
 await touch('End');await p.waitForTimeout(120);
@@ -33,9 +35,9 @@ console.log('NAVTEST',width,n,before,result);
 if(!before){
 assert.deepEqual(result,[0,0,[n-1],false]);
 await p.waitForTimeout(500);
-await p.locator('button').first().tap();
+await touch('Start',x,y);await p.waitForTimeout(90);await touch('End');
 await p.waitForTimeout(400);
-console.log('NAVTEST tap',await p.evaluate(()=>hits));
+console.log('NAVTEST tap',await p.evaluate(()=>hits));assert.deepEqual(await p.evaluate(()=>hits),[n-1,0]);
 
 await touch('Start',100,450);await touch('Move',100,350);await touch('Move',100,250);await touch('End');await p.waitForTimeout(120);
 assert.ok(await p.evaluate(()=>scrollY>0));

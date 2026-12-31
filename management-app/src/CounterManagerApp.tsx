@@ -1,3 +1,4 @@
+import {requiresAdmin,namedTargets} from "./luxnora/adminCommands";
 import {ManagementReview,type ManagementPrompt,type Choice} from "./luxnora/ManagementReview";
 import {decideManagerRequest} from "./counterManagerRequests";
 import {applyChange,exportRequestedFile,runRemote} from "./luxnora/actionService";
@@ -691,7 +692,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       choices=[{label,key:JSON.stringify([a.op,scope,day?.version,manager.uid,manager.role,label]),match:true,run,content}];
     };
     const context=eventName+" · "+(day?.date??"")+" · "+modeTitle[mode];
-    if(["approveManager","rejectManager","transfer","promoteMember","demoteMember","removeMember","trash","restoreEvent","purge","forcePurge","import","unverify","revoke","role"].includes(a.op)&&!admin)
+    if(requiresAdmin(a.op)&&!admin)
       blockedMessage="この操作は管理者のみ実行できます。";
     else switch(a.op){
       case "select":{
@@ -717,7 +718,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           const days=catalog?.days.filter(d=>d.eventId===item.id)??[];
           const running=days.some(d=>!["prepare","finished"].includes(d.id===day?.id?day.stage:d.stage));
           return {key:JSON.stringify([item,days.map(d=>d.version)]),label:item.name+" · "+item.venue+(permanent?" · "+item.id.slice(-6):""),detail:item.dates.join("、"),
-            match:(!permanent||force)&&(a.name?item.name===a.name:removing&&item.id===series?.id)&&(!a.date||item.dates.includes(a.date)),
+            match:!prompt.source.startsWith("管理者操作 · ")&&(!permanent||force)&&(a.name?item.name===a.name:removing&&item.id===series?.id)&&(!a.date||item.dates.includes(a.date)),
             disabled:removing&&(!days.length||(!force&&running))?"全日程が準備中または終了済みのときに削除できます。":
               !permanent&&item.purging?"完全削除を開始したため復元できません。":"",
             run:async()=>{
@@ -758,9 +759,9 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         if(!managerInbox.requests)blockedMessage="管理端末の申請を取得できません。";
         note="申請者と端末UIDを本人と照合してから選択してください。";
         button=approve?"副管理者として承認":"申請を却下";
-        choices=(managerInbox.requests??[]).map(request=>({
+        choices=namedTargets(managerInbox.requests??[],prompt.source).map(request=>({
           key:JSON.stringify([request.uid,request.name,request.requestedAt.toMillis()]),
-          label:request.name+" · "+request.uid,detail:stamp(request.requestedAt.toMillis()),
+          match:!prompt.source.startsWith("管理者操作 · ")&&prompt.source.includes("「"+request.name+"」"),label:request.name+" · "+request.uid,detail:stamp(request.requestedAt.toMillis()),
           run:async()=>{
             await decideManagerRequest(request,approve?"approved":"rejected");
             return done(approve?"副管理者として承認しました。":"管理端末の申請を却下しました。");
@@ -769,12 +770,12 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       }
       case "removeMember":case "promoteMember":case "demoteMember":
         one("対象を確認し、管理端末ごとに実行してください。",undefined,
-          <MemberList manager={manager} action={a.op} enabled={authReady&&!working}
+          <MemberList source={prompt.source} manager={manager} action={a.op} enabled={authReady&&!working}
             onDone={text=>prompt.finish(done(text))}/>);
         break;
       case "transfer":
         one("引き継ぎ先を選んでください。引き継ぎ後、この端末はログアウトします。",undefined,
-          <MemberList manager={manager} transferOnly enabled={authReady&&!working}/>);
+          <MemberList source={prompt.source} manager={manager} transferOnly enabled={authReady&&!working}/>);
         break;
       case "unverify":
         if(!actionContext.ready||!day?.finalized)blockedMessage="確定済みの開催日を選択してください。";
@@ -1082,7 +1083,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           </button>)}
         </GlassNav>
         {chat?(denied||!authReady?<p className="cm-warning" role="status">管理端末の権限を確認してください。 <button onClick={recheck}>再確認</button></p>:
-          <LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}>
+          <LuxnoraBoundary key={JSON.stringify([manager.uid,manager.role,scope])}>
             <Suspense fallback={loadingPanel}><ChatWorkspace renderTool={renderTool} onToolChange={()=>setNotice("")} notice={notice} admin={admin} operator={manager.uid} controls={controls} focus={luxFocus} evidence={summaryData}
               screen={{page:"home",create:false,tab:0,requests,invalid:invalidRows,hasEvent:Boolean(eventId),findings:problems}}/></Suspense>
           </LuxnoraBoundary>):<>
@@ -1097,7 +1098,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         </>}
       </main>
     </div>
-    {!denied&&page!=="luxnora"&&<LuxnoraBoundary key={JSON.stringify([manager.uid,scope])}><Suspense fallback={null}><LuxnoraPanel controls={controls} screen={{findings:problems,page,create,tab:page==="stations"?deviceTab:page==="analysis"?dataTab:0,
+    {!denied&&page!=="luxnora"&&<LuxnoraBoundary key={JSON.stringify([manager.uid,manager.role,scope])}><Suspense fallback={null}><LuxnoraPanel controls={controls} screen={{findings:problems,page,create,tab:page==="stations"?deviceTab:page==="analysis"?dataTab:0,
       hasEvent:Boolean(eventId),requests,invalid:invalidRows,direction:recordFilter,
       selected:create?undefined:page==="stations"&&deviceTab===0&&viewStation?.scope===scope?{item:viewStation.role}:
         page==="analysis"&&(dataTab===3||focusRequest?.plan?.period)&&chartSelection?.scope===scope&&chartSelection.at!=null

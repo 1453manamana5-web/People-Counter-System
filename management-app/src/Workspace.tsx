@@ -1,3 +1,4 @@
+import {namedTargets} from "./luxnora/adminCommands";
 import {memo,useEffect,useState,useId} from "react";
 import {collection,getDocsFromServer,onSnapshot,orderBy,query,where,limit} from "firebase/firestore";
 import {activeManagers,managerAccounts} from "./managerAccounts";
@@ -147,7 +148,8 @@ function useManagerDirectory(manager:CounterManager,all:boolean){
 }
 
 const memberLabels={promoteMember:"管理者に昇格",demoteMember:"副管理者に変更",removeMember:"登録を強制削除"};
-export function MemberList({manager,enabled,transferOnly=false,action,onDone}:{
+export function MemberList({manager,enabled,transferOnly=false,action,onDone,source}:{
+  source?:string;
   transferOnly?:boolean;manager:CounterManager;enabled:boolean;action?:MemberAction;onDone?:(text:string)=>void;
 }){
   const {accounts,own,rows,current,failed}=useManagerDirectory(manager,true);
@@ -182,6 +184,7 @@ export function MemberList({manager,enabled,transferOnly=false,action,onDone}:{
       setError(err instanceof Error&&!("code" in err)?err.message:"変更を確認できません。通信状態と管理者権限を確認してください。");
     }finally{setBusy("");}
   }
+  const visible=namedTargets(accounts,source);
   const handoverNote=(own?.devices.length??0)>1?"同じアカウントのほかの端末には管理者権限が残ります。":"";
 
   async function handOver(person:CounterManager){
@@ -207,7 +210,8 @@ export function MemberList({manager,enabled,transferOnly=false,action,onDone}:{
     {action&&current&&!rows.some(p=>available(p,action))&&<p>操作対象になる他の管理端末はありません。</p>}
     {!action&&admin&&current&&!rows.some(p=>p.role==="subAdmin")&&<p className="cm-caption">権限を渡すには「承認待ち」で相手を副管理者として承認してください。</p>}
     {error&&<p role="alert">{error}</p>}
-    {accounts.filter(a=>action?a.devices.some(t=>available(t,action)):!transferOnly||a.devices[0]?.role==="subAdmin").map(({key,accountId,name,devices})=>{
+    {current&&visible.length!==accounts.length&&<p role="status">{visible.length?"依頼に一致する登録名に絞り込みました。端末UIDを確認してください。":"指定された登録名に一致する部員はいません。"}</p>}
+    {visible.filter(a=>action?a.devices.some(t=>available(t,action)):!transferOnly||a.devices[0]?.role==="subAdmin").map(({key,accountId,name,devices})=>{
       const p=devices[0];
       return <details open={transferOnly||!!action||undefined} className="plain" key={key}>
       <summary>{accountId?name:(p.uid===manager.uid&&name==="管理者"?"この端末":name+(p.uid===manager.uid?"（この端末）":""))}　{p.role==="admin"?"管理者":"副管理者"}{accountId&&current&&"・"+devices.length+"台"}</summary>

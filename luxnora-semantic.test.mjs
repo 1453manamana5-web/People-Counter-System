@@ -86,3 +86,27 @@ test("force deletion requires explicit intent and keeps records, member access a
   assert.equal(decide("直近の入場を詳しく見せて",{op:"recordDetail",side:"in",time:"latest"}).action.latest,true);
   assert.equal(decide("モデルを変えて",{op:"chatModel",model:"unknown"}).kind,"help");
 });
+
+const adminModule=buildSync({entryPoints:["management-app/src/luxnora/adminCommands.ts"],bundle:true,write:false,format:"esm",platform:"node"});
+const {adminOps,adminProposal,requiresAdmin,namedTargets}=await import("data:text/javascript;base64,"+Buffer.from(adminModule.outputFiles[0].contents).toString("base64"));
+test("administrator shortcuts only produce reviewed actions for an administrator",()=>{
+  assert.equal(Object.keys(adminOps).length,16);
+  for(const op of Object.keys(adminOps)){
+    assert.ok(Object.hasOwn(actions,op));
+    assert.equal(adminProposal(op,false),undefined);
+    const proposal=adminProposal(op,true);
+    if(["approve","reject"].includes(op))assert.deepEqual(proposal,{kind:"request",decision:op==="approve"?"approved":"rejected"});
+    else {
+      assert.equal(requiresAdmin(op),true);
+      assert.deepEqual(proposal,{kind:"managed",action:{op}});
+    }
+  }
+  for(const op of ["__proto__","constructor","unknown"])assert.equal(adminProposal(op,true),undefined);
+});
+test("local member targeting preserves duplicate names and never substitutes a missing quoted target",()=>{
+  const rows=[{name:"青木"},{name:"青木"},{name:"青木光"}];
+  assert.deepEqual(namedTargets(rows,"「青木」さんを昇格"),rows.slice(0,2));
+  assert.deepEqual(namedTargets(rows,"『不明』を削除"),[]);
+  assert.deepEqual(namedTargets(rows,"青木さんを昇格"),rows.slice(0,2));
+  assert.deepEqual(namedTargets(rows,"管理者操作 · 部員の登録を強制削除"),rows);
+});

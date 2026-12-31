@@ -1,3 +1,4 @@
+import {adminOps,adminProposal} from "./adminCommands";
 import {splitInstructions,explicitTool,targetTools,toolNames,type ToolRequest} from "./workspaceTools";
 import {useLayoutEffect,type ReactNode,useEffect,useMemo,useRef,useState,type RefObject} from "react";
 import {createPortal} from "react-dom";
@@ -501,6 +502,21 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       {!workspace&&(!!turns.length||!!last||!!waiting)&&<button disabled={!!pending} onClick={()=>{setTurns([]);remember(undefined);askSide(undefined);recent.current=undefined;comparisonMemo.clear();}}>会話を消去</button>}
     </details>}
   </>;
+  const adminMenu=controls?.context?.admin&&ready&&!screen.create&&!proposal&&
+    <select aria-label="管理者専用操作" value="" style={{maxWidth:"100%",marginBottom:4}}
+      disabled={!online||!controls.allowed||!!pending||!!waiting||!!queue.length}
+      onChange={event=>{
+        const proposal=adminProposal(event.target.value,!!controls.context?.admin);
+        if(!proposal||!controls.allowed||active.current)return;
+        setProblem("");setLocal("");showHealth(false);
+        workspace?.dismissMenu?.();
+        if(workspace&&toolsOpen)toggleTools();
+        present(proposal,"管理者操作 · "+event.target.selectedOptions[0].text);
+        setDraft(draft);
+      }}>
+      <option value="" disabled>管理者専用操作</option>
+      {Object.entries(adminOps).map(([op,label])=><option key={op} value={op}>{label}</option>)}
+    </select>;
   const composer=<>
     {!ready?<small role="status">管理端末の権限を確認中です。</small>:
     <form className="lux-composer" style={{display:"flex",alignItems:"center",gap:4,flexWrap:"nowrap"}} onSubmit={e=>{e.preventDefault();void send();}}>
@@ -539,7 +555,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       {queueBar}{connection}
       {!review&&<div className="lx-writing">
         {toolsOpen&&<div className="lx-options">{privacy}</div>}
-        <div className="lx-entry">{composer}
+        {adminMenu}<div className="lx-entry">{composer}
           <button type="button" className="lx-add-tool" aria-label="すべての機能" title="すべての機能" disabled={!!pending} onClick={()=>workspace.openTool({tool:"menu"})}>
             <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 12h16M12 4v16"/></svg>
           </button>{modelPicker}
@@ -552,7 +568,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       <button onClick={()=>{setPicking(false);show(true);}}>キャンセル</button></div>,document.body)}
     {queueBar}{connection}
     {review??<>
-    {feedback}
+    {feedback}{adminMenu}
     {toolsOpen&&<div className="lx-context">
       <strong>{include?snapshot.label:"画面を共有しない"}</strong>
       {choice&&<button onClick={()=>choose(undefined)}>解除</button>}

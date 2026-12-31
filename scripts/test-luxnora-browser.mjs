@@ -474,6 +474,11 @@ try{
   phase(currentStep);
 
   currentStep="direct member changes and explicit force deletion, emulator only";
+  await page.getByLabel("管理者専用操作",{exact:true}).selectOption("forcePurge");
+  await managed.getByText(/全日程と記録を強制削除/).waitFor();
+  assert.equal(await managed.locator(".lx-apply").isDisabled(),true);
+  await managed.getByText("キャンセル").click();
+  await checkText("キャンセルしました");
   const member=doc(db,"counterManagers","member");
   await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),"counterManagers","member"),{name:"本部タブレット",role:"subAdmin",enabled:true}));
   for(const [op,question,label,expected] of [

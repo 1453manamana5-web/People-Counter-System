@@ -1,3 +1,4 @@
+import {ManagementReview,type ManagementPrompt,type Choice} from "./luxnora/ManagementReview";
 import {namedTargets} from "./luxnora/adminCommands";
 import {memo,useEffect,useState,useId} from "react";
 import {collection,getDocsFromServer,onSnapshot,orderBy,query,where,limit} from "firebase/firestore";
@@ -296,4 +297,44 @@ export function Preferences({manager,lock,status,open,onBetaChange}:{onBetaChang
       <details className="plain"><summary>通信・同期</summary>Firebase　{status}<p>受付端末の未同期件数は「端末」で確認できます。</p></details>
       <button className="plain" onClick={()=>open("records")}>記録・データ出力　›</button></div></div>
   </section>
+}
+
+export function MemberReview({manager,prompt,canAct}:{manager:CounterManager;prompt:ManagementPrompt;canAct:()=>boolean}){
+  const {accounts,current,failed,own}=useManagerDirectory(manager,true);
+  const op=prompt.action.op;
+  if(op!=="transfer"&&op!=="promoteMember"&&op!=="demoteMember"&&op!=="removeMember")return null;
+  const choices:Choice[]=[];
+  const names=namedTargets(accounts,prompt.source);
+  for(const account of names){
+    const eligible=account.devices.filter(t=>t.uid!==manager.uid&&
+      (op==="removeMember"||t.role===(op==="demoteMember"?"admin":"subAdmin")));
+    const targets=eligible.map(t=>[t]);
+    if(op!=="transfer"&&eligible.length>1&&eligible.length===account.devices.length)targets.push(eligible);
+    for(const devices of targets){
+      const person=devices[0];
+      choices.push({
+        key:JSON.stringify([op,devices.map(d=>[d.uid,d.role,d.name,d.accountId])]),
+        label:account.name+" · "+(devices.length===1?"端末 "+person.uid.slice(-6):devices.length+"台すべて"),
+        detail:devices.map(d=>d.name+" · "+(d.role==="admin"?"管理者":"副管理者")+" · "+d.uid).join("\n"),
+        match:!prompt.source.startsWith("管理者操作 · ")&&names.length===1&&targets.length===1&&prompt.source.includes(account.name),
+        run:async()=>{
+          if(manager.role!=="admin"||!current||!canAct())throw Error("管理者権限と登録内容を再確認してください。");
+          if(!window.confirm(devices.map(t=>t.name+" · "+t.uid.slice(-6)).join("\n")+"\n"+effect))return {ok:false,text:"キャンセルしました。変更はありません。"};
+          if(op==="transfer"){
+            await transferManager(manager.uid,person);
+            try{await signOutTransferredManager(manager.uid);}catch{return {ok:true,text:"引き継ぎ済みです。再読み込みしてログアウトを完了してください。"};}
+            return {ok:true,text:"管理者権限を引き継ぎました。"};
+          }
+          await manageMembers(manager.uid,devices,op);
+          return {ok:true,text:devices.length+"台の管理端末の操作が完了しました（"+memberLabels[op]+"）。"};
+        },
+      });
+    }
+  }
+  const effect=op==="transfer"?"管理者権限を渡し、この端末をログアウトします。"+((own?.devices.length??0)>1?"同じアカウントの他端末の権限は残ります。":""):
+    op==="removeMember"?"登録・管理権限・申請情報を削除します。通過履歴は残ります。再利用には再申請が必要です。":
+    op==="promoteMember"?"イベント強制削除と他の管理者の権限変更を許可します。この端末にも管理者権限が残ります。":"副管理者に変更します。イベント削除と権限変更ができなくなります。";
+  return <ManagementReview key={current?"current":"loading"} {...prompt} choices={choices} note={effect} canAct={canAct}
+    button={op==="transfer"?"管理者権限を渡す":memberLabels[op]}
+    blocked={failed?"登録情報を取得できません。":!current?"管理端末を確認中です。":undefined}/>;
 }

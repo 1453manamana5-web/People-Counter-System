@@ -24,6 +24,20 @@ export async function configurePreview(sender) {
   } catch { /* Older Safari versions negotiate their own encoder settings. */ }
 }
 
+// Apply the reviewed patch synchronously on the reception device. A lost
+// connection between pause and resume cannot leave a previously live camera paused.
+export function adjustGeometry(camera,patch){
+  const keys=["movement","first","second","left","right","top","bottom"];
+  if(!patch||typeof patch!=="object"||Array.isArray(patch)||!Object.keys(patch).length||
+     Object.keys(patch).some(k=>!keys.includes(k)))return {saved:false,restored:true};
+  const previous=camera.read(),paused=camera.paused();
+  if(!paused&&!camera.pause(true))return {saved:false,restored:true};
+  let saved=false,restored=paused;
+  try{saved=camera.apply({...previous,...patch})===true;}
+  finally{if(!paused)restored=camera.pause(false)===true;}
+  return {saved,restored};
+}
+
 export function setupSharing(ledger,camera,video){
   const $=key=>document.getElementById(key);
   const toggle=$("shareAllowed"),end=$("endShare");
@@ -55,7 +69,7 @@ export function setupSharing(ledger,camera,video){
     peer.ondatachannel=e=>{
       const channel=e.channel;
       if(channel.label!=="adjust"){channel.close();return}
-      const report=message=>channel.send(JSON.stringify({settings:camera.read(),paused:camera.paused(),message}));
+      const report=(message,result)=>channel.send(JSON.stringify({settings:camera.read(),paused:camera.paused(),message,adjust:true,result}));
       channel.onopen=()=>{if(current()){$("shareNote").textContent="管理端末にカメラ映像を共有中です。";report("映像を接続しました。")}else stop()};
       channel.onclose=stop;
       channel.onmessage=event=>{
@@ -63,6 +77,11 @@ export function setupSharing(ledger,camera,video){
         if(typeof event.data!=="string"||event.data.length>1024)return;
         try{
           const action=JSON.parse(event.data);
+          if(action.type==="adjust"){
+            const result=adjustGeometry(camera,action.settings);
+            report((result.saved?"受付端末の設定を保存しました。":"変更できません。計測状態、枠と判定線の位置を確認してください。")+
+              (result.restored?"":"計測を再開できませんでした。現地で確認してください。"),result);
+          }
           if(action.type==="apply")report(camera.apply(action.settings)?"設定を保存しました。":"計測を一時停止し、エリアと判定線を確認してください。");
           if(action.type==="pause"||action.type==="resume")report(camera.pause(action.type==="pause")?"計測状態を変更しました。":"受付で状態を確認してください。");
         }catch{stop()}

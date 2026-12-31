@@ -1,3 +1,4 @@
+import {requestsView,changesActualTime} from "../../../shared/luxnoraNavigation.mjs";
 import catalog from "../../../shared/luxnoraActions.json";
 import type {Evidence} from "./assistant";
 import type {Plan} from "./language";
@@ -22,8 +23,10 @@ export type ManagementAction=
   | {op:"role"|"revoke"|"preview";side?:Side;region?:RegionPatch}
   | {op:"approveManager"|"rejectManager"|"transfer"|"import"|"unverify"|"lock"|"local"|"refresh"}
   | {op:"calm"|"beta";enabled:boolean}
-  | {op:"compare";basis:"day"|"year";average:boolean;name?:string}
-  | {op:"resolve"|"recordDetail";side?:Side;minute?:number;latest?:boolean}
+  | {op:"compare";basis:"day"|"year";average:boolean;name?:string;other?:string;exportCsv?:boolean}
+  | {op:"zoom";zoom:"in"|"out"|"all"|"range";period?:Plan["period"]}
+  | {op:"reapprove";side?:Side;name?:string}
+  | {op:"resolve"|"recordDetail";side?:Side;minute?:number;latest?:boolean;reason?:string}
   | {op:"print";period?:Plan["period"]};
 export type Managed={kind:"managed";action:ManagementAction};
 type Decision=Proposal|Managed|Clarification|{kind:"tool";request:ToolRequest}|{kind:"health"}|{kind:"help";message:string};
@@ -81,7 +84,9 @@ export function semanticAction(answer:string,raw:string,e:Evidence,ctx:Instructi
   const requested=data.side==="previous"?ctx.previous:data.side==="selected"?ctx.selected?.item:data.side;
   const side=requested==="in"||requested==="out"?requested:undefined;
   const known=sideOf(q,ctx);
+  if(changesActualTime(raw))return help("開場・閉場の実績日時は後から変更できません。予定時刻は変更していません。");
   if(op==="view"){
+    if(!requestsView(raw))return help("どの対象をどうしたいですか？ まだ操作は行っていません。");
     const tool=safeTool(data.tool);
     if(!tool)return invalid;
     const {period,error}=requestedPeriod(raw);
@@ -108,10 +113,16 @@ export function semanticAction(answer:string,raw:string,e:Evidence,ctx:Instructi
       return help("強制削除の対象を確認してください。イベント全体は削除していません。");
     return managed({op,name,date:dates[0]});
   }
+  if(op==="csv"&&/比較|年度|前年|去年|昨年/.test(q))
+    return managed({op:"compare",basis:/開催日別|日ごと|日別/.test(q)?"day":"year",average:/平均/.test(q),exportCsv:true});
   if(op==="compare"){
     if(data.basis!==undefined&&data.basis!=="day"&&data.basis!=="year"||
       data.average!==undefined&&typeof data.average!=="boolean")return invalid;
-    return managed({op,basis:data.basis==="day"?"day":"year",average:data.average===true,name});
+    const other=literal(data.other);
+    if(data.other!==undefined&&!other||data.exportCsv!==undefined&&typeof data.exportCsv!=="boolean")return invalid;
+    return managed({op,basis:data.basis==="day"?"day":"year",average:data.average===true,name,other,
+      exportCsv:data.exportCsv===true||/csv/i.test(q)});
+
   }
   if(dates.some(d=>!d||d!==e.day?.date))return help("指定日と選択中の開催日が違います。先に開催日を切り替えてください。");
   if(!["trial","open","prepare"].includes(op)&&(e.mode==="test"?/本番/.test(q):/試験|テスト/.test(q)))
@@ -138,6 +149,15 @@ export function semanticAction(answer:string,raw:string,e:Evidence,ctx:Instructi
       if(!Object.keys(fields).length)return {kind:"schedule",fields:{name:e.name,venue:e.venue??"",start:e.day?.start??"",end:e.day?.end??""}};
       return {kind:"schedule",fields};
     }
+    case "zoom":{
+      const {period,error}=requestedPeriod(raw);
+      if(error)return help(error);
+      const zoom=data.zoom??"range";
+      if(zoom!=="in"&&zoom!=="out"&&zoom!=="range"&&zoom!=="all")return invalid;
+      if(zoom==="range"&&period===undefined)return help("拡大する時間帯を指定してください。");
+      return managed({op,zoom,period});
+    }
+    case "reapprove":return managed({op,side:known===side?side:undefined,name});
     case "enrollment":return {kind:"enrollment"};
     case "approve":case "reject":
       // A model-inferred role alone is not sufficient to preselect a device.
@@ -147,9 +167,12 @@ export function semanticAction(answer:string,raw:string,e:Evidence,ctx:Instructi
     case "role":case "revoke":return managed({op,side:known&&known!==side?undefined:side});
     case "preview":{
       const region=readRegion(data,text);
+      if(known&&side&&known!==side)return sidePrompt;
+      if(region&&!Object.keys(region).length&&!requestsView(raw))
+        return help("変更する判定線・検出エリアの位置（%）または通過方向を指定してください。例「入口の判定線Aを35%に変更して」");
       return region?managed({op,side,region}):help("判定線Aは20〜48%、Bは52〜80%、各端は0〜100%で指定してください。");
     }
-    case "recordDetail":case "resolve":case "restorePassage":case "add":case "invalidate":case "staff":case "redirect":case "retime":{
+    case "revise":case "recordDetail":case "resolve":case "restorePassage":case "add":case "invalidate":case "staff":case "redirect":case "retime":{
       const at=(v:unknown)=>clock(v)&&e.day?Date.parse(e.day.date+"T"+v+":00+09:00"):undefined;
       if(op==="add"){
         const count=data.count;
@@ -163,9 +186,21 @@ export function semanticAction(answer:string,raw:string,e:Evidence,ctx:Instructi
         if(data.time&&data.time!=="latest"&&minute===undefined)return invalid;
         return managed({op,side,minute,latest:data.time==="latest"});
       }
-      if(op==="resolve")return managed({op,side,minute});
+      if(op==="resolve"){
+        if(data.time&&data.time!=="latest"&&minute===undefined)return invalid;
+        return managed({op,side,minute,latest:data.time==="latest",reason});
+      }
       if(minute==null&&data.time!=="latest")return help("修正する通過の時刻か、直近の1件かを指定してください。");
       const newTime=at(data.newTime);
+      if(op==="revise"){
+        const {to,person,invalid:excluded}=data;
+        if(to!==undefined&&to!=="in"&&to!=="out"||person!==undefined&&person!=="staff"&&person!=="visitor"||
+          excluded!==undefined&&typeof excluded!=="boolean"||data.newTime!==undefined&&newTime==null)return invalid;
+        const edit={...(to!==undefined?{direction:to as Side}:{}),...(person!==undefined?{person:person as "staff"|"visitor"}:{}),
+          ...(excluded!==undefined?{invalid:excluded}:{}),...(newTime!==undefined?{at:newTime}:{})};
+        if(!Object.keys(edit).length)return help("変更する時刻、方向、区分または有効・無効を指定してください。");
+        return {kind:"revision",match:{direction:side,minute},reason,edit,combined:true};
+      }
       const edit=op==="restorePassage"?{invalid:false as const,person:"visitor" as const}:op==="invalidate"?{invalid:true as const}:op==="staff"?{person:"staff" as const}:
         op==="redirect"&&(data.to==="in"||data.to==="out")?{direction:data.to as Side}:
         op==="retime"&&newTime!=null?{at:newTime}:undefined;

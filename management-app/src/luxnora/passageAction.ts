@@ -6,7 +6,8 @@ import type {LocalAction} from "./actionTypes";
 export type Revision={
   kind:"revision";
   match:{direction?:"in"|"out";minute?:number;source?:"auto"|"manual"};
-  edit:{invalid:true}|{invalid:false;person:"visitor"}|{direction:"in"|"out"}|{person:"staff"}|{at:number};
+  edit:Partial<Pick<CounterPassageFields,"invalid"|"direction"|"person"|"at">>;
+  combined?:boolean;
   reason:string;
 };
 const help=(message:string):LocalAction=>({kind:"help",message});
@@ -38,7 +39,9 @@ export function requestRevision(text:string,date?:string):LocalAction|undefined{
   if(/自動|カメラ/.test(q))match.source="auto";
   const cancel=/無効|取り消|取消|除外|減ら/.test(q);
   const staff=/部員(?:扱い)?(?:に|へ|として|で)/.test(q);
-  if([cancel,staff,!!destination].filter(Boolean).length>1)return help("どのように修正するか一つずつ指定してください。");
+  const changes=[cancel,staff,!!destination].filter(Boolean).length;
+  if(changes>1||changes&&clocks.length===(latest?1:2))
+    return help("対象の通過と修正する項目を確認してください。");
   const changeTime=!cancel&&!staff&&!destination&&/訂正|変更|修正|直し|変え|にして/.test(q);
   if(clocks.length>(changeTime?1:0))match.minute=stamp(clocks[0].time);
   if(!latest&&match.minute===undefined||latest&&match.minute!==undefined||clocks.length>1&&!changeTime)
@@ -61,7 +64,7 @@ export function matchingRecords(e:Evidence,p:Revision){
   const restoring="invalid" in p.edit&&!p.edit.invalid;
   for(const row of e.analysis?.effective??[]){
     const excluded=row.invalid||row.person!=="visitor";
-    if(restoring!==excluded)continue;
+    if(!p.combined&&restoring!==excluded)continue;
     if(row.mode!==e.mode||row.eventId!==e.day?.id||
       direction&&row.direction!==direction||source&&row.source!==source)continue;
     if(minute!==undefined){
@@ -80,6 +83,7 @@ export function correctedPassage(record:EffectiveCounterPassage,p:Revision):Coun
   return {...copy,...clock,...p.edit};
 }
 export function revisionName(p:Revision){
+  if(p.combined)return "通過1件の指定項目をまとめて修正";
   return "invalid" in p.edit?(p.edit.invalid?"通過1件を集計から除外":"通過1件を来場者の集計に戻す"):"direction" in p.edit?"通過方向を修正":
     "person" in p.edit?"通過1件を部員に変更":"通過時刻を修正";
 }

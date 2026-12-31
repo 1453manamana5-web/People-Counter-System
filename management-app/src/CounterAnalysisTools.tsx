@@ -8,8 +8,8 @@ import type {analyze,CounterOperation,CounterMode} from "./counterManagementData
 type Analysis=ReturnType<typeof analyze>;
 type Range={start:number;end:number};
 const jstInput=(at:number)=>new Date(at+32400000).toISOString().slice(0,16);
-export function CounterAnalysisTools({printOnly,report,rows,from,to,mode,scope,name,venue,current,luxPeriod,luxStamp,onSelectAt}: {
-  printOnly?:boolean;report:Analysis; rows:CounterOperation[]; from:number;to:number;mode:CounterMode;scope:string;
+export function CounterAnalysisTools({printOnly,onPrinted,report,rows,from,to,mode,scope,name,venue,current,luxPeriod,luxStamp,onSelectAt}: {
+  printOnly?:boolean;onPrinted?:()=>void;report:Analysis; rows:CounterOperation[]; from:number;to:number;mode:CounterMode;scope:string;
   name:string;venue?:string;current:boolean;luxPeriod?:Plan["period"];luxStamp?:number;onSelectAt?:(at:number|undefined)=>void;
 }) {
   const [period,setPeriod]=useState(luxPeriod!==undefined?"lux":"all");
@@ -59,7 +59,7 @@ export function CounterAnalysisTools({printOnly,report,rows,from,to,mode,scope,n
     {printOnly?<button disabled={!valid} onClick={()=>{
       if(!print.current)return;
       document.body.classList.add("lux-printing");print.current.classList.add("lux-print-active");
-      try{window.print();}finally{document.body.classList.remove("lux-printing");print.current?.classList.remove("lux-print-active");}
+      try{window.print();onPrinted?.();}finally{document.body.classList.remove("lux-printing");print.current?.classList.remove("lux-print-active");}
     }}>{valid?dateText(start)+" – "+dateText(end)+" を印刷・PDF保存":"対象期間に計測がありません"}</button>:<>
     <div className="cm-section-top"><div><h2>期間別の集計</h2><p className="cm-caption">{valid?dateText(start)+" – "+dateText(end):"集計期間がありません"}</p></div>
       <label>表示期間 <select value={period} onChange={e=>{setPeriod(e.target.value);setCursor(null);}}><option value="all">選択中の開催日</option><option value="15">直近15分</option><option value="60">直近1時間</option><option value="custom">任意期間</option>{luxPeriod!==undefined&&<option value="lux">Luxnoraの指定期間</option>}</select></label></div>

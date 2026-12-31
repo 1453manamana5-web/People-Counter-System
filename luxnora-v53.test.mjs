@@ -3,7 +3,6 @@ import test from "node:test";
 import {loadCore,request,snapshot} from "./research/luxnora-v53/prepare.mjs";
 
 const api=await loadCore();
-const now=Date.now();
 const blank=()=>({scope:snapshot.evidence.scope,topics:{}});
 async function turns(...messages) {
   let state=blank(),result;
@@ -25,7 +24,7 @@ test("comparison corrections preserve metric, independent station and prior peri
 
 test("read-only revisions expire and cannot reuse a different event or old operation",async()=>{
   const {state}=await turns("今日の入場回数を教えて");
-  assert.equal(api.activeTopics(state,now+301_000).length,0);
+  assert.equal(api.activeTopics(state,Date.now()+301_000).length,0);
   assert.deepEqual(api.scopedContext(state,"another/test").topics,{});
   const next=await request(api,"同じ条件でもう一度確認して",{...blank(),topics:state.topics,scope:"another/test"});
   assert.deepEqual(next.request.plans,[]);

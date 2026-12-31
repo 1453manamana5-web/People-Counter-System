@@ -1,3 +1,5 @@
+import {RecordReview} from "./luxnora/RecordReview";
+import {ReapprovalReview} from "./luxnora/ReapprovalReview";
 import {requiresAdmin,namedTargets} from "./luxnora/adminCommands";
 import {ManagementReview,type ManagementPrompt,type Choice} from "./luxnora/ManagementReview";
 import {decideManagerRequest} from "./counterManagerRequests";
@@ -7,7 +9,7 @@ import {detect,type Controls} from "./luxnora/operations";
 import {LiveView} from "./LiveView";
 import {ManagerEnrollment,ManagerRequestList,useManagerInbox} from "./CounterManagerEnrollment";
 import type {ToolRequest,Tool} from "./luxnora/workspaceTools";
-import {Home,Summary,Preferences,betaKey,betaEnabled,Activity,MemberList,stationState} from "./Workspace";
+import {Home,Summary,Preferences,betaKey,betaEnabled,Activity,MemberList,MemberReview,stationState} from "./Workspace";
 import {purgeCounterEvent,disconnectReception,publishCounterEnrollment,changeEventTrash,watchCatalog,type ArchivedSeries} from "./counterEvents";
 import {Trend} from "./Trend";
 import {confidence,dateText,download,passageCsv} from "./counterReport";
@@ -17,6 +19,7 @@ import {LuxnoraBoundary} from "./luxnora/LuxnoraBoundary";
 import {canOpenTarget,matchesProposal} from "./luxnora/application";
 import {diagnose,luxRange,type Target} from "./luxnora/assistant";
 import {forecast,type Forecast} from "./luxnora/forecast";
+import {restoreIsStopped} from "./counterRestore";
 import {lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as NavPointer, type ReactNode} from "react";
 import {bounded, counterEvents, authCode, permissionDenied, verifyManager, watchCounterAuth, watchManagerRole, type CounterEvent, type CounterManager} from "./counterAuth";
 
@@ -31,6 +34,7 @@ import {CounterRemotePanel} from "./CounterStationCommands";
 import {createLiveAnalysis, reconcile, type EffectiveCounterPassage} from "../../counter-app/public/people-counter/ledger.mjs";
 
 const CounterRestorePanel = lazy(async () => ({default:(await import("./CounterRestorePanel")).CounterRestorePanel}));
+const ComparisonReview=lazy(async()=>({default:(await import("./CounterComparison")).ComparisonReview}));
 const CounterComparison = lazy(async () => ({default:(await import("./CounterComparison")).CounterComparison}));
 const CounterAnalysisTools = lazy(async () => ({default:(await import("./CounterAnalysisTools")).CounterAnalysisTools}));
 const LuxnoraPanel = lazy(async () => ({default:(await import("./luxnora/LuxnoraPanel")).LuxnoraPanel}));
@@ -688,7 +692,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     const done=(text:string)=>({ok:true,text});
     const fail=(text:string)=>({ok:false,text});
     let choices:Choice[]=[],note="",blockedMessage="",button="";
-    const one=(label:string,run:Choice["run"],content?:ReactNode)=>{
+    const one=(label:string,run:Choice["run"],content?:Choice["content"])=>{
       choices=[{label,key:JSON.stringify([a.op,scope,day?.version,manager.uid,manager.role,label]),match:true,run,content}];
     };
     const context=eventName+" · "+(day?.date??"")+" · "+modeTitle[mode];
@@ -729,13 +733,16 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         });
         break;
       }
+      case "reapprove":
+        if(!day||!actionContext.ready||!summaryData.stationsFromServer){blockedMessage=unavailable;break;}
+        return <ReapprovalReview prompt={prompt} evidence={summaryData} stations={allStations} canAct={canAct}/>;
       case "role":case "revoke":case "preview":{
         if(!actionContext.ready||!summaryData.stationsFromServer)blockedMessage=unavailable;
         const revoke=a.op==="revoke",preview=a.op==="preview";
         note=context;
         if(revoke)note+="\n旧端末が現地で停止していることを確認してください。未同期分は送信できなくなります。";
         else if(!preview)note+="\n停止・同期済みの端末が対象です。旧方向での未同期記録がないことを確認してください。";
-        else if(a.region&&Object.keys(a.region).length)note+="\n共有開始後に計測を一時停止すると指定値をプレビューできます。";
+
         button=revoke?"停止を確認して承認を解除":"停止と同期を確認して役割変更";
         choices=stations.filter(s=>!preview||s.mode===mode).map(s=>{
           const role=s.role==="in"?"out":"in";
@@ -745,7 +752,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
             disabled:preview||revoke?"":day?.stage==="finished"?"開催日は終了しています。":
               stations.some(other=>other.role===role)?"変更先には別の端末が割り当てられています。":
               s.pending!==0||s.camera!==false||!s.lastSeen||Date.now()-s.lastSeen>freshMs?"停止と同期、端末の通信状態を確認してください。":"",
-            content:preview?<LiveView key={s.uid} day={eventId} station={s} enabled={ready&&!working} suggested={a.region}/>:undefined,
+            content:preview?busy=><LiveView key={s.uid} day={eventId} station={s} enabled={ready&&!working} suggested={a.region} review={{canAct,finish:prompt.finish,busy}}/>:undefined,
             run:preview?undefined:async()=>{
               if(!day||!actionContext.ready)return fail(unavailable);
               await saveCounterStation(eventId,s.uid,revoke?{status:"revoked"}:{role},undefined,{dayVersion:day.version,station:s});
@@ -769,14 +776,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         break;
       }
       case "removeMember":case "promoteMember":case "demoteMember":
-        one("対象を確認し、管理端末ごとに実行してください。",undefined,
-          <MemberList source={prompt.source} manager={manager} action={a.op} enabled={authReady&&!working}
-            onDone={text=>prompt.finish(done(text))}/>);
-        break;
       case "transfer":
-        one("引き継ぎ先を選んでください。引き継ぎ後、この端末はログアウトします。",undefined,
-          <MemberList source={prompt.source} manager={manager} transferOnly enabled={authReady&&!working}/>);
-        break;
+        return <MemberReview manager={manager} prompt={prompt} canAct={canAct}/>;
       case "unverify":
         if(!actionContext.ready||!day?.finalized)blockedMessage="確定済みの開催日を選択してください。";
         button="集計確定を取り消す";
@@ -787,43 +788,25 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         });
         break;
       case "import":
-        if(!ready||!operations)blockedMessage=unavailable;
-        one(context,undefined,<Suspense fallback={loadingPanel}><CounterRestorePanel key={scope} scope={eventId}
-          mode={mode} name={eventName} config={config} rows={operations??[]} enabled={ready&&!working}/></Suspense>);
+        if(!ready||!operations||invalidRows)blockedMessage=unavailable;
+        else if(config?.verified)blockedMessage="復元前に集計確定を取り消してください。";
+        else if(!config||!restoreIsStopped(config))blockedMessage="復元前に計測を終了してください。";
+        one(context,undefined,busy=><Suspense fallback={loadingPanel}><CounterRestorePanel key={scope} scope={eventId}
+          mode={mode} name={eventName} config={config} rows={operations??[]} enabled={ready&&!working}
+          review={{canAct,finish:prompt.finish,busy}}/></Suspense>);
         break;
-      case "compare":{
-        const matches=catalog?.series.filter(s=>s.name===a.name);
-        const id=matches?.length===1?matches[0].id:day?.eventId;
-        if(!catalog)blockedMessage=unavailable;
-        note="本番の比較対象を確認して取得してください。比較結果をCSVで保存できます。";
-        one(a.basis==="year"?"年度別の比較":"開催日ごとの比較",undefined,catalog&&<Suspense fallback={loadingPanel}>
-          <CounterComparison catalog={catalog} initialSeriesId={id} initialView={a.basis} initialAverage={a.average}/>
-        </Suspense>);
-        break;
-      }
-      case "recordDetail":case "resolve":{
-        const detail=a.op==="recordDetail";
-        if(!actionContext.ready||!operations||!analysis||(!detail&&config?.verified))blockedMessage="未確定の開催日と通信状態を確認してください。";
-        const conflicts=new Set(analysis?.issues.filter(i=>i.code==="修正競合").map(i=>i.target));
-        note=context+(detail?" · 通過記録の詳細":" · 修正履歴を確認し、採用する内容を保存してください。");
-        const matches=(analysis?.effective??[]).filter(row=>(detail||conflicts.has(row.originalId))&&(!a.side||row.direction===a.side)&&
-          (a.minute===undefined||row.at>=a.minute&&row.at<a.minute+60000)).sort((x,y)=>y.at-x.at);
-        if(detail&&!a.latest&&a.minute===undefined){
-          one("通過記録を選んでください。",undefined,<Records eventId={eventId} mode={mode} rows={operations??[]}
-            report={analysis} enabled={ready&&!working&&!config?.verified} initialDirection={a.side} loading={false} perform={perform} now={now} onFilter={()=>{}}/>);
-          break;
-        }
-        choices=matches.filter(row=>!a.latest||row.at===matches[0].at).map(row=>({
-            key:row.id,label:stamp(row.at)+" · "+roleTitle[row.direction]+" · "+row.id.slice(-6),match:true,
-            content:<Records key={row.id} initialTarget={row.originalId} eventId={eventId} mode={mode} rows={operations??[]}
-              report={analysis} enabled={ready&&!working&&!config?.verified} loading={false} perform={perform} now={now} onFilter={()=>{}}/>
-          }));
-        break;
-      }
+      case "compare":
+        if(!catalog){blockedMessage=unavailable;break;}
+        return <Suspense fallback={loadingPanel}><ComparisonReview prompt={prompt} catalog={catalog} selectedId={day?.eventId} canAct={canAct}/></Suspense>;
+      case "recordDetail":case "resolve":
+        if(!actionContext.ready||!operations||!analysis||a.op==="resolve"&&(config?.verified||invalidRows)){blockedMessage=unavailable;break;}
+        return <RecordReview prompt={prompt} evidence={summaryData} rows={operations} canAct={canAct} operator={manager.uid}/>;
+      case "zoom": // Rendered locally by CloudChat without a write review.
+        blockedMessage="グラフを再取得してください。";break;
       case "print":
         if(!analysis||!operations||config?.opened==null)blockedMessage="計測済みの開催日を選択してください。";
         one(context,undefined,analysis&&operations&&config?.opened!=null&&<Suspense fallback={loadingPanel}>
-          <CounterAnalysisTools printOnly report={analysis} rows={operations} from={config.opened} to={config.closed??reportNow}
+          <CounterAnalysisTools printOnly onPrinted={()=>prompt.finish(done("印刷ダイアログを開きました。保存の完了は端末で確認してください。"))} report={analysis} rows={operations} from={config.opened} to={config.closed??reportNow}
             mode={mode} scope={eventId} name={eventName} venue={series?.venue} current={summaryData.current} luxPeriod={a.period}/>
         </Suspense>);
         break;

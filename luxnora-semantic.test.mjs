@@ -15,17 +15,19 @@ test("the deployed system contract and app share every command, with no caller-c
   assert.equal(task.messages[0].role,"system");
   assert.deepEqual(JSON.parse(task.messages.at(-1).content),{request:"依頼",screen:"共有なし"});
   assert.doesNotMatch(JSON.stringify(task),/unauthorized|private/);
+  const viewTask=input({model:"auto",protocol:"actions-v2",question:"設定画面を開いて",screen:"共有なし",history:[]});
+  assert.ok(!task.messages[0].content.includes("\nview("));
   for(const [op,[label,...keys]] of Object.entries(actions)){
-    assert.ok(task.messages[0].content.includes(op+"("+keys.join(",")+") "+label),op);
+    assert.ok((op==="view"?viewTask:task).messages[0].content.includes(op+"("+keys.join(",")+") "+label),op);
     const example={op};
     for(const key of keys){
-      const field={model:"auto",side:"in",name:"夏祭",venue:"体育館",days:[{date:"2026-12-30",start:"09:00",end:"15:00"}],
+      const field={person:"staff",invalid:false,zoom:"in",other:"冬祭",exportCsv:true,model:"auto",side:"in",name:"夏祭",venue:"体育館",days:[{date:"2026-12-30",start:"09:00",end:"15:00"}],
         date:"2026-12-30",start:"09:00",end:"15:00",count:2,time:"latest",newTime:"15:00",reason:"誤記",to:"out",
         movement:"y+",first:30,second:70,left:5,right:95,top:10,bottom:90,enabled:true,tool:"records",average:true,basis:"year"}[key];
       assert.notEqual(field,undefined,key);example[key]=field;
     }
-    let q="今回これをお願い";
-    if(example.name)q+=" 夏祭";
+    let q=op==="view"?"記録一覧を表示して":"今回これをお願い";
+    if(example.name)q+=" 夏祭 冬祭";
     if(example.start||example.days)q+=" 体育館 9時 15時";
     if(example.date||example.days)q+=" 12月30日";
     if(example.time)q+=" 直近 誤記 2人 15時";
@@ -109,4 +111,44 @@ test("local member targeting preserves duplicate names and never substitutes a m
   assert.deepEqual(namedTargets(rows,"『不明』を削除"),[]);
   assert.deepEqual(namedTargets(rows,"青木さんを昇格"),rows.slice(0,2));
   assert.deepEqual(namedTargets(rows,"管理者操作 · 部員の登録を強制削除"),rows);
+});
+
+test("only an explicit request can open a screen, and an actual time cannot become a schedule edit",()=>{
+  for(const q of ["今のイベントを削除して","「画面を開いて」を削除","管理権限を引き継いで","入口を止めて","設定画面を開かないで","イベントを復元して"]){
+    assert.equal(decide(q,{op:"view",tool:"event"}).kind,"help",q);
+  }
+  assert.equal(decide("イベント削除画面を見せて",{op:"view",tool:"event"}).kind,"tool");
+  assert.equal(decide("実際の開場時刻を10時に変更して",{op:"schedule",start:"10:00"}).kind,"help");
+  assert.equal(decide("開場予定を10時に変更して",{op:"schedule",start:"10:00"}).kind,"schedule");
+  assert.equal(decide("判定線Aを変えて",{op:"preview"}).kind,"help");
+  assert.equal(decide("入口の判定線Aを30%に変更",{op:"preview",side:"out",first:30}).kind,"help");
+});
+
+test("review multi-field edits, comparisons, graph range and reapproval as distinct requests",()=>{
+  const edit=decide("直近の入場を10時の退場にして部員に訂正、理由は重複",{op:"revise",time:"latest",side:"in",to:"out",person:"staff",newTime:"10:00",reason:"重複"});
+  assert.equal(edit.kind,"revision");
+  assert.deepEqual(edit.edit,{direction:"out",at:Date.parse("2026-12-30T10:00:00+09:00"),person:"staff"});
+  assert.equal(edit.reason,"重複");
+  assert.equal(decide("直近の入場を訂正",{op:"revise",time:"latest",newTime:"10:00",person:"staff"}).kind,"help");
+  assert.equal(decide("開催日別の比較をCSVで出して",{op:"csv"}).action.basis,"day");
+  assert.equal(decide("夏祭と冬祭の比較をCSVで出して",{op:"compare",name:"夏祭",other:"冬祭"}).action.exportCsv,true);
+  assert.equal(decide("入口を再承認して",{op:"reapprove",side:"in"}).action.side,"in");
+  assert.equal(decide("滞在グラフを拡大",{op:"zoom",zoom:"in"}).action.zoom,"in");
+  assert.equal(decide("滞在グラフを拡大",{op:"zoom",zoom:"x"}).kind,"help");
+});
+
+test("graph zoom uses the previous range only in scope and includes the live endpoint",async()=>{
+  const bundle=buildSync({entryPoints:["management-app/src/luxnora/GraphRange.ts"],bundle:true,write:false,format:"esm",platform:"node"});
+  const {adjustGraph}=await import("data:text/javascript;base64,"+Buffer.from(bundle.outputFiles[0].contents).toString("base64"));
+  const hour=3600000;
+  const data={scope:"event/live",now,config:{opened:now-4*hour},stations:[],current:true,
+    analysis:{timeline:[{at:now,occupancy:1}],effective:[{at:now,direction:"in",person:"visitor"}]}};
+  const zoom=zoom=>({op:"zoom",zoom});
+  const first=adjustGraph(data,zoom("in"));
+  assert.equal(first.range.from,now-3*hour);
+  const second=adjustGraph(data,zoom("in"),first.range);
+  assert.equal(second.range.to-second.range.from,hour);
+  assert.deepEqual(adjustGraph(data,zoom("out"),second.range).range,first.range);
+  assert.deepEqual(adjustGraph(data,zoom("in"),{...first.range,scope:"another"}).range,first.range);
+  assert.equal(adjustGraph(data,zoom("all"),second.range).chart.points.at(-1).value,1);
 });

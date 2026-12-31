@@ -1,3 +1,5 @@
+import type {ManagementPrompt,Choice} from "./luxnora/ManagementReview";
+import {ManagementReview} from "./luxnora/ManagementReview";
 import {Trend,type Line} from "./Trend";
 import {memo,useEffect,useMemo,useRef,useState} from "react";
 import type {SeriesAndDays} from "./counterEvents";
@@ -50,6 +52,100 @@ function coverage(row:DisplayRow) {
   return {...summary,state};
 }
 
+type View="day"|"year";
+async function loadComparison(catalog:SeriesAndDays,plan:Dataset[],view:View,average:boolean,signal:AbortSignal):Promise<Snapshot>{
+  const groups:DisplayRow[]=[];
+  for (const item of plan) {
+    const days=await readComparisonDays(item.days,signal);
+    signal.throwIfAborted();
+    groups.push({key:item.key,title:item.title,days});
+  }
+  if(average&&view==="year"){
+    const loaded=new Map(groups.flatMap(g=>g.days).map(d=>[d.id,d]));
+    const earlier=catalog.days.filter(d=>d.stage==="finished"&&d.date<plan[0].days[0].date);
+    const extra=await readComparisonDays(earlier.filter(d=>!loaded.has(d.id)),signal);
+    signal.throwIfAborted();
+    for(const d of extra)loaded.set(d.id,d);
+    groups.push({key:"mean",title:"過去平均",days:earlier.map(d=>loaded.get(d.id)!)});
+  }
+  return {at:Date.now(),groups};
+}
+function comparisonRows(snapshot:Snapshot|null,view:View,allDays:boolean){
+  const rows=snapshot?.groups.filter(g=>g.key!=="mean").flatMap(group=>view==="day"&&!allDays
+    ? group.days.map(day=>({key:day.id,title:day.date,days:[day]})): [group])??[];
+  return rows.map(row=>({...row,result:coverage(row)}));
+}
+function exportComparison(snapshot:Snapshot,view:View,allDays:boolean){
+    const summaries=comparisonRows(snapshot,view,allDays);
+    const data=csv([["本番のみ","集計取得時刻（JST）",dateTime.format(snapshot.at)],
+      ["集計対象","確定日数","記録取得日数","対象日数","累計入場（回）","累計退場（回）","開場時間（時間）",
+        "1時間あたり入場（回）","最大滞在（人）","最大滞在時刻（JST）","確定平均滞在（分）","整合性の指摘（件）","データ状態"],
+      ...summaries.map(({title,result:r})=>[title,r.verified,r.loaded,r.expected,r.loaded?r.entries:null,r.loaded?r.exits:null,
+        r.loaded?r.duration/hourMs:null,r.rate,r.loaded?r.peak:null,r.peakAt===null?null:dateTime.format(r.peakAt),
+        r.average===null?null:r.average/60000,r.issues,r.state])]);
+    const url=URL.createObjectURL(new Blob([data],{type:"text/csv;charset=utf-8"}));
+    const link=document.createElement("a");
+    link.href=url;link.download="counter-"+(view==="year"?"annual":"days")+"-live.csv";
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+export function ComparisonReview({prompt,catalog,selectedId,canAct}:{
+  prompt:ManagementPrompt;catalog:SeriesAndDays;selectedId?:string;canAct:()=>boolean
+}){
+  const a=prompt.action;
+  const [first,setFirst]=useState<string>();
+  const [second,setSecond]=useState<string>();
+  const [busy,setBusy]=useState(false);
+  const abort=useRef<AbortController|null>(null);
+  useEffect(()=>()=>abort.current?.abort(),[]);
+  if(a.op!=="compare")return null;
+  const events=datasets(catalog);
+  const annual=annualDatasets(events);
+  const byYear=a.basis==="year";
+  const options=byYear?annual:events;
+  const years=Array.from(prompt.source.normalize("NFKC").matchAll(/(\d{4})年度?/g),m=>Number(m[1]));
+  const identity=(item:Dataset)=>JSON.stringify([item.key,item.title,item.days.map(d=>d.id)]);
+  const candidates=(name?:string,year?:number)=>options.filter(t=>
+    (!name||t.name===name)&&(!year||fiscalYear(t.days[0].date)===year));
+  const primary=candidates(a.name,years[0]);
+  const current=primary.filter(t=>t.days.some(d=>d.eventId===selectedId));
+  const chosen=first===undefined?(primary.length===1?primary[0]:!a.name&&current.length===1?current[0]:undefined)
+    :primary.find(t=>identity(t)===first);
+  const alternatives=candidates(a.other,years[1]).filter(t=>t.key!==chosen?.key);
+  const other=second===undefined?(alternatives.length===1?alternatives[0]:undefined):alternatives.find(t=>identity(t)===second);
+  const plan=chosen?(byYear?(other?[chosen,other]:[]):[chosen]):[];
+  const choose=(title:string,items:Dataset[],value:Dataset|undefined,set:(value:string)=>void)=>
+    <label>{title}<select disabled={busy} value={value?identity(value):""} onChange={e=>set(e.target.value)}>
+      <option value="">選択してください</option>
+      {items.map(t=><option key={t.key} value={identity(t)}>{t.title}</option>)}
+    </select></label>;
+  const disabled=!primary.length||byYear&&!alternatives.length?"該当する比較対象がありません。":
+    !plan.length?"比較対象を選択してください。":"";
+  const target:Choice={key:"compare",label:"本番の集計"+(byYear&&a.average?"（過去平均を含む）":""),match:true,
+    detail:plan.map(t=>t.title).join(" と "),disabled,
+    run:async()=>{
+      const controller=new AbortController();
+      abort.current=controller;
+      const result=await loadComparison(catalog,plan,a.basis,a.average,controller.signal);
+      if(!canAct()||controller.signal.aborted)return {ok:false,text:"接続または権限が変わりました。"};
+      const rows=comparisonRows(result,a.basis,false);
+      if(!rows.some(r=>r.result.loaded))return {ok:false,text:"対象の本番記録を取得できませんでした。"};
+      const lines=rows.map(({title,result:r})=>title+" · "+(r.loaded?"入場 "+r.entries+"回、退場 "+r.exits+"回、最大滞在 "+r.peak+"人":"記録なし")+"（"+r.state+"）");
+      const mean=result.groups.find(t=>t.key==="mean");
+      if(mean){
+        const r=coverage(mean);
+        lines.push("過去平均 · 1時間あたりの入場 "+metric(r.rate)+"回（"+r.state+"）");
+      }
+      if(a.exportCsv)exportComparison(result,a.basis,false);
+      return {ok:true,text:(a.exportCsv?"比較結果のCSVダウンロードを開始しました。":"比較結果")+"\n"+lines.join("\n")};
+    }};
+  return <ManagementReview {...prompt} busy={value=>{setBusy(value);prompt.busy(value)}} canAct={canAct}
+    fields={<>{(!chosen||primary.length>1||first!==undefined)&&choose("対象イベント",primary,chosen,v=>{setFirst(v);setSecond(undefined)})}
+      {byYear&&(!other||alternatives.length>1||second!==undefined)&&choose("比較先",alternatives,other,setSecond)}</>}
+    choices={[target]} button={a.exportCsv?"比較してCSVを保存":"比較を実行"}/>;
+}
+
 export function CounterComparison({catalog,initialSeriesId,initialView,initialAverage=false}:{initialAverage?:boolean;catalog:SeriesAndDays;initialSeriesId?:string;initialView?:"day"|"year"}) {
   const events=useMemo(()=>datasets(catalog),[catalog]);
   const annual=useMemo(()=>annualDatasets(events),[events]);
@@ -85,44 +181,18 @@ export function CounterComparison({catalog,initialSeriesId,initialView,initialAv
     flight.current=controller;
     setPending(true);setError("");setSnapshot(null);
     try {
-      const groups:DisplayRow[]=[];
-      for (const item of plan) {
-        const days=await readComparisonDays(item.days,controller.signal);
-        if (controller.signal.aborted) return;
-        groups.push({key:item.key,title:item.title,days});
-      }
-      if(average&&view==="year"){
-        const loaded=new Map(groups.flatMap(g=>g.days).map(d=>[d.id,d]));
-        const earlier=catalog.days.filter(d=>d.stage==="finished"&&d.date<primary.days[0].date);
-        const extra=await readComparisonDays(earlier.filter(d=>!loaded.has(d.id)),controller.signal);
-        if(controller.signal.aborted)return;
-        for(const d of extra)loaded.set(d.id,d);
-        groups.push({key:"mean",title:"過去平均",days:earlier.map(d=>loaded.get(d.id)!)});
-      }
-      setSnapshot({at:Date.now(),groups});
+      setSnapshot(await loadComparison(catalog,plan,view,average,controller.signal));
     } catch {
       if (!controller.signal.aborted) setError("集計を取得できませんでした。通信を確認して再試行してください。");
     } finally {
       if (flight.current===controller) {flight.current=null;setPending(false);}
     }
   }
-  const rows=snapshot?.groups.filter(g=>g.key!=="mean").flatMap(group=>view==="day"&&!allDays
-    ? group.days.map(day=>({key:day.id,title:day.date,days:[day]})): [group])??[];
-  const summaries=rows.map(row=>({...row,result:coverage(row)}));
+  const summaries=comparisonRows(snapshot,view,allDays);
   const maxRate=Math.max(1,...summaries.map(({result})=>result.rate??0));
   function exportCsv() {
     if (!snapshot) return;
-    const data=csv([["本番のみ","集計取得時刻（JST）",dateTime.format(snapshot.at)],
-      ["集計対象","確定日数","記録取得日数","対象日数","累計入場（回）","累計退場（回）","開場時間（時間）",
-        "1時間あたり入場（回）","最大滞在（人）","最大滞在時刻（JST）","確定平均滞在（分）","整合性の指摘（件）","データ状態"],
-      ...summaries.map(({title,result:r})=>[title,r.verified,r.loaded,r.expected,r.loaded?r.entries:null,r.loaded?r.exits:null,
-        r.loaded?r.duration/hourMs:null,r.rate,r.loaded?r.peak:null,r.peakAt===null?null:dateTime.format(r.peakAt),
-        r.average===null?null:r.average/60000,r.issues,r.state])]);
-    const url=URL.createObjectURL(new Blob([data],{type:"text/csv;charset=utf-8"}));
-    const link=document.createElement("a");
-    link.href=url;link.download="counter-"+(view==="year"?"annual":"days")+"-live.csv";
-    document.body.append(link);link.click();link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    exportComparison(snapshot,view,allDays);
   }
 
   return <section className="cm-section" aria-labelledby="cm-comparison-title">

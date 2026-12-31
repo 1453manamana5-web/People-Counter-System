@@ -110,13 +110,13 @@ export function blockedReason(e:Evidence,p:Proposal,context:ActionContext|undefi
       return targets[0].name===p.name.trim()?"現在の端末名と同じです。":"";
     }
     case "revision":{
-      if(e.config?.verified||day.finalized!=null)return "集計確定済みです。管理画面で確認してください。";
+      if(e.config?.verified||day.finalized!=null)return "集計確定済みです。管理者は「集計確定を取り消して」と依頼できます。";
       if(!e.ledgerFromServer||e.config?.opened==null||context.unreadable)return "通過記録と計測期間をサーバーで確認してください。";
       const records=matchingRecords(e,p);
       const target=records.find(r=>r.id===check.recordId);
-      if(!target)return records.length?"候補から修正する1件を選んでください。":"該当する有効な来場者の通過記録はありません。";
+      if(!target)return records.length?"候補から修正する1件を選んでください。":"該当する通過記録はありません。";
       if(e.analysis?.issues.some(issue=>issue.target===target.originalId&&/競合|欠損|ID重複/.test(issue.code)))
-        return "修正履歴に競合または欠損があります。記録の詳細で確認してください。";
+        return "修正履歴に競合または欠損があります。対象の記録の詳細を依頼してください。";
       const after=correctedPassage(target,p);
       if(after.at===target.at&&after.direction===target.direction&&after.invalid===target.invalid&&after.person===target.person)
         return "元の記録と修正内容が同じです。";
@@ -127,7 +127,7 @@ export function blockedReason(e:Evidence,p:Proposal,context:ActionContext|undefi
     case "passage":{
       if(!p.direction)return "入場か退場を選んでください。";
       if(!Number.isSafeInteger(p.count)||p.count<1||p.count>20)return "追加する人数を1〜20人の範囲で入力してください。";
-      if(e.config?.verified||day.finalized!=null)return "集計確定済みです。必要な場合は管理画面で集計確定を取り消してください。";
+      if(e.config?.verified||day.finalized!=null)return "集計確定済みです。管理者は「集計確定を取り消して」と依頼できます。";
       if(e.config?.opened==null||!e.ledgerFromServer||context.unreadable)return "計測期間と通過記録を確認できません。";
       if(p.at==null||!Number.isSafeInteger(p.at)||p.at<e.config.opened||p.at>Math.min(now,e.config.closed??Infinity))
         return "開場から現在または終了までの通過時刻を指定してください。";

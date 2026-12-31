@@ -129,3 +129,34 @@ test("Auto switches once inside Workers AI, fixed modes stay fixed, manager erro
   assert.deepEqual(await (await ask("auto")).json(),{stage:"manager"});
   assert.equal(calls.length,3);
 });
+
+test("actions-v2 retries an unwanted view once without sending an application operation",async t=>{
+  t.mock.method(globalThis,"fetch",async()=>access("admin"));
+  const ask=async (model,question,answers)=>{
+    const body=JSON.stringify({...task,model,question,protocol:"actions-v2"});
+    const calls=[];
+    const response=await worker.fetch(new Request("https://example.com/ask",{method:"POST",body,
+      headers:{origin:"https://1453manamana5-web.github.io","content-type":"application/json",
+        "content-length":String(Buffer.byteLength(body)),authorization:auth}}),
+      {LIMIT:{limit:async()=>({success:true})},AI:{run:async (name,{messages})=>{
+        calls.push(name);
+        assert.ok(!JSON.stringify(messages).includes(auth));
+        return {response:JSON.stringify(answers.shift())};
+      }}});
+    assert.equal(response.status,200);
+    return {calls,...await response.json()};
+  };
+  const view={op:"view",tool:"event"};
+  for(const mode of ["auto","luxnora","apeir"]){
+    const request=await ask(mode,"このイベントはもう要らないので片付けて",[view,{op:"trash"}]);
+    assert.equal(request.calls.length,2);
+    assert.equal(request.calls[0]===request.calls[1],mode!=="auto");
+    assert.equal(request.answer,'{"op":"trash"}');
+    const invalid=await ask(mode,"イベントを削除して",[view,view]);
+    assert.equal(invalid.calls.length,2);
+    assert.match(invalid.answer,/まだ操作は行っていません/);
+    const explicit=await ask(mode,"イベントの画面を見せて",[view]);
+    assert.equal(explicit.calls.length,1);
+    assert.deepEqual(JSON.parse(explicit.answer),view);
+  }
+});

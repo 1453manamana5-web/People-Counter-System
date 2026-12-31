@@ -1,3 +1,4 @@
+import {requestsView,changesActualTime} from "../../../shared/luxnoraNavigation.mjs";
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {CloudChat,type CloudModel} from "./CloudChat";
 import {assignmentKey,remoteNames,type Controls,type Remote} from "./operations";
@@ -195,7 +196,7 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
     });
     addReply(text,response.length?response:[{text:plan.message??"対象を指定してください。"}],previews,rich);
     const target=response.find((row,i)=>row.target&&!previews[i]&&!rich[i]);
-    if(allow()&&isOpen.current&&target?.target) latest.current.focus(target.target,target.plan);
+    if(requestsView(text)&&allow()&&isOpen.current&&target?.target) latest.current.focus(target.target,target.plan);
   }
   function submit(event:FormEvent) {
     event.preventDefault();
@@ -206,6 +207,9 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
     if(preview){const plan=interpret(text);const rich=plan.plans.filter(goal=>goal.chart).map(goal=>insights(goal,evidence));addReply(text,rich.length?rich.map(item=>({text:(item?.title??"分析")+"（模擬）"})):[{text:"検証用です。グラフまたは報告書を指定してください。"}],[],rich);setInput("");return;}
     if(screen&&controls&&view?.ready&&!screen.create){
       if(review||cloudBusy)return;
+      if(changesActualTime(text)){
+        setInput("");addReply(text,[{text:"開場・閉場の実績日時は変更できません。予定時刻は変更していません。"}]);return;
+      }
       const trash=eventTrashRequest(text);
       if(trash){
         setInput("");
@@ -295,7 +299,7 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
           <button type="button" onClick={cancelRequest}>取り消す</button>
         </div>}
         {queueNotice&&<p role="status">{queueNotice}</p>}
-        {notes.map((note,i)=><div className="lux-turn" key={i}><p className="lux-question">{note.prompt}</p>{note.response.map((item,index)=><div key={index}><p className="lux-response">{item.text}</p>{note.insights[index]?<InsightView insight={note.insights[index]!}/>:note.previews[index]&&<AnswerPreview data={note.previews[index]!}/>}{item.target&&!item.plan?.operation&&!item.plan?.schedule&&(note.response.length>1||note.previews[index]||note.insights[index])&&<button type="button" className="cm-text-action" onClick={()=>focus(item.target!,item.plan)}>該当箇所を表示</button>}{note.previews[index]?.kind==="report"&&<button type="button" className="cm-text-action" onClick={()=>focus("graph")}>分析・印刷画面を開く</button>}</div>)}</div>)}
+        {notes.map((note,i)=><div className="lux-turn" key={i}><p className="lux-question">{note.prompt}</p>{note.response.map((item,index)=><div key={index}><p className="lux-response">{item.text}</p>{note.insights[index]?<InsightView insight={note.insights[index]!}/>:note.previews[index]&&<AnswerPreview data={note.previews[index]!}/>}</div>)}</div>)}
       </div>
 
       {notes.length>0&&focusMessage&&<small role="status">{focusMessage}</small>}

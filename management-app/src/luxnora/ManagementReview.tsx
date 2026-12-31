@@ -8,13 +8,13 @@ export type ManagementPrompt={
 export type Choice={
   // Never use a position in a mutable list to identify the target.
   key:string;label:string;detail?:string;disabled?:string;match?:boolean;
-  run?:()=>Promise<Outcome>;content?:ReactNode;
+  run?:()=>Promise<Outcome>;content?:ReactNode|((pending:(saving:boolean)=>void)=>ReactNode);
 };
 type Props=ManagementPrompt&{
-  choices:Choice[];blocked?:string;note?:string;canAct:()=>boolean;button?:string;
+  fields?:ReactNode;choices:Choice[];blocked?:string;note?:string;canAct:()=>boolean;button?:string;
 };
 
-export function ManagementReview({action,source,busy,finish,choices,blocked,note,canAct,button}:Props){
+export function ManagementReview({action,source,busy,finish,fields,choices,blocked,note,canAct,button}:Props){
   const [key,select]=useState(()=>{
     const matches=choices.filter(c=>c.match);
     return matches.length===1?matches[0].key:"";
@@ -37,6 +37,7 @@ export function ManagementReview({action,source,busy,finish,choices,blocked,note
     <small>依頼　{source}</small>
     <strong>{managementLabel(action)}</strong>
     {note&&<p>{note}</p>}
+    {fields}
     {!blocked&&choices.length>0&&(choices.length>1||!key||!target?
       <label>対象<select disabled={saving} value={key} onChange={e=>select(e.target.value)}>
         <option value="">選択してください</option>
@@ -44,9 +45,11 @@ export function ManagementReview({action,source,busy,finish,choices,blocked,note
       </select></label>:<p>{target.label}</p>)}
     {target?.detail&&<p>{target.detail}</p>}
     {problem&&<p className="lx-warning" role="alert">{problem}</p>}
-    {!problem&&target?.content}
+    {!problem&&(typeof target?.content==="function"?target.content(value=>{
+      setSaving(value);busy(value);
+    }):target?.content)}
     <div className="lx-confirm-buttons">
-      <button disabled={saving} type="button" onClick={()=>finish({ok:false,text:target?.content?"操作パネルを閉じました。":"キャンセルしました。変更はありません。"})}>
+      <button disabled={saving} type="button" onClick={()=>finish({ok:false,text:target?.content?"操作を終了しました。":"キャンセルしました。変更はありません。"})}>
         {target?.content?"閉じる":"キャンセル"}</button>
       {!target?.content&&<button className="lx-apply" type="button" disabled={saving||!!problem||!target?.run} onClick={()=>void execute()}>
         {saving?"処理中…":button??"実行する"}</button>}

@@ -10,7 +10,7 @@ export const adminOps={
   unverify:"集計確定を取り消す",import:"バックアップから復元",
 } as const;
 export function requiresAdmin(op:ManagementAction["op"]){
-  return Object.hasOwn(adminOps,op);
+  return op==="reapprove"||Object.hasOwn(adminOps,op);
 }
 export function adminProposal(value:string,admin:boolean){
   if(!admin||!Object.hasOwn(adminOps,value))return;

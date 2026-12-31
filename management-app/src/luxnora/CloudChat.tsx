@@ -1,3 +1,5 @@
+import {requestsView,changesActualTime} from "../../../shared/luxnoraNavigation.mjs";
+import {adjustGraph,type GraphRange} from "./GraphRange";
 import {adminOps,adminProposal} from "./adminCommands";
 import {splitInstructions,explicitTool,targetTools,toolNames,type ToolRequest} from "./workspaceTools";
 import {useLayoutEffect,type ReactNode,useEffect,useMemo,useRef,useState,type RefObject} from "react";
@@ -5,7 +7,7 @@ import {createPortal} from "react-dom";
 import {luxnoraOrigin} from "../../../shared/luxnoraEndpoint";
 import {counterAuth} from "../../../counter-app/src/firebaseConfig";
 import type {Evidence,Target} from "./assistant";
-import {describeScreen,destinations,items,safeTarget,timeAt,type Destination,type Pick,type ScreenView} from "./screen";
+import {describeScreen,items,timeAt,type Destination,type Pick,type ScreenView} from "./screen";
 
 import {InsightView} from "./InsightView";
 import type {Insight} from "./insights";
@@ -54,6 +56,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
   const [waiting,askSide]=useState<Clarification>();
   const [last,remember]=useState<{remote:Remote;key:string;at:number}>();
   const [local,setLocal]=useState("");
+  const graphRange=useRef<GraphRange|undefined>(undefined);
   const charts=useRef(new WeakMap<Turn,Insight>());
   const recent=useRef<{plan:Plan;at:number}|undefined>(undefined);
   const [comparisonMemo]=useState(createHistoryMemo);
@@ -101,6 +104,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     choose(undefined);setPicking(false);askSide(undefined);propose(null);
     active.current?.abort();
   },[viewKey]);
+  useEffect(()=>{graphRange.current=undefined;},[evidence.scope,shareHistory,ready]);
   useEffect(()=>{if(!open)active.current?.abort();},[open]);
   useEffect(()=>{if(!shareHistory||!ready){remember(undefined);recent.current=undefined;comparisonMemo.clear();}},[shareHistory,ready,comparisonMemo]);
   useEffect(()=>{
@@ -153,6 +157,9 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     append({question,answer:text.slice(0,2400),label,model:"Luxnora",local:true},insight);
   }
   function openFeature(request:ToolRequest,question:string,answer?:string){
+    if(!requestsView(question)){
+      present({kind:"help",message:"どの対象をどうしたいですか？ まだ操作は行っていません。"},question);return;
+    }
     askSide(undefined);setDraft("");collapse(false);
     const turn:Turn={question,answer:answer??toolNames[request.tool]+"を表示しました。",model:"Luxnora",label:"機能",local:true,tool:request.tool};
     if(workspace){
@@ -169,7 +176,13 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
   function present(action:PlanRequest|Clarification|Proposal|Managed,origin:string){
     collapse(true);setDraft("");setSource(origin);askSide(undefined);
     if(toolsOpen&&!workspace)toggleTools();
+    if(action.kind==="managed"&&action.action.op==="zoom"){
+      const result=adjustGraph({...evidence,now:Date.now()},action.action,shareHistory?graphRange.current:undefined);
+      graphRange.current=result.range;
+      respond(origin,result.text,"滞在グラフ",result.chart);return;
+    }
     if(action.kind==="visit"){
+      if(!requestsView(origin)){respond(origin,"表示したい内容か、行いたい操作を教えてください。");setHold(true);return;}
       if(screen.create)respond(origin,"編集中のイベントを保存するか、作成画面を閉じてください。");
       else if(!screen.hasEvent&&action.target!=="settings"&&action.target!=="event")respond(origin,"先に開催日を選択してください。");
       else if(workspace)openFeature({tool:targetTools[action.target]},origin);
@@ -243,8 +256,15 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     const prior=reference?.plan;
     const ledgerReference=prior&&!["stations","sync"].includes(prior.chart??"")&&
       ["entries","exits","occupancy","graph","briefing","crowd"].includes(prior.intent);
+    if(!waiting&&changesActualTime(question)){
+      present({kind:"help",message:"開場・閉場の実績日時は開催操作で記録され、後から変更できません。予定時刻は変更していません。"},question);return;
+    }
     const comparisonExport=/比較|年度|前年|去年|昨年/.test(question)&&/CSV|平均|出力|書き出/i.test(question);
-    const instruction=available&&comparisonExport?undefined:operatorRequest(question,evidence,{now,selected:include?selected:undefined,
+    // Do not let a generic chart, file or approval match consume a more
+    // specific request before the semantic planner can see its arguments.
+    const graphChange=/(?:グラフ|推移|チャート)/.test(question)&&/拡大|縮小|ズーム|範囲|全時間/.test(question);
+    const needsPlanner=!waiting&&(comparisonExport||graphChange||/再承認|競合|判定線|検出エリア/.test(question));
+    const instruction=needsPlanner?undefined:operatorRequest(question,evidence,{now,selected:include?selected:undefined,
       waiting:waiting?.action,previous,period:ledgerReference?prior?.period:undefined,metric:prior?.intent,asOf:ledgerReference?reference?.at:undefined});
     if(instruction?.kind==="cancel"){
       stopQueue();askSide(undefined);remember(undefined);recent.current=undefined;
@@ -274,8 +294,8 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       present(instruction,prompt.slice(0,500));return;
     }
     const action=requestFor(question,now,include?selected:undefined);
-    if(action&&(action.kind==="health"||action.kind==="visit")){present(action,question);return;}
-    if(!comparisonExport&&/昨年|去年|前年/.test(question)&&!/比較画面|画面を開|使い方|設定方法/.test(question)){
+    if(!needsPlanner&&action&&(action.kind==="health"||action.kind==="visit")){present(action,question);return;}
+    if(!needsPlanner&&/昨年|去年|前年/.test(question)&&!/比較画面|画面を開|使い方|設定方法/.test(question)){
       if(!online){respond(question,"年度比較はオンラインで確定記録を取得する必要があります。","未取得");setHold(true);return;}
       const controller=new AbortController();
       active.current=controller;setPending(question);busy(true);setDraft("");
@@ -287,7 +307,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
           read:async(day,range,signal)=>(await readComparisonDays([day],signal,range))[0]});
         if(controller.signal.aborted||!live.current.ready||!live.current.open)return;
         if(shareHistory)recent.current=result.plan?{at:now,plan:result.plan}:undefined;
-        append({question,answer:result.text,model:"Luxnora",local:true,label:"年度比較",tool:"compare"});
+        append({question,answer:result.text,model:"Luxnora",local:true,label:"年度比較"});
         collapse(false);askSide(undefined);
       }catch{
         if(!controller.signal.aborted)respond(question,"比較に必要な確定記録を取得できませんでした。通信状態と対象日を確認してください。","未取得");
@@ -295,13 +315,17 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       }finally{active.current=null;setPending("");busy(false);}
       return;
     }
-    const localResult=localQuery(question,{...evidence,now},{...screen,selected:include?selected:undefined},prior);
+    const localResult=needsPlanner?undefined:localQuery(question,{...evidence,now},{...screen,selected:include?selected:undefined},prior);
     function answerLocally(result:NonNullable<typeof localResult>){
       if(shareHistory)recent.current=result.plan?{at:now,plan:result.plan}:undefined;
+      if(result.insight?.kind==="occupancy"&&evidence.config?.opened!=null){
+        const from=result.insight.points[0]?.at,to=result.insight.points.at(-1)?.at;
+        if(from!=null&&to!=null)graphRange.current={scope:evidence.scope,opened:evidence.config.opened,from,to};
+      }
       if(result.open&&result.autoOpen){
         openFeature(result.open,question,result.text);
       }else{
-        append({question,answer:result.text.slice(0,2400),model:"Luxnora",local:true,label:result.insight?"分析結果":"確認結果",tool:result.open?.tool},result.insight);
+        append({question,answer:result.text.slice(0,2400),model:"Luxnora",local:true,label:result.insight?"分析結果":"確認結果"},result.insight);
         collapse(false);setDraft("");askSide(undefined);
       }
       return;
@@ -380,15 +404,13 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       }
       if(localResult){answerLocally(localResult);return;}
       const turn={question,answer:advice(result.answer),label:include?snapshot.label:"画面なし",
-        target:safeTarget(result.target),model:result.model==="apeir"?modes.apeir.name:modes.luxnora.name};
+        model:result.model==="apeir"?modes.apeir.name:modes.luxnora.name};
       append(turn);
       setDraft("");
     }catch{
       failed(timedOut?"45秒以内に回答が届きませんでした。時間をおいて再送してください。":navigator.onLine===false?"オフラインです。接続が戻ってから再送してください。":controller.signal.aborted?"回答の待機を中止しました。":"接続できません。ネットワークとクラウド設定を確認してください。");
     }finally{workspace?.finishSaving?.();clearTimeout(timer);active.current=null;setPending("");busy(false);}
   }
-  const viewTarget=selected?.item==="in"||selected?.item==="out"?selected.item:
-    screen.page==="home"?"stations":screen.page==="analysis"?"records":"occupancy";
   const modelPicker=<div role="group" aria-label="AIモデル" style={{display:"flex",alignItems:"center",flexShrink:0,gap:0}}>
     <label style={{position:"relative",display:"flex",alignItems:"center",margin:0}}>
       <select aria-label="AIモデルを選択" title={modes[model].title} value={model} disabled={!!pending}
@@ -479,11 +501,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
         </>}
         {charts.current.has(row)&&<InsightView insight={charts.current.get(row)!}/>}
         {workspace&&row.local&&row.label==="未完了"&&<button type="button" disabled={!!pending||!!proposal||!!queue.length} onClick={()=>{setDraft(row.question);workspace.area.current?.focus();}}>入力欄に戻す</button>}
-        {workspace&&workspace.owner===row&&workspace.inline?workspace.inline:<>
-        {row.tool&&(workspace||controls?.openTool)&&<button type="button" disabled={!!pending||!!proposal} onClick={()=>workspace?workspace.openTool({tool:row.tool!},row):controls?.openTool?.({tool:row.tool!})}>{toolNames[row.tool]}を開く ›</button>}
-        {row.target&&!screen.create&&(screen.hasEvent||row.target==="settings")&&
-          <button disabled={!!pending||!!proposal} onClick={()=>visit(row.target!,row)}>{destinations[row.target]}を開く ›</button>}
-        </>}
+        {workspace&&workspace.owner===row&&workspace.inline}
       </div>)}
       {pending&&<div role="status"><p className="lux-question">{pending}</p>回答を作成中…</div>}
       {problem&&<p role="alert">{problem}</p>}
@@ -583,7 +601,6 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
         {include&&!available&&!selected&&<p className="lx-summary">{summary.join("\n")}</p>}
         {available&&<button className="lx-suggest" onClick={()=>{setDraft(include?snapshot.suggestion:"どんな操作を案内できる？");prompt?.current?.focus();}}>
           {include?snapshot.suggestion:"どんな操作を案内できる？"}</button>}
-        {!screen.create&&screen.hasEvent&&<button onClick={()=>visit(viewTarget)}>{destinations[viewTarget]}を開く ›</button>}
       </>}
       {toolsOpen&&ready&&!pending&&!selected&&!screen.create&&<div className="lx-examples">
         {["異常は？","入口の計測を一時停止して","明日の9時から15時まで文化祭を作って"].map(q=>

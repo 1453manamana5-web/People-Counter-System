@@ -473,6 +473,29 @@ try{
   await checkText("取り消しました");
   phase(currentStep);
 
+  currentStep="a spurious navigation response cannot replace an action";
+  mockAnswer=JSON.stringify({op:"view",tool:"members"});
+  await send("別の部員に管理を任せたい");
+  await checkText("まだ操作は行っていません");
+  assert.equal(await page.locator(".lx-feature").count(),0);
+  await send("実際の開場時刻を9時に変更して");
+  await checkText("予定時刻は変更していません");
+  assert.ok(await review.isHidden());
+  phase(currentStep);
+
+  currentStep="direct comparison download and passage details";
+  mockAnswer=JSON.stringify({op:"compare",basis:"day",exportCsv:true});
+  await send("開催日別の比較結果をCSVで出力して");
+  const comparisonFile=page.waitForEvent("download");
+  await managed.getByText("比較してCSVを保存").click();
+  assert.equal((await comparisonFile).suggestedFilename(),"counter-days-live.csv");
+  await checkText("比較結果のCSV");
+  mockAnswer=JSON.stringify({op:"recordDetail",side:"in",time:"latest"});
+  await send("最後に入ってきた人の記録を詳しく知りたい");
+  await managed.getByText("詳細を取得").click();
+  await checkText("手動追加");
+  phase(currentStep);
+
   currentStep="direct member changes and explicit force deletion, emulator only";
   await page.getByLabel("管理者専用操作",{exact:true}).selectOption("forcePurge");
   await managed.getByText(/全日程と記録を強制削除/).waitFor();
@@ -483,11 +506,13 @@ try{
   await env.withSecurityRulesDisabled(ctx=>setDoc(doc(ctx.firestore(),"counterManagers","member"),{name:"本部タブレット",role:"subAdmin",enabled:true}));
   for(const [op,question,label,expected] of [
     ["promoteMember","私も管理者のままで部員を管理者に昇格して","管理者に昇格","admin"],
-    ["demoteMember","別の管理者を副管理者に戻して","副管理者に変更","subAdmin"],
+    ["demoteMember","「本部タブレット」を副管理者に戻して","副管理者に変更","subAdmin"],
     ["removeMember","部員の強制削除をお願い","登録を強制削除",undefined],
   ]){
     mockAnswer=JSON.stringify({op});
     await send(question);
+    if(!question.includes("本部タブレット"))await managed.getByLabel("対象").selectOption({index:1});
+    await managed.getByText(/本部タブレット/).first().waitFor();
     const button=managed.getByRole("button",{name:label,exact:true});
     await button.waitFor();
     assert.equal(await button.count(),1);

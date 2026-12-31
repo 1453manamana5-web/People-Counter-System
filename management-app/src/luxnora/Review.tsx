@@ -181,7 +181,7 @@ export function Review({proposal,source,evidence,controls,cancel,complete,busy}:
       </select></label>}
       {selected&&after&&<>
         <p>修正前　{jstTime(selected.at).replace("T"," ")} · {selected.direction==="in"?"入場":"退場"} · {selected.source==="manual"?"手動":"自動"}{selected.invalid?" · 無効":selected.person==="staff"?" · 部員":""}</p>
-        <p>修正後　{after.invalid?"来場者の集計から除外":jstTime(after.at).replace("T"," ")+" · "+(after.direction==="in"?"入場":"退場")+" · "+(after.person==="staff"?"部員（集計対象外）":"来場者")}</p>
+        <p>修正後　{jstTime(after.at).replace("T"," ")+" · "+(after.direction==="in"?"入場":"退場")+" · "+(after.person==="staff"?"部員（集計対象外）":"来場者")+(after.invalid?" · 無効（集計対象外）":"")}</p>
       </>}
       <label>修正理由<input value={p.reason} placeholder="理由を入力" maxLength={180} disabled={saving} onChange={e=>change({...p,reason:e.target.value})}/></label>
       <small>日時は日本時間です。元の記録は残し、修正履歴を1件追加します。</small>

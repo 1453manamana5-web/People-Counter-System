@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {IDBFactory,IDBObjectStore} from "fake-indexeddb";
 import {openRecordStore} from "./counter-app/public/people-counter/records.mjs";
 import {analyze,createLiveAnalysis} from "./counter-app/public/people-counter/ledger.mjs";
-import {configurePreview} from "./counter-app/public/people-counter/preview.mjs";
+import {configurePreview,adjustGeometry} from "./counter-app/public/people-counter/preview.mjs";
 
 const scope={eventId:"school",mode:"live"};
 const row=(id,at)=>({...scope,id,kind:"passage",device:"camera",at,rawAt:at,
@@ -77,4 +77,24 @@ test("video sharing constrains only the sender and tolerates unsupported browser
   assert.deepEqual(sent.encodings,[{maxBitrate:900000,maxFramerate:15,scaleResolutionDownBy:2},
     {maxBitrate:400000,maxFramerate:10,scaleResolutionDownBy:3}]);
   await configurePreview({getParameters:()=>params,setParameters:async()=>{throw Error("unsupported");}});
+});
+
+test("a direct camera adjustment restores the previous measurement state even on rejection",()=>{
+  const transitions=[];
+  let paused=false,settings={first:30,second:70};
+  const camera={paused:()=>paused,read:()=>settings,pause:value=>{paused=value;transitions.push(value);return true},
+    apply:value=>{assert.ok(paused);if(value.first>48)return false;settings=value;return true}};
+  assert.deepEqual(adjustGeometry(camera,{first:34}),{saved:true,restored:true});
+  assert.deepEqual(settings,{first:34,second:70});
+  assert.deepEqual(transitions,[true,false]);
+  assert.deepEqual(adjustGeometry(camera,{first:90}),{saved:false,restored:true});
+  assert.equal(paused,false);
+  paused=true;
+  assert.equal(adjustGeometry(camera,{second:68}).saved,true);
+  assert.equal(adjustGeometry(camera,{unknown:5}).saved,false);
+  assert.equal(paused,true);
+  assert.deepEqual(transitions,[true,false,true,false]);
+  paused=false;
+  assert.throws(()=>adjustGeometry({...camera,apply:()=>{throw Error("failed")}}, {first:33}));
+  assert.equal(paused,false);
 });

@@ -11,25 +11,31 @@ const sliders=[
   ["left","左端",0,100],["right","右端",0,100],["top","上端",0,100],["bottom","下端",0,100]
 ] as const;
 
-export function LiveView({station,day,enabled,suggested}:{suggested?:RegionPatch;station:CounterStation;day:string;enabled:boolean}){
+const fields={first:"判定線A",second:"判定線B",left:"左端",right:"右端",top:"上端",bottom:"下端",movement:"通過方向"};
+const directions:Record<string,string>={"x+":"左から右","x-":"右から左","y+":"上から下","y-":"下から上"};
+export function LiveView({station,day,enabled,suggested,review}:{review?:{busy:(value:boolean)=>void;canAct:()=>boolean;finish:(r:{ok:boolean;text:string})=>void};suggested?:RegionPatch;station:CounterStation;day:string;enabled:boolean}){
   const [open,setOpen]=useState(false),[region,edit]=useState<Region>();
   const [paused,pause]=useState(false),[note,setNote]=useState("");
   const [pending,setPending]=useState(false);
-  const staged=useRef(false);
+  const latest=useRef({review,enabled});
+  latest.current={review,enabled};
+  const direct=!!review&&!!suggested&&!!Object.keys(suggested).length;
+  const values=Object.entries(suggested??{}).map(([k,v])=>fields[k as keyof Region]+
+    (k==="movement"?directions[String(v)]:v+"%")).join("、");
   const responseTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
   const container=useRef<HTMLDivElement>(null);
   const video=useRef<HTMLVideoElement>(null),pipe=useRef<RTCDataChannel|null>(null);
   useEffect(()=>{
     setPending(false);
     if(!open)return;
-    edit(undefined);pause(false);staged.current=false;
-    let disposed=false,answered=false,stop:(()=>void)|undefined;
+    edit(undefined);pause(false);
+    let disposed=false,answered=false,sent=false,stop:(()=>void)|undefined;
     const db=getFirebaseDb(),ref=doc(db,"events",day,"counterPreview",station.uid);
     const id=crypto.randomUUID();
     const peer=new RTCPeerConnection({iceServers:[]});
     const channel=peer.createDataChannel("adjust");
     pipe.current=channel;
-    const fail=()=>{if(!disposed){setNote("接続を終了しました。受付の共有許可、同じネットワークへの接続、Firebaseの権限を確認してください。");setOpen(false)}};
+    const fail=()=>{if(!disposed){if(direct)latest.current.review?.busy(false);setNote(sent?"結果を確認できません。再送する前に受付端末で設定と計測状態を確認してください。":"接続を終了しました。受付の共有許可、同じネットワークへの接続、Firebaseの権限を確認してください。");setOpen(false)}};
     const timer=setTimeout(fail,60000);
     peer.addTransceiver("video",{direction:"recvonly"});
     peer.ontrack=e=>{if(video.current)video.current.srcObject=new MediaStream([e.track])};
@@ -37,13 +43,26 @@ export function LiveView({station,day,enabled,suggested}:{suggested?:RegionPatch
       try{
         const row=JSON.parse(e.data);
         if(!disposed&&row.settings&&typeof row.message==="string"){
-          clearTimeout(timer);clearTimeout(responseTimer.current);setPending(false);
-          // Stage the proposed coordinates only after a confirmed pause. No
-          // change is transmitted until the operator inspects and applies it.
-          if(!staged.current&&suggested&&Object.keys(suggested).length&&row.paused===true){
-            edit({...row.settings,...suggested});staged.current=true;
-            setNote("提案した値を表示中です。映像で位置を確認し、設定を反映してください。");
-          }else{edit(row.settings);setNote(row.message);}
+          clearTimeout(timer);
+          if(direct){
+            const {enabled,review}=latest.current;
+            if(!review||!enabled||!review.canAct()){fail();return;}
+            if(row.adjust!==true){setNote("受付アプリを更新してから再度依頼してください。");setOpen(false);return;}
+            if(!sent){
+              sent=true;
+              channel.send(JSON.stringify({type:"adjust",settings:suggested}));
+              setPending(true);review.busy(true);setNote("受付端末で設定を反映中です。");
+              responseTimer.current=setTimeout(fail,10000);
+            }else if(row.result){
+              const saved=row.result.saved===true&&Object.entries(suggested!).every(([k,v])=>row.settings[k]===v);
+              clearTimeout(responseTimer.current);review.busy(false);setOpen(false);
+              review.finish({ok:saved&&row.result.restored===true,
+                text:station.name+" · "+values+"\n"+(saved||!row.result.saved?row.message:"受付端末の設定が一致しません。確認してください。")});
+            }
+            return;
+          }
+          clearTimeout(responseTimer.current);setPending(false);
+          edit(row.settings);setNote(row.message);
           pause(row.paused===true);
         }
       }catch{fail()}
@@ -79,13 +98,14 @@ export function LiveView({station,day,enabled,suggested}:{suggested?:RegionPatch
       },fail);
     }
     void start().catch(fail);
-    const hide=()=>{if(document.hidden)setOpen(false)};
+    const hide=()=>{if(document.hidden)fail()};
     const details=container.current?.closest("details");
     const collapse=()=>{if(!details?.open){setOpen(false);setNote("")}};
     details?.addEventListener("toggle",collapse);
     window.addEventListener("offline",fail);
     document.addEventListener("visibilitychange",hide);
     return ()=>{
+      if(direct&&sent)latest.current.review?.busy(false);
       disposed=true;clearTimeout(timer);clearTimeout(responseTimer.current);stop?.();channel.close();peer.close();pipe.current=null;
       if(created)remove();
       details?.removeEventListener("toggle",collapse);
@@ -116,10 +136,12 @@ export function LiveView({station,day,enabled,suggested}:{suggested?:RegionPatch
     }
   }
   return <div className="remote" ref={container}>
+    {direct&&<p>{values}。受付でカメラ共有を許可してください。計測中は一時停止して反映し、元の状態に戻します。</p>}
     {open&&<p>受付のカメラを起動し、設定で「カメラ共有」を許可してください。映像は録画しません。</p>}
-    <button disabled={!open&&(!enabled||!window.RTCPeerConnection)} onClick={()=>{
+    <button disabled={direct&&pending||!open&&(!enabled||!window.RTCPeerConnection)} onClick={()=>{
+      if(!open&&review&&!review.canAct()){setNote("接続と管理端末の権限を確認してください。");return;}
       edit(undefined);setNote(open?"":"受付の接続待ちです。");setOpen(!open)
-    }}>{open?"共有を終了":"カメラ映像・遠隔調整"}</button>
+    }}>{open?"共有を終了":direct?"接続して設定を反映":"カメラ映像・遠隔調整"}</button>
     <p role="status">{note}</p>
     {open&&<><div style={{position:"relative",maxWidth:740}}>
       <video autoPlay playsInline ref={video} muted style={{width:"100%",display:"block",background:"#08142a"}}/>

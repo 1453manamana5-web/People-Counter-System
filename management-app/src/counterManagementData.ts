@@ -402,8 +402,9 @@ export async function appendCounterOperation(operation:CounterOperation,review?:
   if(review){
     if(uid!==review.operator||operation.kind!=="revision")throw new Error("管理端末または修正内容が変わりました。");
     // Older clients and reception withdrawals use independent revision IDs.
-    const edits=await getDocsFromServer(query(reference.parent,where("payload.parent","==",operation.parent),limit(1)));
-    if(!edits.empty)throw new Error("別の修正が保存されています。記録を確認し直してください。");
+    const expected=operation.resolves??[];
+    const edits=await getDocsFromServer(query(reference.parent,where("payload.parent","==",operation.parent),limit(expected.length+1)));
+    if(edits.size!==expected.length||edits.docs.some(doc=>!expected.includes(doc.id)||doc.get("payload.target")!==operation.target))throw new Error("別の修正が保存されています。記録を確認し直してください。");
   }
   await runTransaction(db, async transaction => {
     const current = await transaction.get(reference);

@@ -7,7 +7,7 @@
 <meta name="description" content="交通研究部 人数計測アプリ。映像は保存しません。">
 <title>人数計測 | 交通研究部</title>
 <link rel="stylesheet" href="./style.css?v=24">
-<link rel="stylesheet" href="./camera.css?v=4">
+<link rel="stylesheet" href="./camera.css?v=5">
 <link rel="modulepreload" href="./app.js?v=29">
 <link rel="modulepreload" href="./adaptive-ui.mjs?v=17">
 <link rel="modulepreload" href="./station-ui.mjs?v=18">
@@ -262,27 +262,15 @@
 <footer>交通研究部　人数計測</footer>
 </main>
 </div>
-<dialog id="luxStationDialog" aria-labelledby="luxStationTitle">
-  <header>
-    <div><h2 id="luxStationTitle">Luxnora</h2><p id="luxStationContext"></p></div>
-    <button type="button" id="luxStationClose" aria-label="会話を閉じる">×</button>
-  </header>
-  <p class="lux-local-note">この受付端末への依頼を端末内で処理します。</p>
-  <div id="luxStationExamples">
-    <button type="button" data-ask="今何人？">今の人数</button>
-    <button type="button" data-ask="診断して">稼働状態を診断</button>
-    <button type="button" data-ask="判定線を提案して">判定線を提案</button>
-  </div>
-  <p role="status" id="luxStationReply"></p>
-  <div id="luxStationReview" hidden>
-    <button type="button" id="luxStationCancel">キャンセル</button>
-    <button type="button" id="luxStationApply" disabled>実行する</button>
-  </div>
+<dialog id="luxStationDialog" aria-label="Luxnora 受付への依頼">
+  <p role="status" aria-atomic="true" id="luxStationReply"></p>
   <form id="luxStationForm" autocomplete="off">
-    <input maxlength="200" type="text" id="luxStationInput" aria-label="受付への依頼" placeholder="例　計測を一時停止して" enterkeyhint="send">
-    <button type="submit" id="luxStationSend" aria-label="依頼を送信"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+    <input maxlength="200" type="text" id="luxStationInput" aria-label="受付への依頼" placeholder="質問や操作を入力" enterkeyhint="send" autofocus>
+    <button type="submit" id="luxStationSend" aria-label="依頼を送信" disabled>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+    </button>
   </form>
 </dialog>
-<script type="module" src="./station-start.mjs?v=17"></script>
+<script type="module" src="./station-start.mjs?v=18"></script>
 </body>
 </html>

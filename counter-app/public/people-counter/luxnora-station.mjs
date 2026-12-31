@@ -135,85 +135,93 @@ function outcome(type,result,state){
 export function mountStationAssistant(api){
   const el=id=>document.getElementById(id);
   const dialog=el("luxStationDialog"),form=el("luxStationForm"),input=el("luxStationInput");
-  const review=el("luxStationReview"),result=el("luxStationReply"),confirm=el("luxStationApply");
-  const context=el("luxStationContext"),examples=el("luxStationExamples");
+  const result=el("luxStationReply"),send=el("luxStationSend");
   if(!dialog?.showModal||!api)return;
   let pending,busy=false;
-  function clear(){
-    pending=undefined;
-    review.hidden=true;
-    confirm.disabled=true;
+  const placeholder=input.placeholder;
+  function update(){
     input.readOnly=busy;
-    el("luxStationSend").disabled=busy;
-    examples.hidden=busy;
+    send.disabled=busy||!input.value.trim();
+    input.placeholder=pending?"実行 または キャンセル":placeholder;
+    dialog.setAttribute("aria-busy",String(busy));
   }
-  function cancel(){
-    if(busy)return;
-    clear();
-    result.textContent="依頼を取り消しました。";
-    input.focus();
+  function reply(text){
+    result.textContent=text;
+    result.scrollTop=0;
+    update();
   }
   async function execute(command){
-    if(busy||!command)return;
-    busy=true;clear();
-    result.textContent=label[command.action.type]+"中…";
+    busy=true;
+    reply(label[command.action.type]+"中…");
     try{
       const value=await api.execute(command.action,command.key);
-      const after=api.snapshot();
-      context.textContent=scope(after);
-      result.textContent=outcome(command.action.type,value,after);
+      reply(outcome(command.action.type,value,api.snapshot()));
     }catch{
-      result.textContent="結果を確認できません。もう一度操作する前に、計測状態と記録を確認してください。";
+      reply("結果を確認できません。もう一度操作する前に、計測状態と記録を確認してください。");
     }finally{
-      busy=false;clear();
+      busy=false;
+      if(!dialog.open)reply("");
+      else update();
     }
   }
   function ask(raw){
-    if(!raw.trim()||busy)return;
+    if(!dialog.open||!raw.trim()||busy)return;
     const state=api.snapshot();
-    const reply=stationIntent(raw,state);
+    const command=pending;
+    pending=undefined;
     input.value="";
-    clear();
-    if(reply.cancel){cancel();return;}
-    context.textContent=scope(state);
-    result.textContent=reply.text;
-    if(!reply.action)return;
-    const command={key:state.key,action:reply.action};
-    if(reply.action.type==="diagnose"){void execute(command);return;}
-    pending=command;
-    examples.hidden=true;review.hidden=false;
-    confirm.disabled=false;confirm.textContent=label[command.action.type];
+    const text=raw.trim();
+    if(text==="閉じて"||text==="閉じる"){dialog.close();return;}
+    if(text==="実行"){
+      if(!command)return reply("確認中の依頼がありません。");
+      if(!state.paired||document.hidden||state.key!==command.key)
+        return reply("受付の状態が変わったので、確認中の依頼を取り消しました。");
+      return void execute(command);
+    }
+    const intent=stationIntent(raw,state);
+    if(intent.cancel)return reply("依頼を取り消しました。");
+    if(!intent.action)return reply(intent.text);
+    const next={key:state.key,action:intent.action};
+    if(intent.action.type==="diagnose")return void execute(next);
+    pending=next;
+    reply(scope(state)+"　"+label[intent.action.type]+"\n"+intent.text+"\n「実行」と送信して確定、または「キャンセル」。");
+  }
+  function resize(){
+    if(dialog.open)dialog.style.setProperty("--lux-height",(window.visualViewport?.height??innerHeight)+"px");
   }
   for(const button of [el("luxStationOpen"),el("luxStationAsk")]){
     button.hidden=false;
     button.addEventListener("click",()=>{
-      const state=api.snapshot();
-      if(!state.paired)return;
-      context.textContent=scope(state);
-      if(!busy)clear();
+      if(!api.snapshot().paired||dialog.open)return;
+      if(!busy)reply("");
       dialog.showModal();
+      resize();
+      window.visualViewport?.addEventListener("resize",resize);
     });
   }
   form.addEventListener("submit",e=>{e.preventDefault();ask(input.value);});
-  input.addEventListener("input",()=>{confirm.disabled=!pending||!!input.value.trim();});
-  confirm.addEventListener("click",()=>{if(!input.value.trim())void execute(pending);});
-  el("luxStationCancel").addEventListener("click",cancel);
-  el("luxStationClose").addEventListener("click",()=>dialog.close());
-  examples.addEventListener("click",e=>{
-    const q=e.target.closest("button")?.dataset.ask;
-    if(q)ask(q);
+  input.addEventListener("input",update);
+  // Keep taps on the panel or the reply from dismissing a pending request.
+  dialog.addEventListener("click",event=>{
+    if(event.target!==dialog)return;
+    const rect=dialog.getBoundingClientRect();
+    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)
+      dialog.close();
   });
   dialog.addEventListener("close",()=>{
-    if(!busy){clear();result.textContent="";}
+    window.visualViewport?.removeEventListener("resize",resize);
+    pending=undefined;
     input.value="";
+    if(!busy)reply("");
   });
   function changed(){
     if(!dialog.open||busy)return;
     const state=api.snapshot();
     if(!state.paired){dialog.close();return;}
-    context.textContent=scope(state);
     if(pending&&(document.hidden||state.key!==pending.key)){
-      clear();result.textContent="受付の状態か画面が変わったので、確認中の依頼を取り消しました。";
+      pending=undefined;
+      input.value="";
+      reply("受付の状態か画面が変わったので、確認中の依頼を取り消しました。");
     }
   }
   document.addEventListener("visibilitychange",changed);

@@ -1,3 +1,6 @@
+import {AdminMenu} from "./AdminMenu";
+import {adminOps,adminLabelCommand,adminProposal,type AdminOp} from "./adminCommands";
+import type {Managed} from "./semanticAction";
 import {requestsView,changesActualTime} from "../../../shared/luxnoraNavigation.mjs";
 import {useEffect,useRef,useState,type FormEvent} from "react";
 import {CloudChat,type CloudModel} from "./CloudChat";
@@ -65,7 +68,7 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
   const [cloud,setCloud]=useState(Boolean(screen));
   const [toolsOpen,setToolsOpen]=useState(false);
   const [cloudBusy,setCloudBusy]=useState(false);
-  const [review,setReview]=useState<{source:string;proposal:Proposal}>();
+  const [review,setReview]=useState<{source:string;proposal:Proposal|Managed}>();
   const [waiting,askSide]=useState<{source:string;action:Remote["action"]}>();
   const lastStation=useRef<{remote:Remote;key:string;at:number}|undefined>(undefined);
   useEffect(()=>{
@@ -202,6 +205,16 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
     event.preventDefault();
     send(input.trim());
   }
+  function chooseAdmin(op:AdminOp,source="管理者操作 · "+adminOps[op]){
+    if(review||cloudBusy||working||queueState.waiting||waiting)return;
+    setInput("");
+    const proposal=adminProposal(op,!!controls?.context?.admin);
+    if(!proposal){addReply(source,[{text:"この操作は管理者のみ実行できます。"}]);return;}
+    if(!controls?.allowed||!controls.renderManagement||!navigator.onLine){
+      addReply(source,[{text:"接続と管理端末の承認を確認してください。"}]);return;
+    }
+    setReview({source,proposal});
+  }
   function send(text:string){
     if(!text) return;
     if(preview){const plan=interpret(text);const rich=plan.plans.filter(goal=>goal.chart).map(goal=>insights(goal,evidence));addReply(text,rich.length?rich.map(item=>({text:(item?.title??"分析")+"（模擬）"})):[{text:"検証用です。グラフまたは報告書を指定してください。"}],[],rich);setInput("");return;}
@@ -210,14 +223,12 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
       if(changesActualTime(text)){
         setInput("");addReply(text,[{text:"開場・閉場の実績日時は変更できません。予定時刻は変更していません。"}]);return;
       }
-      const trash=eventTrashRequest(text);
-      if(trash){
-        setInput("");
-        if(trash==="clarify"||waiting||working||queueState.waiting||!controls.allowed||!controls.trashCurrent){
-          askSide(undefined);addReply(text,[{text:trashHint}]);return;
-        }
-        setCloudBusy(true);
-        void controls.trashCurrent().then(message=>addReply(text,[{text:message}])).finally(()=>setCloudBusy(false));
+      const trash=eventTrashRequest(text),label=adminLabelCommand(text);
+      if(label||trash){
+        if(waiting||working||queueState.waiting){addReply(text,[{text:"先の依頼を終了してから操作してください。"}]);return;}
+        if(label)chooseAdmin(label);
+        else if(trash==="confirm")chooseAdmin("trash",text);
+        else {setInput("");addReply(text,[{text:trashHint}]);}
         return;
       }
       const now=Date.now(),last=lastStation.current;
@@ -284,7 +295,10 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
         {focusMessage&&<small role="status">{focusMessage}</small>}
         <CloudChat controls={controls} evidence={evidence} screen={screen} operator={operator} model={model} onModelChange={setModel} toolsOpen={toolsOpen} toggleTools={()=>setToolsOpen(v=>!v)} ready={!!view?.ready}
           focus={focus} show={setOpen} open={open} prompt={prompt} busy={setCloudBusy}/>
-      </>:review&&controls?(
+      </>:review?.proposal.kind==="managed"&&controls?controls.renderManagement?.({
+        source:review.source,action:review.proposal.action,busy:setCloudBusy,
+        finish:result=>{addReply(review.source,[{text:result.text}]);setReview(undefined);}
+      }):review&&controls&&review.proposal.kind!=="managed"?(
         <Review evidence={evidence} proposal={review.proposal} source={review.source} controls={controls} busy={setCloudBusy}
           cancel={()=>{addReply(review.source,[{text:"取り消しました。"}]);setReview(undefined);}}
           complete={(text,sent,ok,actual)=>{
@@ -306,6 +320,8 @@ export function LuxnoraPanel({controls,screen,shortcut,evidence,catalog=null,foc
       {offered&&<button onClick={()=>{monitorSnapshot.current="";setActivity([]);setMonitor({role:offered.role,until:Date.now()+15*60000});setOffered(null);}}>15分間の見守りを開始</button>}
       {monitor&&<button onClick={()=>{setMonitor(null);setActivity(rows=>[...rows.slice(-5),"見守りを終了しました。"]);}}>見守りを終了</button>}
       {!!activity.length&&<div className="lux-activity" aria-live="polite">{activity.map((text,i)=><p key={i}>{text}</p>)}</div>}
+      {controls?.context?.admin&&view?.ready&&!screen?.create&&<AdminMenu choose={chooseAdmin}
+        disabled={!controls.allowed||cloudBusy||working||!!queueState.waiting||!!waiting}/>}
       <form className="lux-composer" onSubmit={event=>void submit(event)}>
         <input enterKeyHint="send" ref={prompt} aria-label="Luxnoraへの依頼" placeholder="質問や指示を入力" value={input} onChange={e=>setInput(e.target.value)} maxLength={320} autoComplete="off"/>
         <button type="submit" className="lux-send" aria-label="送信" disabled={!input.trim()}>

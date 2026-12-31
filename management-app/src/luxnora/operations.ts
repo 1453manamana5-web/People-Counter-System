@@ -9,7 +9,6 @@ export type Remote={kind:"remote";side:"in"|"out"|"all";action:keyof typeof remo
 export type PlanRequest=Remote|{kind:"event";draft:EventDraft}|{kind:"help";message:string}|{kind:"health"}|{kind:"visit";target:Destination};
 export type Controls={
   renderManagement?:(props:import("./ManagementReview").ManagementPrompt)=>import("react").ReactNode;
-  trashCurrent?:()=>Promise<string>;
   catalog?:import("../counterEvents").SeriesAndDays|null;
   create:(draft:EventDraft)=>Promise<boolean|Outcome>;
   dispatch:(request:Remote,expected:string,monitor?:{progress:Progress;signal:AbortSignal})=>Promise<{sent:boolean;text:string;ok?:boolean}>;

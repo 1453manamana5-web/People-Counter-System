@@ -5,6 +5,7 @@ import {createRequire} from "node:module";
 import {createServer} from "node:http";
 import {readFileSync} from "node:fs";
 import {build} from "esbuild";
+import {adminChecks} from "./luxnora-admin.mjs";
 import {receptionAssets,receptionTest} from "./luxnora-reception.mjs";
 import {initializeTestEnvironment} from "@firebase/rules-unit-testing";
 import {collection,doc,getDocFromServer,getDocsFromServer,setDoc} from "firebase/firestore";
@@ -337,6 +338,12 @@ try{
     await quick.getByLabel("Luxnoraへの依頼").fill(msg);
     await quick.getByRole("button",{name:"送信",exact:true}).click();
   };
+  await quick.getByLabel("管理者専用操作").selectOption("reapprove");
+  await quick.getByText("再申請の受付を開始").waitFor();
+  await quick.getByText("キャンセル",{exact:true}).click();
+  await classic("今のイベントを削除してほしい");
+  await quick.getByText(/全日程が準備中または終了済み/).waitFor();
+  await quick.getByText("キャンセル",{exact:true}).click();
   await classic("入口の計測を止めて");
   await amend("出口にして");
   assert.equal(await review.getByLabel("操作対象").inputValue(),"out");
@@ -459,6 +466,9 @@ try{
   await send("この催し、もう要らなくなったから片付けといて");
   await managed.getByText(/準備中または終了済み/).waitFor();
   assert.equal(await managed.locator(".lx-apply").isDisabled(),true);
+  await managed.getByText(/強制削除の確認に進む/).click();
+  await managed.getByLabel("イベント名").fill("名前違い");
+  assert.equal(await managed.getByRole("button",{name:"全日程を強制削除"}).isDisabled(),true);
   await managed.getByText("キャンセル").click();
   await checkText("キャンセルしました");
   assert.equal((await getDocFromServer(ref)).get("name"),"試験文化祭");
@@ -497,7 +507,12 @@ try{
   phase(currentStep);
 
   currentStep="direct member changes and explicit force deletion, emulator only";
-  await page.getByLabel("管理者専用操作",{exact:true}).selectOption("forcePurge");
+  const browserDialogs=[];
+  page.on("dialog",async dialog=>{browserDialogs.push(dialog.type());await dialog.dismiss();});
+  await page.getByRole("button",{name:"すべての機能",exact:true}).click();
+  const actions=page.getByRole("group",{name:"管理者専用の実行操作"});
+  await actions.getByRole("button",{name:"イベントを強制削除",exact:true}).click();
+  assert.equal(await page.locator(".lx-feature").count(),0);
   await managed.getByText(/全日程と記録を強制削除/).waitFor();
   assert.equal(await managed.locator(".lx-apply").isDisabled(),true);
   await managed.getByText("キャンセル").click();
@@ -516,7 +531,6 @@ try{
     const button=managed.getByRole("button",{name:label,exact:true});
     await button.waitFor();
     assert.equal(await button.count(),1);
-    page.once("dialog",dialog=>dialog.accept());
     await button.click();
     await checkText("管理端末の操作が完了");
     assert.equal((await getDocFromServer(member)).get("role"),expected);
@@ -528,21 +542,26 @@ try{
   assert.equal(await page.getByLabel("AIモデルを選択").inputValue(),"apeir");
   mockAnswer=JSON.stringify({op:"forcePurge"});
   await send("今のイベントを強制削除して");
-  page.once("dialog",dialog=>dialog.accept("別のイベント"));
-  await managed.getByText("対象を確認して続ける").click();
-  await checkText("開始していません");
+  const force=managed.getByRole("button",{name:"全日程を強制削除"});
+  await managed.getByLabel("イベント名").fill("別のイベント");
+  assert.equal(await force.isDisabled(),true);
+  await managed.getByText(/開始していません/).waitFor();
   assert.equal((await getDocFromServer(ref)).get("name"),"試験文化祭");
+  await managed.getByText("キャンセル").click();
   await send("今のイベントを強制削除して");
-  page.once("dialog",async dialog=>{
-    page.once("dialog",confirmation=>confirmation.accept());
-    await dialog.accept("試験文化祭");
-  });
-  await managed.getByText("対象を確認して続ける").click();
+  await managed.getByLabel("イベント名").fill("試験文化祭");
+  await force.click();
   for(let i=0;i<60&&(await getDocFromServer(ref)).exists();i++)await new Promise(resolve=>setTimeout(resolve,200));
   assert.equal((await getDocFromServer(ref)).exists(),false);
   assert.equal((await rows()).length,0);
   assert.deepEqual(external,[]);
   assert.deepEqual(errors,[]);
+  phase(currentStep);
+  currentStep="direct administrator workflows on an isolated second event";
+  await adminChecks({page,db,uid,env,date,events,station,managed,review,checkText,confirm,phase});
+  assert.deepEqual(browserDialogs,[]);
+  assert.deepEqual(errors,[]);
+  assert.deepEqual(external,[]);
   phase(currentStep);
 }catch(error){
   console.error("Failed:",currentStep,error.message,errors,cloud.map(r=>r?.question),external);

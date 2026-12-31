@@ -90,11 +90,16 @@ test("force deletion requires explicit intent and keeps records, member access a
 });
 
 const adminModule=buildSync({entryPoints:["management-app/src/luxnora/adminCommands.ts"],bundle:true,write:false,format:"esm",platform:"node"});
-const {adminOps,adminProposal,requiresAdmin,namedTargets}=await import("data:text/javascript;base64,"+Buffer.from(adminModule.outputFiles[0].contents).toString("base64"));
+const {adminOps,adminGroups,adminLabelCommand,adminProposal,requiresAdmin,namedTargets}=await import("data:text/javascript;base64,"+Buffer.from(adminModule.outputFiles[0].contents).toString("base64"));
 test("administrator shortcuts only produce reviewed actions for an administrator",()=>{
-  assert.equal(Object.keys(adminOps).length,16);
+  assert.deepEqual(adminGroups.flatMap(group=>group.ops).sort(),Object.keys(adminOps).sort());
+  assert.equal(requiresAdmin("reapprove"),true);
+  assert.equal(adminLabelCommand("管理端末を承認しないで"),undefined);
+  assert.equal(adminLabelCommand("イベントを強制削除する方法は？"),undefined);
   for(const op of Object.keys(adminOps)){
     assert.ok(Object.hasOwn(actions,op));
+    assert.equal(adminLabelCommand(adminOps[op]),op);
+    assert.equal(adminLabelCommand(adminOps[op]+"してください"),op);
     assert.equal(adminProposal(op,false),undefined);
     const proposal=adminProposal(op,true);
     if(["approve","reject"].includes(op))assert.deepEqual(proposal,{kind:"request",decision:op==="approve"?"approved":"rejected"});

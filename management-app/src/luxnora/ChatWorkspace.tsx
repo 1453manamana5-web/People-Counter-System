@@ -151,7 +151,7 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
     return ()=>{viewport.removeEventListener("resize",resize);viewport.removeEventListener("scroll",resize);};
   },[]);
   const changed=feature&&(feature.request.operation||feature.request.schedule)&&feature.version!==evidence.day?.version;
-  const inline=feature&&tool&&<section ref={sheet} tabIndex={-1} key={feature.id} className="lx-feature" aria-label={toolNames[tool]}>
+  const inline=feature&&tool?(adminActions:ReactNode)=><section ref={sheet} tabIndex={-1} key={feature.id} className="lx-feature" aria-label={toolNames[tool]}>
       <div className="lx-feature-bar">
         <strong>{toolNames[tool]}</strong>
         {tool!=="menu"&&<button type="button" onClick={()=>openTool({tool:"menu"},feature.owner)}>機能一覧</button>}
@@ -163,9 +163,10 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
         </button>}
       </div>
       {tool==="menu"?<>
+        {adminActions&&<><h2>管理者専用操作</h2>{adminActions}</>}
         <div className="lx-catalog">{groups.map(group=><section key={group.name}>
           <h2>{group.name}</h2>
-          {group.tools.filter(id=>id!=="restore"||admin).map(id=>
+          {group.tools.filter(id=>id!=="restore"&&(!admin||!["trash","members","requests"].includes(id))).map(id=>
             <button className="plain" key={id} onClick={()=>openTool({tool:id},feature.owner)}>{toolNames[id]}<span>›</span></button>)}
         </section>)}</div>
         <p className="cm-caption">「開場して」「承認待ちを見せて」「レポートを出して」のようにチャットでも呼び出せます。</p>
@@ -173,7 +174,7 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
         <p>{notice||"開催状態が変わりました。最新の内容を確認してください。"}</p>
         <button type="button" onClick={()=>openTool({tool},feature.owner)}>最新の状態を表示</button>
       </div>:renderTool(feature.request,next=>openTool(next,feature.owner),closeTool)}
-    </section>;
+    </section>:undefined;
   return <>
     <section ref={panel} className="lx-work" data-history={drawer||undefined} aria-label="Luxnora"
     onKeyDown={e=>{if(e.key==="Escape"){showDrawer(false);setTools(false);}}}>

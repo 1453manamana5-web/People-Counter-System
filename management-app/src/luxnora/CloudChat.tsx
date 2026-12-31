@@ -1,6 +1,7 @@
 import {requestsView,changesActualTime} from "../../../shared/luxnoraNavigation.mjs";
 import {adjustGraph,type GraphRange} from "./GraphRange";
-import {adminOps,adminProposal} from "./adminCommands";
+import {adminOps,adminProposal,adminLabelCommand,type AdminOp} from "./adminCommands";
+import {AdminMenu,AdminActions} from "./AdminMenu";
 import {splitInstructions,explicitTool,targetTools,toolNames,type ToolRequest} from "./workspaceTools";
 import {useLayoutEffect,type ReactNode,useEffect,useMemo,useRef,useState,type RefObject} from "react";
 import {createPortal} from "react-dom";
@@ -34,7 +35,7 @@ const modes={
 export type CloudModel = keyof typeof modes;
 type Sharing={screen:boolean;history:boolean};
 type Props = {
-  workspace?:{threadChoices?:(op:"newChat"|"switchChat"|"deleteChat")=>Choice[];startSaving?:(question:string)=>void;finishSaving?:()=>void;outcome?:(text:string)=>void;inline?:ReactNode;dismissMenu?:()=>void;owner?:Turn;openTool:(request:ToolRequest,owner?:Turn)=>void;area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
+  workspace?:{threadChoices?:(op:"newChat"|"switchChat"|"deleteChat")=>Choice[];startSaving?:(question:string)=>void;finishSaving?:()=>void;outcome?:(text:string)=>void;inline?:(adminActions:ReactNode)=>ReactNode;dismissMenu?:()=>void;owner?:Turn;openTool:(request:ToolRequest,owner?:Turn)=>void;area:RefObject<HTMLTextAreaElement|null>;turns:Turn[];append:(turn:Turn)=>void;sharing:Sharing;setSharing:(next:Sharing)=>void};
   controls?:Controls;toolsOpen:boolean; toggleTools:()=>void;
   evidence:Evidence; screen:ScreenView; operator:string; model:CloudModel; onModelChange:(next:CloudModel)=>void; ready:boolean;
   focus:(target:Target)=>void; show:(next:boolean)=>void; open:boolean;
@@ -230,19 +231,16 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     if(/(?:Bearer\s+|AIza[\w-]{20}|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\b[\w-]{28,}\b)/i.test(question)){
       collapse(false);setProblem("メールアドレスや識別子らしき文字列を取り除いてください。");return;
     }
-    const trash=!available&&eventTrashRequest(question);
-    if(trash){
-      stopQueue();
-      if(trash==="clarify"||part||waiting){respond(question,trashHint);return;}
-      if(!controls?.allowed||!controls.trashCurrent||screen.create){
-        respond(question,"編集中の画面を閉じ、接続と端末の承認を確認してください。");return;
-      }
-      busy(true);
-      try{respond(question,await controls.trashCurrent(),"イベント管理");}
-      finally{busy(false);}
-      return;
-    }
     if(!part&&!waiting){
+      const label=adminLabelCommand(question);
+      const trash=eventTrashRequest(question);
+      if(label||trash==="confirm"){
+        const direct=adminProposal(label??"trash",!!controls?.context?.admin);
+        if(!direct){respond(question,"この操作は管理者のみ実行できます。");return;}
+        workspace?.dismissMenu?.();
+        present(direct,label?"管理者操作 · "+adminOps[label]:question);return;
+      }
+      if(!available&&trash==="clarify"){respond(question,trashHint);return;}
       const parts=splitInstructions(question);
       if(parts.length>6){collapse(false);setProblem("一度に送れる指示は6件までです。分けて送信してください。");return;}
       if(parts.length>1){
@@ -493,6 +491,19 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     </div>}
     {local&&<div role="status" className="lx-local">{local}</div>}
   </>;
+  const showAdmin=controls?.context?.admin&&ready&&!screen.create&&!proposal;
+  const adminDisabled=!online||!controls?.allowed||!!pending||!!waiting||!!queue.length;
+  function chooseAdmin(op:AdminOp){
+    const action=adminProposal(op,!!controls?.context?.admin);
+    if(!showAdmin||!action||adminDisabled||active.current)return;
+    setProblem("");setLocal("");showHealth(false);
+    workspace?.dismissMenu?.();
+    if(workspace&&toolsOpen)toggleTools();
+    present(action,"管理者操作 · "+adminOps[op]);
+    setDraft(draft);
+  }
+  const adminMenu=showAdmin&&<AdminMenu disabled={adminDisabled} choose={chooseAdmin}/>;
+  const inline=workspace?.inline?.(showAdmin&&<AdminActions disabled={adminDisabled} choose={chooseAdmin}/>);
   const messages=<>
       {turns.map((row,i)=>pending&&i===turns.length-1&&row.local&&row.label==="未完了"?null:<div className="lux-turn" key={i}>
         <p className="lux-question">{row.question}</p>
@@ -501,7 +512,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
         </>}
         {charts.current.has(row)&&<InsightView insight={charts.current.get(row)!}/>}
         {workspace&&row.local&&row.label==="未完了"&&<button type="button" disabled={!!pending||!!proposal||!!queue.length} onClick={()=>{setDraft(row.question);workspace.area.current?.focus();}}>入力欄に戻す</button>}
-        {workspace&&workspace.owner===row&&workspace.inline}
+        {workspace&&workspace.owner===row&&inline}
       </div>)}
       {pending&&<div role="status"><p className="lux-question">{pending}</p>回答を作成中…</div>}
       {problem&&<p role="alert">{problem}</p>}
@@ -520,21 +531,6 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       {!workspace&&(!!turns.length||!!last||!!waiting)&&<button disabled={!!pending} onClick={()=>{setTurns([]);remember(undefined);askSide(undefined);recent.current=undefined;comparisonMemo.clear();}}>会話を消去</button>}
     </details>}
   </>;
-  const adminMenu=controls?.context?.admin&&ready&&!screen.create&&!proposal&&
-    <select aria-label="管理者専用操作" value="" style={{maxWidth:"100%",marginBottom:4}}
-      disabled={!online||!controls.allowed||!!pending||!!waiting||!!queue.length}
-      onChange={event=>{
-        const proposal=adminProposal(event.target.value,!!controls.context?.admin);
-        if(!proposal||!controls.allowed||active.current)return;
-        setProblem("");setLocal("");showHealth(false);
-        workspace?.dismissMenu?.();
-        if(workspace&&toolsOpen)toggleTools();
-        present(proposal,"管理者操作 · "+event.target.selectedOptions[0].text);
-        setDraft(draft);
-      }}>
-      <option value="" disabled>管理者専用操作</option>
-      {Object.entries(adminOps).map(([op,label])=><option key={op} value={op}>{label}</option>)}
-    </select>;
   const composer=<>
     {!ready?<small role="status">管理端末の権限を確認中です。</small>:
     <form className="lux-composer" style={{display:"flex",alignItems:"center",gap:4,flexWrap:"nowrap"}} onSubmit={e=>{e.preventDefault();void send();}}>
@@ -568,7 +564,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
             <circle cx="18.5" cy="4.5" r="2.4" fill="#309af4"/>
           </svg>
           <h2>何をお手伝いしましょうか？</h2>
-        </div>:<>{messages}{!workspace.owner&&workspace.inline}{review??feedback}</>}
+        </div>:<>{messages}{!workspace.owner&&inline}{review??feedback}</>}
       </div>
       {queueBar}{connection}
       {!review&&<div className="lx-writing">

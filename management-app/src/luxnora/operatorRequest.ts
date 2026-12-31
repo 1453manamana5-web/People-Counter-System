@@ -57,7 +57,7 @@ export function previousTarget(last:{remote:Remote;key:string;at:number}|undefin
   return last&&now>=last.at&&now-last.at<300000&&last.key===key?last.remote.side:undefined;
 }
 
-// Only the original, standalone user message may enter the native confirmation.
+// Only the original, standalone user message may prepare a deletion of the current event.
 export function eventTrashRequest(raw:string):"confirm"|"clarify"|undefined{
   const q=raw.normalize("NFKC").trim().replace(/[ \t、,]/g,"").replace(/[。!]+$/,"");
   if(!/イベント/.test(q)||!/削除|消し|消す|消去|ゴミ箱|ごみ箱/.test(q))return;

@@ -319,14 +319,13 @@ export function MemberReview({manager,prompt,canAct}:{manager:CounterManager;pro
         match:!prompt.source.startsWith("管理者操作 · ")&&names.length===1&&targets.length===1&&prompt.source.includes(account.name),
         run:async()=>{
           if(manager.role!=="admin"||!current||!canAct())throw Error("管理者権限と登録内容を再確認してください。");
-          if(!window.confirm(devices.map(t=>t.name+" · "+t.uid.slice(-6)).join("\n")+"\n"+effect))return {ok:false,text:"キャンセルしました。変更はありません。"};
           if(op==="transfer"){
             await transferManager(manager.uid,person);
             try{await signOutTransferredManager(manager.uid);}catch{return {ok:true,text:"引き継ぎ済みです。再読み込みしてログアウトを完了してください。"};}
             return {ok:true,text:"管理者権限を引き継ぎました。"};
           }
           await manageMembers(manager.uid,devices,op);
-          return {ok:true,text:devices.length+"台の管理端末の操作が完了しました（"+memberLabels[op]+"）。"};
+          return {ok:true,text:"「"+account.name+"」の"+devices.length+"台の管理端末の操作が完了しました（"+memberLabels[op]+"）。"};
         },
       });
     }

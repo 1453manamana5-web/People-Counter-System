@@ -209,6 +209,8 @@ const directionCases = [
   {name:'reverse passage at entrance', role:'in', paths:[backward], count:0},
   {name:'reverse passage at exit', role:'out', paths:[backward], count:0},
   {name:'two forward passages', role:'in', paths:[forward,forward], count:2},
+  {name:'two touching visitors in one frame while offline', role:'in', paths:[forward,forward], count:2, joined:true, online:false},
+  {name:'two touching visitors leaving together', role:'out', paths:[forward,forward], count:2, joined:true},
   {name:'two reverse passages', role:'out', paths:[backward,backward], count:0},
   {name:'opposite-direction crossing', role:'in', paths:[forward,backward], count:1},
   {name:'stop before B', role:'in', paths:[[.21,.35,.45,.50,.50,.50]], count:0},
@@ -218,7 +220,7 @@ const directionCases = [
   {name:'vertically reversed camera', role:'out', paths:[backward,forward], count:1, movement:'y-'},
 ];
 
-for (const {name, role, paths, count, online, movement} of directionCases) {
+for (const {name, role, paths, count, online, movement, joined} of directionCases) {
   test('camera to IndexedDB, upload and CSV: ' + name, async () => {
     const factory = new IDBFactory();
     const captured = [];
@@ -236,6 +238,17 @@ for (const {name, role, paths, count, online, movement} of directionCases) {
     const a = harness({factory, ledger, online, savedOptions:{movement:movement ?? 'x+',first:40,second:60},
       pipelineFactory:async () => ({
         detectForVideo() {
+          if (joined) {
+            const x = paths[0][index++];
+            const frame = directionFrame([[x,.36],[x,.60]]);
+            // The two torso masks meet at a narrow bridge during the whole passage.
+            for (let row=45; row<=50; row++) {
+              const center = row * 100 + Math.round(100*x);
+              frame.parts.data.fill(12,center-1,center+1);
+            }
+            if (index%2) frame.objects.detections.reverse();
+            return frame;
+          }
           const points = paths.map((path, lane) => [path[index],lane === 0 ? .35 : .65]);
           index++;
           return directionFrame(movement ? points.map(([x,y]) => [y, Math.max(.22, Math.min(.77, x))]) : points);
@@ -262,6 +275,7 @@ for (const {name, role, paths, count, online, movement} of directionCases) {
     const rows = await restored.ledger();
     assert.equal(restored.initial.events.length,count);
     assert.equal(rows.length,count);
+    assert.equal(new Set(rows.map(row=>row.id)).size,count);
     assert.ok(rows.every(row => row.station === role && row.direction === role && !row.synced));
     // On reconnect, only actual visitor operations can enter the transport.
     const sent = [];

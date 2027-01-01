@@ -1,9 +1,9 @@
-const version = 'pcs-counter-v57';
+const version = 'pcs-counter-v59';
 const assets = 'pcs-counter-model-assets-v1';
-const shell = ['festival.svg?v=1','station-language.mjs?v=2','station-meaning.mjs?v=1','./', 'index.html', 'style.css?v=25', 'camera.css?v=6','station-start.mjs?v=21','luxnora-station.mjs?v=4','camera-ui.mjs?v=6','preview.mjs?v=3','app.js?v=32',
-  'ledger-ui.mjs?v=52','local-ui.mjs?v=14','station-ui.mjs?v=19',
-  'ledger.mjs?v=3', 'luxnora-mark.svg?v=17', 'luxnora-core.mjs?v=18', 'station-command.mjs?v=18', 'connection.mjs?v=17', 'adaptive-ui.mjs?v=18', 'adaptive-environment.mjs?v=17', 'adaptive-calibration.mjs?v=17', 'tracker.mjs?v=20', 'detection.mjs?v=17',
-  'body-check.mjs?v=18', 'vision.mjs?v=18', 'records.mjs?v=21', 'health.mjs?v=17', 'torso.mjs?v=18', 'torso-decoder.mjs?v=18'];
+const shell = ['classic.html?v=1','classic-style.css?v=1','classic-camera.css?v=1','classic-station-ui.mjs?v=1','classic-camera-ui.mjs?v=1','festival.svg?v=1','station-language.mjs?v=2','station-meaning.mjs?v=1','./', 'index.html', 'style.css?v=25', 'camera.css?v=6','station-start.mjs?v=23','luxnora-station.mjs?v=4','camera-ui.mjs?v=6','preview.mjs?v=3','app.js?v=34',
+  'ledger-ui.mjs?v=54','local-ui.mjs?v=16','station-ui.mjs?v=19',
+  'ledger.mjs?v=3', 'luxnora-mark.svg?v=17', 'luxnora-core.mjs?v=18', 'station-command.mjs?v=18', 'connection.mjs?v=17', 'adaptive-ui.mjs?v=18', 'adaptive-environment.mjs?v=17', 'adaptive-calibration.mjs?v=17', 'assignment.mjs?v=1', 'tracker.mjs?v=22', 'detection.mjs?v=17',
+  'body-check.mjs?v=19', 'vision.mjs?v=19', 'records.mjs?v=21', 'health.mjs?v=17', 'torso.mjs?v=19', 'torso-decoder.mjs?v=18'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(version).then(cache => cache.addAll(shell)).then(() => self.skipWaiting()));
 });

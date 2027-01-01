@@ -1,44 +1,35 @@
-// Rectangular minimum-cost assignment (Hungarian algorithm). One row per
-// detection (at most ten), one column per recent track plus a fresh-track
-// option for each row. This allows waiting tracks to remain unmatched.
-function associate(costs, trackCount) {
-  const rows = costs.length, cols = trackCount + rows;
-  const u = new Float64Array(rows + 1), v = new Float64Array(cols + 1);
-  const owner = new Int32Array(cols + 1), prev = new Int32Array(cols + 1);
-  const best = new Float64Array(cols + 1), used = new Uint8Array(cols + 1);
-  for (let row = 1; row <= rows; row++) {
-    owner[0] = row;
-    best.fill(Infinity); used.fill(0);
-    let col = 0;
-    do {
-      used[col] = 1;
-      const i = owner[col];
-      let delta = Infinity, next = 0;
-      for (let j = 1; j <= cols; j++) {
-        if (used[j]) continue;
-        const cost = j <= trackCount ? costs[i - 1][j - 1] : 0.72;
-        const reduced = cost - u[i] - v[j];
-        if (reduced < best[j]) { best[j] = reduced; prev[j] = col; }
-        if (best[j] < delta) { delta = best[j]; next = j; }
-      }
-      for (let j = 0; j <= cols; j++) {
-        if (used[j]) { u[owner[j]] += delta; v[j] -= delta; }
-        else best[j] -= delta;
-      }
-      col = next;
-    } while (owner[col]);
-    do {
-      const before = prev[col];
-      owner[col] = owner[before]; col = before;
-    } while (col);
+import { associate } from './assignment.mjs?v=1';
+
+// Coordinates are fractions of the frame. Velocities use fractions per ms.
+const MIN_TRAVEL_SPEED = 0.04 / 1000;
+const distant = height => height > 0 && height < 0.25;
+
+// A small torso can move several pixels as masks merge and separate. Use
+// an alpha-beta filter only for association. Lines always use measured x/y.
+function updateMotion(track, point, dt) {
+  const small = distant(point.h);
+  const alpha = !small || track.hits <= 2 ? 1 : 0.4;
+  const beta = !small ? 0.65 : track.hits <= 2 ? 0.8 : 0.12;
+  const dx = point.x - (track.px + track.vx * dt);
+  const dy = point.y - (track.py + track.vy * dt);
+  track.px = point.x - (1 - alpha) * dx;
+  track.py = point.y - (1 - alpha) * dy;
+  track.vx += beta * dx / dt;
+  track.vy += beta * dy / dt;
+}
+
+function predict(track, now, interval) {
+  const horizon = Math.min(now - track.lastSeen, Math.max(2000, interval * 1.5));
+  const predicted = { x: track.px + track.vx * horizon, y: track.py + track.vy * horizon };
+  if (track.hint) {
+    // A weak box can be the other visitor in a merge. Give established
+    // trajectories priority, especially when their headings are opposed.
+    const ahead = now - track.hint.lastSeen;
+    const mix = track.hits >= 3 ? 0.25 : 0.75;
+    predicted.x += mix * (track.hint.x + track.vx * ahead - predicted.x);
+    predicted.y += mix * (track.hint.y + track.vy * ahead - predicted.y);
   }
-  const assignments = new Map(), matched = new Set();
-  for (let j = 1; j <= trackCount; j++) {
-    if (!owner[j]) continue;
-    assignments.set(j - 1, owner[j] - 1);
-    matched.add(owner[j] - 1);
-  }
-  return { assignments, matched };
+  return predicted;
 }
 
 /** Two-line, short-lived tracking. No face recognition or persistent identity. */
@@ -75,13 +66,20 @@ export class LineTracker {
     points = points.filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
     // After a long interruption, do not join a new visitor to an old track.
     const maxGap = this.frameInterval === null ? 1250 : Math.min(3000, Math.max(1000, this.frameInterval * 2.1));
-    // A slow device may have long intervals between observations. Several
-    // actually empty frames are stronger evidence of departure than latency.
+    // A camera stall invalidates all tracks. During continuous capture a
+    // moving visitor may instead be hidden behind another one for two frames.
+    const interval = this.frameInterval || 0;
     const recent = this.tracks.filter(t => {
       const gap = now - t.lastSeen;
-      const established = t.hits >= 5 && now - this.lastUpdate <= maxGap;
-      const timeout = established ? Math.max(1400, maxGap) : maxGap;
-      return gap >= 0 && gap <= timeout && !(t.hits < 5 && t.emptyFrames >= 3 && gap >= 500);
+      if (now - this.lastUpdate > maxGap || gap < 0) return false;
+      if (t.hits < 5 && t.emptyFrames >= 3 && gap >= 500) return false;
+      const speed = Math.abs(this.axis === 'x' ? t.vx : t.vy);
+      const established = t.hits >= 3 && t.continuousEvidence && t.emptyFrames < 3;
+      const moving = established && speed >= MIN_TRAVEL_SPEED;
+      const supported = established && t.hint && (moving || now - t.hint.lastSeen <= interval * 2.1);
+      // All deadlines start at the last verified torso, never at a hint.
+      return gap <= Math.max(maxGap, t.hits >= 5 ? 1400 : 0, supported ? 2100 : 0,
+        moving ? Math.min(1800, interval * 3.2) : 0);
     });
     if (this.lastUpdate !== null) {
       const elapsed = now - this.lastUpdate;
@@ -95,15 +93,14 @@ export class LineTracker {
     const costs = observations.map(() => new Float64Array(recent.length).fill(Infinity));
     recent.forEach((track, ti) => {
       const dt = now - track.lastSeen;
-      const anchor = track.hint || track;
-      const horizon = Math.min(now - anchor.lastSeen, Math.max(850, (this.frameInterval || 0) * 1.5));
-      const predicted = { x: anchor.x + track.vx * horizon, y: anchor.y + track.vy * horizon };
+      const predicted = predict(track, now, this.frameInterval || 0);
+      const speed = this.axis === 'x' ? track.vx : track.vy;
       observations.forEach((point, pi) => {
         const weak = pi >= points.length;
         const predictedDistance = Math.hypot(predicted.x - point.x, predicted.y - point.y);
         const rawDistance = Math.hypot(track.x - point.x, track.y - point.y);
         // Only established, still-predictable tracks can bridge an occlusion.
-        if ((dt > maxGap || (track.emptyFrames >= 3 && dt >= 500)) && predictedDistance > 0.055) return;
+        if ((dt > maxGap || (track.emptyFrames >= 3 && dt >= 500)) && predictedDistance > 0.07) return;
         if (track.counted && this.position(point) < this.first) return;
         const along = Math.abs(point[this.axis] - track[this.axis]);
         const across = Math.abs(point[this.axis === 'x' ? 'y' : 'x'] - track[this.axis === 'x' ? 'y' : 'x']);
@@ -114,8 +111,8 @@ export class LineTracker {
         // Distant people move fewer frame pixels per step. Avoid jumping
         // between two small bodies on opposite sides of an obstruction.
         const stature = Math.max(track.h || 0, point.h || 0);
-        if (stature > 0 && stature < 0.25 && predictedDistance > 0.55 * stature + dt * 0.00032 &&
-          rawDistance > 0.55 * stature + dt * 0.00032) return;
+        const stepLimit = Math.min(0.14, 0.55 * stature + dt * 0.00032);
+        if (distant(stature) && Math.min(rawDistance, predictedDistance) > stepLimit) return;
         const sizeRatio = track.w && point.w ? Math.max(track.w / point.w, point.w / track.w) : 1;
         if (across > crossAllowance || sizeRatio > 3 ||
           (predictedDistance > allowance && along > allowance) || rawDistance > 0.55) return;
@@ -127,19 +124,29 @@ export class LineTracker {
         // different torso. Brightness by itself never creates a detection.
         const contrast = Number.isFinite(point.luma) && Number.isFinite(track.luma)
           ? Math.abs(point.luma - track.luma) : 0;
-        if (contrast > 100 && predictedDistance > 0.025) return;
-        const distance = predictedDistance * 0.8 + rawDistance * 0.2;
-        costs[pi][ti] = distance + 2 * distance ** 2 + across * 0.45 + Math.max(0, contrast - 20) * 0.002 +
-          Math.log(sizeRatio) * 0.035 + Math.log(heightRatio) * 0.06 + track.emptyFrames * 0.008 + (weak ? 0.035 : 0);
+        if (contrast > 100 && predictedDistance > 0.04) return;
+        const distance = predictedDistance * 0.95 + rawDistance * 0.05;
+        // Penalize an abrupt reversal when a continuing path is available.
+        // The tolerance ignores small mask jitter and still allows U-turns.
+        const change = (point[this.axis] - track[this.axis]) * Math.sign(speed);
+        const backwards = distant(stature) && track.hits >= 3 && Math.abs(speed) > MIN_TRAVEL_SPEED
+          ? Math.max(0, -change - 0.006) : 0;
+        const brightness = Math.min(0.025, Math.max(0, contrast - 25) * 0.0005);
+        // Between lines a new, nearly stationary mask can sit directly on
+        // the predicted path. Prefer consistent torso brightness when the
+        // alternative is a strong change, without rejecting a lone walker.
+        const crossing = track.armedAt !== null && distant(stature) && contrast > 80 ? 0.06 : 0;
+        costs[pi][ti] = distance + 2 * distance ** 2 + backwards * 2 + across * 0.25 + brightness + crossing +
+          Math.log(sizeRatio) * 0.01 + Math.log(heightRatio) * 0.035 + track.emptyFrames * 0.002 + (weak ? 0.035 : 0);
       });
     });
-    const { assignments, matched } = associate(costs, recent.length);
+    const { assignments, matched } = associate(costs, recent.length, 0.72);
     for (const [ti, pi] of assignments) {
       const track = recent[ti], point = observations[pi];
       track.emptyFrames = 0;
       if (pi >= points.length) {
         // This position is for the next association only. Keep the last
-        // verified coordinates, velocity, crossing state and deadline intact.
+        // verified coordinates, velocity, hits and crossing state intact.
         track.hint = { x: point.x, y: point.y, lastSeen: now };
         track.streak = 0;
         continue;
@@ -181,8 +188,7 @@ export class LineTracker {
           this.onCount({ trackId: track.id, at: now, confidence: track.scoreSum / track.hits });
         }
       }
-      track.vx = track.vx * 0.35 + ((point.x - track.x) / dt) * 0.65;
-      track.vy = track.vy * 0.35 + ((point.y - track.y) / dt) * 0.65;
+      updateMotion(track, point, dt);
       Object.assign(track, { x: point.x, y: point.y, w: point.w || 0, h: point.h || 0, lastSeen: now, observation: point });
       track.trail.push({x: point.x, y: point.y});
       if (track.trail.length > 10) track.trail.shift();
@@ -191,7 +197,8 @@ export class LineTracker {
     points.forEach((point, pi) => {
       if (matched.has(pi)) return;
       recent.push({ id: this.nextId++, x: point.x, y: point.y, w: point.w || 0, h: point.h || 0,
-        vx: 0, vy: 0, luma: point.luma, hits: 1, streak: 1, hint: null, emptyFrames: 0, scoreSum: point.score ?? 1, lastSeen: now,
+        px: point.x, py: point.y, vx: 0, vy: 0, luma: point.luma, hits: 1, streak: 1,
+        hint: null, emptyFrames: 0, scoreSum: point.score ?? 1, lastSeen: now,
         observation: point, trail: [{x: point.x, y: point.y}], continuousEvidence: false,
         counted: false, armedAt: null, pending: false,
         reverseSeen: false, reverseArmedAt: null, reversePending: false });

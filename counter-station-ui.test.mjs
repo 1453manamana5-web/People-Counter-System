@@ -12,9 +12,9 @@ test("station UI retains unique control IDs and loads the public station",()=>{
 });
 test("station screen script and updated ledger shell are available offline",()=>{
  const sw=read("counter-offline.js"),html=read("index.html")+read("station-start.mjs"),ledger=read("local-ui.mjs");
- for(const asset of ["app.js?v=32","luxnora-station.mjs?v=4","style.css?v=25","local-ui.mjs?v=14","station-ui.mjs?v=19","ledger-ui.mjs?v=52","station-start.mjs?v=21","camera.css?v=6","camera-ui.mjs?v=6"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
+ for(const asset of ["app.js?v=34","luxnora-station.mjs?v=4","style.css?v=25","local-ui.mjs?v=16","station-ui.mjs?v=19","ledger-ui.mjs?v=54","station-start.mjs?v=23","camera.css?v=6","camera-ui.mjs?v=6"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
  for(const file of ["station-language.mjs?v=2","station-meaning.mjs?v=1"])assert.ok(sw.includes(file));
- assert.ok(sw.includes("pcs-counter-v57"));assert.ok(ledger.includes("pcs-counter-v57"));assert.ok(read("ledger-ui.mjs").includes("pcs-counter-v57"));
+ assert.ok(sw.includes("pcs-counter-v59"));assert.ok(ledger.includes("pcs-counter-v59"));assert.ok(read("ledger-ui.mjs").includes("pcs-counter-v59"));
 });
 
 test("count screen distinguishes event totals from the standalone trial counter",()=>{const html=read("index.html"),ui=read("station-ui.mjs"),ledger=read("ledger-ui.mjs");assert.match(html,/id="stationCount"/);assert.match(html,/id="total"/);assert.match(ui,/summary\.exits:summary\.entries/);assert.match(ledger,/resultScope === settings/);});
@@ -139,5 +139,19 @@ test("the offline station shell includes every versioned HTML asset and startup 
  for(const [,url] of html.matchAll(/["']\.\/([-\w.]+\?v=\d+)/g)){
    assert.ok(sw.includes("'"+url+"'"),"offline copy of "+url);
    assert.ok(read(url.split("?")[0]).length>0);
+ }
+});
+
+test("both station layouts expose the same camera, settings and ledger controls offline",()=>{
+ const start=read("station-start.mjs"),sw=read("counter-offline.js");
+ for(const file of ["classic.html","index.html"]){
+   const html=read(file);
+   for(const id of ["stationWorkspace","stationNav","ledgerSetup","addButton","stopButton","stationCount","ledgerError"]){
+     assert.equal(html.split('id="'+id+'"').length,2,file+" "+id);
+   }
+   assert.ok(html.includes('data-screen="setup"'));
+ }
+ for(const asset of ["classic.html","classic-style.css","classic-camera.css","classic-station-ui.mjs","classic-camera-ui.mjs"]){
+   assert.ok(start.includes(asset)&&sw.includes(asset),asset);
  }
 });

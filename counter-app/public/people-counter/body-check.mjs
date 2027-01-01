@@ -1,20 +1,25 @@
+import { associate } from './assignment.mjs?v=1';
+
 // BodyPix part IDs 12/13 represent the front/back of the torso. Heads, arms,
 // hands and legs never contribute evidence. Masks are transient, never stored.
 const isTorso = value => value === 12 || value === 13;
 
-function torsoRegions(parts) {
+function torsoRegions(parts, owners) {
   const { width, height, data } = parts || {};
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 ||
     !data || data.length !== width * height) return [];
   const luma = parts.luma?.length === data.length ? parts.luma : null;
   const visited = new Uint8Array(data.length), queue = new Int32Array(data.length), regions = [];
   for (let i = 0; i < data.length; i++) {
-    if (visited[i] || !isTorso(data[i])) continue;
+    const owner = owners?.[i];
+    if (visited[i] || !isTorso(data[i]) || (owners && owner <= 0)) continue;
     let read = 0, end = 1, sumX = 0, sumY = 0, light = 0;
     let left = width, right = 0, top = height, bottom = 0;
     queue[0] = i; visited[i] = 1;
     const visit = next => {
-      if (!visited[next] && isTorso(data[next])) { visited[next] = 1; queue[end++] = next; }
+      if (!visited[next] && isTorso(data[next]) && (!owners || owners[next] === owner)) {
+        visited[next] = 1; queue[end++] = next;
+      }
     };
     while (read < end) {
       const at = queue[read++], x = at % width, y = Math.floor(at / width);
@@ -40,7 +45,7 @@ function torsoRegions(parts) {
       bands[Math.min(2, Math.floor((y - top) * 3 / rh))]++;
     }
     if (bands.some(count => count < end * 0.12)) continue;
-    regions.push({ left: left / width, top: top / height, width: rw / width, height: rh / height,
+    regions.push({ owner, left: left / width, top: top / height, width: rw / width, height: rh / height,
       x: (sumX / end + 0.5) / width, y: (sumY / end + 0.5) / height,
       pixels: end, pixelArea: width * height, luma: luma ? light / end : undefined });
   }
@@ -77,17 +82,15 @@ function legRegions(parts) {
   }
   return regions;
 }
-function matchingLeg(legs, body, box, width, height) {
+function legFits(leg, body, box, width, height) {
   const dl = box.originX / width, dt = box.originY / height, dr = dl + box.width / width, db = dt + box.height / height;
-  return legs.findIndex(leg => {
-    const bottom = body.top + body.height;
-    if (leg.top < body.y || leg.top > bottom + Math.max(0.02, body.height * 0.15) ||
-      leg.bottom - leg.top < Math.max(body.height * 0.55, box.height / height * 0.25)) return false;
-    return leg.chains.some(([upper, lower, foot]) =>
-      upper.y > body.y && lower.y > upper.y + body.height * 0.05 && foot.y > lower.y + body.height * 0.05 &&
-      Math.abs(upper.x - body.x) <= body.width * 0.75 + 0.025 && foot.y > bottom + body.height * 0.4 &&
-      [upper, lower, foot].every(p => p.x >= dl - 0.02 && p.x <= dr + 0.02 && p.y >= dt && p.y <= db + 0.02));
-  });
+  const bottom = body.top + body.height;
+  if (leg.top < body.y || leg.top > bottom + Math.max(0.02, body.height * 0.15) ||
+    leg.bottom - leg.top < Math.max(body.height * 0.55, box.height / height * 0.25)) return false;
+  return leg.chains.some(([upper, lower, foot]) =>
+    upper.y > body.y && lower.y > upper.y + body.height * 0.05 && foot.y > lower.y + body.height * 0.05 &&
+    Math.abs(upper.x - body.x) <= body.width * 0.75 + 0.025 && foot.y > bottom + body.height * 0.4 &&
+    [upper, lower, foot].every(p => p.x >= dl - 0.02 && p.x <= dr + 0.02 && p.y >= dt && p.y <= db + 0.02));
 }
 
 function boxOverlap(a, b) {
@@ -128,12 +131,10 @@ function overlappingGroups(boxes) {
   return groups;
 }
 
-export function verifyBodies(detections, parts, width, height, mode = 'torso', separate = true) {
-  const regions = torsoRegions(parts), legs = mode === 'legs' ? legRegions(parts) : [], candidates = [];
+function projectToFrame(crop, regions, legs, width, height) {
   // Part regions are normalized to the mask. Project them once into full
   // frame space for detector overlap, tracking, the overlay and counting lines.
-  const crop = parts?.crop ?? { x: 0, y: 0, width, height };
-  if (parts?.crop) {
+  if (crop) {
     const sx = crop.width / width, sy = crop.height / height;
     const frameX = x => crop.x / width + x * sx, frameY = y => crop.y / height + y * sy;
     for (const body of regions) {
@@ -149,6 +150,12 @@ export function verifyBodies(detections, parts, width, height, mode = 'torso', s
       }
     }
   }
+}
+
+// First choose distinct torsos globally. A broad detection that can use
+// either torso must not take the only valid match of its smaller neighbour.
+function matchBodies(detections, regions, legs, width, height, mode) {
+  const costs = detections.map(() => new Float64Array(regions.length).fill(Infinity));
   if (width > 0 && height > 0) detections.forEach((d, di) => {
     const b = d.box;
     if (!b || ![b.originX, b.originY, b.width, b.height].every(Number.isFinite) || b.width <= 0) return;
@@ -159,29 +166,43 @@ export function verifyBodies(detections, parts, width, height, mode = 'torso', s
     const dl = b.originX / width, dt = b.originY / height;
     const dw = b.width / width, dh = b.height / height;
     regions.forEach((body, ri) => {
+      if (body.owner !== undefined && body.owner !== di + 1) return;
       if ((cropped && b.height < b.width * 0.65 && body.height < dh * 0.40) || body.height < dh * 0.20 || body.y > dt + dh * 0.8) return;
       const overlapW = Math.max(0, Math.min(dl + dw, body.left + body.width) - Math.max(dl, body.left));
       const overlapH = Math.max(0, Math.min(dt + dh, body.top + body.height) - Math.max(dt, body.top));
       if (overlapW * overlapH < body.width * body.height * 0.65 ||
         body.pixels / body.pixelArea < dw * dh * 0.03) return;
-      const legIndex = mode === 'legs' ? matchingLeg(legs, body, b, width, height) : -1;
-      if (mode === 'legs' && legIndex < 0) return;
-      candidates.push({ di, ri, body, legIndex, distance: Math.hypot(body.x - d.x, body.y - d.y) });
+      if (mode === 'legs' && !legs.some(leg => legFits(leg, body, b, width, height))) return;
+      costs[di][ri] = Math.hypot(body.x - d.x, body.y - d.y);
     });
   });
-  candidates.sort((a, b) => a.distance - b.distance);
-  const usedDetections = new Set(), usedRegions = new Set(), usedLegs = new Set(), matches = new Map();
-  for (const c of candidates) {
-    if (usedDetections.has(c.di) || usedRegions.has(c.ri) || (c.legIndex >= 0 && usedLegs.has(c.legIndex))) continue;
-    usedDetections.add(c.di); usedRegions.add(c.ri); usedLegs.add(c.legIndex); matches.set(c.di, c);
+  // Each coordinate is normalized. Losing a valid match costs more than
+  // the sum of all possible displacement improvements in this frame.
+  const unmatched = detections.length * 2 + 1;
+  const bodies = [], lower = [];
+  for (const [ri, di] of associate(costs, regions.length, unmatched).assignments) bodies[di] = regions[ri];
+  if (mode === 'legs' && legs.length) {
+    const legCosts = detections.map((d, di) => legs.map(leg => {
+      const body = bodies[di];
+      return body && legFits(leg, body, d.box, width, height)
+        ? Math.abs((leg.left + leg.right) / 2 - body.x) : Infinity;
+    }));
+    for (const [li, di] of associate(legCosts, legs.length, unmatched).assignments) lower[di] = legs[li];
   }
-  const annotated = detections.map((d, i) => {
-    const match = matches.get(i), body = match?.body;
-    return body ? { ...d, x: body.x, y: body.y, luma: body.luma, body, legs: match.legIndex >= 0 ? legs[match.legIndex] : null,
-      legVerified: match.legIndex >= 0, bodyVerified: true } : { ...d, bodyVerified: false, legVerified: false };
+  return detections.map((d, i) => {
+    const body = bodies[i], legs = lower[i] || null;
+    if (!body || (mode === 'legs' && !legs)) return { ...d, bodyVerified: false, legVerified: false };
+    return { ...d, x: body.x, y: body.y, luma: body.luma, body, legs, legVerified: !!legs, bodyVerified: true };
   });
+}
+
+export function verifyBodies(detections, parts, width, height, mode = 'torso', separate = true) {
+  const regions = torsoRegions(parts), legs = mode === 'legs' ? legRegions(parts) : [];
+  projectToFrame(parts?.crop, regions, legs, width, height);
+  const annotated = matchBodies(detections, regions, legs, width, height, mode);
   const accepted = annotated.filter(d => d.bodyVerified);
-  if (separate && mode === 'torso' && accepted.length < detections.length && detections.length > 1 && parts?.data &&
+  const crop = parts?.crop ?? { x: 0, y: 0, width, height };
+  if (separate && accepted.length < detections.length && detections.length > 1 && parts?.data &&
     detections.every(d => d.box && d.box.originX >= 0 && d.box.originY >= 0 &&
       d.box.originX + d.box.width <= width && d.box.originY + d.box.height <= height)) {
     // A semantic torso mask can join touching people. Each recovered person
@@ -197,38 +218,31 @@ export function verifyBodies(detections, parts, width, height, mode = 'torso', s
     // its exclusive pixels and no other group's accepted body uses that area.
     const groups = overlappingGroups(boxes).filter(group => group.some(index => !annotated[index].bodyVerified));
     if (!groups.length) return { annotated, accepted };
-    const owners = new Uint16Array(parts.data.length), data = new Int32Array(parts.data.length);
-    let changed = false;
-    for (const group of groups) {
-      owners.fill(0);
-      for (const i of group) {
-        const box = boxes[i];
-        for (let y = box.top; y < box.bottom; y++) {
-          for (let x = box.left; x < box.right; x++) owners[y * parts.width + x]++;
+    // Label exclusive pixels once, even with several overlapping groups.
+    // A shared pixel (-1) is never used to verify either person. Leg chains
+    // remain intact and cannot be split into two pieces by this operation.
+    const owners = new Int16Array(parts.data.length);
+    for (const group of groups) for (const i of group) {
+      const box = boxes[i];
+      for (let y = box.top; y < box.bottom; y++) {
+        for (let x = box.left; x < box.right; x++) {
+          const at = y * parts.width + x;
+          owners[at] = owners[at] === 0 ? i + 1 : -1;
         }
       }
-      const recovered = [];
-      for (const i of group) {
-        const box = boxes[i];
-        data.fill(-1);
-        for (let y = box.top; y < box.bottom; y++) {
-          for (let x = box.left; x < box.right; x++) {
-            const index = y * parts.width + x;
-            if (owners[index] === 1) data[index] = parts.data[index];
-          }
-        }
-        const [person] = verifyBodies([detections[i]], {...parts, data}, width, height, mode, false).accepted;
-        if (!person) break;
-        recovered.push(person);
-      }
-      if (recovered.length !== group.length) continue;
-      const maskBounds = ({left, top, width, height}) => ({left, top, right: left + width, bottom: top + height});
-      if (annotated.some(({body}, index) => body && !group.includes(index) &&
-        recovered.some(({body: other}) => boxOverlap(maskBounds(body), maskBounds(other)) > 1e-9))) continue;
-      group.forEach((index, i) => { annotated[index] = recovered[i]; });
-      changed = true;
     }
-    if (changed) return { annotated, accepted: annotated.filter(d => d.bodyVerified) };
+    const exclusive = torsoRegions(parts, owners);
+    projectToFrame(parts.crop, exclusive, [], width, height);
+    const recovered = matchBodies(detections, exclusive, legs, width, height, mode);
+    const bounds = ({left, top, width, height}) => ({left, top, right: left + width, bottom: top + height});
+    for (const group of groups) {
+      if (!group.every(i => recovered[i].bodyVerified)) continue;
+      if (annotated.some((other, index) => other.bodyVerified && !group.includes(index) &&
+        group.some(i => (other.legs && other.legs === recovered[i].legs) ||
+          boxOverlap(bounds(other.body), bounds(recovered[i].body)) > 1e-9))) continue;
+      for (const i of group) annotated[i] = recovered[i];
+    }
+    return { annotated, accepted: annotated.filter(d => d.bodyVerified) };
   }
   return { annotated, accepted };
 }

@@ -1,9 +1,9 @@
 import {recoveryLabels,appendActivity,recoveryBudget,recoveryDecision,signals} from "./luxnora-core.mjs?v=18";
-import { LineTracker } from "./tracker.mjs?v=20";
+import { LineTracker } from "./tracker.mjs?v=22";
 import { PROFILES, peopleFromResult } from "./detection.mjs?v=17";
 
-import { verifyBodies } from "./body-check.mjs?v=18";
-import { createVisionPipeline } from "./vision.mjs?v=18";
+import { verifyBodies } from "./body-check.mjs?v=19";
+import { createVisionPipeline } from "./vision.mjs?v=19";
 
 import { openRecordStore } from "./records.mjs?v=21";
 import { CameraHealth, MAX_INFERENCE_MS, withDeadline } from "./health.mjs?v=17";

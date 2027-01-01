@@ -439,3 +439,8 @@
   .cm-practice .managed-link { color: var(--muted); font-size: 14px; font-weight: 530; }
   #cm-content .cm-local-nav { max-width: 390px; }
 }
+
+.layout-options { margin: 12px 0; font-size: 14px; }
+.layout-options summary { cursor: pointer; padding: 12px 0; color: #345477; }
+.layout-options .device-option { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.device-option select { width:auto; min-height:44px; font-size:16px; padding:6px 12px; color:#164884; background:white; border:1px solid #b7cbe3; border-radius:10px; }

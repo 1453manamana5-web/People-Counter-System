@@ -1,3 +1,4 @@
+import {LayoutSetting,useModernLayout} from "./LayoutSetting";
 import {ManagementReview,type ManagementPrompt,type Choice} from "./luxnora/ManagementReview";
 import {namedTargets} from "./luxnora/adminCommands";
 import {memo,useEffect,useState,useId} from "react";
@@ -64,7 +65,7 @@ export function Home({evidence,requests,openInbox,go,peak,connected}:{
   const clock=peakAt==null?null:new Date(peakAt).toLocaleTimeString("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
   const count=(value?:number)=><>{fmt(value)}{value!=null&&<small>人</small>}</>;
   const started=r!=null&&config?.opened!=null;
-  const preparing=connected&&evidence.day?.stage==="prepare";
+  const preparing=useModernLayout()&&connected&&evidence.day?.stage==="prepare";
   const missing=(["in","out"] as const).filter(side=>!stations.some(s=>s.status==="approved"&&s.role===side));
   return <div className="festival-home">
     <button className="home-overview" data-lux-focus="occupancy" onClick={()=>go(started?"analysis":"event")}>
@@ -293,6 +294,7 @@ export function Preferences({manager,lock,status,open,onBetaChange}:{onBetaChang
         <p>この端末のUID<br/><code>{manager.uid}</code></p>
       </details>
       <details className="plain"><summary>外観</summary>
+        <LayoutSetting/>
         <DeviceCheckbox storageKey="pcs-calm" label="光と動きを抑える" onSave={checked=>document.body.toggleAttribute("data-calm",checked)}/>
       </details>
       <details className="plain"><summary>Luxnora</summary>

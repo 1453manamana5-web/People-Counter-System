@@ -88,3 +88,29 @@ test('distant crowds use one bounded stride-aligned mask and keep the alternate 
   assert.notEqual(view.width,personFocus(boxes,736,552,320).width);
   assert.equal(personFocus([...boxes,null],736,552),null);
 });
+
+test('the approaching walker keeps the crossing when a stationary torso overlaps line A',()=>{
+  // Subset of the same clip captured through a virtual camera at uneven
+  // intervals. Milliseconds followed by the visible torso observations.
+  const frames = [
+    [5267,[0.676,0.381,0.042,0.134,0.597,169.547],[0.566,0.371,0.049,0.156,0.505,196.112],[0.516,0.369,0.039,0.152,0.482,47.835]],
+    [5533,[0.652,0.368,0.048,0.125,0.596,199.583],[0.517,0.372,0.041,0.149,0.53,81.949]],
+    [5767,[0.612,0.364,0.057,0.136,0.686,183.82],[0.569,0.381,0.054,0.149,0.545,188.032],[0.522,0.384,0.039,0.147,0.395,44.493]],
+    [6000,[0.53,0.387,0.054,0.147,0.654,43.864],[0.591,0.365,0.042,0.158,0.571,117.417]],
+    [6217,[0.551,0.381,0.069,0.185,0.57,181.581],[0.6,0.381,0.041,0.163,0.361,46.121]],
+    [6466,[0.547,0.374,0.082,0.208,0.475,203.607],[0.601,0.393,0.039,0.136,0.449,71.8]],
+    [6683,[0.611,0.402,0.052,0.145,0.715,63.649],[0.517,0.351,0.053,0.13,0.617,174.898]],
+    [6933,[0.628,0.404,0.05,0.141,0.645,57.202],[0.491,0.342,0.039,0.127,0.469,227.403]],
+    [7216,[0.463,0.341,0.046,0.12,0.679,215.753],[0.594,0.408,0.05,0.161,0.659,138.161]],
+    [7466,[0.427,0.34,0.058,0.123,0.708,186.69]],
+    [7700,[0.411,0.339,0.056,0.127,0.627,177.978]],
+    [7966,[0.381,0.334,0.039,0.118,0.592,204.985]],
+    [8200]
+  ];
+  const counts=[], tracker=new LineTracker(e=>counts.push(e.trackId));
+  tracker.configure({...PROFILES.side,direction:-1});
+  for (const [time,...points] of frames) {
+    tracker.update(points.map(([x,y,w,h,score,luma])=>({x,y,w,h,score,luma})),time);
+  }
+  assert.deepEqual(counts,[1]);
+});

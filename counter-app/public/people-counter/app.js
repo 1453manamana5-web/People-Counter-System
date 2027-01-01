@@ -1,5 +1,5 @@
 import {recoveryLabels,appendActivity,recoveryBudget,recoveryDecision,signals} from "./luxnora-core.mjs?v=18";
-import { LineTracker } from "./tracker.mjs?v=21";
+import { LineTracker } from "./tracker.mjs?v=22";
 import { PROFILES, peopleFromResult } from "./detection.mjs?v=17";
 
 import { verifyBodies } from "./body-check.mjs?v=19";

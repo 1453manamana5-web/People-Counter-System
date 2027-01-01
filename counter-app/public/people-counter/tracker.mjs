@@ -132,7 +132,11 @@ export class LineTracker {
         const backwards = distant(stature) && track.hits >= 3 && Math.abs(speed) > MIN_TRAVEL_SPEED
           ? Math.max(0, -change - 0.006) : 0;
         const brightness = Math.min(0.025, Math.max(0, contrast - 25) * 0.0005);
-        costs[pi][ti] = distance + 2 * distance ** 2 + backwards * 2 + across * 0.25 + brightness +
+        // Between lines a new, nearly stationary mask can sit directly on
+        // the predicted path. Prefer consistent torso brightness when the
+        // alternative is a strong change, without rejecting a lone walker.
+        const crossing = track.armedAt !== null && distant(stature) && contrast > 80 ? 0.06 : 0;
+        costs[pi][ti] = distance + 2 * distance ** 2 + backwards * 2 + across * 0.25 + brightness + crossing +
           Math.log(sizeRatio) * 0.01 + Math.log(heightRatio) * 0.035 + track.emptyFrames * 0.002 + (weak ? 0.035 : 0);
       });
     });

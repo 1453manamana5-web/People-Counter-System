@@ -165,3 +165,16 @@ test('startup keeps an already verified lighting profile in darkness while diagn
   assert.equal(h.api.engine().lighting,true);
   assert.deepEqual(h.values,[]);
 });
+
+test('capture keeps full detail before calibration and applies the verified low-light mode outside trials', () => {
+  const h = setup({stored:{scope:'test-geometry',validatedLighting:true,state:{
+    active:'lighting',verified:['baseline','lighting'],
+  }}});
+  assert.equal(h.api.isolated(),false);
+  assert.equal(h.api.captureMode().lighting,true);
+  assert.equal(h.api.stationStatus().profile,'lighting');
+  h.api.setup('different-camera');
+  assert.equal(h.api.captureMode().width,736);
+  assert.equal(h.api.captureMode().lighting,false);
+  assert.equal(h.api.stationStatus().profile,'detail');
+});

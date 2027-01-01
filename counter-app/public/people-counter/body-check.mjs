@@ -6,20 +6,22 @@ function torsoRegions(parts) {
   const { width, height, data } = parts || {};
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 ||
     !data || data.length !== width * height) return [];
+  const luma = parts.luma?.length === data.length ? parts.luma : null;
   const visited = new Uint8Array(data.length), queue = new Int32Array(data.length), regions = [];
   for (let i = 0; i < data.length; i++) {
     if (visited[i] || !isTorso(data[i])) continue;
-    let read = 0, end = 1, sumX = 0, sumY = 0;
+    let read = 0, end = 1, sumX = 0, sumY = 0, light = 0;
     let left = width, right = 0, top = height, bottom = 0;
     queue[0] = i; visited[i] = 1;
+    const visit = next => {
+      if (!visited[next] && isTorso(data[next])) { visited[next] = 1; queue[end++] = next; }
+    };
     while (read < end) {
       const at = queue[read++], x = at % width, y = Math.floor(at / width);
       sumX += x; sumY += y;
+      if (luma) light += luma[at];
       left = Math.min(left, x); right = Math.max(right, x);
       top = Math.min(top, y); bottom = Math.max(bottom, y);
-      const visit = next => {
-        if (!visited[next] && isTorso(data[next])) { visited[next] = 1; queue[end++] = next; }
-      };
       if (x > 0) visit(at - 1);
       if (x + 1 < width) visit(at + 1);
       if (y > 0) visit(at - width);
@@ -40,7 +42,7 @@ function torsoRegions(parts) {
     if (bands.some(count => count < end * 0.12)) continue;
     regions.push({ left: left / width, top: top / height, width: rw / width, height: rh / height,
       x: (sumX / end + 0.5) / width, y: (sumY / end + 0.5) / height,
-      pixels: end, pixelArea: width * height });
+      pixels: end, pixelArea: width * height, luma: luma ? light / end : undefined });
   }
   return regions;
 }
@@ -58,13 +60,13 @@ function legRegions(parts) {
     let read = 0, end = 1, left = width, right = 0, top = height, bottom = 0;
     const sides = [Array.from({length: 3}, () => ({n: 0, x: 0, y: 0})), Array.from({length: 3}, () => ({n: 0, x: 0, y: 0}))];
     queue[0] = i; visited[i] = 1;
+    const visit = next => { if (!visited[next] && isLeg(data[next])) {visited[next] = 1; queue[end++] = next;} };
     while (read < end) {
       const at = queue[read++], x = at % width, y = Math.floor(at / width), id = data[at];
       left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y);
       const side = id < 18 ? Math.floor((id - 14) / 2) : id < 22 ? Math.floor((id - 18) / 2) : id - 22;
       const band = id < 18 ? 0 : id < 22 ? 1 : 2, group = sides[side][band];
       group.n++; group.x += x + 0.5; group.y += y + 0.5;
-      const visit = next => { if (!visited[next] && isLeg(data[next])) {visited[next] = 1; queue[end++] = next;} };
       if (x) visit(at - 1); if (x + 1 < width) visit(at + 1);
       if (y) visit(at - width); if (y + 1 < height) visit(at + width);
     }
@@ -128,6 +130,25 @@ function overlappingGroups(boxes) {
 
 export function verifyBodies(detections, parts, width, height, mode = 'torso', separate = true) {
   const regions = torsoRegions(parts), legs = mode === 'legs' ? legRegions(parts) : [], candidates = [];
+  // Part regions are normalized to the mask. Project them once into full
+  // frame space for detector overlap, tracking, the overlay and counting lines.
+  const crop = parts?.crop ?? { x: 0, y: 0, width, height };
+  if (parts?.crop) {
+    const sx = crop.width / width, sy = crop.height / height;
+    const frameX = x => crop.x / width + x * sx, frameY = y => crop.y / height + y * sy;
+    for (const body of regions) {
+      body.left = frameX(body.left); body.top = frameY(body.top);
+      body.x = frameX(body.x); body.y = frameY(body.y);
+      body.width *= sx; body.height *= sy; body.pixelArea /= sx * sy;
+    }
+    for (const leg of legs) {
+      leg.left = frameX(leg.left); leg.right = frameX(leg.right);
+      leg.top = frameY(leg.top); leg.bottom = frameY(leg.bottom);
+      for (const chain of leg.chains) for (const p of chain) {
+        p.x = frameX(p.x); p.y = frameY(p.y);
+      }
+    }
+  }
   if (width > 0 && height > 0) detections.forEach((d, di) => {
     const b = d.box;
     if (!b || ![b.originX, b.originY, b.width, b.height].every(Number.isFinite) || b.width <= 0) return;
@@ -156,7 +177,7 @@ export function verifyBodies(detections, parts, width, height, mode = 'torso', s
   }
   const annotated = detections.map((d, i) => {
     const match = matches.get(i), body = match?.body;
-    return body ? { ...d, x: body.x, y: body.y, body, legs: match.legIndex >= 0 ? legs[match.legIndex] : null,
+    return body ? { ...d, x: body.x, y: body.y, luma: body.luma, body, legs: match.legIndex >= 0 ? legs[match.legIndex] : null,
       legVerified: match.legIndex >= 0, bodyVerified: true } : { ...d, bodyVerified: false, legVerified: false };
   });
   const accepted = annotated.filter(d => d.bodyVerified);
@@ -166,10 +187,10 @@ export function verifyBodies(detections, parts, width, height, mode = 'torso', s
     // A semantic torso mask can join touching people. Each recovered person
     // must have its own detector box and torso pixels exclusive to that box.
     const boxes = detections.map(({box}) => ({
-      left: Math.floor(box.originX / width * parts.width),
-      right: Math.ceil((box.originX + box.width) / width * parts.width),
-      top: Math.floor(box.originY / height * parts.height),
-      bottom: Math.ceil((box.originY + box.height) / height * parts.height),
+      left: Math.max(0, Math.floor((box.originX - crop.x) / crop.width * parts.width)),
+      right: Math.min(parts.width, Math.ceil((box.originX + box.width - crop.x) / crop.width * parts.width)),
+      top: Math.max(0, Math.floor((box.originY - crop.y) / crop.height * parts.height)),
+      bottom: Math.min(parts.height, Math.ceil((box.originY + box.height - crop.y) / crop.height * parts.height)),
     }));
     // Near-duplicate or unsupported boxes invalidate only their connected group.
     // Keep the original associations unless every member can be verified from

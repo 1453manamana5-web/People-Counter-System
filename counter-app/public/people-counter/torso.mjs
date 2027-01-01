@@ -1,4 +1,4 @@
-import { inferPartMask } from './torso-decoder.mjs?v=17';
+import { inferPartMask } from './torso-decoder.mjs?v=18';
 const TF_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
 const WASM_URL = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@4.22.0/dist/tf-backend-wasm.min.js';
 const WASM_PATH = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@4.22.0/dist/';
@@ -35,13 +35,58 @@ async function runtime() {
   })().catch(error => { runtimePromise = null; throw error; });
   return runtimePromise;
 }
+// Spend the existing mask pixel budget on a single shared view of small
+// people. A shared crop keeps overlapping boxes on the same part mask.
+export function personFocus(detections, width, height, maskWidth = 288) {
+  if (!detections?.length || !(width > 0 && height > 0 && maskWidth > 0)) return null;
+  let left = width, top = height, right = 0, bottom = 0;
+  for (const { boundingBox: b } of detections) {
+    if (!b || ![b.originX, b.originY, b.width, b.height].every(Number.isFinite) ||
+      b.width <= 0 || b.height <= 0 || b.height >= height * 0.42 ||
+      b.originX >= width || b.originY >= height || b.originX + b.width <= 0 || b.originY + b.height <= 0) return null;
+    // Leave context for shoulders, feet, walking motion and box jitter.
+    const dx = Math.max(b.width * 0.5, b.height * 0.35), dy = b.height * 0.24;
+    left = Math.min(left, b.originX - dx);
+    top = Math.min(top, b.originY - dy);
+    right = Math.max(right, b.originX + b.width + dx);
+    bottom = Math.max(bottom, b.originY + b.height + dy);
+  }
+  const x = Math.max(0, Math.floor(left)), y = Math.max(0, Math.floor(top));
+  const w = Math.min(width, Math.ceil(right)) - x, h = Math.min(height, Math.ceil(bottom)) - y;
+  const budget = Math.min(width, maskWidth) ** 2 * height / width;
+  const scale = Math.min(1, Math.sqrt(budget / (w * h)), 544 / w, 384 / h);
+  if (w * h > width * height * 0.75 || Math.min(w, h) * scale < 32) return null;
+  return { crop: { x, y, width: w, height: h }, width: Math.round(w * scale), height: Math.round(h * scale) };
+}
+
 export async function createTorsoVerifier() {
   const bodyPix = await runtime();
   const model = await bodyPix.load({ architecture: 'MobileNetV1', outputStride: 16, multiplier: 0.75, quantBytes: 2 });
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d', { willReadFrequently: true });
   return {
-    async detect(frame, maskWidth) {
-      return inferPartMask(globalThis.tf, bodyPix, model, frame, maskWidth);
+    async detect(frame, maskWidth, detections) {
+      const view = context && personFocus(detections, frame.width, frame.height, maskWidth);
+      if (!view) return inferPartMask(globalThis.tf, model, frame, maskWidth);
+      const { crop, width, height } = view;
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+      context.drawImage(frame, crop.x, crop.y, crop.width, crop.height, 0, 0, width, height);
+      const mask = await inferPartMask(globalThis.tf, model, canvas, width);
+      // One transient luminance channel restricted to torso pixels. No
+      // image, face or descriptor is kept by the tracker.
+      let luma;
+      try {
+        const rgba = context.getImageData(0, 0, width, height).data;
+        luma = new Uint8Array(mask.data.length);
+        for (let i = 0; i < mask.data.length; i++) {
+          if (mask.data[i] !== 12 && mask.data[i] !== 13) continue;
+          const j = i * 4;
+          luma[i] = (77 * rgba[j] + 150 * rgba[j + 1] + 29 * rgba[j + 2]) >> 8;
+        }
+      } catch { /* Motion matching still works when pixel reads are blocked. */ }
+      return { ...mask, crop, luma };
     },
-    close() { model.dispose(); },
+    close() { canvas.width = canvas.height = 0; model.dispose(); },
   };
 }

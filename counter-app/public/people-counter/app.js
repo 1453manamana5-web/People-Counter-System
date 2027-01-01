@@ -1,9 +1,9 @@
 import {recoveryLabels,appendActivity,recoveryBudget,recoveryDecision,signals} from "./luxnora-core.mjs?v=18";
-import { LineTracker } from "./tracker.mjs?v=19";
+import { LineTracker } from "./tracker.mjs?v=20";
 import { PROFILES, peopleFromResult } from "./detection.mjs?v=17";
 
-import { verifyBodies } from "./body-check.mjs?v=17";
-import { createVisionPipeline } from "./vision.mjs?v=17";
+import { verifyBodies } from "./body-check.mjs?v=18";
+import { createVisionPipeline } from "./vision.mjs?v=18";
 
 import { openRecordStore } from "./records.mjs?v=21";
 import { CameraHealth, MAX_INFERENCE_MS, withDeadline } from "./health.mjs?v=17";
@@ -547,7 +547,7 @@ function frameStats(result, candidates, accepted, tracks, visibleTracks) {
     total:counter, bodyRan:result.parts != null, fps:recentTimes.length / 2, sampleMs:PROFILES[settings.profile].sampleMs};
 }
 function drawAnalysis() {
-  const mode = adaptive?.isolated() ? adaptive.engine() : {width:736,lighting:false};
+  const mode = adaptive?.captureMode?.() ?? (adaptive?.isolated() ? adaptive.engine() : {width:736,lighting:false});
   if (mode && video.videoWidth && video.videoHeight) {
     const width = Math.min(mode.width,video.videoWidth);
     const height = Math.max(1,Math.round(video.videoHeight * width/video.videoWidth));
@@ -595,7 +595,8 @@ async function tick(now) {
     if (!candidates.length) maskWidth = 288;
     else if (!accepted.length) maskWidth = maskWidth === 288 ? 320 : 288;
     const eligible = accepted.filter(inArea);
-    const tracks = paused || trial?.ended || !areaContainsLines() ? [] : tracker.update(eligible, now);
+    const unverified = annotated.filter(d => !d.bodyVerified && inArea(d));
+    const tracks = paused || trial?.ended || !areaContainsLines() ? [] : tracker.update(eligible, now, unverified);
     const visibleTracks = tracks.filter(t => t.lastSeen === now);
     if (testDirections && !testDirections.reverse && visibleTracks.some(t => t.reverseSeen)) {
       testDirections.reverse = true;
@@ -695,7 +696,7 @@ window.counterStationCamera = () => ({
   previewOnly,paused,leaseOwner:activeLeaseOwner,
   camera: !previewOnly && Boolean(stream?.getTracks().some(track => track.readyState === "live")),
   ai: running && !paused && Boolean(detector),
-  profile: adaptive?.isolated() ? adaptive.stationStatus?.().profile : "detail",
+  profile: adaptive?.stationStatus?.().profile ?? "detail",
   fps:stationFps, inferenceMs:stationInference,
   activity:(()=>{
     const signal=stationActivity.findLast(item=>["recovering","verified","failed","attention","verification"].includes(item.state));

@@ -57,6 +57,11 @@ function setup(signature) {
 function engine() {
   return modes[episode?.profile ?? (wizard ? 'baseline' : state.active)] ?? modes.baseline;
 }
+// Keep the existing high-resolution default until an installation has
+// accepted a calibration. Only the isolated wizard may try other settings.
+function captureProfile() {
+  return episode?.profile ?? (wizard ? 'baseline' : state.verified.length ? state.active : 'detail');
+}
 function status() {
   return hooks?.status() ?? {running:false, trial:false, geometry:false, role:false};
 }
@@ -268,7 +273,7 @@ function frame({now,inferenceMs,stats,pixels,reverseSeen}) {
 function renderDiagnostic() {
   const current = status();
   $('adaptiveCamera').textContent = current.running ? 'カメラ接続済み' : 'カメラ停止中';
-  $('adaptiveState').textContent = engine().label + (wizard ? ' · 試験中'
+  $('adaptiveState').textContent = modes[captureProfile()].label + (wizard ? ' · 試験中'
     : state.verified.includes(state.active) ? ' · 設置条件を検証済み' : ' · 設置条件は未検証');
   $('adaptiveThresholds').textContent = current.thresholds ?? '';
   const metrics = monitor.metrics;
@@ -327,7 +332,8 @@ window.counterAdaptive = {
   setup, engine, isolated, count, stopped, frame, observeFault, render:renderWizard,
   due: now => !pixelsUnavailable && now >= nextObservation,
   diagnosticsUnavailable() { pixelsUnavailable = true; },
-  stationStatus: () => ({profile: episode?.profile ?? state.active,
+  captureMode: () => modes[captureProfile()],
+  stationStatus: () => ({profile: captureProfile(),
     alert: lastFault.includes('保存') ? 'storage' : lastFault ? 'camera' : cameraDrift ? 'recalibrate' : 'none'}),
   mayRecover: () => !wizard && !status().trial && state.automatic && !state.pinned &&
     state.verified.includes(state.active) && !cameraDrift,

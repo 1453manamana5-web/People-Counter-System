@@ -1,3 +1,4 @@
+import {Permissions,MemberHome,usePublish} from "./Permissions";
 import {RecordReview} from "./luxnora/RecordReview";
 import {ReapprovalReview} from "./luxnora/ReapprovalReview";
 import {requiresAdmin,namedTargets} from "./luxnora/adminCommands";
@@ -197,6 +198,7 @@ export function CounterManagerApp({suggest}: {suggest?:LuxnoraEventProvider} = {
     clear(); setLocked(value);
     try {sessionStorage.setItem("pcs-counter-manager-lock",value ? "1" : "0");} catch { /* browser-only lock */ }
   }
+  if (!locked && state.manager?.role==="member")return state.kind==="ready"?<MemberHome key={state.manager.uid} lock={()=>lock(true)}/>:loadingPanel;
   if (!locked && state.manager) return <Dashboard key={state.manager.uid} manager={state.manager} authReady={state.kind === "ready"} suggest={suggest} recheck={retry} lock={() => lock(true)} />;
   return <div className="cm-gate-layout">
     <main className="cm-gate">
@@ -684,6 +686,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const openRequests=()=>{setCreate(false);navigate("stations");setDeviceTab(2);};
   // A just-committed operation can be newer than the last 10-second UI tick.
   // Never let an export cut off records already included in this analysis.
+  const canUse=usePublish(ready&&mode==="live"&&day&&analysis?eventId:"",eventName+" · "+(day?.date??""),analysis,admin);
   const reportNow=Math.max(now,analysisTime);
   const summaryData={scope,sealed,name:eventName,venue:series?.venue,mode,now:reportNow,config,day,stations,analysis,prediction,current,
     ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server"};
@@ -924,12 +927,12 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         <div ref={detailSurface} className={"cm-detail-surface"+(page==="home"&&!create?" cm-home-surface":"")}>
 
         {create ? <NewCounterEvent owner={manager.uid} busy={createBusy} onSave={saveNew} onClose={()=>feature?back?.():setCreate(false)} provider={suggest??eventSuggestions}/>
-        : page === "settings" ? <Preferences onBetaChange={enabled=>{setBeta(enabled);if(!enabled&&feature)setPage("home");}} manager={manager} status={status} lock={lock} open={go}/>
+        : page === "settings" ? <><Preferences onBetaChange={enabled=>{setBeta(enabled);if(!enabled&&feature)setPage("home");}} manager={manager} status={status} lock={lock} open={go}/>{admin&&<Permissions actor={manager.uid} day={day?eventId:""} name={eventName+" "+(day?.date??"")}/>}</>
         : page==="stations"&&deviceTab===1?<MemberList key={manager.role} manager={manager} enabled={authReady && !working}/>
         : page==="stations"&&deviceTab===2&&!eventId&&admin?<ManagerRequestList {...managerInbox} enabled={authReady}/>
         : tool==="trash" ? (trashPanel||<p>ゴミ箱は空です。</p>)
         : feature&&!eventId&&tool!=="event"?<p>開催日を選択してください。 <button onClick={()=>open?.({tool:"mode"})}>開催日を選ぶ</button></p>
-        : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>新規イベントを作成</button>{page==="event"&&trashPanel}</>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
+        : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady||!canUse("event")} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>新規イベントを作成</button>{page==="event"&&trashPanel}</>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
         : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();retrySubscription(n=>n+1);}}>再確認</button></p>
         : <>
           {mode === "test" && page!=="home" && <p className="cm-test">試験運用　ここで表示・修正した内容は本番集計に含まれません。</p>}
@@ -950,7 +953,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {page==="stations"&&deviceTab===0&&<div className="pcs-row"><h2>受付端末</h2><button disabled={!ready||working||day?.stage==="finished"} onClick={()=>void perform(()=>publishCounterEnrollment(eventId),"接続申請を受け付けています。受付画面で開催日を再確認してください。")}>接続申請を受け付ける</button></div>}
           {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList expand={tool==="in"||tool==="out"?tool:undefined} onDetail={(role,open)=>setViewStation(prior=>open?{scope,role}:prior?.role===role?undefined:prior)} totals={analysis?.effective??[]} stations={deviceTab===2&&day?.stage==="finished"?[]:allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
             loading={data?.stations.source === "pending" || !data} perform={perform} eventId={eventId} version={day?.version} />}
-          {page === "records" && tool!=="restore" && <div data-lux-focus="records"><Records range={recordBounds(feature?feature.period:recordPeriod)} report={analysis} onFilter={setRecordFilter} key={scope+":"+(feature?.direction??direction??"all")+":"+(focusRequest?.stamp??0)} initialDirection={feature?.direction??direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
+          {page === "records" && tool!=="restore" && <div data-lux-focus="records"><Records manual={canUse("manual")} revise={canUse("revise")} range={recordBounds(feature?feature.period:recordPeriod)} report={analysis} onFilter={setRecordFilter} key={scope+":"+(feature?.direction??direction??"all")+":"+(focusRequest?.stamp??0)} initialDirection={feature?.direction??direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
             loading={data?.operations.source==="pending" || !data} perform={perform} now={now} /></div>}
           {page==="records"&&tool!=="records"&&admin&&config?.verified&&<section className="cm-section">
             <h2>確定済みの集計を再確認</h2>
@@ -964,7 +967,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           </section>}
           {page==="records"&&tool!=="records"&&admin&&<CounterRestorePanel key={scope} scope={eventId} mode={mode} name={eventName}
             config={config} rows={operations??[]} enabled={ready&&!working}/>}
-          {page==="event"&&(!feature||tool==="event")&&<section className="cm-section"><div className="pcs-row"><h2>イベント管理</h2><button className="cm-primary" disabled={!authReady} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>＋ 新規作成</button></div>
+          {page==="event"&&(!feature||tool==="event")&&<section className="cm-section"><div className="pcs-row"><h2>イベント管理</h2><button className="cm-primary" disabled={!authReady||!canUse("event")} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>＋ 新規作成</button></div>
             {catalog?.days.map(d=><button className="plain" key={d.id} aria-current={d.id===eventId?"true":undefined} onClick={()=>choose(d.id,"live")}>{catalog.series.find(row=>row.id===d.eventId)?.name}　{d.date}　{d.start}–{d.end}　{stageLabels[d.id===eventId&&day?day.stage:d.stage]}</button>)}
             {admin&&series&&<div className="event-remove">
               <button style={{color:"#af2035"}} disabled={!authReady||working||!eventDays.length} onClick={()=>void confirmPurge({...series,dates:eventDays.map(d=>d.date).sort()},true)}>全日程を強制削除</button>
@@ -976,14 +979,14 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {tool==="compare"&&!catalog&&<p>比較データを読み込んでいます。</p>}
           {page==="event"&&(!feature||tool==="schedule")&&series&&day&&<CounterScheduleEditor key={day.id+"/"+series.name+"/"+series.venue+"/"+day.start+"/"+day.end}
             initiallyOpen={tool==="schedule"} suggestion={feature?feature.schedule:luxProposal?.schedule} suggestionId={focusRequest?.stamp}
-            series={series} day={day} enabled={ready&&!working&&activeDay?.id===eventId&&activeDay.verified}
+            series={series} day={day} enabled={canUse("schedule")&&ready&&!working&&activeDay?.id===eventId&&activeDay.verified}
             onSave={fields=>{void perform(()=>editCounterSchedule(series,day,fields),"イベント情報を保存しました。");}}/>}
           {page === "event" && (!feature||tool==="day") && <div data-lux-focus="event">{nativeDay && day ? <CounterDayPanel key={day.id+"/"+day.version} day={day} now={now}
             proposal={feature?feature.operation:luxProposal?.operation} proposalId={focusRequest?.stamp}
             canOperate={ready&&!working&&activeDay?.id===eventId&&activeDay.verified} stations={stations}
             synced={synced}
             goStations={()=>go("stations")}
-            onAction={(command,review)=>{setFocusRequest(null);void perform(()=>operateCounterDay(day.id,day.version,command,review),
+            onAction={(command,review)=>{if(!canUse(command==="finish"||command==="verify"?command:"operate")){setNotice("この操作は権限設定で制限されています。");return;}setFocusRequest(null);void perform(()=>operateCounterDay(day.id,day.version,command,review),
               command==="finish"?"開催日を終了し、すべての受付端末の承認を解除しました。":"操作を保存しました。端末の通信状況を確認してください。",
               command==="finish"&&!admin?"受付端末を解除できませんでした。管理者の端末で開催日を終了してください。":undefined);}}
           /> : <EventControls key={scope+"/"+data?.config.serverAt} eventId={eventId} mode={mode} config={config}
@@ -1034,7 +1037,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           <details className="cm-picker" ref={eventMenu}><summary>{eventName}</summary>
             <div className="cm-picker-menu">
               <label>イベントを検索<input type="search" value={search} onChange={e=>setSearch(e.target.value)}/></label>
-              <button className="cm-primary" disabled={!authReady} onClick={()=>{setCreate(true);if(eventMenu.current)eventMenu.current.open=false;}}>新規作成</button>
+              <button className="cm-primary" disabled={!authReady||!canUse("event")} onClick={()=>{setCreate(true);if(eventMenu.current)eventMenu.current.open=false;}}>新規作成</button>
               {catalog?.series.filter(item=>(item.name+" "+item.venue).includes(search.trim())).map(item=><div className="cm-event-option" key={item.id}>
                 <strong>{item.name}</strong><p>{item.venue}</p>
                 {catalog.days.filter(row=>row.eventId===item.id).sort((a,b)=>a.date.localeCompare(b.date)).map(row=><button
@@ -1191,8 +1194,8 @@ function EventControls({eventId,mode,config,enabled,admin,perform}:{eventId:stri
   </section>;
 }
 
-function Records({initialTarget,eventId,mode,rows,report,enabled,loading,perform,now,initialDirection,onFilter,range}:{
-  initialTarget?:string;range?:{from:number;to:number;untilExclusive:boolean};
+function Records({manual,revise,initialTarget,eventId,mode,rows,report,enabled,loading,perform,now,initialDirection,onFilter,range}:{
+  manual:boolean;revise:boolean;initialTarget?:string;range?:{from:number;to:number;untilExclusive:boolean};
   report:ReturnType<typeof analyze>|null;
   onFilter:(value:"in"|"out"|"all")=>void;
   eventId:string;mode:CounterMode;rows:CounterOperation[];enabled:boolean;loading:boolean;perform:Mutation;now:number;initialDirection?:"in"|"out";
@@ -1229,7 +1232,7 @@ function Records({initialTarget,eventId,mode,rows,report,enabled,loading,perform
       {selected&&<div className="plain"><strong>{new Date(selected.at).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"})}　{roleTitle[selected.direction]}</strong>
         <p>認識信頼度　{confidence(selected)}　{selected.source==="manual"?"手動":"自動"}</p><p>端末ID　<code>{selected.device}</code></p>
         <p>{selected.clockWarning}</p>{!initialTarget&&<button onClick={()=>setTarget("")}>選択を解除</button>}</div>}
-      <PassageEditor key={selected?.id??"new"} selected={selected} enabled={enabled} now={now}
+      <PassageEditor key={selected?.id??"new"} selected={selected} enabled={enabled&&(selected?revise:manual)} now={now}
         conflict={!!conflict} commit={(form) => {
           if (conflict && (siblings.length < 2 || !window.confirm("競合した修正履歴を保持し、入力した内容を採用しますか？"))) return;
           const entered = String(form.get("at") ?? "");

@@ -43,7 +43,7 @@ export function ManagerEnrollment({uid, recheck}: {uid: string; recheck: () => v
       status === "approved" ? "承認済みです。管理画面への接続を確認しています。" :
       status === "rejected" ? "申請は却下されました。名前を確認して再申請できます。" :
       transferred ? "管理者権限を渡し、この端末をログアウトしました。もう一度使うには再申請してください。" :
-      "名前を入力して申請してください。管理者が承認すると、副管理者として利用できます。"}</p>
+      "名前を入力して申請してください。管理者が承認すると、承認された権限で利用できます。"}</p>
     {connection === "ready" && status !== "pending" && status !== "approved" &&
       <form aria-busy={busy} className="cm-form" onSubmit={event => {event.preventDefault(); void submit();}}>
         <label>名前<input autoComplete="off" value={name} maxLength={40} required onChange={event => setName(event.target.value)} placeholder="例：山田 太郎"/></label>
@@ -79,14 +79,14 @@ export function useManagerInbox(enabled: boolean) {
 export function ManagerRequestList({requests, failed, retry, enabled}: ReturnType<typeof useManagerInbox> & {enabled: boolean}) {
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
-  async function decide(request: ManagerRequest, status: "approved" | "rejected") {
+  async function decide(request: ManagerRequest, status: "approved" | "rejected", member=false) {
     if (!enabled || busy) return;
-    if(!window.confirm(request.name+"の申請を"+(status==="approved"?"副管理者として承認":"却下")+"しますか？"))return;
+    if(!window.confirm(request.name+"の申請を"+(status==="approved"?(member?"一般部員として承認":"副管理者として承認"):"却下")+"しますか？"))return;
     setBusy(request.uid);
     setNotice("");
     try {
-      await decideManagerRequest(request, status);
-      setNotice(`${request.name}を${status === "approved" ? "副管理者として承認" : "却下"}しました。`);
+      await decideManagerRequest(request, status, member?"member":"subAdmin");
+      setNotice(`${request.name}を${status === "approved" ? (member?"一般部員として承認":"副管理者として承認") : "却下"}しました。`);
     } catch (error) {
       setNotice(error instanceof Error && !("code" in error) ? error.message : permissionDenied(error) ?
         "申請を処理する権限、または端末の最新状態を確認してください。" : "申請を処理できませんでした。通信状況を確認してください。");
@@ -96,7 +96,7 @@ export function ManagerRequestList({requests, failed, retry, enabled}: ReturnTyp
   }
   return <section className="cm-section" aria-busy={busy!==null} aria-labelledby="cm-manager-enrollment">
     <h2 id="cm-manager-enrollment">管理端末の申請{requests?.length ? ` · 承認待ち ${requests.length}件` : ""}</h2>
-    <p className="cm-caption">名前とUIDを確認して承認すると、副管理者として使えるようになります。</p>
+    <p className="cm-caption">名前とUIDを確認して承認すると、選択した権限で使えるようになります。</p>
     {notice && <p className="cm-notice" role="status">{notice}</p>}
     {!enabled ? <p className="cm-empty">管理者の権限を確認できると、申請を処理できます。</p> :
       failed ? <p className="cm-warning" role="status">申請一覧を取得できませんでした。 <button type="button" onClick={retry}>再試行</button></p> :
@@ -109,7 +109,8 @@ export function ManagerRequestList({requests, failed, retry, enabled}: ReturnTyp
           <dt>端末UID</dt><dd><code>{request.uid}</code></dd>
         </dl>
         <div className="cm-form">
-          <button type="button" className="cm-primary" disabled={busy !== null} onClick={() => void decide(request, "approved")}>副管理者として承認</button>
+          <button type="button" className="cm-primary" disabled={busy !== null} onClick={() => void decide(request, "approved",true)}>一般部員として承認</button>
+          <button type="button" disabled={busy !== null} onClick={() => void decide(request, "approved")}>副管理者として承認</button>
           <button type="button" disabled={busy !== null} onClick={() => void decide(request, "rejected")}>却下</button>
         </div>
       </li>)}</ul>}

@@ -9,7 +9,7 @@ export function activeManagers(docs:readonly {id:string;get:(key:string)=>unknow
   const rows:CounterManager[]=[];
   for(const doc of docs){
     const role=doc.get("role");
-    if(doc.get("enabled")!==true||(role!=="admin"&&role!=="subAdmin"))continue;
+    if(doc.get("enabled")!==true||(role!=="admin"&&role!=="subAdmin"&&role!=="member"))continue;
     const name=doc.get("name");
     rows.push({uid:doc.id,terminalId:doc.id,role,name:typeof name==="string"?name:"管理端末",
       accountId:linkedAccountId(role,doc.get("accountId"))});

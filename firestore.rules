@@ -18,7 +18,38 @@ service cloud.firestore {
         && get(counterManagerPath()).data.role in ["admin","subAdmin"];
     }
     function counterAdministrator() {
-      return counterOperator() && get(counterManagerPath()).data.role == "admin";
+      return anonymousManagerSession() && exists(counterManagerPath()) && get(counterManagerPath()).data.role == "admin" && get(counterManagerPath()).data.enabled == true;
+    }
+    function policyPath() { return /databases/$(database)/documents/counterPolicy/roles; }
+    function permitted(key) {
+      return counterOperator() && roleAllows(key);
+    }
+    function roleAllows(key) {
+      return get(counterManagerPath()).data.role == "admin" || !exists(policyPath()) || get(policyPath()).data.get(key,true) == true;
+    }
+    function memberAccess(key) {
+      return anonymousManagerSession() && get(counterManagerPath()).data.enabled == true
+        && get(counterManagerPath()).data.role == "member" && get(policyPath()).data.get(key,false) == true;
+    }
+    match /counterPolicy/roles {
+      allow get: if counterOperator();
+      allow create, update: if counterAdministrator()
+        && request.resource.data.keys().hasOnly(["counts","graph","event","schedule","operate","finish","verify","manual","revise","remote","day"])
+        && request.resource.data.day is string;
+    }
+    match /counterViews/{kind} {
+      allow get: if kind in ["counts","graph"] && memberAccess(kind)
+        && resource.data.day == get(policyPath()).data.day && exists(counterDayPath(resource.data.day));
+      allow create, update: if counterOperator() && kind in ["counts","graph"]
+        && request.resource.data.day == get(policyPath()).data.day
+        && get(policyPath()).data.get(kind,false) == true
+        && exists(counterDayPath(request.resource.data.day))
+        && request.resource.data.time == request.time
+        && ((kind == "counts" && request.resource.data.keys().hasOnly(["day","name","time","entries","exits","occupancy"])
+            && request.resource.data.entries is int && request.resource.data.exits is int && request.resource.data.occupancy is int)
+          || (kind == "graph" && request.resource.data.keys().hasOnly(["day","name","time","points"])
+            && request.resource.data.points is list && request.resource.data.points.size() <= 301));
+      allow delete: if counterAdministrator();
     }
     function managerRequestPath(uid) {
       return /databases/$(database)/documents/counterManagerRequests/$(uid);
@@ -28,7 +59,7 @@ service cloud.firestore {
     }
     function validDeputyGrant(data, name) {
       return data.keys().hasOnly(["name", "role", "enabled"])
-        && data.name == name && data.role == "subAdmin" && data.enabled == true;
+        && data.name == name && data.role in ["subAdmin","member"] && data.enabled == true;
     }
     // Only the project owner can open setup. Missing or consumed setup is closed.
     function initialAdminPath() {
@@ -73,8 +104,8 @@ service cloud.firestore {
     }
     match /counterManagers/{uid} {
       allow update: if managesOther(uid) && resource.data.enabled == true
-        && resource.data.role in ["admin","subAdmin"]
-        && request.resource.data.role in ["admin","subAdmin"]
+        && resource.data.role in ["admin","subAdmin","member"]
+        && request.resource.data.role in ["admin","subAdmin","member"]
         && request.resource.data.role != resource.data.role
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["role","updatedAt","updatedByUid"])
         && validCounterAudit(request.resource.data);
@@ -263,7 +294,7 @@ service cloud.firestore {
         && request.resource.data.purgeDates.size() <= 7 && validCounterAudit(request.resource.data);
       allow delete: if counterAdministrator() && "purgeDates" in resource.data;
       allow get, list: if counterOperator();
-      allow create, update: if counterOperator() && counterUuid(id)
+      allow create, update: if permitted(resource == null ? "event" : "schedule") && counterUuid(id)
         && (resource == null || !("purgeDates" in resource.data))
         && (counterAdministrator() || (!archived(request.resource.data.name)
           && (resource == null || !archived(resource.data.name))))
@@ -286,9 +317,8 @@ service cloud.firestore {
       allow get: if anonymousManagerSession();
       allow list: if anonymousManagerSession() && request.query.limit <= 50;
       allow create, update: if counterOperator() && validEnrollment(request.resource.data);
-      allow delete: if counterAdministrator() || (counterOperator()
-        && get(counterDayPath(id)).data.stage == "closing"
-        && getAfter(counterDayPath(id)).data.stage == "finished");
+      allow delete: if counterOperator() && (get(counterManagerPath()).data.role == "admin" ||
+        (get(counterDayPath(id)).data.stage == "closing" && getAfter(counterDayPath(id)).data.stage == "finished"));
     }
     match /counterDays/{id} {
       function retiringDay() {
@@ -317,7 +347,9 @@ service cloud.firestore {
       function validStep(old, next, command) {
         let diff = next.diff(old).affectedKeys();
         let core = ["stage","version","operation","updatedAt","updatedByUid"];
-        return (command == "trial" && old.stage == "prepare" && next.stage == "trial"
+        return (command == "finish" && old.stage == "closing" && next.stage == "finished"
+                && next.ended != null && next.ended >= old.closing && next.emptyConfirmed == next.ended
+                && next.finalized == null && diff.hasOnly(core.concat(["ended","emptyConfirmed"])))          || (command == "trial" && old.stage == "prepare" && next.stage == "trial"
                 && next.trialOpened != null && (old.trialOpened == null || next.trialOpened == old.trialOpened)
                 && diff.hasOnly(core.concat(["trialOpened"])))
           || (command == "prepare" && old.stage == "trial" && next.stage == "prepare" && diff.hasOnly(core))
@@ -329,9 +361,6 @@ service cloud.firestore {
                 && next.closing != null && next.closing >= old.opened && diff.hasOnly(core.concat(["closing"])))
           || (command == "reopen" && old.stage == "closing" && next.stage == "open"
                 && next.closing == null && diff.hasOnly(core.concat(["closing"])))
-          || (command == "finish" && old.stage == "closing" && next.stage == "finished"
-                && next.ended != null && next.ended >= old.closing && next.emptyConfirmed == next.ended
-                && next.finalized == null && diff.hasOnly(core.concat(["ended","emptyConfirmed"])))
           || (command == "verify" && old.stage == "finished" && old.finalized == null && next.stage == "finished"
                 && next.finalized != null && next.finalized >= old.ended && diff.hasOnly(core.concat(["finalized"])))
           || (command == "unverify" && counterAdministrator() && old.stage == "finished" && old.finalized != null
@@ -343,12 +372,12 @@ service cloud.firestore {
         let action = getAfter(path).data;
         return counterUuid(next.operation) && !exists(path)
           && action.from == resource.data.stage && action.to == next.stage && action.version == next.version
-          && validCounterAudit(action) && validStep(resource.data,next,action.command);
+          && roleAllows(action.command in ["finish","verify"] ? action.command : "operate") && validCounterAudit(action) && validStep(resource.data,next,action.command);
       }
 
       allow get, list: if counterOperator();
       allow get: if approvedCounterDevice(id);
-      allow create: if counterOperator() && validDay(request.resource.data)
+      allow create: if permitted("event") && validDay(request.resource.data)
         && existsAfter(/databases/$(database)/documents/counterEvents/$(request.resource.data.eventId))
         && !("purgeDates" in getAfter(/databases/$(database)/documents/counterEvents/$(request.resource.data.eventId)).data)
         && request.resource.data.stage == "prepare" && request.resource.data.version == 0
@@ -357,7 +386,7 @@ service cloud.firestore {
         && request.resource.data.ended == null && request.resource.data.emptyConfirmed == null
         && request.resource.data.finalized == null;
       allow update: if counterOperator() && validDay(request.resource.data)
-        && ((resource.data.stage == "prepare"
+        && ((resource.data.stage == "prepare" && roleAllows("schedule")
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["start","end","updatedAt","updatedByUid"]))
           || (request.resource.data.version == resource.data.version + 1 && withCounterAction(request.resource.data)
             && getAfter(/databases/$(database)/documents/events/$(id)/counterConfig/live).data.version == request.resource.data.version
@@ -521,8 +550,8 @@ service cloud.firestore {
             && getAfter(/databases/$(database)/documents/events/$(eventId)/counterCommands/$(uid)/history/$(resource.data.id)).data == resource.data;
         }
         allow get: if counterOperator() || (signedIn() && request.auth.uid == uid && approvedCounterDevice(eventId));
-        allow create: if counterOperator() && validIssuedCommand(request.resource.data);
-        allow update: if (counterOperator() && validIssuedCommand(request.resource.data) && replaceCommand(request.resource.data))
+        allow create: if permitted("remote") && validIssuedCommand(request.resource.data);
+        allow update: if (permitted("remote") && validIssuedCommand(request.resource.data) && replaceCommand(request.resource.data))
           || (signedIn() && request.auth.uid == uid && approvedCounterDevice(eventId)
             && (recordStarted(request.resource.data) || recordFinished(request.resource.data)));
         match /history/{commandId} {
@@ -617,7 +646,7 @@ service cloud.firestore {
             && assignmentMatches(request.resource.data)
             && (request.resource.data.status != "approved" || (counterDayAcceptsPairing(eventId) && (resource.data.status == "approved"
               || resource.data.status == "pending")))
-            && (counterAdministrator() || (resource.data.status == "approved" && request.resource.data.status == "revoked"
+            && (get(counterManagerPath()).data.role == "admin" || (resource.data.status == "approved" && request.resource.data.status == "revoked"
                && ((get(counterDayPath(eventId)).data.stage == "closing" && getAfter(counterDayPath(eventId)).data.stage == "finished")
                  || (get(counterDayPath(eventId)).data.get("finalized",null) == null && getAfter(counterDayPath(eventId)).data.finalized != null)))
                || (resource.data.status in ["pending","approved"]
@@ -684,7 +713,7 @@ service cloud.firestore {
         }
 
         function manualCounterOperation(data) {
-          return counterOperator() && data.actorUid == request.auth.uid
+          return permitted(data.kind == "passage" ? "manual" : "revise") && data.actorUid == request.auth.uid
             && (data.device == managementTerminalId() || data.device == request.auth.uid)
             && ((data.kind == "passage" && validCounterPassage(data) && data.source == "manual")
               || (data.kind == "revision" && validCounterRevision(data)));

@@ -3,7 +3,7 @@ import {onAuthStateChanged} from "firebase/auth";
 import {doc,getDocFromServer,onSnapshot} from "firebase/firestore";
 import {ensureFirebaseAuth,getFirebaseDb,signOutTransferredManager} from "../../counter-app/src/managerFirebaseClient";
 import {claimFirstManager} from "./counterManagerRequests";
-export type CounterManager={accountId?:string;uid:string;terminalId:string;role:"admin"|"subAdmin";name:string};
+export type CounterManager={accountId?:string;uid:string;terminalId:string;role:"admin"|"subAdmin"|"member";name:string};
 export type CounterEvent={id:string;name:string;date:string;start:string};
 const denied=(code="manager/login-required",message="管理端末を認証してください。")=>Object.assign(new Error(message),{code});
 export const authCode=(error:unknown)=>String((error as {code?:string}|null)?.code??"");
@@ -27,7 +27,7 @@ export async function verifyManager(canClaim=false):Promise<CounterManager>{
    throw denied();
  }
  if(!grant)throw denied("manager/grant-missing","この端末は未承認です。管理者の承認が必要です。");
- if(grant.enabled!==true||!["admin","subAdmin"].includes(grant.role))throw denied("manager/grant-disabled","管理者の権限が無効、または登録内容が正しくありません。");
+ if(grant.enabled!==true||!["admin","subAdmin","member"].includes(grant.role))throw denied("manager/grant-disabled","管理者の権限が無効、または登録内容が正しくありません。");
  try{sessionStorage.removeItem("pcs-manager-transferred");}catch{/* optional confirmation */}
  return {accountId:linkedAccountId(grant.role,grant.accountId),uid:u.uid,terminalId:u.uid,role:grant.role,name:typeof grant.name==="string"?grant.name:"管理者"};
 }

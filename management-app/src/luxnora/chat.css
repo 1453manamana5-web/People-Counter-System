@@ -1,6 +1,5 @@
 @media screen {
-  #cm-content .glass-nav:has(>button:nth-child(6)){--tabs:6;width:min(650px,calc(100% - 16px))}
-  #cm-content .glass-nav:has(>button:nth-child(6)[aria-current]){--offset:500%}
+  #cm-content .glass-nav:has(>button:nth-child(6)){width:min(650px,calc(100% - 16px))}
   #cm-content .glass-nav:has(>button:nth-child(6)) button{font-size:clamp(10px,2.8vw,13px);white-space:nowrap}
   #cm-content .glass-nav button:nth-child(6) svg{stroke-width:2.6}
   .cm-shell #cm-content[data-chat]{padding:0;max-width:none}

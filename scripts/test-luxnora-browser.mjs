@@ -5,6 +5,7 @@ import {createRequire} from "node:module";
 import {createServer} from "node:http";
 import {readFileSync} from "node:fs";
 import {build} from "esbuild";
+import {checkManagerNav} from "./check-manager-nav.mjs";
 import {adminChecks} from "./luxnora-admin.mjs";
 import {receptionAssets,receptionTest} from "./luxnora-reception.mjs";
 import {initializeTestEnvironment} from "@firebase/rules-unit-testing";
@@ -129,6 +130,8 @@ try{
   const state=async()=>(await getDocFromServer(doc(db,"counterDays",day))).data();
   const rows=async()=>(await getDocsFromServer(collection(db,"events",day,"counterRuns","live","operations"))).docs.map(d=>d.get("payload"));
   await page.evaluate(()=>window.start());
+  await checkManagerNav(page);
+  phase("bottom menu stays fixed through selection, scrolling and dragging");
   const chat=page.locator(".glass-nav button").filter({hasText:"Luxnora"});
   await chat.click();
   await page.getByLabel("Luxnora にメッセージ",{exact:true}).waitFor();

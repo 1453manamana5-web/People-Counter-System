@@ -71,7 +71,7 @@ type AuthState = {kind:"loading"|"ready"|"stale"|"denied"|"error"; manager?:Coun
 type DataState = {config:CounterSnapshot<CounterConfig|null>; stations:CounterSnapshot<CounterStation[]>; operations:CounterSnapshot<CounterOperation[]>};
 const initialData = (): DataState => ({config:{data:null,source:"pending"},stations:{data:[],source:"pending"},operations:{data:[],source:"pending"}});
 
-// Track the pill independently of the committed page until the finger lifts.
+// Preview a dragged selection without moving the tabs or switching pages until release.
 function GlassNav({children,local=false}:{children:ReactNode;local?:boolean}) {
   const gesture=useRef<{id:number;start:number;startY:number;pressed:HTMLButtonElement;buttons:HTMLButtonElement[];center:number;width:number;moving:boolean}|null>(null);
   const blockClick=useRef(false);
@@ -81,7 +81,6 @@ function GlassNav({children,local=false}:{children:ReactNode;local?:boolean}) {
     const button=(e.target as Element).closest("button");
     if(!button)return;
     const buttons=Array.from(e.currentTarget.querySelectorAll("button"));
-    // Measure the track, since the pressed button grows during a gesture.
     const nav=e.currentTarget,style=getComputedStyle(nav);
     const left=nav.getBoundingClientRect().left+nav.clientLeft+parseFloat(style.paddingLeft);
     const width=(nav.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight))/buttons.length;
@@ -95,7 +94,6 @@ function GlassNav({children,local=false}:{children:ReactNode;local?:boolean}) {
     g.moving=true;
     const pos=Math.max(0,Math.min(g.buttons.length-1,(e.clientX-g.center)/g.width));
     const target=g.buttons[Math.round(pos)];
-    e.currentTarget.style.setProperty("--drag-x",pos*g.width+"px");
     e.currentTarget.dataset.dragging="true";
     if(!target.hasAttribute("data-preview")){
       g.buttons.forEach(b=>b.toggleAttribute("data-preview",b===target));
@@ -117,7 +115,6 @@ function GlassNav({children,local=false}:{children:ReactNode;local?:boolean}) {
       return;
     }
     blockClick.current=true;
-    e.currentTarget.style.removeProperty("--drag-x");
     delete e.currentTarget.dataset.dragging;
     g.buttons.forEach(b=>b.removeAttribute("data-preview"));
     if(target&&!target.hasAttribute("aria-current"))target.click();

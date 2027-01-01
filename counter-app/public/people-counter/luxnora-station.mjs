@@ -1,3 +1,4 @@
+import {normalizeRequest,otherTask,stationControl,interpretMeaning} from "./station-language.mjs?v=1";
 // On-device receptionist commands. No conversation, frame, credential or
 // device identifier is persisted or sent to a language model.
 const roleNames={in:"入口",out:"出口"};
@@ -12,7 +13,6 @@ const answer=text=>({text});
 const plan=(type,text,value)=>({text,action:value?{type,value}:{type}});
 const position=s=>"通過方向　"+movement[s.movement]+"\n判定線　A "+s.first+"% ／ B "+s.second+"%";
 const area=s=>"白枠　左右 "+s.left+"〜"+s.right+"% ／ 上下 "+s.top+"〜"+s.bottom+"%";
-const scope=s=>(s.local?"単体モード":s.mode==="live"?"本番":s.mode==="test"?"試験":"区分未確認")+" · "+(roleNames[s.role]??"担当未確認");
 const syncText=s=>s.local?"単体モードではこのブラウザ内に記録します。サーバー同期は行いません。":
   "同期　"+(s.network??"未確認")+" · 未同期 "+(s.pending??"未確認")+(s.pending==null?"":"件")+
     (s.other>0?"（別の開催日・区分にも "+s.other+"件）":"");
@@ -61,11 +61,12 @@ function geometry(q,state){
 }
 
 export function stationIntent(raw,s){
-  const normalized=raw.normalize("NFKC").trim().replace(/[。!]+$/,"").replace(/\s/g,"");
-  const q=normalized.replace(/^(?:ルクノラ|Luxnora)[、,]?/i,"").replace(/入り口/g,"入口").replace(/(?:今|いま|現在)(?:の|ここに|中に|会場内に)?(?:いる|おる)(?:人数|人の数)/g,"滞在人数")
-    .replace(/(?:して)?(?:もらえますか|くれる|くれますか)\?$/,"して")
-    .replace(/(?:して)?(?:ください|下さい|ほしい|欲しい|くれ|お願いします|お願い)$/,"")
-    .replace(/(?:を?して|しといて|しておいて|する)$/,"").replace(/一人/g,"1人");
+  const q=normalizeRequest(raw);
+  const field=/^(端末名|設置メモ)(?:を|は|:)[「]([^「」\n]+)」(?:にして|に|に設定)?$/.exec(raw.trim());
+  if(field&&(!s.paired&&field[1]==="端末名"||s.paired&&field[1]==="設置メモ"))
+    return {text:"入力",action:{type:"station",op:s.paired?"trialNote":"counterStationName",value:field[2]}};
+  const extra=otherTask(q,s);
+  if(extra)return extra;
   if(/^(?:やっぱり?)?(?:やめて|取り消し|キャンセル|中止|やめる|やめとく)$/.test(q))return {cancel:true};
   if(!s.paired)return answer("受付端末の接続状態と承認を確認してください。");
   if(/(?:管理者|承認|権限|削除|イベント|開場|閉場|両方|全端末|他の端末|ほかの端末|映像共有|映像を送)/.test(q))return answer(remoteOnly);
@@ -81,7 +82,18 @@ export function stationIntent(raw,s){
     return answer("変更していません。"+usage);
   const entry=/入口|入場/.test(q),exit=/出口|退場/.test(q);
   if(entry&&s.role!=="in"||exit&&s.role!=="out")return answer(remoteOnly);
-  const task=q.replace(/^(?:この)?(?:入口|出口|受付)?(?:の)?(?:端末|受付)?(?:で|を|の|は|、|,)?/,"");
+  const task=q.replace(/^(?:中断|停止|一時停止)(?:していた|中の|してた)(?:計測|カウント)を?(?:続けて|再開|始めて)$/,"再開")
+    .replace(/始めたい$/,"始めて")
+    .replace(/^(?:今すぐ|今から|そろそろ|とりあえず|ひとまず|もう一度|お願いだから)[、,]?/,"")
+    .replace(/^(?:ここで|この端末で|ここの|この受付で)/,"")
+    .replace(/(?:人の数|人数|通過人数)(?:の|を)?(?:数えるの|カウント|計測|集計)/,"計測")
+    .replace(/(?:カウント|計測|測定)(?:を|は)?(?:少し|ちょっと|いったん|一旦|一時的に)(?:止めて|中断|休んで|ストップ)$/,"一時停止")
+    .replace(/^(?:もう一度|また|再び)?(?:通過した)?(?:人数|人)を?数え(?:始めて|て|直して)$/ ,s.camera.paused?"再開":"開始")
+    .replace(/(?:数えるのを|カウントを|計測を)(?:続けて|再開|再開させて|再開させたい)$/,"再開")
+    .replace(/(?:再開させて|再開させたい)$/,"再開")
+    .replace(/(?:切って|消して|消|オフに)$/,"停止")
+    .replace(/^(?:1人|1名)(?:分)?(?:を)?(?:カウント|入れて|足して|加算|増やす)$/,"1人追加")
+    .replace(/^(?:この)?(?:入口|出口|受付)?(?:の)?(?:端末|受付)?(?:で|を|の|は|、|,)?/,"");
   if(/^(?:カメラ|認識|稼働状態|計測|通信)?(?:の|を)?(?:診断|ヘルスチェック|点検|チェック|調べて)$/.test(task))return plan("diagnose","稼働状態を確認します。");
   if(/^(?:今すぐ|すぐに|もう一度)?(?:未同期の記録|未送信分|データ|記録|通信)?を?(?:同期|再同期|再送|再送信|同期し直|同期を?再試行|送って)$/.test(task)){
     if(s.local)return answer(syncText(s));
@@ -89,10 +101,16 @@ export function stationIntent(raw,s){
     return plan("sync","承認済みの記録をサーバーと同期します。\n"+syncText(s));
   }
   if(!s.ready||s.isolated||s.busy)return answer("起動・復旧・設置試験の状態を確認してください。変更していません。");
+  if(/^(?:(?:入場|退場|通過|人数|記録|カウント)を?)?1(?:人|名|件|回)分?を?(?:減らして|減ら|減らす|引いて|マイナス|取り消|取り消して|戻して|減算)$|^[-−]1$/.test(task))
+    return s.blocked?answer(s.blocked):plan("subtract","1人減らします。");
+  if(/^(?:通過|入場|退場|カウント|人数)?を?1(?:人|名)(?:分)?(?:多く|多めに)(?:数えた|カウントした)(?:から|ので)(?:引いて|減ら)$/.test(task))
+    return s.blocked?answer(s.blocked):plan("subtract","1人減らします。");
+  if(/^(?:この)?(?:受付の)?(?:人|人数|通過人数)(?:の|を)?(?:カウント|計測|数えるの)を?(?:いったん|一旦|少し|ちょっと)?(?:休んで|中断|一時停止)$/.test(q))
+    return stationIntent("一時停止",s);
   const adjustment=geometry(task,s);
   if(adjustment)return adjustment;
   const target=task.replace(/^(?:自動計測|計測|カウント|測定|認識|カメラ)(?:を|の|は)?/,"");
-  if(/^(?:入場|退場|通過|人数|手動で)?を?(?:1人|1名|1件|1回)を?(?:手動で)?(?:追加|加えて|増やして|足|足して|プラス)$/.test(task)||/^\+1$/.test(task)){
+  if(/^(?:入場|退場|通過|人数|手動で)?を?(?:1人|1名|1件|1回)を?(?:手動で)?(?:追加|加えて|増や|増やして|足|足して|プラス)$/.test(task)||/^\+1$/.test(task)){
     if(s.blocked)return answer(s.blocked);
     return plan("add",roleNames[s.role]+"で実際に通過した1人を追加し、記録に残します。");
   }
@@ -116,10 +134,12 @@ export function stationIntent(raw,s){
     if(s.camera.paused)return answer("一時停止中です。再取得・再起動の前に計測状態を確認してください。");
     return plan(camera?"camera":"engine",label[camera?"camera":"engine"]+"します。処理中は計測が途切れます。");
   }
-  return answer(usage+"\n変更していません。");
+  return {text:usage+"\n変更していません。",infer:q.length>=4&&q.length<=65&&
+    !/[0-9、,;]|通知|電源|他の|別の|ほかの|あちら|勿論|しな|中止|取消|ません|共有|映像を送|しない|以外|くない|しちゃ|禁止|中断して再開|して続|しなく|そのまま|一方|けど|代わり|だけで|なら|やめ|保留|ダメ|だめ/.test(q)};
 }
 
 function outcome(type,result,state){
+  if(result?.message)return result.message;
   const code=typeof result==="string"?result:result?.result;
   if(code==="stale")return "担当・開催状態・計測状態が変わりました。実行せずに中止しました。";
   if(code==="busy")return "通過追跡・検証・同期の処理中です。操作していません。";
@@ -128,6 +148,7 @@ function outcome(type,result,state){
   if(type==="sync")return (code==="ok"?"同期処理を終えました。":"同期の完了を確認できません。")+"\n"+syncText(state);
   if(code!=="ok")return state.blocked||"操作の完了を確認できません。\n"+statusText(state);
   if(type==="geometry")return "設定を保存しました。試しに通過して確認してください。\n"+position(state.settings)+"\n"+area(state.settings);
+  if(type==="subtract")return "この端末の記録から1人減らしました。";
   if(type==="add")return "この端末の記録に1人追加しました。"+(state.local?"":"同期状況は「未同期は何件？」で確認できます。");
   return label[type]+"しました。\n"+statusText(state);
 }
@@ -137,12 +158,12 @@ export function mountStationAssistant(api){
   const dialog=el("luxStationDialog"),form=el("luxStationForm"),input=el("luxStationInput");
   const result=el("luxStationReply"),send=el("luxStationSend");
   if(!dialog?.showModal||!api)return;
-  let pending,busy=false;
+  let revision=0,busy=false;
   const placeholder=input.placeholder;
   function update(){
     input.readOnly=busy;
     send.disabled=busy||!input.value.trim();
-    input.placeholder=pending?"実行 または キャンセル":placeholder;
+    input.placeholder=placeholder;
     dialog.setAttribute("aria-busy",String(busy));
   }
   function reply(text){
@@ -152,9 +173,11 @@ export function mountStationAssistant(api){
   }
   async function execute(command){
     busy=true;
-    reply(label[command.action.type]+"中…");
+    reply((label[command.action.type]??"処理")+"中…");
     try{
-      const value=await api.execute(command.action,command.key);
+      const current=api.snapshot();
+      if(!dialog.open||document.hidden||current.key!==command.key)return reply("状態が変わりました。操作していません。");
+      const value=command.action.type==="station"?await stationControl(command.action,current):await api.execute(command.action,command.key);
       reply(outcome(command.action.type,value,api.snapshot()));
     }catch{
       reply("結果を確認できません。もう一度操作する前に、計測状態と記録を確認してください。");
@@ -164,35 +187,32 @@ export function mountStationAssistant(api){
       else update();
     }
   }
-  function ask(raw){
+  async function ask(raw){
     if(!dialog.open||!raw.trim()||busy)return;
-    const state=api.snapshot();
-    const command=pending;
-    pending=undefined;
+    const state=api.snapshot(),ticket=revision;
     input.value="";
     const text=raw.trim();
     if(text==="閉じて"||text==="閉じる"){dialog.close();return;}
-    if(text==="実行"){
-      if(!command)return reply("確認中の依頼がありません。");
-      if(!state.paired||document.hidden||state.key!==command.key)
-        return reply("受付の状態が変わったので、確認中の依頼を取り消しました。");
-      return void execute(command);
+    if(text==="実行")return reply("依頼を直接入力してください。");
+    let intent=stationIntent(raw,state);
+    if(intent.cancel)return reply("確認待ちの依頼はありません。");
+    if(intent.infer){
+      busy=true;reply("依頼を読み取っています…");
+      const meaning=await interpretMeaning(text);
+      busy=false;update();
+      if(!dialog.open||ticket!==revision||document.hidden)return;
+      if(meaning)intent=stationIntent(meaning,state);
     }
-    const intent=stationIntent(raw,state);
-    if(intent.cancel)return reply("依頼を取り消しました。");
     if(!intent.action)return reply(intent.text);
-    const next={key:state.key,action:intent.action};
-    if(intent.action.type==="diagnose")return void execute(next);
-    pending=next;
-    reply(scope(state)+"　"+label[intent.action.type]+"\n"+intent.text+"\n「実行」と送信して確定、または「キャンセル」。");
+    await execute({key:state.key,action:intent.action});
   }
   function resize(){
     if(dialog.open)dialog.style.setProperty("--lux-height",(window.visualViewport?.height??innerHeight)+"px");
   }
-  for(const button of [el("luxStationOpen"),el("luxStationAsk")]){
+  for(const button of [el("luxStationOpen"),el("luxStationAsk"),el("luxPairAsk")]){
     button.hidden=false;
     button.addEventListener("click",()=>{
-      if(!api.snapshot().paired||dialog.open)return;
+      if(dialog.open)return;
       if(!busy)reply("");
       dialog.showModal();
       resize();
@@ -201,7 +221,7 @@ export function mountStationAssistant(api){
   }
   form.addEventListener("submit",e=>{e.preventDefault();ask(input.value);});
   input.addEventListener("input",update);
-  // Keep taps on the panel or the reply from dismissing a pending request.
+  // Only the backdrop dismisses the composer.
   dialog.addEventListener("click",event=>{
     if(event.target!==dialog)return;
     const rect=dialog.getBoundingClientRect();
@@ -210,19 +230,13 @@ export function mountStationAssistant(api){
   });
   dialog.addEventListener("close",()=>{
     window.visualViewport?.removeEventListener("resize",resize);
-    pending=undefined;
+    revision++;
     input.value="";
     if(!busy)reply("");
   });
   function changed(){
-    if(!dialog.open||busy)return;
-    const state=api.snapshot();
-    if(!state.paired){dialog.close();return;}
-    if(pending&&(document.hidden||state.key!==pending.key)){
-      pending=undefined;
-      input.value="";
-      reply("受付の状態か画面が変わったので、確認中の依頼を取り消しました。");
-    }
+    if(!dialog.open)return;
+    if(document.hidden||!api.snapshot().paired&&el("pairingIntro").hidden)dialog.close();
   }
   document.addEventListener("visibilitychange",changed);
   window.addEventListener("pcs-counter-control-changed",changed);

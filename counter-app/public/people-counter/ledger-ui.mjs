@@ -636,7 +636,7 @@ async function subtract(){
   await store.addLedger({id:'edit:'+crypto.randomUUID(),kind:'revision',target:own.originalId,parent:own.originalId,
     reason:'受付補正 -1',resolves:[],device,station:current.role,source:'manual',rawAt:Date.now(),eventId:current.eventId,
     mode:current.mode,before,after:{...before,invalid:true},synced:false});
-  error('');await refresh();schedule(500);
+  error('');await refresh();schedule(500);return true;
 }
 function correction(row){
   return row.device===device&&row.source==='manual'&&
@@ -918,8 +918,8 @@ $('ledgerEdit').addEventListener('submit', async event => {
   } catch (e) {error('保存できませんでした。 ' + e.message);}
 });
 
-$('ledgerSetup').addEventListener('submit', async event => {
-  event.preventDefault();
+$('ledgerSetup').addEventListener('submit',event=>{event.preventDefault();void applySetup();});
+async function applySetup(){
   if(pairingBusy||roleChangeBusy)return;
   const wasPaired=pairingReady();
   if(wasPaired && settings?.eventId!==$('ledgerEvent').value)return;
@@ -997,12 +997,14 @@ $('ledgerSetup').addEventListener('submit', async event => {
     schedule(0);
     scheduleControl(0);
   } catch (e) {error('運用設定を保存できませんでした。 ' + e.message);}
-});
+}
 
-$('exportLedger').addEventListener('click', async () => {
+$('exportLedger').addEventListener('click',()=>void exportReport($('ledgerExport').value));
+async function exportReport(kind){
+  const scope=settings;
   if (!settings || !store) return error('先に運用設定を保存してください。');
   try {await refresh(true);} catch (e) {return error(e.message);}
-  const kind = $('ledgerExport').value;
+  if(settings!==scope||!pairingReady())return error('受付の状態が変わりました。');
   const {effective, selected, hours, timeline, issues, sumAverage, integralAverage, area, estimate, pending} = result;
   const unsynced = new Set();
   if (kind === 'passages') {
@@ -1029,9 +1031,11 @@ $('exportLedger').addEventListener('click', async () => {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
-});
+  return true;
+}
 $('releaseBackup')?.addEventListener('click', () => $('exportPendingJson').click());
-$('exportPendingJson').addEventListener('click', async () => {
+$('exportPendingJson').addEventListener('click',exportPending);
+async function exportPending(){
   if (!settings || !store) return error('先に運用設定を保存してください。');
   const scope = settings;
   try {
@@ -1055,9 +1059,9 @@ $('exportPendingJson').addEventListener('click', async () => {
     link.download = 'counter-' + scope.eventId + '-' + scope.mode + '-pending.json';
     document.body.append(link);link.click();link.remove();
     setTimeout(() => URL.revokeObjectURL(url),30000);
-    error('');
+    error('');return true;
   } catch (cause) {error('未同期記録を出力できませんでした。 ' + cause.message);}
-});
+}
 async function requestPairing() {
   if (!settings || !device || dayEnded || pairingBusy) return;
   const config = settings;
@@ -1135,7 +1139,7 @@ function attach(value) {
   schedule(500);
   scheduleControl(500);
 }
-window.counterLedger = {
+window.counterLedger = {applySetup,exportReport,exportPending,prepareOffline,
   syncNow:()=>sync(false),
   syncStatus:()=>({mode:settings?.mode,version:control?.version,network,busy,
     assignment:releaseWatch?.station?.updatedAt?.toMillis?.(),pending:result&&resultScope===settings?activePending:undefined,
@@ -1154,7 +1158,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v54') &&
+      ready = (await caches.keys()).includes('pcs-counter-v55') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}
@@ -1168,7 +1172,8 @@ if ('serviceWorker' in navigator) {
     .catch(e => {offlineState.textContent = 'オフライン準備に失敗しました。 ' + e.message;});
   navigator.serviceWorker.addEventListener('controllerchange', offlineLabel);
 }
-$('prepareOffline').addEventListener('click', async () => {
+$('prepareOffline').addEventListener('click',prepareOffline);
+async function prepareOffline(){
   if (!navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js')) {
     offlineState.textContent = 'オフライン準備の起動中です。少し待って再試行してください。';
     return;
@@ -1184,11 +1189,11 @@ $('prepareOffline').addEventListener('click', async () => {
   try {
     pipeline = await createVisionPipeline({onProgress: message => {offlineState.textContent = message;}});
     localStorage.setItem(preparedKey, 'true');
-    offlineLabel();
+    await offlineLabel();
   } catch (e) {offlineState.textContent = 'オフライン準備に失敗しました。 ' + e.message;}
   finally {
     pipeline?.close();
     button.disabled = false;
     $('startButton').disabled = false;
   }
-});
+}

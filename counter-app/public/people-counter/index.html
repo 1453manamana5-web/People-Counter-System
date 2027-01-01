@@ -8,7 +8,7 @@
 <title>人数計測 | 交通研究部</title>
 <link rel="stylesheet" href="./style.css?v=24">
 <link rel="stylesheet" href="./camera.css?v=5">
-<link rel="modulepreload" href="./app.js?v=29">
+<link rel="modulepreload" href="./app.js?v=30">
 <link rel="modulepreload" href="./adaptive-ui.mjs?v=17">
 <link rel="modulepreload" href="./station-ui.mjs?v=18">
 <link rel="modulepreload" href="./camera-ui.mjs?v=5">
@@ -29,7 +29,7 @@
 <a class="local-access" href="?local">この端末だけで試す</a>
 <main class="station-main">
 <div id="stationStatus" class="station-status" aria-label="端末の状態"><p id="ledgerState" role="status" hidden></p><p id="stationCameraState" hidden></p><p id="stationControl" data-screen="capture" hidden></p><p id="message" hidden class="message" role="alert">初回はAIモデルの読込にインターネット接続が必要です。Safariでカメラの使用を許可してください。</p><p id="ledgerError" role="alert" class="message error"></p></div>
-<section id="pairingIntro" class="pairing-intro"><h1 id="pairingTitle">受付端末</h1><p id="pairingHint" role="status">計測画面を準備しています。</p><button type="button" class="button secondary" id="releaseBackup" hidden></button></section>
+<section id="pairingIntro" class="pairing-intro"><button id="luxPairAsk" type="button" class="text-button" aria-haspopup="dialog" hidden>Luxnora に依頼</button><h1 id="pairingTitle">受付端末</h1><p id="pairingHint" role="status">計測画面を準備しています。</p><button type="button" class="button secondary" id="releaseBackup" hidden></button></section>
 <button hidden type="button" id="directionShortcut" class="button secondary" data-go="adjust">入口・出口が変わりました。通過方向を確認する →</button>
 <div class="station-workspace" id="stationWorkspace">
 <section class="card count-card" data-screen="capture" hidden>
@@ -271,6 +271,6 @@
     </button>
   </form>
 </dialog>
-<script type="module" src="./station-start.mjs?v=18"></script>
+<script type="module" src="./station-start.mjs?v=19"></script>
 </body>
 </html>

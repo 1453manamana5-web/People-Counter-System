@@ -18,7 +18,7 @@ function update(snapshot){
  }catch{$('ledgerError').textContent='管理画面に集計を共有できません。このブラウザの保存設定を確認してください。';}
  window.dispatchEvent(new Event('pcs-counter-control-changed'));
 }
-window.counterLedger={local:true,paired:()=>true,configured:()=>true,role:()=>role,
+window.counterLedger={prepareOffline,local:true,paired:()=>true,configured:()=>true,role:()=>role,
  summary:()=>totals,capture:()=>undefined,attach:()=>{},update};
 $('ledgerRole').value=role;
 $('counterStationState').textContent='このブラウザ内で集計中';
@@ -36,7 +36,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v54') &&
+      ready = (await caches.keys()).includes('pcs-counter-v55') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}
@@ -50,7 +50,8 @@ if ('serviceWorker' in navigator) {
     .catch(e => {offlineState.textContent = 'オフライン準備に失敗しました。 ' + e.message;});
   navigator.serviceWorker.addEventListener('controllerchange', offlineLabel);
 }
-$('prepareOffline').addEventListener('click', async () => {
+$('prepareOffline').addEventListener('click',prepareOffline);
+async function prepareOffline(){
   if (!navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js')) {
     offlineState.textContent = 'オフライン準備の起動中です。少し待って再試行してください。';
     return;
@@ -66,11 +67,11 @@ $('prepareOffline').addEventListener('click', async () => {
   try {
     pipeline = await createVisionPipeline({onProgress: message => {offlineState.textContent = message;}});
     localStorage.setItem(preparedKey, 'true');
-    offlineLabel();
+    await offlineLabel();
   } catch (e) {offlineState.textContent = 'オフライン準備に失敗しました。 ' + e.message;}
   finally {
     pipeline?.close();
     button.disabled = false;
     $('startButton').disabled = false;
   }
-});
+}

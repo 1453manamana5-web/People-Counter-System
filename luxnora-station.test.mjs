@@ -42,3 +42,23 @@ test("Station line and white-frame changes remain within the same constraints as
  assert.equal(stationIntent("Aを30%にして",live).action,undefined);
  assert.equal(stationIntent("Aを30%にして",paused).action.value.first,30);
 });
+
+import {groundedRequest} from "./counter-app/public/people-counter/station-language.mjs";
+test("reception resolves the target and value before executing a single request",()=>{
+ for(const [text,expected,value] of [
+  ["今から人数を数え始めてください","start"],["1人減らして","subtract"],["1人増やして","add"],
+  ["出口に切り替えて","role","out"],["追跡IDを非表示にして","showTracking",false],
+  ["カメラを真横に変更して","viewMode","side"],["映像共有を許可","shareAllowed",true],
+  ["設置試験を始めて","adaptiveStart"],["実人数は5人で保存","trialSave",5],
+  ["未同期分をバックアップして","exportPendingJson"],["時間帯別のCSVを出して","exportLedger","hours"],
+  ["通過方向を反転して","reverseDirection"],["オフライン準備","prepareOffline"],
+ ]){
+   const a=stationIntent(text,state).action;
+   assert.equal(a?.op??a?.type,expected,text);assert.equal(a?.value,value,text);
+ }
+ for(const text of ["操作しないで","2人減らして","追跡IDを表示しないで","出口を止めて","映像を送って","カメラを止める方法","実行","現在の人数をリセットしないで"])
+   assert.equal(stationIntent(text,live).action,undefined,text);
+ assert.equal(groundedRequest("カウントを一旦休んで","pause"),"一時停止");
+ for(const op of ["resetButton","shareAllowed","stop","add","subtract","role","constructor"])
+   assert.equal(groundedRequest("人の数を知りたい",op),undefined);
+});

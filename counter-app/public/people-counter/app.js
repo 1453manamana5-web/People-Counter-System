@@ -1165,6 +1165,11 @@ export const stationAssistant={
     if(current.busy||current.isolated)return "busy";
     switch(action.type){
       case "geometry":return applyStationGeometry(action.value)?"ok":"failed";
+      case "subtract":
+        if(current.blocked||$("minusButton").disabled)return "local";
+        if(!window.counterLedger?.subtract)return await record(-1,"manual")?"ok":"failed";
+        eventQueue=eventQueue.then(()=>this.snapshot().key===key&&window.counterLedger.subtract()).catch(storageFailure);
+        return await eventQueue?"ok":"failed";
       case "add":
         if(current.blocked||$("addButton").disabled)return "local";
         return await record(1,"manual")?"ok":"failed";

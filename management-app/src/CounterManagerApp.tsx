@@ -202,10 +202,12 @@ export function CounterManagerApp({suggest}: {suggest?:LuxnoraEventProvider} = {
   if (!locked && state.manager) return <Dashboard key={state.manager.uid} manager={state.manager} authReady={state.kind === "ready"} suggest={suggest} recheck={retry} lock={() => lock(true)} />;
   return <div className="cm-gate-layout">
     <main className="cm-gate">
-      <div className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></div>
-      <p className="cm-tenant">交通研究部 · 文化祭</p>
+      <div className="cm-gate-brand">
+        <div className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></div>
+        交通研究部 · 文化祭
+      </div>
       <h1>人数カウント管理</h1>
-      <p className="cm-gate-copy">入退場の集計と、入口・出口に設置する端末を管理します。</p>
+      <p className="cm-gate-copy">開催日の設定、受付端末の承認、入退場の集計ができます。</p>
       {locked ? <div className="cm-gate-state"><strong>管理画面はロックされています</strong><p>再接続時にこの端末の権限を確認します。</p><button className="cm-primary" onClick={() => lock(false)}>管理画面を開く</button></div>
       : state.kind === "loading" ? <div className="cm-gate-state" role="status"><strong>管理端末の権限を確認しています</strong><p>初回はインターネット接続が必要です。</p></div>
 
@@ -214,7 +216,7 @@ export function CounterManagerApp({suggest}: {suggest?:LuxnoraEventProvider} = {
 <p>{state.kind==="denied"?"この端末の管理権限を確認できません。":state.message}</p>
         {uid&&<><label htmlFor="cm-device-uid">端末UID</label><input className="cm-device-uid" id="cm-device-uid" readOnly value={uid} onFocus={event=>event.currentTarget.select()}/></>}
         <button className="cm-primary" onClick={()=>{clear();retry();}}>再試行</button></div>}
-      <div className="cm-gate-links"><a href="?local">端末内の記録を見る</a><a href={base + "people-counter/"}>計測端末を開く</a></div>
+      <div className="cm-gate-links"><a href="?local">練習の集計を見る</a><a href={base + "people-counter/"}>受付画面を開く</a></div>
     </main>
   </div>;
 }
@@ -933,7 +935,16 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         : page==="stations"&&deviceTab===2&&!eventId&&canUse("enroll")?<ManagerRequestList memberOnly={!admin} {...managerInbox} enabled={authReady}/>
         : tool==="trash" ? (trashPanel||<p>ゴミ箱は空です。</p>)
         : feature&&!eventId&&tool!=="event"?<p>開催日を選択してください。 <button onClick={()=>open?.({tool:"mode"})}>開催日を選ぶ</button></p>
-        : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady||!canUse("event")} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>新規イベントを作成</button>{page==="event"&&trashPanel}</>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
+        : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<>
+            <div className="first-event">
+              <h2>計測の準備を始めましょう</h2>
+              <ol>
+                <li>イベント名と開催日を登録します。</li>
+                <li>「端末」で接続申請を受け付け、入口・出口の端末を承認します。</li>
+                <li>「イベント」で試験運用を始め、実際に通って確認します。</li>
+              </ol>
+            </div>
+            <button className="cm-primary" disabled={!authReady||!canUse("event")} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>新規イベントを作成</button>{page==="event"&&trashPanel}</>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
         : denied ? <p className="cm-warning" role="alert">人数カウントの閲覧権限をサーバーで確認できません。 <button onClick={() => {recheck();retrySubscription(n=>n+1);}}>再確認</button></p>
         : <>
           {mode === "test" && page!=="home" && <p className="cm-test">試験運用　ここで表示・修正した内容は本番集計に含まれません。</p>}
@@ -1283,33 +1294,44 @@ export function PublicCounter() {
     return ()=>{window.removeEventListener("storage",onStorage);window.removeEventListener("pageshow",refresh);};
   },[]);
   const station=base+"people-counter/?local";
-  return <div className="cm-shell"><div className="cm-main"><main id="cm-content">
-    <a href="?managed">Firebaseで管理画面を開く</a><header className="cm-workspace-heading">
+  return <div className="cm-shell cm-practice"><div className="cm-main"><main id="cm-content">
+    <header className="cm-workspace-heading">
       <span className="cm-workspace-brand"><span className="cm-brand-mark" aria-hidden="true"><i/><i/><i/></span><span>人数カウント管理<small>交通研究部</small></span></span>
-      <a href={station}>受付画面を開く →</a>
+      <a href={station}>受付画面へ →</a>
     </header>
     <GlassNav local>
       {(["home","records"] as const).map(id=><button key={id} aria-current={page===id?"page":undefined} onClick={()=>setPage(id)}>
         <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={pageIcons[id]}/></svg>
         {id==="home"?"集計":"通過記録"}</button>)}
     </GlassNav>
-    <div className="cm-home-heading"><h1>{page==="home"?"現在の集計":"通過記録"}</h1></div>
-    <p className="cm-caption">同じブラウザで開いた受付画面の記録を表示します。別端末とは同期しません。</p>
+    <div className="cm-home-heading">
+      <h1>{page==="home"?"現在の集計":"通過記録"}</h1>
+      <span className="practice-badge">練習</span>
+    </div>
+    <p className="cm-caption">このブラウザだけに保存した練習記録です。</p>
     {!data?<p role="alert">保存データを読み込めません。ブラウザの保存設定を確認してください。</p>:
       <div className="cm-home-surface">
-        {page==="home"&&<div className="totals">
+        {page==="home"&&<div className="totals" aria-live="polite" aria-atomic="true">
           <div>滞在人数<strong>{count(data.occupancy)}<small>人</small></strong></div>
           <div>累計入場<strong>{count(data.entries)}<small>回</small></strong></div>
           <div>累計退場<strong>{count(data.exits)}<small>回</small></strong></div></div>}
         {data.occupancy<0&&<p className="cm-warning">退場が入場を上回っています。受付画面で記録を確認してください。</p>}
         <section className="cm-section"><h2>{page==="home"?"直近の記録":"最新100件"}</h2>
-          {!data.recent.length?<p>まだ記録がありません。<a href={station}>受付画面で計測を始める</a></p>:
+          {!data.recent.length?<div className="practice-empty">
+            <svg width="42" height="42" viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <rect x="7" y="5" width="26" height="32" rx="5"/><rect x="14" y="2" width="12" height="7" rx="2" fill="white"/>
+              <path d="M14 17h12m-12 6h12m-12 6h7"/>
+            </svg>
+            <p>まだ通過記録がありません</p>
+            <a href={station}>受付画面で計測を始める →</a>
+          </div>:
             <ul className="cm-local-log">{data.recent.slice(0,page==="home"?5:100).map(row=><li key={row.id}>
-              <time>{new Date(row.at).toLocaleTimeString("ja-JP")}</time>
-              <strong>{row.direction==="out"?"退場":"入場"} {row.delta>0?"＋1":"−1"}</strong>
+              <time dateTime={row.at}>{new Date(row.at).toLocaleTimeString("ja-JP")}</time>
+              <strong data-direction={row.direction}>{row.direction==="out"?"退場":"入場"} {row.delta>0?"＋1":"−1"}</strong>
               <span>{row.type==="auto"?"カメラ":"手動"}</span></li>)}</ul>}
           {page==="home"&&data.recent.length>5&&<button onClick={()=>setPage("records")}>通過記録を見る</button>}
         </section>
       </div>}
+    <a className="managed-link" href="?managed">イベントの管理画面へ</a>
   </main></div></div>;
 }

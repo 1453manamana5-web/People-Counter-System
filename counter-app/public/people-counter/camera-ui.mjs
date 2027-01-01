@@ -24,14 +24,34 @@ function tune(active){
   $("quickMove").value=$("movement").value;
   frame.classList.toggle("editing",active);
 }
+// Show the same A → B direction as the live overlay before requesting camera access.
+function showDirection(){
+  const move=$("movement").value;
+  const leaving=ledger.role()==="out";
+  if(frame.dataset.move===move&&frame.dataset.leaving===String(leaving))return;
+  frame.dataset.leaving=String(leaving);
+  const direction={"x+":"左から右","x-":"右から左","y+":"上から下","y-":"下から上"}[move];
+  frame.dataset.move=move;
+  $("directionTitle").textContent=leaving?"展示室から廊下へ":"廊下から展示室へ";
+  $("directionDetail").textContent="映像の"+direction+"へ通ると"+(leaving?"退場":"入場")+"を記録します";
+}
+$("movement").addEventListener("input",showDirection);
+addEventListener("pcs-counter-role-changed",showDirection);
 function update(){
   const live=video.srcObject!=null&&$("placeholder").hidden;
-  root.classList.toggle("capturing",page()==="capture"&&ledger.paired());
+  const onCounter=page()==="capture"&&ledger.paired();
+  root.classList.toggle("capturing",onCounter&&live);
+  root.classList.toggle("standby",onCounter&&!live);
+  if(onCounter&&!live)showDirection();
   const preview=window.counterStationCamera?.().previewOnly;
   $("startButton").hidden=live&&!preview;
   $("stopButton").hidden=$("stopButton").disabled;
   $("pause").hidden=!live||preview;
   $("tune").disabled=!live||preview;
+  if(local){
+    const summary=ledger.summary();
+    $("minusButton").disabled=$("addButton").disabled||(ledger.role()==="out"?summary.exits:summary.entries)<1;
+  }
   if(!live||!camera.paused()||page()!=="capture")tune(false);
   if(page()==="capture")$("overlayTarget").value="";
   $("shareCard").hidden=local||!ledger.paired();

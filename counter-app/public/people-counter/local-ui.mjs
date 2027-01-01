@@ -22,7 +22,7 @@ window.counterLedger={prepareOffline,local:true,paired:()=>true,configured:()=>t
  summary:()=>totals,capture:()=>undefined,attach:()=>{},update};
 $('ledgerRole').value=role;
 $('counterStationState').textContent='このブラウザ内で集計中';
-$('ledgerState').textContent='登録不要 · 同じブラウザの管理画面に反映されます。';
+$('ledgerState').textContent='練習の記録はこのブラウザだけに保存されます。';
 $('ledgerSetup').addEventListener('submit',e=>{
  e.preventDefault();
  if($('startButton').disabled){$('ledgerError').textContent='計測を停止してから切り替えてください。';return;}
@@ -36,7 +36,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v56') &&
+      ready = (await caches.keys()).includes('pcs-counter-v57') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

@@ -156,7 +156,8 @@ function renderRecords() {
   for (const item of events.slice(-12).reverse()) {
     const li = document.createElement("li");
     const label = document.createElement("span");
-    label.textContent = item.type === "auto" ? "自動計測" : "手動訂正";
+    const side = item.direction === "out" ? "退場" : item.direction === "in" ? "入場" : "";
+    label.textContent = [side, item.type === "auto" ? "自動" : "手動"].filter(Boolean).join(" · ");
     const time = document.createElement("span");
     time.className = "time";
     time.textContent = new Date(item.at).toLocaleTimeString("ja-JP");
@@ -787,7 +788,7 @@ async function startCamera({automaticRetry = false,verifyRecovery=false} = {}) {
   if (!automaticRetry) {recoveryAttempts=[];lastVerifiedRecovery=null;suppressLuxMotion=false;}
   const attempt = ++startAttempt, owner = uuid(), capturedSession = session;
   startButton.disabled = true;
-  status("カメラを準備中", "loading"); message("iPadのカメラを確認しています…");
+  status("カメラを準備中", "loading"); message("カメラの使用を許可してください。");
   try {
     await eventQueue; await leaseRelease;
     if (inferencePending) {
@@ -807,7 +808,7 @@ async function startCamera({automaticRetry = false,verifyRecovery=false} = {}) {
         if (!ok && activeLeaseOwner === owner) cameraFailure("別の画面で試験または計測が切り替わったため停止しました。", false, false);
       }).catch(error => { if (activeLeaseOwner === owner) storageFailure(error); });
     }, 3000);
-    if (!navigator.mediaDevices?.getUserMedia) throw new Error("HTTPS接続のSafariから開いてください。");
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error("カメラが使えるブラウザで、HTTPSのページを開いてください。");
     const cameraRequest = navigator.mediaDevices.getUserMedia({ audio: false,
       video: { facingMode: { ideal: "environment" }, width: { ideal: 960 }, height: { ideal: 720 }, frameRate: { ideal: 24 } } });
     const cameraStream = await withDeadline(cameraRequest,30000,"カメラの使用を許可してからもう一度開始してください。").catch(error=>{

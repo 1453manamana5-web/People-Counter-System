@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 218" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#dceeff"/><stop offset="1" stop-color="#f2f9ff"/>
+    </linearGradient>
+    <linearGradient id="arch" x2=".85" y2="1">
+      <stop stop-color="#438dff"/><stop offset="1" stop-color="#1555d6"/>
+    </linearGradient>
+    <pattern id="windows" width="34" height="32" patternUnits="userSpaceOnUse" x="11" y="5">
+      <path fill="#b1d0f8" d="M0 0h26v20H0z"/>
+      <path d="M13 0v20M0 6h26" stroke="#e8f3ff" stroke-width="2"/>
+    </pattern>
+    <g id="tree">
+      <path fill="#7cdbc6" d="M0 52c-16 0-26-12-20-27 2-5 5-8 6-14C-11-5 6-10 13 8l7 19C25 42 15 52 0 52Z"/>
+      <path stroke="#227e8f" stroke-width="3" stroke-linecap="round" d="M0 20v48M0 40l9-10M0 33l-7-7"/>
+    </g>
+    <g id="stream">
+      <path stroke="#79a4df" stroke-width="1.7" d="M0 0Q74 69 155 21"/>
+      <path fill="#3880f6" d="m10 9 18 12-20 10z"/>
+      <path fill="#ffc34e" d="m37 25 20 7-16 14z"/>
+      <path fill="#ff8a75" d="m67 34 21 1-11 18z"/>
+      <path fill="#20bfad" d="m98 35 20-4-6 20z"/>
+      <path fill="#3880f6" d="m127 30 20-8-3 21z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M65 185c0-59 37-104 93-123C191 52 220 6 293 6c58 0 95 26 117 50 69 17 83 66 83 129Z"/>
+  <path fill="#fff" d="M138 96a13 13 0 0 1 12-11 20 20 0 0 1 39 1 11 11 0 0 1 13 10zm182-46a10 10 0 0 1 10-10 13 13 0 0 1 24-2 11 11 0 0 1 14 12z"/>
+  <circle cx="228" cy="47" r="15" fill="#ffd076"/>
+  <path fill="#d9eaff" d="M117 106h329v80H117zM352 80h62v74h-62z"/>
+  <path fill="url(#windows)" d="M138 115h293v67H138z"/>
+  <path stroke="#9fc6f4" stroke-width="5" d="M109 107h345M350 80h67"/>
+  <circle cx="383" cy="96" r="11" fill="#fff" stroke="#85b5ef" stroke-width="2"/>
+  <path stroke="#608ac4" stroke-linecap="round" stroke-width="2" d="M383 90v6l4 2"/>
+  <path fill="#cee4ff" d="M43 185q-5-15 14-14 4-28 25-17 1-27 38-13 9-13 32 1 24 4 22 43zm346 0q0-32 28-26 7-40 36-23 22-14 34 9 20-6 19 18 23 0 18 22z"/>
+  <use href="#tree" transform="translate(93 107) scale(1.15)"/>
+  <use href="#tree" transform="translate(464 101) scale(1.24)"/>
+  <path fill="#51c1b3" d="M54 186q-4-20 16-14 8-18 23-3 22-3 21 17zm379 0q-2-17 19-12 9-23 29-9 15-19 20 5 17 0 14 16z"/>
+  <path stroke="#bcdbfa" stroke-width="3" stroke-linecap="round" d="M25 186h506M83 196h88m183 0h119M198 208h111"/>
+  <use href="#stream" x="53" y="43"/>
+  <use href="#stream" transform="translate(507 43) scale(-1 1)"/>
+  <g stroke-linecap="round" stroke-width="4">
+    <path stroke="#f7ae36" d="m129 43 4-8m260 2 6 6M302 107l4-5"/>
+    <path stroke="#70acff" d="m173 29 4 7m251 11 7-5M247 115l5 4"/>
+    <path stroke="#37bea7" d="m194 49 6-5m151-20 6-5m-75 94 1 6"/>
+    <path stroke="#ff8b73" d="m111 107 6-6m208-75-2-7M266 99l3-4"/>
+  </g>
+  <!-- Festival entrance -->
+  <path stroke="#194890" stroke-width="3" d="M200 71V16m157 55V16"/>
+  <path fill="#ffb834" d="M201 17h34l-9 10 9 9h-34z"/>
+  <path fill="#ff8077" d="M358 17h34l-9 10 9 9h-34z"/>
+  <path fill="#154dbe" d="M187 77h37v109h-37zm147 0h37v109h-37z"/>
+  <path fill="url(#arch)" d="M187 76h27v110h-27zm157 0h27v110h-27z"/>
+  <path fill="#acd9ff" d="M187 118v-9l27-17v9zm157 0v-9l27-17v9z"/>
+  <path fill="#fff" d="M187 131v-6l27-17v6zm157 0v-6l27-17v6z"/>
+  <rect x="178" y="53" width="202" height="38" rx="5" fill="#184aba"/>
+  <rect x="178" y="49" width="202" height="36" rx="5" fill="url(#arch)"/>
+  <rect x="224" y="41" width="110" height="50" rx="8" fill="#fff" stroke="#2868e5" stroke-width="5"/>
+  <text x="280" y="75" text-anchor="middle" font-size="25" font-family="sans-serif" letter-spacing="3" fill="#1955bf" font-weight="bold">文化祭</text>
+  <path fill="#ffdd65" d="m201 55 3 8 8 3-8 3-3 8-3-8-8-3 8-3zm156 0 3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+  <path fill="#184db9" d="M183 176h36v10h-36zm156 0h36v10h-36z"/>
+  <!-- Gate sign -->
+  <path fill="#315681" d="m140 137 10 49h8l-10-49z"/>
+  <path fill="#fff" stroke="#2453a4" stroke-width="3" stroke-linejoin="round" d="m117 137-7 47h31l7-47z"/>
+  <path stroke="#2367eb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" d="M120 157h15l-5-6m5 6-7 6"/>
+  <path stroke="#afcfff" stroke-width="3" stroke-linecap="round" d="M118 172h15"/>
+  <!-- Visitors -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="235" cy="197" rx="30" ry="4" fill="#b4d8ff"/>
+    <path stroke="#173b76" stroke-width="10" d="m231 158-2 33m13-33 3 23"/>
+    <path stroke="#172e55" stroke-width="6" d="M229 194h-7m23-11h5"/>
+    <path stroke="#f7aa80" stroke-width="7" d="m218 144-5 16m42-19 4 13"/>
+    <path fill="#ffb234" d="m222 125 13-4 14 4q5 1 11 19l-8 3-2-5 1 21h-31l1-21-2 7-9-4q6-19 12-20Z"/>
+    <path fill="#ffc093" d="M230 116h11v10h-11z"/>
+    <circle cx="235.5" cy="108" r="13" fill="#ffc093"/>
+    <path fill="#193766" d="M222 113q-6-19 9-20 21-5 19 15l-6 9h-17z"/>
+    <rect x="224" y="128" width="23" height="30" rx="7" fill="#1a4c9a"/>
+    <path stroke="#487bc7" stroke-width="7" d="M231 149h10"/>
+    <path stroke="#b6d3ff" stroke-width="2" d="M231 138h9"/>
+    <ellipse cx="298" cy="194" rx="26" ry="4" fill="#b4d8ff"/>
+    <path stroke="#ffbb8f" stroke-width="7" d="m292 157-2 31m15-31 2 28m4-48 10 18m-38-18-6 20"/>
+    <path stroke="#16366d" stroke-width="6" d="M290 191h-5m22-3h5"/>
+    <path fill="#255ab9" d="M286 141h23l7 28h-36z"/>
+    <path fill="#fff" d="M285 122q13-6 25 0l10 17-9 6-3-7 1 9h-23l1-9-4 7-8-4z"/>
+    <path fill="#162f60" d="M284 105q0-15 13-15 15 0 15 17l3 15q-17 8-34 0z"/>
+    <path stroke="#fa8068" stroke-width="3" d="m305 126-18 22"/>
+    <rect x="279" y="142" width="18" height="15" rx="4" fill="#fa8068"/>
+    <path stroke="#ffb49c" stroke-width="2" d="M284 147h8"/>
+    <path stroke="#6599d4" stroke-width="1.4" d="M405 131q-4 25 6 36m-1-22 14-23m-13 41-18-34"/>
+    <ellipse cx="395" cy="124" rx="11" ry="14" fill="#ff8577"/>
+    <ellipse cx="422" cy="115" rx="12" ry="16" fill="#458bff"/>
+    <ellipse cx="410" cy="101" rx="12" ry="15" fill="#ffbd49"/>
+    <path d="m390 118 2-3m12-18 2-3m12 17 2-3" stroke="#fff" stroke-width="3"/>
+  </g>
+</svg>

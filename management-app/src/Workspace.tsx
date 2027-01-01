@@ -64,6 +64,8 @@ export function Home({evidence,requests,openInbox,go,peak,connected}:{
   const clock=peakAt==null?null:new Date(peakAt).toLocaleTimeString("ja-JP",{timeZone:"Asia/Tokyo",hour:"2-digit",minute:"2-digit"});
   const count=(value?:number)=><>{fmt(value)}{value!=null&&<small>人</small>}</>;
   const started=r!=null&&config?.opened!=null;
+  const preparing=connected&&evidence.day?.stage==="prepare";
+  const missing=(["in","out"] as const).filter(side=>!stations.some(s=>s.status==="approved"&&s.role===side));
   return <div className="festival-home">
     <button className="home-overview" data-lux-focus="occupancy" onClick={()=>go(started?"analysis":"event")}>
       <span>現在の滞在人数<strong>{count(r?.occupancy)}</strong></span>
@@ -73,6 +75,13 @@ export function Home({evidence,requests,openInbox,go,peak,connected}:{
     {requests>0&&<button className="home-requests" onClick={openInbox}>
       <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-11v2"/></svg>
       接続申請　{requests}件<span aria-hidden="true">›</span>
+    </button>}
+    {preparing&&!requests&&<button className="home-next" onClick={()=>go(missing.length?"stations":"event")}>
+      <span>
+        <b>{missing.length?missing.map(side=>names[side]).join("・")+"の端末を接続":"試験運用で通過方向を確認"}</b>
+        <small>{missing.length?"「接続申請を受け付ける」を押し、受付から届いた申請を承認します。":"入口と出口の端末は承認済みです。試験の記録は本番の集計に入りません。"}</small>
+      </span>
+      <span aria-hidden="true">›</span>
     </button>}
     <section className="home-list">
       <h2>受付端末</h2>

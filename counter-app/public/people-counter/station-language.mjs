@@ -102,7 +102,9 @@ export async function stationControl({op,value},state){
   }
   if(["counterStationName","trialNote"].includes(op)){
     if(!value||value.length>node.maxLength)return message(invalid);
-    node.value=value;return message("入力しました。");
+    node.value=value;
+    node.dispatchEvent(new Event("input",{bubbles:true}));
+    return message("入力しました。");
   }
   if(["showTracking","adaptiveAuto","adaptivePin","shareAllowed"].includes(op)){
     if(node.checked!==value)node.click();

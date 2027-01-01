@@ -1,4 +1,4 @@
-import {normalizeRequest,otherTask,stationControl,interpretMeaning} from "./station-language.mjs?v=1";
+import {normalizeRequest,otherTask,stationControl,interpretMeaning} from "./station-language.mjs?v=2";
 // On-device receptionist commands. No conversation, frame, credential or
 // device identifier is persisted or sent to a language model.
 const roleNames={in:"入口",out:"出口"};

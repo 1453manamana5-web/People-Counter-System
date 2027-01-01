@@ -43,11 +43,11 @@ export function ManagerEnrollment({uid, recheck}: {uid: string; recheck: () => v
       status === "approved" ? "承認済みです。管理画面への接続を確認しています。" :
       status === "rejected" ? "申請は却下されました。名前を確認して再申請できます。" :
       transferred ? "管理者権限を渡し、この端末をログアウトしました。もう一度使うには再申請してください。" :
-      "名前を入力して申請してください。管理者が承認すると、承認された権限で利用できます。"}</p>
+      "名前を入力して申請してください。管理者の承認後、自動で管理画面が開きます。"}</p>
     {connection === "ready" && status !== "pending" && status !== "approved" &&
       <form aria-busy={busy} className="cm-form" onSubmit={event => {event.preventDefault(); void submit();}}>
         <label>名前<input autoComplete="off" value={name} maxLength={40} required onChange={event => setName(event.target.value)} placeholder="例：山田 太郎"/></label>
-        <button className="cm-primary" disabled={busy || !name.trim()}>{busy ? "送信中…" : status === "rejected" ? "再申請" : "申請する"}</button>
+        <button className="cm-primary" disabled={busy || !name.trim()}>{busy ? "送信中…" : status === "rejected" ? "再申請" : "管理端末の接続を申請する"}</button>
       </form>}
     {notice && <p className="cm-warning" role="alert">{notice}</p>}
     {(connection === "error" || status === "pending" || status === "approved") && <button type="button" onClick={() => {

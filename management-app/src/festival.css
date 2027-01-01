@@ -393,3 +393,49 @@
 #cm-content .pcs-access label{display:flex;align-items:center;gap:12px;min-height:44px}
 #cm-content .pcs-access input[type=checkbox]{width:21px;height:21px;min-height:0;accent-color:#125eec;flex:none}
 .pcs-access p{font-size:14px;color:#465b78}
+
+@media screen {
+  /* Keep setup guidance out of the live dashboard once the event opens. */
+  .first-event { margin: 8px 0 22px; }
+  .first-event ol { padding: 0; margin: 16px 0 0; list-style: none; counter-reset: step; }
+  .first-event li { display: flex; gap: 12px; align-items: baseline; counter-increment: step; color: #334e72; padding: 8px 0; }
+  .first-event li::before {
+    content: counter(step); flex: none; width: 27px; border-radius: 50%; background: #e6f1ff; color: #1258cf;
+    line-height: 27px; text-align: center; font-size: 14px; font-weight: 700;
+  }
+  #cm-content .festival-home .home-next {
+    grid-column: 1 / -1; gap: 16px; padding: 13px 16px; border: 1px solid #bfd8fa;
+    background: #edf6ff; border-radius: 14px; color: #104994;
+  }
+  .home-next small { display: block; color: #3b5574; font-weight: 500; margin-top: 4px; font-size: 13px; line-height: 1.65; }
+  .home-next span:last-child { font-size: 26px; }
+  body .cm-gate-layout { min-height: 100svh; background: #f5f8ff; }
+  .cm-gate-layout .cm-gate { border-radius: 24px; padding: clamp(21px, 5vw, 38px); }
+  .cm-gate-brand { display: flex; gap: 10px; align-items: center; margin-bottom: 24px; font-weight: 650; font-size: 14px; color: var(--muted); }
+  .cm-gate-brand .cm-brand-mark, .cm-practice .cm-brand-mark { background: #125ae1; margin: 0; }
+  .cm-gate-layout .cm-gate h1 { font-size: clamp(24px, 5.5vw, 31px); }
+  .cm-gate .cm-gate-copy, .cm-gate-state p { font-size: 14px; line-height: 1.75; }
+  .cm-gate-state .cm-form { display: grid; gap: 8px; }
+  .cm-gate-state .cm-form label { font-size: 14px; }
+  .cm-gate-state .cm-form input, .cm-gate-state .cm-primary { min-height: 50px; font-size: 16px; width: 100%; }
+  .cm-gate .cm-primary:disabled { opacity: 1; background: #e4ecf6; color: #526985; }
+  .cm-gate summary { padding: 12px 0; min-height: 44px; color: var(--muted); cursor: pointer; font-size: 14px; }
+  .cm-gate-links { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 20px; justify-content: space-between; }
+  .cm-gate-links a, .cm-practice a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 620; }
+  .cm-gate-links a:hover, .cm-practice a:hover { text-decoration: underline; }
+  .cm-practice #cm-content { max-width: 960px; }
+  .cm-practice .cm-workspace-heading { min-height: 70px; border-bottom: 1px solid var(--line); margin-bottom: 28px; font-size: 14px; }
+  .cm-practice .cm-home-heading { justify-content: flex-start; margin-bottom: 8px; }
+  .cm-practice .cm-caption { margin: 0 0 18px; font-size: 14px; }
+  .practice-badge { font-size: 13px; font-weight: 660; border-radius: 18px; padding: 4px 12px; color: #805310; background: #fff2d2; }
+  .cm-practice .totals > div { min-width: 0; padding-inline: 4%; }
+  .cm-practice .totals strong { overflow-wrap: anywhere; }
+  .cm-practice #cm-content .cm-section { padding-top: 24px; }
+  .cm-practice .cm-local-log strong { color: #1255bb; }
+  .cm-practice .cm-local-log [data-direction="out"] { color: #96580b; }
+  .practice-empty { display: grid; justify-items: center; background: #f5f9ff; border-radius: 16px; padding: 26px 12px 16px; text-align: center; }
+  .practice-empty svg { color: #6a93cd; }
+  .practice-empty p { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+  .cm-practice .managed-link { color: var(--muted); font-size: 14px; font-weight: 530; }
+  #cm-content .cm-local-nav { max-width: 390px; }
+}

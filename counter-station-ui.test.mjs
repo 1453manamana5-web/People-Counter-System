@@ -12,9 +12,9 @@ test("station UI retains unique control IDs and loads the public station",()=>{
 });
 test("station screen script and updated ledger shell are available offline",()=>{
  const sw=read("counter-offline.js"),html=read("index.html")+read("station-start.mjs"),ledger=read("local-ui.mjs");
- for(const asset of ["app.js?v=31","luxnora-station.mjs?v=3","style.css?v=24","local-ui.mjs?v=13","station-ui.mjs?v=18","ledger-ui.mjs?v=51","station-start.mjs?v=20","camera.css?v=5","camera-ui.mjs?v=5"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
- for(const file of ["station-language.mjs?v=1","station-meaning.mjs?v=1"])assert.ok(sw.includes(file));
- assert.ok(sw.includes("pcs-counter-v56"));assert.ok(ledger.includes("pcs-counter-v56"));assert.ok(read("ledger-ui.mjs").includes("pcs-counter-v56"));
+ for(const asset of ["app.js?v=32","luxnora-station.mjs?v=4","style.css?v=25","local-ui.mjs?v=14","station-ui.mjs?v=19","ledger-ui.mjs?v=52","station-start.mjs?v=21","camera.css?v=6","camera-ui.mjs?v=6"]) {assert.ok(html.includes(asset));assert.ok(sw.includes(asset));}
+ for(const file of ["station-language.mjs?v=2","station-meaning.mjs?v=1"])assert.ok(sw.includes(file));
+ assert.ok(sw.includes("pcs-counter-v57"));assert.ok(ledger.includes("pcs-counter-v57"));assert.ok(read("ledger-ui.mjs").includes("pcs-counter-v57"));
 });
 
 test("count screen distinguishes event totals from the standalone trial counter",()=>{const html=read("index.html"),ui=read("station-ui.mjs"),ledger=read("ledger-ui.mjs");assert.match(html,/id="stationCount"/);assert.match(html,/id="total"/);assert.match(ui,/summary\.exits:summary\.entries/);assert.match(ledger,/resultScope === settings/);});
@@ -86,5 +86,58 @@ test("both camera roles draw A and B inside the video for all four directions",(
    assert.deepEqual(labels.map(l=>l.name),role==="in"?["A 廊下側","B 展示室側"]:["A 展示室側","B 廊下側"]);
    assert.ok(labels.every(l=>l.x>=0&&l.x+160<=canvas.width&&l.y>0&&l.y<canvas.height));
    assert.ok((labels[1][axis]-labels[0][axis])*direction>0);
+ }
+});
+
+test("the station form recovers from a directory failure and requires a selected date and name",async()=>{
+ const {runInNewContext}=await import("node:vm");
+ const nodes=new Map([...read("index.html").matchAll(/\bid="([^"]+)"/g)].map(([,id])=>[id,{
+   attributes:{},dataset:{},value:"",textContent:"",children:[],
+   setAttribute(key,value){this.attributes[key]=value;},
+   addEventListener(type,fn){this[type]=fn;},
+   replaceChildren(...rows){this.children=rows;},
+   append(row){this.children.push(row);},
+   prepend(row){this.children.unshift(row);}
+ }]));
+ const get=id=>nodes.get(id), next=()=>new Promise(resolve=>setImmediate(resolve));
+ const days=[{id:"one",date:"2027-01-01",name:"文化祭"},{id:"two",date:"2027-01-02",name:"文化祭"}];
+ let directory=null,state="missing";
+ const handlers={};
+ const window={scrollTo(){},addEventListener(type,fn){handlers[type]=fn;},counterLedger:{
+   paired:()=>false,pairingStatus:()=>state,
+   async enrollmentDays(){if(!directory)throw Error("offline");return directory;}
+ }};
+ runInNewContext(read("station-ui.mjs"),{window,URLSearchParams,MutationObserver:class{observe(){}},
+   document:{getElementById:get,createElement:()=>({}),querySelector:()=>({dataset:{}}),querySelectorAll:()=>[]}});
+ await next();
+ assert.equal(get("pairSubmit").disabled,true);
+ assert.equal(get("dayPicker").dataset.state,"error");
+ assert.match(get("pairDaySelect").children[0].textContent,/取得できません/);
+ directory=[];
+ get("pairReload").click();await next();
+ assert.equal(get("dayPicker").dataset.state,"empty");
+ assert.equal(get("pairDaySelect").disabled,true);
+ directory=days;
+ get("pairReload").click();await next();
+ assert.equal(get("pairDaySelect").disabled,false);
+ assert.equal(get("pairSubmit").disabled,true);
+ get("pairDaySelect").value="two";get("pairDaySelect").change();
+ get("counterStationName").value="　 ";get("counterStationName").input();
+ assert.equal(get("pairSubmit").disabled,true);
+ get("counterStationName").value="受付担当";get("counterStationName").input();
+ assert.equal(get("pairSubmit").disabled,false);
+ assert.equal(get("ledgerEvent").value,"two");
+ state="pending";handlers["pcs-counter-control-changed"]();
+ assert.equal(get("pairStepWait").attributes["aria-current"],"step");
+ assert.equal(get("pairFormCard").hidden,true);
+ assert.match(get("pairCodeGuide").textContent,/受付担当/);
+});
+
+test("the offline station shell includes every versioned HTML asset and startup import",()=>{
+ const html=read("index.html")+read("station-start.mjs");
+ const sw=read("counter-offline.js");
+ for(const [,url] of html.matchAll(/["']\.\/([-\w.]+\?v=\d+)/g)){
+   assert.ok(sw.includes("'"+url+"'"),"offline copy of "+url);
+   assert.ok(read(url.split("?")[0]).length>0);
  }
 });

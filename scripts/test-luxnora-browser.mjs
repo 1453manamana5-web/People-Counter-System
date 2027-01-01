@@ -335,7 +335,7 @@ try{
   await entry.updateStationCommand(day,quickCmd.id);
   await entry.updateStationCommand(day,quickCmd.id,"ok");
   await quick.locator(".lux-response").filter({hasText:"完了"}).waitFor();
-  await page.getByLabel("画面選択・送信設定・従来の操作",{exact:true}).click();
+  await quick.getByRole("button",{name:"送信設定",exact:true}).click();
   await quick.getByRole("button",{name:"従来の操作",exact:true}).click();
   const classic=async msg=>{
     await quick.getByLabel("Luxnoraへの依頼").fill(msg);
@@ -512,9 +512,7 @@ try{
   currentStep="direct member changes and explicit force deletion, emulator only";
   const browserDialogs=[];
   page.on("dialog",async dialog=>{browserDialogs.push(dialog.type());await dialog.dismiss();});
-  await page.getByRole("button",{name:"すべての機能",exact:true}).click();
-  const actions=page.getByRole("group",{name:"管理者専用の実行操作"});
-  await actions.getByRole("button",{name:"イベントを強制削除",exact:true}).click();
+  await page.getByLabel("管理者専用操作",{exact:true}).selectOption("forcePurge");
   assert.equal(await page.locator(".lx-feature").count(),0);
   await managed.getByText(/全日程と記録を強制削除/).waitFor();
   assert.equal(await managed.locator(".lx-apply").isDisabled(),true);

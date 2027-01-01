@@ -1,3 +1,4 @@
+import {Permissions,MemberHome,usePublish} from "./Permissions";
 import {RecordReview} from "./luxnora/RecordReview";
 import {ReapprovalReview} from "./luxnora/ReapprovalReview";
 import {requiresAdmin,namedTargets} from "./luxnora/adminCommands";
@@ -197,6 +198,7 @@ export function CounterManagerApp({suggest}: {suggest?:LuxnoraEventProvider} = {
     clear(); setLocked(value);
     try {sessionStorage.setItem("pcs-counter-manager-lock",value ? "1" : "0");} catch { /* browser-only lock */ }
   }
+  if (!locked && state.manager?.role==="member")return state.kind==="ready"?<MemberHome key={state.manager.uid} lock={()=>lock(true)}/>:loadingPanel;
   if (!locked && state.manager) return <Dashboard key={state.manager.uid} manager={state.manager} authReady={state.kind === "ready"} suggest={suggest} recheck={retry} lock={() => lock(true)} />;
   return <div className="cm-gate-layout">
     <main className="cm-gate">
@@ -684,6 +686,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const openRequests=()=>{setCreate(false);navigate("stations");setDeviceTab(2);};
   // A just-committed operation can be newer than the last 10-second UI tick.
   // Never let an export cut off records already included in this analysis.
+  usePublish(ready&&mode==="live"&&day&&analysis?eventId:"",eventName+" · "+(day?.date??""),analysis);
   const reportNow=Math.max(now,analysisTime);
   const summaryData={scope,sealed,name:eventName,venue:series?.venue,mode,now:reportNow,config,day,stations,analysis,prediction,current,
     ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server"};
@@ -924,7 +927,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         <div ref={detailSurface} className={"cm-detail-surface"+(page==="home"&&!create?" cm-home-surface":"")}>
 
         {create ? <NewCounterEvent owner={manager.uid} busy={createBusy} onSave={saveNew} onClose={()=>feature?back?.():setCreate(false)} provider={suggest??eventSuggestions}/>
-        : page === "settings" ? <Preferences onBetaChange={enabled=>{setBeta(enabled);if(!enabled&&feature)setPage("home");}} manager={manager} status={status} lock={lock} open={go}/>
+        : page === "settings" ? <><Preferences onBetaChange={enabled=>{setBeta(enabled);if(!enabled&&feature)setPage("home");}} manager={manager} status={status} lock={lock} open={go}/>{admin&&<Permissions actor={manager.uid} day={day?eventId:""} name={eventName+" "+(day?.date??"")}/>}</>
         : page==="stations"&&deviceTab===1?<MemberList key={manager.role} manager={manager} enabled={authReady && !working}/>
         : page==="stations"&&deviceTab===2&&!eventId&&admin?<ManagerRequestList {...managerInbox} enabled={authReady}/>
         : tool==="trash" ? (trashPanel||<p>ゴミ箱は空です。</p>)

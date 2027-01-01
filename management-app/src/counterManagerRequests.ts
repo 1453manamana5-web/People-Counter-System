@@ -46,7 +46,7 @@ export async function requestManagerAccess(expectedUid: string, rawName: string)
   });
 }
 
-export async function decideManagerRequest(request: ManagerRequest, status: Decision) {
+export async function decideManagerRequest(request: ManagerRequest, status: Decision, role:"subAdmin"|"member"="subAdmin") {
   const db = getFirebaseDb(), decidedBy = await getFirebaseUid();
   const reference = doc(db, requestCollection, request.uid);
   await runTransaction(db, async tx => {
@@ -56,7 +56,7 @@ export async function decideManagerRequest(request: ManagerRequest, status: Deci
     }
     tx.update(reference, {status, decidedAt: serverTimestamp(), decidedBy});
     if (status === "approved") {
-      tx.set(doc(db, "counterManagers", request.uid), {name: current.name, role: "subAdmin", enabled: true});
+      tx.set(doc(db, "counterManagers", request.uid), {name: current.name, role, enabled: true});
     }
   });
 }

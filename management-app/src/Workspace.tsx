@@ -215,14 +215,14 @@ export function MemberList({manager,enabled,transferOnly=false,action,onDone,sou
     {visible.filter(a=>action?a.devices.some(t=>available(t,action)):!transferOnly||a.devices[0]?.role==="subAdmin").map(({key,accountId,name,devices})=>{
       const p=devices[0];
       return <details open={transferOnly||!!action||undefined} className="plain" key={key}>
-      <summary>{accountId?name:(p.uid===manager.uid&&name==="管理者"?"この端末":name+(p.uid===manager.uid?"（この端末）":""))}　{p.role==="admin"?"管理者":"副管理者"}{accountId&&current&&"・"+devices.length+"台"}</summary>
+      <summary>{accountId?name:(p.uid===manager.uid&&name==="管理者"?"この端末":name+(p.uid===manager.uid?"（この端末）":""))}　{p.role==="admin"?"管理者":p.role==="member"?"一般部員":"副管理者"}{accountId&&current&&"・"+devices.length+"台"}</summary>
       {devices.map(device=><p key={device.uid}>
         {accountId&&<strong>{device.uid===manager.uid?"この端末":"端末 "+device.uid.slice(-6)}<br/></strong>}
         端末UID　<code>{device.uid}</code>
         {memberButtons([device])}
       </p>)}
       {devices.length>1&&memberButtons(devices)}
-      <p>イベントの作成・運営、記録の修正{p.role==="admin"?"、端末の承認":""}</p>
+      <p>{p.role==="member"?"人数・グラフの閲覧のみ":p.role==="admin"?"管理・運営の全操作":"権限設定に従って運営"}</p>
       {!action&&admin&&p.uid!==manager.uid&&p.role==="subAdmin"&&<>
         <p className="cm-caption">権限を渡すと、この端末はログアウトします。{handoverNote}</p>
         <button type="button" disabled={!enabled||!current||!!busy} onClick={()=>void handOver(p)}>

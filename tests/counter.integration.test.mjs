@@ -18,7 +18,7 @@ const managerModules=(db,uid)=>{
  data:load("management-app/src/counterManagementData.ts",{"../../counter-app/src/managerFirebaseClient":firebase,"../../counter-app/public/people-counter/ledger.mjs":ledger})};
 };
 const stationModule=(db,uid,code)=>{
- const imports={"./firebaseClient":adapter(db,uid),"../public/people-counter/station-command.mjs":{...commands,pairingCode:()=>code}};
+ const imports={"../public/people-counter/ledger.mjs":ledger,"./firebaseClient":adapter(db,uid),"../public/people-counter/station-command.mjs":{...commands,pairingCode:()=>code}};
  const sync=load("counter-app/src/counterSync.ts",imports);
  return {...load("tests/legacyEnrollmentFixture.ts",imports),...sync};
 };
@@ -197,6 +197,12 @@ test("real modules: event → two stations → trial → live → offline retry 
   assert.equal(await exit.updateStationCommand(day,issued.id,"ok"),true);
   assert.equal(await secondTab.updateStationCommand(day,issued.id,"failed"),false);
   assert.equal((await exit.readStationCommand(day)).result,"ok");
+  await env.withSecurityRulesDisabled(async ctx=>firestore.setDoc(firestore.doc(ctx.firestore(),"counterManagers","viewer"),{name:"一般",role:"member",enabled:true}));
+  await firestore.setDoc(firestore.doc(adminDb,"counterPolicy","roles"),{day,counts:true,graph:true,label:"Integration"});
+  const viewer=dbFor(env,"viewer");
+  const observeView=(kind,n)=>takeSnapshot((next,fail)=>firestore.onSnapshot(firestore.doc(viewer,"counterViews",kind),next,fail),s=>s.get("size")===n);
+  const stopEntry=await entry.watchStationRelease(day,inDevice,()=>{});
+  const stopExit=await exit.watchStationRelease(day,outDevice,()=>{});
   const t=live.opened;
   const incoming=[make("live","in",inDevice,t,live.version,1),make("live","in",inDevice,t,live.version,2)];
   const outgoing=[make("live","out",outDevice,t+1,live.version,1),make("live","out",outDevice,t+2,live.version,2)];
@@ -207,7 +213,12 @@ test("real modules: event → two stations → trial → live → offline retry 
   await assert.rejects(ledger.uploadPending(entryStore,await entryStore.ledger(),day,"live",async()=>{throw Error("offline");}),/offline/);
   assert.equal((await entryStore.ledger()).filter(row=>!row.synced).length,2);
   await ledger.uploadPending(entryStore,await entryStore.ledger(),day,"live",entry.pushOperations);
+  assert.equal((await observeView("counts",2)).get("occupancy"),2);
+  stopEntry();
   await ledger.uploadPending(exitStore,await exitStore.ledger(),day,"live",exit.pushOperations);
+  assert.equal((await observeView("counts",4)).get("occupancy"),0);
+  assert.equal((await observeView("graph",4)).get("points").at(-1).occupancy,0);
+  stopExit();
   await entry.pushOperations(day,"live",incoming); // network ack lost, same IDs
   await assert.rejects(entry.pushOperations(day,"live",[{...incoming[0],at:t+500}]),/同じID/);
   assert.equal((await entryStore.ledger()).filter(row=>!row.synced).length,0);

@@ -5,10 +5,10 @@ import {activeManagers} from "./managerAccounts";
 import type {CounterManager} from "./counterAuth";
 import {Trend} from "./Trend";
 
-const rights={counts:"人数の閲覧",graph:"滞在人数グラフの閲覧",event:"イベント・開催日の作成",schedule:"イベント名・日程の編集",operate:"試験・開場・入場制限・閉場",finish:"開催日の終了と全台解除",verify:"集計確定",manual:"手動で人数を追加",revise:"通過記録の修正",remote:"受付端末への遠隔指示"};
+const rights={counts:"人数の閲覧",graph:"滞在人数グラフの閲覧",event:"イベント・開催日の作成",schedule:"イベント名・日程の編集",operate:"試験・開場・入場制限・閉場",finish:"開催日の終了と全台解除",verify:"集計確定",manual:"手動で人数を追加",revise:"通過記録の修正",remote:"受付端末への遠隔指示",enroll:"一般部員の承認・申請却下",pair:"受付端末の承認・再承認・却下",assign:"入口・出口の変更",release:"受付端末の承認解除",trash:"ゴミ箱に移動（受付解除を含む）",recover:"イベントをゴミ箱から復元",unverify:"集計確定を取り消す",backup:"バックアップから記録を復元",purge:"完全削除・全日程の強制削除（復元不可）"};
 type Key=keyof typeof rights;
 type Policy=Record<Key,boolean>&{day:string};
-const defaults:Policy={day:"",counts:true,graph:true,event:true,schedule:true,operate:true,finish:true,verify:true,manual:true,revise:true,remote:true};
+const defaults:Policy={day:"",counts:true,graph:true,event:true,schedule:true,operate:true,finish:true,verify:true,manual:true,revise:true,remote:true,enroll:false,pair:false,assign:false,release:false,trash:false,recover:false,unverify:false,backup:false,purge:false};
 const policy=()=>doc(getFirebaseDb(),"counterPolicy","roles");
 const view=(key:string)=>doc(getFirebaseDb(),"counterViews",key);
 export function Permissions({day,name,actor}:{day:string;name:string;actor:string}){
@@ -24,10 +24,11 @@ export function Permissions({day,name,actor}:{day:string;name:string;actor:strin
  },[]);
  async function save(){
    if(!value||busy)return;
+   if(value.purge&&!confirm("副管理者全員に、開催中を含むイベントの完全削除を許可します。保存しますか？"))return;
    wait(true);
    try{
     const batch=writeBatch(getFirebaseDb());
-    batch.set(policy(),value);
+    batch.set(policy(),{...value,label:value.day===day?name:(value as Policy & {label?:string}).label??""});
     batch.delete(view("counts"));batch.delete(view("graph"));
     await batch.commit();say("権限を保存しました。");
    }catch{say("保存できませんでした。管理者権限と通信を確認してください。")}finally{wait(false)}
@@ -49,7 +50,7 @@ export function Permissions({day,name,actor}:{day:string;name:string;actor:strin
  <legend>{title}</legend>
  {(Object.keys(rights) as Key[]).filter(k=>i? k!=="counts"&&k!=="graph": k==="counts"||k==="graph").map(k=>
  <label key={k}><input type="checkbox" checked={value[k]} onChange={e=>{set({...value,[k]:e.target.checked});say("未保存の変更があります")}}/>{rights[k]}</label>)}
- {!i&&<><p>本番の集計のみ。対象の開催日を管理者か副管理者が本番で開いている間に更新します。</p>
+ {!i&&<><p>本番の集計のみ。承認済みの受付がオンラインなら、管理画面を閉じても更新されます。</p>
  <label><input type="checkbox" disabled={!day} checked={!!day&&value.day===day} onChange={e=>set({...value,day:e.target.checked?day:""})}/>この開催日を共有　{name}</label>
  {value.day&&value.day!==day&&<button onClick={()=>set({...value,day:""})}>別の開催日の共有を停止</button>}</>}
  </fieldset>)}
@@ -60,17 +61,21 @@ export function Permissions({day,name,actor}:{day:string;name:string;actor:strin
  </details>
 }
 
-type Report={entries:number;exits:number;occupancy:number;timeline:readonly {at:number;occupancy:number}[]};
-export function usePublish(day:string,name:string,r:Report|null,admin:boolean){
+type Report={selected:readonly unknown[];entries:number;exits:number;occupancy:number;timeline:readonly {at:number;occupancy:number}[]};
+export function useRights(admin:boolean){
  const [rights,setRights]=useState<Policy>();
  const can=(key:Key)=>admin||!!rights?.[key];
+ useEffect(()=>onSnapshot(policy(),s=>{if(!s.metadata.fromCache)setRights({...defaults,...s.data()})},()=>setRights(undefined)),[]);
+ return can;
+}
+export function usePublish(day:string,name:string,r:Report|null){
  const latest=useRef(r);latest.current=r;
  useEffect(()=>{
 
   let timer:number|undefined;
   return (()=>{const stop=onSnapshot(policy(),s=>{
     clearInterval(timer);
-    const p=s.data();setRights({...defaults,...p});if(!day)return;
+    const p=s.data();if(!day)return;
     if(p?.day!==day||(!p.counts&&!p.graph))return;
     let previous="";
     async function publish(){
@@ -80,7 +85,7 @@ export function usePublish(day:string,name:string,r:Report|null,admin:boolean){
      const points=timeline.filter((_,i)=>i%step===0||i===timeline.length-1).map(({at,occupancy})=>({at,occupancy}));
      const signature=JSON.stringify([entries,exits,occupancy,points]);
      if(signature===previous)return;
-     const batch=writeBatch(getFirebaseDb()),base={day,name,time:serverTimestamp()};
+     const batch=writeBatch(getFirebaseDb()),base={day,name,size:data.selected.length,time:serverTimestamp()};
      if(p?.counts)batch.set(view("counts"),{...base,entries,exits,occupancy});
      if(p?.graph)batch.set(view("graph"),{...base,points});
      try{await batch.commit();previous=signature}catch{previous=""}
@@ -89,7 +94,6 @@ export function usePublish(day:string,name:string,r:Report|null,admin:boolean){
   },()=>clearInterval(timer));
   return ()=>{stop();clearInterval(timer)}})();
  },[day,name]);
- return can;
 }
 function useView(kind:string){
  const [data,set]=useState<DocumentData>();

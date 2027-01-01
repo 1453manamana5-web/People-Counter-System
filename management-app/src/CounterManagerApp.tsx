@@ -1,4 +1,4 @@
-import {Permissions,MemberHome,usePublish} from "./Permissions";
+import {Permissions,MemberHome,usePublish,useRights} from "./Permissions";
 import {RecordReview} from "./luxnora/RecordReview";
 import {ReapprovalReview} from "./luxnora/ReapprovalReview";
 import {requiresAdmin,namedTargets} from "./luxnora/adminCommands";
@@ -259,7 +259,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   activeScope.current = scope;
   const submitting = useRef(false);
   const admin = manager.role === "admin";
-  const managerInbox=useManagerInbox(admin&&authReady);
+  const canUse=useRights(admin);
+  const managerInbox=useManagerInbox(canUse("enroll")&&authReady);
 
   const day = activeDay?.id===eventId ? activeDay.row : catalog?.days.find(item=>item.id===eventId);
   const event = events?.find(item => item.id === eventId);
@@ -582,7 +583,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   }
   const saveNew=async(draft:EventDraft)=>(await registerEvent(draft)).ok;
   async function confirmMoveEvent(item:ArchivedSeries,restore:boolean){
-    if(!admin)return "この操作は管理者のみ実行できます。";
+    if(!canUse(restore?"recover":"trash"))return "この操作は管理者のみ実行できます。";
     if(!authReady||submitting.current||creating.current||!navigator.onLine)return "接続と端末の承認を確認してください。";
     const description="「"+item.name+"」"+String.fromCharCode(10)+item.venue+"　"+item.dates.join("、");
     if(!window.confirm(description+(restore?
@@ -593,7 +594,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   // Dashboard dialogs and Luxnora reviews collect consent separately. Both
   // paths recheck the current actor and use the same server transactions.
   async function moveEvent(item:ArchivedSeries,restore:boolean){
-    if(!admin||!authReady||working||submitting.current||creating.current||!navigator.onLine)
+    if(!canUse(restore?"recover":"trash")||!authReady||working||submitting.current||creating.current||!navigator.onLine)
       return {ok:false,text:"接続と管理者権限を確認してください。"};
     submitting.current=true;setWorking(true);setNotice("");
     try{
@@ -610,7 +611,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   }
   async function confirmPurge(item:ArchivedSeries,force=false){
     const cancelled={ok:false,text:"完全削除を開始していません。"};
-    if(!admin||!authReady||working||submitting.current||creating.current)return cancelled;
+    if(!canUse("purge")||!authReady||working||submitting.current||creating.current)return cancelled;
     if(!navigator.onLine){setNotice("オンラインで完全削除してください。");return cancelled;}
     if(force&&window.prompt("強制削除すると、開催中でも全日程の受付が停止し、未同期の記録は取り込めません。復元できません。\n"+
       item.venue+"　"+item.dates.join("、")+"\n確認のため「"+item.name+"」と入力してください。")!==item.name)return cancelled;
@@ -620,7 +621,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     return purge(item,force);
   }
   async function purge(item:ArchivedSeries,force:boolean){
-    if(!admin||!authReady||working||submitting.current||creating.current||!navigator.onLine)
+    if(!canUse("purge")||!authReady||working||submitting.current||creating.current||!navigator.onLine)
       return {ok:false,text:"接続と管理者権限を確認してください。完全削除は開始していません。"};
     submitting.current=true;setWorking(true);setNotice("「"+item.name+"」を完全削除しています…");
     try{
@@ -648,8 +649,8 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
     {catalog.trash.map(item=><div key={item.id} className="pcs-row">
       <div><strong>{item.name}</strong><p className="cm-caption">{item.venue}　{item.dates.join("、")}</p>
       {removal?.id===item.id&&<p role={removal.error?"alert":"status"} className={removal.error?"cm-warning":"cm-caption"}>{removal.message}</p>}</div>
-      {item.purging?<small>完全削除中・復元不可</small>:admin&&<button disabled={!authReady||working} onClick={()=>void confirmMoveEvent(item,true)}>復元</button>}
-      {admin&&<button style={{color:"#af2035"}} disabled={!authReady||working} onClick={()=>void confirmPurge(item)}>{removal?.id===item.id&&!removal.error?"削除中…":item.purging?"削除を再開":"完全に削除"}</button>}
+      {item.purging?<small>完全削除中・復元不可</small>:canUse("recover")&&<button disabled={!authReady||working} onClick={()=>void confirmMoveEvent(item,true)}>復元</button>}
+      {canUse("purge")&&<button style={{color:"#af2035"}} disabled={!authReady||working} onClick={()=>void confirmPurge(item)}>{removal?.id===item.id&&!removal.error?"削除中…":item.purging?"削除を再開":"完全に削除"}</button>}
     </div>)}
   </details>;
 
@@ -686,7 +687,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
   const openRequests=()=>{setCreate(false);navigate("stations");setDeviceTab(2);};
   // A just-committed operation can be newer than the last 10-second UI tick.
   // Never let an export cut off records already included in this analysis.
-  const canUse=usePublish(ready&&mode==="live"&&day&&analysis?eventId:"",eventName+" · "+(day?.date??""),analysis,admin);
+  usePublish(ready&&mode==="live"&&day&&analysis?eventId:"",eventName+" · "+(day?.date??""),analysis);
   const reportNow=Math.max(now,analysisTime);
   const summaryData={scope,sealed,name:eventName,venue:series?.venue,mode,now:reportNow,config,day,stations,analysis,prediction,current,
     ledgerFromServer:data?.operations.source==="server",stationsFromServer:data?.stations.source==="server"};
@@ -929,7 +930,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
         {create ? <NewCounterEvent owner={manager.uid} busy={createBusy} onSave={saveNew} onClose={()=>feature?back?.():setCreate(false)} provider={suggest??eventSuggestions}/>
         : page === "settings" ? <><Preferences onBetaChange={enabled=>{setBeta(enabled);if(!enabled&&feature)setPage("home");}} manager={manager} status={status} lock={lock} open={go}/>{admin&&<Permissions actor={manager.uid} day={day?eventId:""} name={eventName+" "+(day?.date??"")}/>}</>
         : page==="stations"&&deviceTab===1?<MemberList key={manager.role} manager={manager} enabled={authReady && !working}/>
-        : page==="stations"&&deviceTab===2&&!eventId&&admin?<ManagerRequestList {...managerInbox} enabled={authReady}/>
+        : page==="stations"&&deviceTab===2&&!eventId&&canUse("enroll")?<ManagerRequestList memberOnly={!admin} {...managerInbox} enabled={authReady}/>
         : tool==="trash" ? (trashPanel||<p>ゴミ箱は空です。</p>)
         : feature&&!eventId&&tool!=="event"?<p>開催日を選択してください。 <button onClick={()=>open?.({tool:"mode"})}>開催日を選ぶ</button></p>
         : !eventId ? <section className="cm-section cm-start-card">{events?.length===0&&catalog?.days.length===0?<><h2>イベントを作成</h2><p className="cm-caption">開催日を登録すると、受付端末の接続や試験運用を始められます。</p><button className="cm-primary" disabled={!authReady||!canUse("event")} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>新規イベントを作成</button>{page==="event"&&trashPanel}</>:<p className="cm-empty" role="status">イベントを読み込んでいます。</p>}</section>
@@ -949,13 +950,13 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
           {page==="analysis"&&dataTab===1&&catalog&&<div data-lux-focus="compare"><CounterComparison key={day?.eventId??"catalog"} catalog={catalog} initialSeriesId={day?.eventId} initialView="year"/></div>}
 
           {page==="stations"&&deviceTab===3&&<Activity key={scope} stations={allStations} day={eventId}/>}
-          {page==="stations"&&deviceTab===2&&admin&&<ManagerRequestList {...managerInbox} enabled={authReady}/>}
+          {page==="stations"&&deviceTab===2&&canUse("enroll")&&<ManagerRequestList memberOnly={!admin} {...managerInbox} enabled={authReady}/>}
           {page==="stations"&&deviceTab===0&&<div className="pcs-row"><h2>受付端末</h2><button disabled={!ready||working||day?.stage==="finished"} onClick={()=>void perform(()=>publishCounterEnrollment(eventId),"接続申請を受け付けています。受付画面で開催日を再確認してください。")}>接続申請を受け付ける</button></div>}
-          {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList expand={tool==="in"||tool==="out"?tool:undefined} onDetail={(role,open)=>setViewStation(prior=>open?{scope,role}:prior?.role===role?undefined:prior)} totals={analysis?.effective??[]} stations={deviceTab===2&&day?.stage==="finished"?[]:allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={admin} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
+          {page==="stations"&&(deviceTab===0||deviceTab===2)&&<StationList expand={tool==="in"||tool==="out"?tool:undefined} onDetail={(role,open)=>setViewStation(prior=>open?{scope,role}:prior?.role===role?undefined:prior)} totals={analysis?.effective??[]} stations={deviceTab===2&&day?.stage==="finished"?[]:allStations} pendingOnly={deviceTab===2} mode={mode} now={now} admin={canUse("pair")} assign={canUse("assign")} release={canUse("release")} dedicated={nativeDay} finished={day?.stage==="finished"} enabled={ready&&!working}
             loading={data?.stations.source === "pending" || !data} perform={perform} eventId={eventId} version={day?.version} />}
           {page === "records" && tool!=="restore" && <div data-lux-focus="records"><Records manual={canUse("manual")} revise={canUse("revise")} range={recordBounds(feature?feature.period:recordPeriod)} report={analysis} onFilter={setRecordFilter} key={scope+":"+(feature?.direction??direction??"all")+":"+(focusRequest?.stamp??0)} initialDirection={feature?.direction??direction} eventId={eventId} mode={mode} rows={operations ?? []} enabled={ready&&!working}
             loading={data?.operations.source==="pending" || !data} perform={perform} now={now} /></div>}
-          {page==="records"&&tool!=="records"&&admin&&config?.verified&&<section className="cm-section">
+          {page==="records"&&tool!=="records"&&canUse("unverify")&&config?.verified&&<section className="cm-section">
             <h2>確定済みの集計を再確認</h2>
             <p>JSONからの復元前に、集計を確認待ちへ戻してください。開催日と計測端末は閉場したままです。</p>
             <button disabled={!ready||working||nativeDay&&(activeDay?.id!==eventId||!activeDay.verified)} onClick={()=>{
@@ -965,13 +966,13 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
                 : saveCounterConfig(eventId,mode,{...config,verified:false},config),"集計を確認待ちに戻しました。");
             }}>集計確定を取り消す</button>
           </section>}
-          {page==="records"&&tool!=="records"&&admin&&<CounterRestorePanel key={scope} scope={eventId} mode={mode} name={eventName}
+          {page==="records"&&tool!=="records"&&canUse("backup")&&<CounterRestorePanel key={scope} scope={eventId} mode={mode} name={eventName}
             config={config} rows={operations??[]} enabled={ready&&!working}/>}
           {page==="event"&&(!feature||tool==="event")&&<section className="cm-section"><div className="pcs-row"><h2>イベント管理</h2><button className="cm-primary" disabled={!authReady||!canUse("event")} onClick={()=>feature?open?.({tool:"create"}):setCreate(true)}>＋ 新規作成</button></div>
             {catalog?.days.map(d=><button className="plain" key={d.id} aria-current={d.id===eventId?"true":undefined} onClick={()=>choose(d.id,"live")}>{catalog.series.find(row=>row.id===d.eventId)?.name}　{d.date}　{d.start}–{d.end}　{stageLabels[d.id===eventId&&day?day.stage:d.stage]}</button>)}
-            {admin&&series&&<div className="event-remove">
-              <button style={{color:"#af2035"}} disabled={!authReady||working||!eventDays.length} onClick={()=>void confirmPurge({...series,dates:eventDays.map(d=>d.date).sort()},true)}>全日程を強制削除</button>
-              <button disabled={!authReady||working||blocked||!ready} onClick={()=>void confirmMoveEvent({...series,dates:eventDays.map(d=>d.date).sort()},false)}>ゴミ箱に移す</button>
+            {(canUse("purge")||canUse("trash"))&&series&&<div className="event-remove">
+              <button style={{color:"#af2035"}} disabled={!canUse("purge")||!authReady||working||!eventDays.length} onClick={()=>void confirmPurge({...series,dates:eventDays.map(d=>d.date).sort()},true)}>全日程を強制削除</button>
+              <button disabled={!canUse("trash")||!authReady||working||blocked||!ready} onClick={()=>void confirmMoveEvent({...series,dates:eventDays.map(d=>d.date).sort()},false)}>ゴミ箱に移す</button>
               <p className="cm-caption">{blocked?"全日程が準備中または終了済みのときに削除できます。":"「"+series.name+"」の全日程が対象です。削除後はゴミ箱から復元できます。"}</p>
             </div>}
             {trashPanel}</section>}
@@ -1017,7 +1018,7 @@ function Dashboard({manager,authReady,recheck,lock,suggest}: {manager:CounterMan
       <p>切り替えると、選んだ開催日のチャット履歴が表示されます。</p>
       <button onClick={()=>open({tool:"create"})}>新規イベントを作成</button>
     </section>;
-    if(tool==="restore"&&!admin)return <p>記録の復元には管理者権限が必要です。</p>;
+    if(tool==="restore"&&!canUse("backup"))return <p>記録の復元には管理者権限が必要です。</p>;
 
 
     const screens:Record<Exclude<Tool,"mode"|"alerts">,[Page,number?,number?]>={
@@ -1106,9 +1107,9 @@ function DeviceSignal({station,now}:{station:CounterStation;now:number}) {
   const live = station.lastSeen !== undefined && now-station.lastSeen<=freshMs;
   return <span className={live ? "cm-health is-ready":"cm-health"}>{live ? "通信確認済み" : "現在は未確認"}</span>;
 }
-function StationList({expand,onDetail,stations,totals,pendingOnly,mode,now,admin,dedicated,finished,enabled,loading,perform,eventId,version}: {
+function StationList({expand,onDetail,stations,totals,pendingOnly,mode,now,admin,assign,release,dedicated,finished,enabled,loading,perform,eventId,version}: {
   expand?:"in"|"out";onDetail:(role:"in"|"out",open:boolean)=>void;
-  pendingOnly:boolean;totals:EffectiveCounterPassage[];stations:CounterStation[];mode:CounterMode;now:number;admin:boolean;dedicated:boolean;finished:boolean;enabled:boolean;loading:boolean;perform:Mutation;eventId:string;version?:number;
+  pendingOnly:boolean;totals:EffectiveCounterPassage[];stations:CounterStation[];mode:CounterMode;now:number;admin:boolean;assign:boolean;release:boolean;dedicated:boolean;finished:boolean;enabled:boolean;loading:boolean;perform:Mutation;eventId:string;version?:number;
 }) {
 const list=stations.filter(row=>row.status===(pendingOnly?"pending":"approved")&&(!expand||row.role===expand&&row.mode===mode));
 return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<h2>受付端末の申請</h2>}
@@ -1146,7 +1147,7 @@ return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<
             event.preventDefault();
             const button = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
             const fields = new FormData(event.currentTarget);
-            const name = String(fields.get("name") ?? "").trim(), role = !admin ? station.role : fields.get("role") === "out" ? "out":"in";
+            const name = String(fields.get("name") ?? "").trim(), role = !(station.status==="pending"?admin:assign) ? station.role : fields.get("role") === "out" ? "out":"in";
             if (!name || !enabled) return;
             const status = button?.value as "approved" | "rejected" | "revoked" | "" | undefined;
             if ((status==="approved"||status==="rejected")&&(!admin||!window.confirm(name+"の申請を"+(status==="approved"?roleTitle[role]+"として承認":"却下")+"しますか？")))return;
@@ -1160,9 +1161,9 @@ return <section className="cm-section" data-lux-focus="stations">{pendingOnly&&<
                 !window.confirm("役割変更の前に端末を停止し、以前の役割の未同期記録がないことを確認してください。続行しますか？")) return;
             void perform(() => saveCounterStation(eventId,station.uid,{name,role,...(status ? {status}:{})}),"端末情報を更新しました。");
           }}><label>名前<input name="name" defaultValue={station.name} maxLength={60} required disabled={!enabled}/></label>
-            <label>役割<select name="role" key={station.status==="pending"?stations.filter(row=>row.status==="approved").map(row=>row.role).sort().join(","):station.role} defaultValue={station.status==="pending"?(stations.some(row=>row.status==="approved"&&row.role==="in")?"out":"in"):station.role} disabled={!enabled||finished||!admin}><option value="in">入口</option><option value="out">出口</option></select></label>
+            <label>役割<select name="role" key={station.status==="pending"?stations.filter(row=>row.status==="approved").map(row=>row.role).sort().join(","):station.role} defaultValue={station.status==="pending"?(stations.some(row=>row.status==="approved"&&row.role==="in")?"out":"in"):station.role} disabled={!enabled||finished||!(station.status==="pending"?admin:assign)}><option value="in">入口</option><option value="out">出口</option></select></label>
             {station.status === "pending" ? <><button className="cm-primary" disabled={!enabled||finished||!admin||dedicated&&stations.filter(row=>row.status==="approved").length>=2} value="approved">承認</button><button disabled={!enabled||!admin} value="rejected">却下</button></>
-              : station.status === "approved" ? <><button disabled={!enabled}>変更を保存</button>{admin&&<button disabled={!enabled} value="revoked">承認を解除</button>}</>
+              : station.status === "approved" ? <><button disabled={!enabled}>変更を保存</button>{release&&<button disabled={!enabled} value="revoked">承認を解除</button>}</>
               : <button disabled={!enabled} value="approved">再承認</button>}
           </form></details>}</details>
         </li>)}</ul>}

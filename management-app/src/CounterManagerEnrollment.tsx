@@ -76,7 +76,7 @@ export function useManagerInbox(enabled: boolean) {
   return {requests: enabled ? requests : null, failed, retry: () => setRevision(value => value + 1)};
 }
 
-export function ManagerRequestList({requests, failed, retry, enabled}: ReturnType<typeof useManagerInbox> & {enabled: boolean}) {
+export function ManagerRequestList({requests, failed, retry, enabled,memberOnly=false}: ReturnType<typeof useManagerInbox> & {enabled: boolean;memberOnly?:boolean}) {
   const [busy, setBusy] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   async function decide(request: ManagerRequest, status: "approved" | "rejected", member=false) {
@@ -110,7 +110,7 @@ export function ManagerRequestList({requests, failed, retry, enabled}: ReturnTyp
         </dl>
         <div className="cm-form">
           <button type="button" className="cm-primary" disabled={busy !== null} onClick={() => void decide(request, "approved",true)}>一般部員として承認</button>
-          <button type="button" disabled={busy !== null} onClick={() => void decide(request, "approved")}>副管理者として承認</button>
+          {!memberOnly&&<button type="button" disabled={busy !== null} onClick={() => void decide(request, "approved")}>副管理者として承認</button>}
           <button type="button" disabled={busy !== null} onClick={() => void decide(request, "rejected")}>却下</button>
         </div>
       </li>)}</ul>}

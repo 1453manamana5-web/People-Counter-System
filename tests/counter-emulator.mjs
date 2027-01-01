@@ -1,3 +1,4 @@
+import * as stationLedger from "../counter-app/public/people-counter/ledger.mjs";
 import {readFileSync} from "node:fs";
 import ts from "typescript";
 import * as firestore from "firebase/firestore";
@@ -9,6 +10,7 @@ function load(path,imports={}){
  const output=ts.transpileModule(source,{fileName:path,compilerOptions:{jsx:ts.JsxEmit.React,module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
  const exports={};
  new Function("exports","require",output)(exports,key=>{
+  if(key==="../public/people-counter/ledger.mjs")return stationLedger;
   if(key==="firebase/firestore")return firestore;
   if(Object.hasOwn(imports,key))return imports[key];
   throw Error("Unexpected integration import: "+key);

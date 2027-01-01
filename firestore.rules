@@ -27,27 +27,45 @@ service cloud.firestore {
     function roleAllows(key) {
       return get(counterManagerPath()).data.role == "admin" || !exists(policyPath()) || get(policyPath()).data.get(key,true) == true;
     }
+    function extra(key) {
+      return counterOperator() && (get(counterManagerPath()).data.role == "admin" ||
+        (exists(policyPath()) && get(policyPath()).data.get(key,false) == true));
+    }
+    function archiveRelease(dayId) {
+      let id = get(counterDayPath(dayId)).data.eventId;
+      let path = /databases/$(database)/documents/counterEvents/$(id);
+      return (extra("trash") || extra("purge")) && getAfter(path).data.name == "【ゴミ箱】" + get(path).data.name
+        && getAfter(path).data.updatedAt == request.time;
+    }
     function memberAccess(key) {
       return anonymousManagerSession() && get(counterManagerPath()).data.enabled == true
         && get(counterManagerPath()).data.role == "member" && get(policyPath()).data.get(key,false) == true;
     }
     match /counterPolicy/roles {
-      allow get: if counterOperator();
+      allow get: if counterOperator() || (resource.data.day != "" && approvedCounterDevice(resource.data.day));
       allow create, update: if counterAdministrator()
-        && request.resource.data.keys().hasOnly(["counts","graph","event","schedule","operate","finish","verify","manual","revise","remote","day"])
+        && request.resource.data.keys().hasOnly(["counts","graph","event","schedule","operate","finish","verify","manual","revise","remote","day","label","enroll","pair","assign","release","trash","recover","unverify","backup","purge"])
         && request.resource.data.day is string;
     }
     match /counterViews/{kind} {
-      allow get: if kind in ["counts","graph"] && memberAccess(kind)
-        && resource.data.day == get(policyPath()).data.day && exists(counterDayPath(resource.data.day));
-      allow create, update: if counterOperator() && kind in ["counts","graph"]
+      function sharingStation() {
+        let p = get(policyPath()).data;
+        return p.day != "" && p.get(kind,false) == true && approvedCounterDevice(p.day);
+      }
+      allow get: if kind in ["counts","graph"] && (sharingStation() || (memberAccess(kind)
+        && exists(counterDayPath(get(policyPath()).data.day))
+        && (resource == null || resource.data.day == get(policyPath()).data.day)));
+      allow create, update: if kind in ["counts","graph"] && (counterOperator() || sharingStation())
+        && (counterOperator() || (request.resource.data.get("size", -1) is int && request.resource.data.size >= 0
+          && request.resource.data.name is string && request.resource.data.name.size() <= 160))
+        && (resource == null || request.resource.data.get("size",0) >= resource.data.get("size",0))
         && request.resource.data.day == get(policyPath()).data.day
         && get(policyPath()).data.get(kind,false) == true
         && exists(counterDayPath(request.resource.data.day))
         && request.resource.data.time == request.time
-        && ((kind == "counts" && request.resource.data.keys().hasOnly(["day","name","time","entries","exits","occupancy"])
+        && ((kind == "counts" && request.resource.data.keys().hasOnly(["day","name","time","entries","exits","occupancy","size"])
             && request.resource.data.entries is int && request.resource.data.exits is int && request.resource.data.occupancy is int)
-          || (kind == "graph" && request.resource.data.keys().hasOnly(["day","name","time","points"])
+          || (kind == "graph" && request.resource.data.keys().hasOnly(["day","name","time","points","size"])
             && request.resource.data.points is list && request.resource.data.points.size() <= 301));
       allow delete: if counterAdministrator();
     }
@@ -113,7 +131,7 @@ service cloud.firestore {
       allow get: if anonymousManagerSession() && (request.auth.uid == uid || counterAdministrator());
       allow list: if counterAdministrator();
       allow create: if anonymousManagerSession() && request.auth.uid == uid && initialAdminGrant();
-      allow create: if counterAdministrator() && request.auth.uid != uid
+      allow create: if (counterAdministrator() || (request.resource.data.role == "member" && extra("enroll"))) && request.auth.uid != uid
         && get(managerRequestPath(uid)).data.status == "pending"
         && getAfter(managerRequestPath(uid)).data.status == "approved"
         && getAfter(managerRequestPath(uid)).data.decidedAt == request.time
@@ -137,14 +155,14 @@ service cloud.firestore {
           && !exists(managerGrantPath(uid));
       }
       function validDecision(data) {
-        return counterAdministrator() && request.auth.uid != uid && resource.data.status == "pending"
+        return extra("enroll") && request.auth.uid != uid && resource.data.status == "pending"
           && data.diff(resource.data).affectedKeys().hasOnly(["status", "decidedAt", "decidedBy"])
           && data.decidedAt == request.time && data.decidedBy == request.auth.uid
           && (data.status == "rejected" || (data.status == "approved" && !exists(managerGrantPath(uid))
             && validDeputyGrant(getAfter(managerGrantPath(uid)).data, resource.data.name)));
       }
-      allow get: if ownRequest() || counterAdministrator();
-      allow list: if counterAdministrator();
+      allow get: if ownRequest() || extra("enroll");
+      allow list: if extra("enroll");
       allow create: if ownRequest() && validPending(request.resource.data);
       allow update: if (ownRequest() && resource.data.status == "rejected" && validPending(request.resource.data))
         || validDecision(request.resource.data);
@@ -278,7 +296,7 @@ service cloud.firestore {
 
     function purgingDay(id) {
       let parts = id.split("_");
-      return counterAdministrator() && parts.size() == 2 && counterUuid(parts[0])
+      return extra("purge") && parts.size() == 2 && counterUuid(parts[0])
         && parts[1] in get(/databases/$(database)/documents/counterEvents/$(parts[0])).data.purgeDates
         && !exists(counterDayPath(id));
     }
@@ -286,13 +304,17 @@ service cloud.firestore {
       function archived(name) {
         return name.matches("^【ゴミ箱】[\\s\\S]*$");
       }
-      allow update: if counterAdministrator() && !("purgeDates" in resource.data)
+      allow update: if extra("purge") && !("purgeDates" in resource.data)
         && request.resource.data.name == (archived(resource.data.name)
           ? resource.data.name : "【ゴミ箱】" + resource.data.name)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["name","purgeDates","updatedByUid","updatedAt"])
         && request.resource.data.purgeDates is list && request.resource.data.purgeDates.size() > 0
         && request.resource.data.purgeDates.size() <= 7 && validCounterAudit(request.resource.data);
-      allow delete: if counterAdministrator() && "purgeDates" in resource.data;
+      allow delete: if extra("purge") && "purgeDates" in resource.data;
+      allow update: if !("purgeDates" in resource.data) && validCounterAudit(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["name","updatedByUid","updatedAt"])
+        && ((request.resource.data.name == "【ゴミ箱】" + resource.data.name && !archived(resource.data.name) && extra("trash"))
+          || (resource.data.name == "【ゴミ箱】" + request.resource.data.name && !archived(request.resource.data.name) && extra("recover")));
       allow get, list: if counterOperator();
       allow create, update: if permitted(resource == null ? "event" : "schedule") && counterUuid(id)
         && (resource == null || !("purgeDates" in resource.data))
@@ -318,7 +340,7 @@ service cloud.firestore {
       allow list: if anonymousManagerSession() && request.query.limit <= 50;
       allow create, update: if counterOperator() && validEnrollment(request.resource.data);
       allow delete: if counterOperator() && (get(counterManagerPath()).data.role == "admin" ||
-        (get(counterDayPath(id)).data.stage == "closing" && getAfter(counterDayPath(id)).data.stage == "finished"));
+        (get(counterDayPath(id)).data.stage == "closing" && getAfter(counterDayPath(id)).data.stage == "finished") || archiveRelease(id) || (extra("purge") && !existsAfter(counterDayPath(id))));
     }
     match /counterDays/{id} {
       function retiringDay() {
@@ -329,7 +351,7 @@ service cloud.firestore {
           && (resource.data.stage in ["prepare","finished"]
             || next.name == "【ゴミ箱】" + get(parent).data.name);
       }
-      allow delete: if counterAdministrator() && retiringDay();
+      allow delete: if extra("purge") && retiringDay();
       function validDay(data) {
         return data.keys().hasOnly(["eventId","date","start","end","stage","opened","trialOpened",
           "closing","ended","emptyConfirmed","finalized","version","operation","updatedAt","updatedByUid"])
@@ -363,7 +385,7 @@ service cloud.firestore {
                 && next.closing == null && diff.hasOnly(core.concat(["closing"])))
           || (command == "verify" && old.stage == "finished" && old.finalized == null && next.stage == "finished"
                 && next.finalized != null && next.finalized >= old.ended && diff.hasOnly(core.concat(["finalized"])))
-          || (command == "unverify" && counterAdministrator() && old.stage == "finished" && old.finalized != null
+          || (command == "unverify" && extra("unverify") && old.stage == "finished" && old.finalized != null
                 && next.stage == "finished" && next.finalized == null && diff.hasOnly(core.concat(["finalized"])));
       }
 
@@ -372,7 +394,7 @@ service cloud.firestore {
         let action = getAfter(path).data;
         return counterUuid(next.operation) && !exists(path)
           && action.from == resource.data.stage && action.to == next.stage && action.version == next.version
-          && roleAllows(action.command in ["finish","verify"] ? action.command : "operate") && validCounterAudit(action) && validStep(resource.data,next,action.command);
+          && (action.command == "unverify" || roleAllows(action.command in ["finish","verify"] ? action.command : "operate")) && validCounterAudit(action) && validStep(resource.data,next,action.command);
       }
 
       allow get, list: if counterOperator();
@@ -651,7 +673,10 @@ service cloud.firestore {
                  || (get(counterDayPath(eventId)).data.get("finalized",null) == null && getAfter(counterDayPath(eventId)).data.finalized != null)))
                || (resource.data.status in ["pending","approved"]
               && request.resource.data.role == resource.data.role
-              && request.resource.data.status == resource.data.status)));
+              && request.resource.data.status == resource.data.status)
+               || (request.resource.data.status == "revoked" && request.resource.data.role == resource.data.role && (extra("release") || archiveRelease(eventId)))
+               || (resource.data.status == "pending" && request.resource.data.status in ["approved","rejected"] && extra("pair"))
+               || (resource.data.status == "approved" && request.resource.data.status == "approved" && extra("assign"))));
 
       }
 
@@ -721,7 +746,7 @@ service cloud.firestore {
 
         function restoreCounterOperation(data) {
           let config = /databases/$(database)/documents/events/$(eventId)/counterConfig/$(mode);
-          return counterAdministrator() && request.resource.data.restoredByUid == request.auth.uid
+          return extra("backup") && request.resource.data.restoredByUid == request.auth.uid
             && exists(config) && get(config).data.verified == false
             && (get(config).data.paused == true || (get(config).data.closed is number
               && get(config).data.closed <= request.time.toMillis()))

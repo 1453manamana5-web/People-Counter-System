@@ -124,5 +124,20 @@ test("member approval isolates aggregates, deputy checks and revocation", {timeo
   await read("counterViews/graph");
   await updateDoc(doc(a,"counterManagers/viewer"),{role:"subAdmin",updatedAt:serverTimestamp(),updatedByUid:"leader"});
   await read("counterEvents/"+id);
+  const change=name=>updateDoc(doc(d,"counterEvents",id),{name,updatedAt:serverTimestamp(),updatedByUid:"staff"});
+  await deny(change("【ゴミ箱】Test"));
+  await updateDoc(doc(a,"counterPolicy/roles"),{trash:true});
+  await change("【ゴミ箱】Test");
+  await deny(change("Test"));
+  await updateDoc(doc(a,"counterPolicy/roles"),{recover:true,enroll:true});
+  await change("Test");
+  const applicant=dbFor(env,"candidate");
+  await managerRequests(applicant,"candidate").requestManagerAccess("candidate","一般部員");
+  const deputy=managerRequests(d,"staff");
+  const [pending]=await takeSnapshot(deputy.watchPendingManagerRequests,rows=>rows.length===1);
+  await deny(deputy.decideManagerRequest(pending,"approved","subAdmin"));
+  await deputy.decideManagerRequest(pending,"approved","member");
+  await deny(updateDoc(doc(d,"counterPolicy/roles"),{purge:true}));
+  await deny(updateDoc(doc(d,"counterManagers/staff"),{role:"admin"}));
  }finally{await env.cleanup()}
 });

@@ -27,7 +27,7 @@ export function Permissions({day,name,actor}:{day:string;name:string;actor:strin
    wait(true);
    try{
     const batch=writeBatch(getFirebaseDb());
-    batch.set(policy(),value);
+    batch.set(policy(),{...value,label:value.day===day?name:(value as Policy & {label?:string}).label??""});
     batch.delete(view("counts"));batch.delete(view("graph"));
     await batch.commit();say("権限を保存しました。");
    }catch{say("保存できませんでした。管理者権限と通信を確認してください。")}finally{wait(false)}
@@ -49,7 +49,7 @@ export function Permissions({day,name,actor}:{day:string;name:string;actor:strin
  <legend>{title}</legend>
  {(Object.keys(rights) as Key[]).filter(k=>i? k!=="counts"&&k!=="graph": k==="counts"||k==="graph").map(k=>
  <label key={k}><input type="checkbox" checked={value[k]} onChange={e=>{set({...value,[k]:e.target.checked});say("未保存の変更があります")}}/>{rights[k]}</label>)}
- {!i&&<><p>本番の集計のみ。対象の開催日を管理者か副管理者が本番で開いている間に更新します。</p>
+ {!i&&<><p>本番の集計のみ。承認済みの受付がオンラインなら、管理画面を閉じても更新されます。</p>
  <label><input type="checkbox" disabled={!day} checked={!!day&&value.day===day} onChange={e=>set({...value,day:e.target.checked?day:""})}/>この開催日を共有　{name}</label>
  {value.day&&value.day!==day&&<button onClick={()=>set({...value,day:""})}>別の開催日の共有を停止</button>}</>}
  </fieldset>)}
@@ -60,7 +60,7 @@ export function Permissions({day,name,actor}:{day:string;name:string;actor:strin
  </details>
 }
 
-type Report={entries:number;exits:number;occupancy:number;timeline:readonly {at:number;occupancy:number}[]};
+type Report={selected:readonly unknown[];entries:number;exits:number;occupancy:number;timeline:readonly {at:number;occupancy:number}[]};
 export function usePublish(day:string,name:string,r:Report|null,admin:boolean){
  const [rights,setRights]=useState<Policy>();
  const can=(key:Key)=>admin||!!rights?.[key];
@@ -80,7 +80,7 @@ export function usePublish(day:string,name:string,r:Report|null,admin:boolean){
      const points=timeline.filter((_,i)=>i%step===0||i===timeline.length-1).map(({at,occupancy})=>({at,occupancy}));
      const signature=JSON.stringify([entries,exits,occupancy,points]);
      if(signature===previous)return;
-     const batch=writeBatch(getFirebaseDb()),base={day,name,time:serverTimestamp()};
+     const batch=writeBatch(getFirebaseDb()),base={day,name,size:data.selected.length,time:serverTimestamp()};
      if(p?.counts)batch.set(view("counts"),{...base,entries,exits,occupancy});
      if(p?.graph)batch.set(view("graph"),{...base,points});
      try{await batch.commit();previous=signature}catch{previous=""}

@@ -1,3 +1,4 @@
+import {analyze} from "../public/people-counter/ledger.mjs";
 import { onSnapshot, collection, deleteField, doc, documentId, getDocFromServer, getDocsFromServer, limit, orderBy,
   query, runTransaction, serverTimestamp, startAfter, Timestamp, type DocumentData, type QueryConstraint } from "firebase/firestore";
 
@@ -192,6 +193,74 @@ export async function watchPreview(day:string, receive:(offer:{id:string;device:
 }
 
 
+// Publication runs independently from the camera, command and upload paths.
+function memberFeed(day:string){
+  const db=getFirebaseDb();
+  let closed=false,opened:number|null=null,ended:number|null=null;
+  let stopPolicy:(()=>void)|undefined,stopRows:(()=>void)|undefined;
+  let retry:ReturnType<typeof setTimeout>|undefined,flush:ReturnType<typeof setTimeout>|undefined;
+  let generation=0;
+  function reset(){
+    generation++;stopRows?.();stopRows=undefined;clearTimeout(flush);flush=undefined;
+  }
+  function pause(){
+    reset();stopPolicy?.();stopPolicy=undefined;clearTimeout(retry);
+  }
+  function reconnect(){
+    pause();
+    if(!closed&&opened!=null)retry=setTimeout(start,30000);
+  }
+  function start(){
+    if(closed||opened==null||stopPolicy)return;
+    stopPolicy=onSnapshot(doc(db,"counterPolicy","roles"),{includeMetadataChanges:true},policy=>{
+      if(policy.metadata.fromCache)return;
+      reset();
+      const p=policy.data();
+      if(!p||p.day!==day||(!p.counts&&!p.graph))return;
+      const epoch=generation;
+      const source=collection(db,"events",day,"counterRuns","live","operations");
+      let latest:import("firebase/firestore").QuerySnapshot|undefined;
+      async function publish(){
+        flush=undefined;
+        const snap=latest;
+        if(epoch!==generation||!snap||opened==null)return;
+        const rows=snap.docs.map(d=>({...decodeOperation(d.get("payload")),synced:true}));
+        const report=analyze(rows,{eventId:day,mode:"live",opened,closed:ended,now:Math.max(Date.now(),ended??opened,...rows.slice(-1).map(r=>Number(r.at)||0))});
+        const {entries,exits,occupancy,timeline}=report;
+        const step=Math.max(1,Math.ceil(timeline.length/299));
+        const points=timeline.filter((_,i)=>i%step===0||i===timeline.length-1).map(({at,occupancy})=>({at,occupancy}));
+        const kinds=["counts","graph"].filter(k=>p[k]);
+        await runTransaction(db,async tx=>{
+          const refs=kinds.map(k=>doc(db,"counterViews",k));
+          const docs=await Promise.all(refs.map(ref=>tx.get(ref)));
+          if(epoch!==generation||docs.some(d=>d.get("size")>snap.size))return;
+          const name=String(p.label||docs[0]?.get("name")||day.slice(-10)).slice(0,160);
+          const base={day,name,size:snap.size,time:serverTimestamp()};
+          refs.forEach((ref,i)=>{
+            const old=docs[i];
+            const values=kinds[i]==="counts"?{entries,exits,occupancy}:{points};
+            if(old.exists()&&old.get("size")===snap.size&&old.get("day")===day&&
+              Object.entries(values).every(([key,v])=>JSON.stringify(old.get(key))===JSON.stringify(v)))return;
+            tx.set(ref,{...base,...values});
+          });
+        });
+      }
+      stopRows=onSnapshot(query(source,orderBy("receivedAt"),orderBy(documentId())),{includeMetadataChanges:true},snap=>{
+        if(epoch!==generation||snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
+        latest=snap;
+        if(!flush)flush=setTimeout(()=>void publish().catch(()=>{if(epoch===generation)reconnect()}),800);
+      },()=>{if(epoch===generation)reconnect()});
+    },reconnect);
+  }
+  return {
+    configure(startAt:number|null,endAt:number|null){
+      if(closed||opened===startAt&&ended===endAt)return;
+      pause();opened=startAt;ended=endAt;start();
+    },
+    stop(){closed=true;pause()}
+  };
+}
+
 export async function watchStationRelease(
   eventId:string, device:string, release:()=>void, changed?:(version:number)=>void,
   issued?:(id:string, data:DocumentData)=>void, failed?:()=>void, assigned?:(at:Timestamp)=>void,
@@ -201,7 +270,8 @@ export async function watchStationRelease(
   // after the next verified check, retaining the working ones until then.
   const stationRef=doc(db,"events",eventId,"counterDevices",uid);
   let stopped=false,checking=false;
-  const revoke=()=>{if(!stopped){stopped=true;release();}};
+  const feed=memberFeed(eventId);
+  const revoke=()=>{if(!stopped){stopped=true;feed.stop();release();}};
   // A server transaction reads independently of the snapshot stream, which
   // may be shutting down as access to the live config is withdrawn.
   const checkRelease=()=>{
@@ -223,6 +293,7 @@ export async function watchStationRelease(
   const stopLive=onSnapshot(doc(db,"events",eventId,"counterConfig","live"),{includeMetadataChanges:true},snap=>{
     if(snap.metadata.fromCache||snap.metadata.hasPendingWrites)return;
     if(snap.get("closed")!=null)checkRelease();
+    feed.configure(snap.get("opened")??null,snap.get("closed")??null);
     if(Number.isSafeInteger(snap.get("version")))changed?.(snap.get("version"));
   },error=>{if(error.code==="permission-denied")revoke();else onError();});
   const stopCommand=issued?onSnapshot(doc(db,"events",eventId,"counterCommands",uid),
@@ -232,7 +303,7 @@ export async function watchStationRelease(
       // The transaction still checks the current ID and state before execution.
       if(data?.state==="issued" && typeof data.id==="string")issued(data.id,data);
     },onError):undefined;
-  return ()=>{stopped=true;stopDevice();stopLive();stopCommand?.();};
+  return ()=>{stopped=true;feed.stop();stopDevice();stopLive();stopCommand?.();};
 }
 
 export async function readStationSchedule(eventId:string) {

@@ -32,22 +32,30 @@ service cloud.firestore {
         && get(counterManagerPath()).data.role == "member" && get(policyPath()).data.get(key,false) == true;
     }
     match /counterPolicy/roles {
-      allow get: if counterOperator();
+      allow get: if counterOperator() || (resource.data.day != "" && approvedCounterDevice(resource.data.day));
       allow create, update: if counterAdministrator()
-        && request.resource.data.keys().hasOnly(["counts","graph","event","schedule","operate","finish","verify","manual","revise","remote","day"])
+        && request.resource.data.keys().hasOnly(["counts","graph","event","schedule","operate","finish","verify","manual","revise","remote","day","label"])
         && request.resource.data.day is string;
     }
     match /counterViews/{kind} {
-      allow get: if kind in ["counts","graph"] && memberAccess(kind)
-        && resource.data.day == get(policyPath()).data.day && exists(counterDayPath(resource.data.day));
-      allow create, update: if counterOperator() && kind in ["counts","graph"]
+      function sharingStation() {
+        let p = get(policyPath()).data;
+        return p.day != "" && p.get(kind,false) == true && approvedCounterDevice(p.day);
+      }
+      allow get: if kind in ["counts","graph"] && (sharingStation() || (memberAccess(kind)
+        && exists(counterDayPath(get(policyPath()).data.day))
+        && (resource == null || resource.data.day == get(policyPath()).data.day)));
+      allow create, update: if kind in ["counts","graph"] && (counterOperator() || sharingStation())
+        && (counterOperator() || (request.resource.data.get("size", -1) is int && request.resource.data.size >= 0
+          && request.resource.data.name is string && request.resource.data.name.size() <= 160))
+        && (resource == null || request.resource.data.get("size",0) >= resource.data.get("size",0))
         && request.resource.data.day == get(policyPath()).data.day
         && get(policyPath()).data.get(kind,false) == true
         && exists(counterDayPath(request.resource.data.day))
         && request.resource.data.time == request.time
-        && ((kind == "counts" && request.resource.data.keys().hasOnly(["day","name","time","entries","exits","occupancy"])
+        && ((kind == "counts" && request.resource.data.keys().hasOnly(["day","name","time","entries","exits","occupancy","size"])
             && request.resource.data.entries is int && request.resource.data.exits is int && request.resource.data.occupancy is int)
-          || (kind == "graph" && request.resource.data.keys().hasOnly(["day","name","time","points"])
+          || (kind == "graph" && request.resource.data.keys().hasOnly(["day","name","time","points","size"])
             && request.resource.data.points is list && request.resource.data.points.size() <= 301));
       allow delete: if counterAdministrator();
     }

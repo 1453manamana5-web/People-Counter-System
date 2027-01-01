@@ -421,9 +421,6 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
         <path d="M3 6l5 5 5-5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round"/>
       </svg>
     </label>
-    <button type="button" aria-label={workspace?"送信設定":"画面選択・送信設定・従来の操作"} aria-expanded={toolsOpen}
-      disabled={!!pending} onMouseDown={e=>e.preventDefault()} onClick={toggleTools}
-      style={{width:44,height:44,padding:0,background:toolsOpen?"#787aff33":"transparent",color:"inherit",fontSize:20}}>⋯</button>
   </div>;
   function visit(target:Destination,owner?:Turn){
     if(workspace)workspace.openTool({tool:targetTools[target]},owner);
@@ -568,11 +565,9 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
       </div>
       {queueBar}{connection}
       {!review&&<div className="lx-writing">
-        {toolsOpen&&<div className="lx-options">{privacy}</div>}
+        {toolsOpen&&<div className="lx-options"><button type="button" onClick={toggleTools}>閉じる</button>{privacy}</div>}
         {adminMenu}<div className="lx-entry">{composer}
-          <button type="button" className="lx-add-tool" aria-label="すべての機能" title="すべての機能" disabled={!!pending} onClick={()=>workspace.openTool({tool:"menu"})}>
-            <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 12h16M12 4v16"/></svg>
-          </button>{modelPicker}
+          {modelPicker}
         </div>
       </div>}
     </div>;
@@ -583,6 +578,7 @@ export function CloudChat({workspace,controls,toolsOpen,toggleTools,screen,evide
     {queueBar}{connection}
     {review??<>
     {feedback}{adminMenu}
+    {open&&<button type="button" aria-expanded={toolsOpen} disabled={!!pending} onMouseDown={e=>e.preventDefault()} onClick={toggleTools}>{toolsOpen?"設定を閉じる":"送信設定"}</button>}
     {toolsOpen&&<div className="lx-context">
       <strong>{include?snapshot.label:"画面を共有しない"}</strong>
       {choice&&<button onClick={()=>choose(undefined)}>解除</button>}

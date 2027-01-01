@@ -199,6 +199,7 @@ export function ChatWorkspace({renderTool,onToolChange,notice,admin,operator,con
           </button>
         </div>)}
       </div>
+      <button type="button" disabled={busy} aria-expanded={tools} onClick={()=>{showDrawer(false);setTools(v=>!v);}}>送信設定</button>
       <small>このブラウザに最新30件を保存<br/>1件につき最大50往復</small>
     </aside>
     <div className="lx-conversation">

@@ -35,17 +35,22 @@ async function runtime() {
   })().catch(error => { runtimePromise = null; throw error; });
   return runtimePromise;
 }
-// Spend the existing mask pixel budget on a single shared view of small
+// Spend a bounded mask pixel budget on a single shared view of small
 // people. A shared crop keeps overlapping boxes on the same part mask.
 export function personFocus(detections, width, height, maskWidth = 288) {
   if (!detections?.length || !(width > 0 && height > 0 && maskWidth > 0)) return null;
   let left = width, top = height, right = 0, bottom = 0;
-  for (const { boundingBox: b } of detections) {
+  let largest = 0;
+  const crowded = detections.length >= 3;
+  for (const detection of detections) {
+    const b = detection?.boundingBox;
     if (!b || ![b.originX, b.originY, b.width, b.height].every(Number.isFinite) ||
       b.width <= 0 || b.height <= 0 || b.height >= height * 0.42 ||
       b.originX >= width || b.originY >= height || b.originX + b.width <= 0 || b.originY + b.height <= 0) return null;
+    largest = Math.max(largest, b.height);
     // Leave context for shoulders, feet, walking motion and box jitter.
-    const dx = Math.max(b.width * 0.5, b.height * 0.35), dy = b.height * 0.24;
+    const dx = crowded ? b.height * 0.18 : Math.max(b.width * 0.5, b.height * 0.35);
+    const dy = b.height * (crowded ? 0.12 : 0.24);
     left = Math.min(left, b.originX - dx);
     top = Math.min(top, b.originY - dy);
     right = Math.max(right, b.originX + b.width + dx);
@@ -53,10 +58,20 @@ export function personFocus(detections, width, height, maskWidth = 288) {
   }
   const x = Math.max(0, Math.floor(left)), y = Math.max(0, Math.floor(top));
   const w = Math.min(width, Math.ceil(right)) - x, h = Math.min(height, Math.ceil(bottom)) - y;
-  const budget = Math.min(width, maskWidth) ** 2 * height / width;
-  const scale = Math.min(1, Math.sqrt(budget / (w * h)), 544 / w, 384 / h);
+  // Keep the normal budget for close visitors, small groups and the
+  // 320px retry. Only a distant crowd needs more samples across each torso.
+  const boost = crowded && largest < height * 0.28 && maskWidth === 288;
+  const budget = Math.min(width, boost ? 352 : maskWidth) ** 2 * height / width;
+  const scale = Math.min(1, Math.sqrt(budget / (w * h)), (boost ? 608 : 544) / w, 384 / h);
   if (w * h > width * height * 0.75 || Math.min(w, h) * scale < 32) return null;
-  return { crop: { x, y, width: w, height: h }, width: Math.round(w * scale), height: Math.round(h * scale) };
+  // BodyPix runs on a stride-16 grid. Avoid another resize and padding
+  // when possible, without enlarging the original camera image.
+  const align = size => {
+    const pixels = size * scale;
+    if (!crowded || pixels < 96) return Math.round(pixels);
+    return Math.min(size, Math.round((pixels - 1) / 16) * 16 + 1);
+  };
+  return { crop: { x, y, width: w, height: h }, width: align(w), height: align(h) };
 }
 
 export async function createTorsoVerifier() {

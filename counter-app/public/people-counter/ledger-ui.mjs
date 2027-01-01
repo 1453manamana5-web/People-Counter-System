@@ -1,7 +1,7 @@
 import {analyze, csv, estimateClock, uploadPending} from './ledger.mjs?v=3';
 import {initialConnection,observeConnection} from './connection.mjs?v=17';
 import {sameStationScope,stationResults} from './station-command.mjs?v=18';
-import {createVisionPipeline} from './vision.mjs?v=18';
+import {createVisionPipeline} from './vision.mjs?v=19';
 
 const $ = id => document.getElementById(id);
 const setupKey = 'pcs-counter-ledger-settings-v1';
@@ -1158,7 +1158,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v56') &&
+      ready = (await caches.keys()).includes('pcs-counter-v57') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}

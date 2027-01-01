@@ -136,7 +136,7 @@ test('software WebGL uses CPU and a failed accelerated load retries with a fresh
 test('the offline shell pins the entire camera module graph', () => {
   const read=name=>readFileSync(new URL('./counter-app/public/people-counter/'+name,import.meta.url),'utf8');
   const shell=read('counter-offline.js').split('self.addEventListener')[0];
-  for (const file of ['station-start.mjs','app.js','local-ui.mjs','ledger-ui.mjs','vision.mjs','torso.mjs','adaptive-ui.mjs'])
+  for (const file of ['station-start.mjs','app.js','local-ui.mjs','ledger-ui.mjs','vision.mjs','torso.mjs','adaptive-ui.mjs','tracker.mjs','body-check.mjs'])
     for(const [,url] of read(file).matchAll(/["']\.\/([\w.-]+\.m?js\?v=\d+)["']/g))
       assert.ok(shell.includes("'"+url+"'"),file+' -> '+url);
 });

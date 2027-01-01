@@ -1,4 +1,4 @@
-import {createVisionPipeline} from './vision.mjs?v=18';
+import {createVisionPipeline} from './vision.mjs?v=19';
 const $=id=>document.getElementById(id);
 const load=key=>{try{return JSON.parse(localStorage.getItem(key));}catch{return null;}};
 let role=load('pcs-public-role')==='out'?'out':'in';
@@ -36,7 +36,7 @@ async function offlineLabel() {
   if (navigator.serviceWorker?.controller?.scriptURL.endsWith('/counter-offline.js') && load(preparedKey)) {
     try {
       const requests = await (await caches.open('pcs-counter-model-assets-v1')).keys();
-      ready = (await caches.keys()).includes('pcs-counter-v56') &&
+      ready = (await caches.keys()).includes('pcs-counter-v57') &&
         requests.some(r => r.url.endsWith('/efficientdet_lite0.tflite')) &&
         requests.some(r => r.url.endsWith('/quant2/075/model-stride16.json'));
     } catch {}
